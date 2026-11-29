@@ -4,6 +4,8 @@
  */
 package views.component;
 
+import views.util.UiStyles; // helper untuk border membulat
+
 /**
  *
  * @author Al
@@ -15,7 +17,8 @@ public class cardQR extends javax.swing.JPanel {
      */
     public cardQR() {
         initComponents();
-        UiStyles.seRoundPanel(this, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        // terapkan border pada kartu qr setelah komponen form dibuat
+        UiStyles.setRoundedPanel(this, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
 
     }
 

@@ -6,8 +6,8 @@ package views.absensi;
 
 import java.awt.FlowLayout;
 import views.component.cardQR;
-import views.component.UiStyles;
-import views.component.WrapLayout;
+import views.util.UiStyles;
+import views.util.WrapLayout;
 
 /**
  *
@@ -24,10 +24,10 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         for (int i = 0; i < 100; i++) {
             jPanel4.add(new cardQR());
         }
-        UiStyles.seRoundPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
-        UiStyles.setButton(btnGnerateQR, "#144D32", "#FFFFFF", "#0D3C26", "#0A2F1D", null, 0);
-        UiStyles.setButtonV2(btnSimpanSemuaPNG);
-        UiStyles.setCBox(cKelas);
+        UiStyles.setRoundedPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setPrimaryButton(btnGnerateQR);
+        UiStyles.setSecondaryButton(btnSimpanSemuaPNG);
+        UiStyles.setComboBoxStyle(cKelas);
     }
 
     /**

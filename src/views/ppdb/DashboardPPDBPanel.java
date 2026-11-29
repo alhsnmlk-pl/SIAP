@@ -6,7 +6,7 @@ package views.ppdb;
 
 import java.util.List;
 import views.component.RecentComponent;
-import views.component.UiStyles;
+import views.util.UiStyles;
 
 /**
  *
@@ -21,9 +21,9 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         initComponents();
         stylePanel();
         stylebBar();
-        UiStyles.setButton(btnVerifPendaftar, "#144D32", "#FFFFFF", "#0D3C26", "#0D3C26", null, 0);
-        UiStyles.setButtonV2(btnUnduhLapPPDB);
-        UiStyles.setButtonV2(btnLhtsemua);
+        UiStyles.setPrimaryButton(btnVerifPendaftar, "#0D3C26");
+        UiStyles.setSecondaryButton(btnUnduhLapPPDB);
+        UiStyles.setSecondaryButton(btnLhtsemua);
 
         List<RecentComponent.Item> applicants = List.of(
                 new RecentComponent.Item("RM", "Rifqi Maulana Yusuf",
@@ -37,20 +37,20 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
     private void stylePanel(){
        javax.swing.JPanel[] jPanels = {jPanel3, jPanel4, jPanel5, jPanel6};
        for (javax.swing.JPanel pnl : jPanels) {
-            UiStyles.seRoundPanel(pnl, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
+            UiStyles.setRoundedPanel(pnl, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
        }
 
        javax.swing.JPanel[] jPanels2 = {jPanel12, jPanel13, jPanel14, jPanel15, jPanel9, jPanel10};
        for (javax.swing.JPanel pnl : jPanels2) {
-            UiStyles.seRoundPanel(pnl, 0, 0, 0, 0, 48, "#ECEDEB", 1f);
+            UiStyles.setRoundedPanel(pnl, 0, 0, 0, 0, 48, "#ECEDEB", 1f);
        }
 
        javax.swing.JPanel[] jPanels3 = {jPanel42, jPanel46, jPanel49, jPanel50};
        for (javax.swing.JPanel pnl : jPanels3) {
-            UiStyles.seRoundPanel(pnl, 6, 16, 6, 16, 32, "#ECEDEB", 0f);
+            UiStyles.setRoundedPanel(pnl, 6, 16, 6, 16, 32, "#ECEDEB", 0f);
        }
 
-       UiStyles.seRoundPanel(jPanel40, 0, 8, 0, 8, 32, "#ECEDEB", 1f);
+       UiStyles.setRoundedPanel(jPanel40, 0, 8, 0, 8, 32, "#ECEDEB", 1f);
     }
      private void stylebBar() {
         // atur bentuk bar di dashboard

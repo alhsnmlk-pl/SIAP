@@ -152,9 +152,6 @@
               <Dimension value="[147, 40]"/>
             </Property>
           </Properties>
-          <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnTambahGuruActionPerformed"/>
-          </Events>
         </Component>
       </SubComponents>
     </Container>
@@ -252,7 +249,7 @@
                     </Property>
                     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                       <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
-                        <EmptyBorder bottom="0" left="0" right="16" top="0"/>
+                        <EmptyBorder bottom="4" left="0" right="16" top="4"/>
                       </Border>
                     </Property>
                     <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
@@ -546,6 +543,11 @@
                             <Property name="focusable" type="boolean" value="false"/>
                             <Property name="selectionMode" type="int" value="0"/>
                             <Property name="showGrid" type="boolean" value="false"/>
+                            <Property name="gridColor" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                              <Color blue="eb" green="ed" red="ec" type="rgb"/>
+                            </Property>
+                            <Property name="showHorizontalLines" type="boolean" value="true"/>
+                            <Property name="showVerticalLines" type="boolean" value="false"/>
                           </Properties>
                         </Component>
                       </SubComponents>

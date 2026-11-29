@@ -5,6 +5,8 @@
 package views.absensi;
 
 
+import views.util.WrapLayout;
+import views.util.UiStyles;
 import java.awt.FlowLayout;
 import java.util.List;
 import views.component.*;
@@ -23,8 +25,8 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         stylebBar();
         refreshBar(50, 43, 199, 200);
         stylePanel();
-        UiStyles.setButtonV2(jButton1);
-        UiStyles.setButton(btnMulaiScan, "#144D32", "#FFFFFF", "#0D3C26", "#0A2F1D", null, 0);
+        UiStyles.setSecondaryButton(jButton1);
+        UiStyles.setPrimaryButton(btnMulaiScan);
         List<RecentComponent.Item> scans = List.of(
                 new RecentComponent.Item("AH", "Atho'il Hakim",
                         "Kelas 8B · scan 13:06 WIB", views.component.RecentComponent.Status.PULANG),
@@ -70,17 +72,17 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     private void stylePanel() {
         javax.swing.JPanel[] jPanels = {jPanel3, jPanel4, jPanel5, jPanel6, jPanel7};
         for (javax.swing.JPanel pnl : jPanels) {
-            UiStyles.seRoundPanel(pnl, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
+            UiStyles.setRoundedPanel(pnl, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
         }
 
         javax.swing.JPanel[] jPanels2 = {jPanel13, jPanel14, jPanel15, jPanel16};
         for (javax.swing.JPanel pnl : jPanels2) {
-            UiStyles.seRoundPanel(pnl, 0, 0, 0, 0, 48, "#ECEDEB", 1f);
+            UiStyles.setRoundedPanel(pnl, 0, 0, 0, 0, 48, "#ECEDEB", 1f);
         }
 
         javax.swing.JPanel[] jPanels3 = {jPanel29, jPanel41, jPanel42, jPanel43, jPanel44, jPanel45};
         for (javax.swing.JPanel pnl : jPanels3) {
-            UiStyles.seRoundPanel(pnl, 8, 16, 8, 16, 32, "#ECEDEB", 0f);
+            UiStyles.setRoundedPanel(pnl, 8, 16, 8, 16, 32, "#ECEDEB", 0f);
         }
     }
 

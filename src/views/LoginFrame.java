@@ -5,12 +5,11 @@
 package views;
 
 import com.formdev.flatlaf.FlatLightLaf;
-import com.formdev.flatlaf.extras.FlatSVGIcon;
+import com.formdev.flatlaf.extras.FlatSVGIcon; // ikon svg logo login
 import java.awt.Color;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
-import models.modelUser;
-import views.component.UiStyles;
+import views.util.UiStyles;
 
 /**
  *
@@ -26,20 +25,19 @@ public class LoginFrame extends javax.swing.JFrame {
     public LoginFrame() {
         // siapin tampilan login dan atur style komponennya
         initComponents();
-        jLabel1.setIcon(new FlatSVGIcon("iconsvg/siapV1Login.svg"));
-
-        UiStyles.seRoundPanel(PanelKiri, 40, 40, 40, 40, 48, "#ECEDEB", 0f);
-        UiStyles.seRoundPanel(jPanel5, 4, 4, 4, 4, 100, "#ECEDEB", 0f);
-        UiStyles.seRoundPanel(PanelKanan, 0, 0, 0, 0, 48, "#ECEDEB", 0f);
+        headerLeftLogin.setIcon(new FlatSVGIcon("iconsvg/siapV1Login.svg"));
+        UiStyles.setRoundedPanel(PanelKiri, 40, 40, 40, 40, 48, "#ECEDEB", 0f);
+        UiStyles.setRoundedPanel(containerTglRole, 4, 4, 4, 4, 100, "#ECEDEB", 0f);
+        UiStyles.setRoundedPanel(PanelKanan, 0, 0, 0, 0, 48, "#ECEDEB", 0f);
 
         tglOp.setSelected(true);
-        UiStyles.setTogleBtn(tglOp, "#F6F7F5", "#66706B", "#F6F7F5", "#144D32","#FFFFFF", "#144D32", "#FFFFFF");
-        UiStyles.setTogleBtn(tglKeps, "#F6F7F5", "#66706B", "#F6F7F5", "#144D32","#FFFFFF", "#144D32", "#FFFFFF");
+        UiStyles.setChoiceToggle(tglOp);
+        UiStyles.setChoiceToggle(tglKeps);
         
         UiStyles.setTextField(txtUsername, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
         UiStyles.setTextField(txtPassword, "Password", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
         
-        UiStyles.setButton(btnLogin, "#144D32", "#FFFFFF", "#0D3C26", "#0A2F1D", null, 0);
+        UiStyles.setPrimaryButton(btnLogin);
     }
 
 
@@ -56,7 +54,7 @@ public class LoginFrame extends javax.swing.JFrame {
         Container1 = new javax.swing.JPanel();
         PanelKiri = new javax.swing.JPanel();
         ContainerKiri = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        headerLeftLogin = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
@@ -70,7 +68,7 @@ public class LoginFrame extends javax.swing.JFrame {
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
-        jPanel5 = new javax.swing.JPanel();
+        containerTglRole = new javax.swing.JPanel();
         tglOp = new javax.swing.JToggleButton();
         tglKeps = new javax.swing.JToggleButton();
         jPanel6 = new javax.swing.JPanel();
@@ -98,11 +96,11 @@ public class LoginFrame extends javax.swing.JFrame {
         ContainerKiri.setBackground(new java.awt.Color(34, 118, 75));
         ContainerKiri.setOpaque(false);
 
-        jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 18)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/siapV1Login.png"))); // NOI18N
-        jLabel1.setText("MTs Darul Ulum Kepel");
-        jLabel1.setIconTextGap(16);
+        headerLeftLogin.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 18)); // NOI18N
+        headerLeftLogin.setForeground(new java.awt.Color(255, 255, 255));
+        headerLeftLogin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/siapV1Login.png"))); // NOI18N
+        headerLeftLogin.setText("MTs Darul Ulum Kepel");
+        headerLeftLogin.setIconTextGap(16);
 
         jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(217, 238, 225));
@@ -160,14 +158,14 @@ public class LoginFrame extends javax.swing.JFrame {
         ContainerKiri.setLayout(ContainerKiriLayout);
         ContainerKiriLayout.setHorizontalGroup(
             ContainerKiriLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 470, Short.MAX_VALUE)
+            .addComponent(headerLeftLogin, javax.swing.GroupLayout.DEFAULT_SIZE, 470, Short.MAX_VALUE)
             .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 470, Short.MAX_VALUE)
         );
         ContainerKiriLayout.setVerticalGroup(
             ContainerKiriLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(ContainerKiriLayout.createSequentialGroup()
-                .addComponent(jLabel1)
+                .addComponent(headerLeftLogin)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 195, Short.MAX_VALUE)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 195, Short.MAX_VALUE)
@@ -199,24 +197,24 @@ public class LoginFrame extends javax.swing.JFrame {
         jPanel4.setPreferredSize(new java.awt.Dimension(0, 71));
         jPanel4.setLayout(new java.awt.CardLayout());
 
-        jPanel5.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
-        jPanel5.setPreferredSize(new java.awt.Dimension(394, 71));
-        jPanel5.setLayout(new java.awt.GridLayout(1, 2, 4, 4));
+        containerTglRole.setBackground(new java.awt.Color(246, 247, 245));
+        containerTglRole.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
+        containerTglRole.setPreferredSize(new java.awt.Dimension(394, 71));
+        containerTglRole.setLayout(new java.awt.GridLayout(1, 2, 4, 4));
 
         btnGrupRole.add(tglOp);
         tglOp.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         tglOp.setText("Operator");
         tglOp.setFocusPainted(false);
-        jPanel5.add(tglOp);
+        containerTglRole.add(tglOp);
 
         btnGrupRole.add(tglKeps);
         tglKeps.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         tglKeps.setText("Kepala Madrasah");
         tglKeps.setFocusPainted(false);
-        jPanel5.add(tglKeps);
+        containerTglRole.add(tglKeps);
 
-        jPanel4.add(jPanel5, "card2");
+        jPanel4.add(containerTglRole, "card2");
 
         jPanel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 0, 0, 0));
         jPanel6.setOpaque(false);
@@ -232,7 +230,6 @@ public class LoginFrame extends javax.swing.JFrame {
 
         txtUsername.setBackground(new java.awt.Color(246, 247, 245));
         txtUsername.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        txtUsername.setText("");
         txtUsername.setMargin(new java.awt.Insets(2, 16, 2, 16));
         txtUsername.setPreferredSize(new java.awt.Dimension(90, 48));
         txtUsername.setSelectionColor(new java.awt.Color(51, 114, 83));
@@ -262,7 +259,6 @@ public class LoginFrame extends javax.swing.JFrame {
         jLabel11.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
 
         txtPassword.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        txtPassword.setText("");
         txtPassword.setMargin(new java.awt.Insets(2, 16, 2, 16));
         txtPassword.setPreferredSize(new java.awt.Dimension(90, 48));
         txtPassword.setSelectionColor(new java.awt.Color(51, 114, 83));
@@ -380,26 +376,10 @@ public class LoginFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
-        String selectedRole;
-        if (tglKeps.isSelected()) {
-            selectedRole = "Kepala Madrasah";
-        } else {
-            selectedRole = "Operator";
-        }
-        modelUser currentUser = new modelUser(
-                null,
-                null,
-                txtUsername.getText().trim(),
-                null,
-                selectedRole,
-                null,
-                null,
-                null,
-                null,
-                null);
+
+
 
         MainFrame mainFrame = new MainFrame();
-        mainFrame.setUser(currentUser);
         mainFrame.setVisible(true);
         dispose();
     }//GEN-LAST:event_btnLoginActionPerformed
@@ -423,6 +403,38 @@ public class LoginFrame extends javax.swing.JFrame {
             UIManager.put("ComboBox.selectionBackground", Color.decode("#D9EEE1"));
             UIManager.put("ComboBox.selectionForeground", Color.decode("#16201B"));
             UIManager.setLookAndFeel(new FlatLightLaf());
+
+            // Default style tabel dipakai bersama oleh seluruh frame.
+            UIManager.put("Table.intercellSpacing", new java.awt.Dimension(1, 1));
+            UIManager.put("Table.cellMargins", new java.awt.Insets(0, 16, 0, 16));
+            UIManager.put("Table.showCellFocusIndicator", false);
+            UIManager.put("Table.selectionBackground", Color.decode("#D9EEE1"));
+            UIManager.put("Table.selectionInactiveBackground", Color.decode("#D9EEE1"));
+            UIManager.put("Table.selectionForeground", Color.decode("#66706B"));
+            UIManager.put("Table.selectionInactiveForeground", Color.decode("#66706B"));
+            UIManager.put("Table.rowHeight", 41);
+            UIManager.put("Table.background", Color.WHITE);
+            UIManager.put("Table.foreground", Color.decode("#66706B"));
+            UIManager.put("Table.scrollPaneBorder",
+                    javax.swing.BorderFactory.createEmptyBorder());
+
+            UIManager.put("TableHeader.height", 32);
+            UIManager.put("TableHeader.background", Color.decode("#F6F7F5"));
+            UIManager.put("TableHeader.foreground", Color.decode("#66706B"));
+            UIManager.put("TableHeader.hoverBackground", Color.decode("#F6F7F5"));
+            UIManager.put("TableHeader.hoverForeground", Color.decode("#66706B"));
+            UIManager.put("TableHeader.pressedBackground", Color.decode("#F6F7F5"));
+            UIManager.put("TableHeader.pressedForeground", Color.decode("#66706B"));
+            UIManager.put("TableHeader.separatorColor", Color.decode("#F6F7F5"));
+            UIManager.put("TableHeader.bottomSeparatorColor", Color.decode("#ECEDEB"));
+            UIManager.put("TableHeader.cellMargins", new java.awt.Insets(0, 16, 0, 16));
+            String[] fonts = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
+                    .getAvailableFontFamilyNames();
+            boolean hasHeaderFont = java.util.Arrays.asList(fonts)
+                    .contains("Plus Jakarta Sans SemiBold");
+            UIManager.put("TableHeader.font", hasHeaderFont
+                    ? new java.awt.Font("Plus Jakarta Sans SemiBold", java.awt.Font.PLAIN, 12)
+                    : UIManager.getFont("TableHeader.font").deriveFont(java.awt.Font.BOLD, 12f));
         } catch (UnsupportedLookAndFeelException e) {
         }
         //</editor-fold>
@@ -439,7 +451,8 @@ public class LoginFrame extends javax.swing.JFrame {
     private javax.swing.JPanel PanelKiri;
     private javax.swing.ButtonGroup btnGrupRole;
     private javax.swing.JButton btnLogin;
-    private javax.swing.JLabel jLabel1;
+    private javax.swing.JPanel containerTglRole;
+    private javax.swing.JLabel headerLeftLogin;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel2;
@@ -454,7 +467,6 @@ public class LoginFrame extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
-    private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;

@@ -4,6 +4,8 @@
  */
 package views.component;
 
+import views.util.UiStyles; // helper untuk style panel dan tombol
+
 
 /**
  *
@@ -16,16 +18,18 @@ public class cardKelas extends javax.swing.JPanel {
      */
     public cardKelas() {
         initComponents();
-        UiStyles.seRoundPanel(
+        // atur sudut kartu dan panel bagian dalam
+        UiStyles.setRoundedPanel(
                 this, 16, 24, 24, 24, 32,
                 "#ECEDEB", 1f
         );
-        UiStyles.seRoundPanel(
+        UiStyles.setRoundedPanel(
                 jPanel1, 0, 0,0, 0, 32,
                 "#ECEDEB", 0f
         );
-        UiStyles.setButtonV2(jButton1);
-        UiStyles.setButtonV2(jButton2);
+        // samakan tampilan tombol aksi pada kartu kelas
+        UiStyles.setSecondaryButton(jButton1);
+        UiStyles.setSecondaryButton(jButton2);
         
     }
 

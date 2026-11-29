@@ -1,18 +1,20 @@
-package views.component;
+package views.util;
 
-import java.awt.*;
-import java.util.ArrayList;
-import java.util.List;
-import javax.swing.JScrollPane;
-import javax.swing.SwingUtilities;
+import java.awt.*; // ukuran posisi dan komponen layout
+import java.util.ArrayList; // daftar baris komponen
+import java.util.List; // kumpulan baris dan komponen
+import javax.swing.JScrollPane; // scroll pane yang mungkin memakai layout ini
+import javax.swing.SwingUtilities; // pencarian scroll pane induk
 
 /**
  *  FlowLayout subclass that fully supports wrapping of components.
  */
 public class WrapLayout extends FlowLayout
 {
+	// cache ukuran layout jika nanti diperlukan oleh perhitungan
 	private Dimension preferredLayoutSize;
 
+	// susun komponen dalam baris baru ketika lebar baris sudah tidak cukup
 	/**
 	 * Wraps components according to their preferred widths. Every row uses the
 	 * same column widths, so an incomplete row remains left-aligned without
@@ -32,6 +34,7 @@ public class WrapLayout extends FlowLayout
 			List<List<Component>> rows = new ArrayList<>();
 			List<Component> row = new ArrayList<>();
 
+			// kumpulkan komponen terlihat ke dalam baris sesuai lebar tersedia
 			for (Component component : target.getComponents())
 			{
 				if (!component.isVisible())
@@ -55,6 +58,7 @@ public class WrapLayout extends FlowLayout
 			if (!row.isEmpty())
 				rows.add(row);
 
+			// cari jumlah kolom terbesar untuk menjaga lebar antarbaris tetap sama
 			int columns = 0;
 			for (List<Component> currentRow : rows)
 				columns = Math.max(columns, currentRow.size());
@@ -62,11 +66,13 @@ public class WrapLayout extends FlowLayout
 			if (columns == 0)
 				return;
 
+			// bagi lebar yang tersedia secara merata dan sebarkan sisa pixel
 			int totalCardWidth = Math.max(columns, availableWidth - hgap * (columns - 1));
 			int baseWidth = totalCardWidth / columns;
 			int remainder = totalCardWidth % columns;
 			int y = insets.top + vgap;
 
+			// tempatkan setiap komponen dan samakan tinggi komponen dalam satu baris
 			for (List<Component> currentRow : rows)
 			{
 				int rowHeight = 0;
@@ -86,6 +92,7 @@ public class WrapLayout extends FlowLayout
 		}
 	}
 
+	// buat layout dengan alignment kiri dan jarak bawaan
 	/**
 	* Constructs a new <code>WrapLayout</code> with a left
 	* alignment and a default 5-unit horizontal and vertical gap.
@@ -95,6 +102,7 @@ public class WrapLayout extends FlowLayout
 		super();
 	}
 
+	// buat layout dengan alignment yang dipilih dan jarak bawaan
 	/**
 	* Constructs a new <code>FlowLayout</code> with the specified
 	* alignment and a default 5-unit horizontal and vertical gap.
@@ -108,6 +116,7 @@ public class WrapLayout extends FlowLayout
 		super(align);
 	}
 
+	// buat layout dengan alignment dan jarak horizontal vertikal yang dipilih
 	/**
 	* Creates a new flow layout manager with the indicated alignment
 	* and the indicated horizontal and vertical gaps.
@@ -124,6 +133,7 @@ public class WrapLayout extends FlowLayout
 		super(align, hgap, vgap);
 	}
 
+	// hitung ukuran pilihan berdasarkan komponen yang terlihat
 	/**
 	* Returns the preferred dimensions for this layout given the
 	* <i>visible</i> components in the specified target container.
@@ -137,6 +147,7 @@ public class WrapLayout extends FlowLayout
 		return layoutSize(target, true);
 	}
 
+	// hitung ukuran minimum yang dibutuhkan oleh komponen terlihat
 	/**
 	* Returns the minimum dimensions needed to layout the <i>visible</i>
 	* components contained in the specified target container.
@@ -152,6 +163,7 @@ public class WrapLayout extends FlowLayout
 		return minimum;
 	}
 
+	// hitung total lebar dan tinggi semua baris
 	/**
 	* Returns the minimum or preferred dimension needed to layout the target
 	* container.
@@ -168,6 +180,7 @@ public class WrapLayout extends FlowLayout
 		//  When the container width = 0, the preferred width of the container
 		//  has not yet been calculated so lets ask for the maximum.
 
+		// cari lebar container induk saat lebar target belum dihitung
 		int targetWidth = target.getSize().width;
 		Container container = target;
 
@@ -195,6 +208,7 @@ public class WrapLayout extends FlowLayout
 
 		int nmembers = target.getComponentCount();
 
+		// kumpulkan ukuran komponen dan pindah baris saat lebar tidak cukup
 		for (int i = 0; i < nmembers; i++)
 		{
 			Component m = target.getComponent(i);
@@ -234,6 +248,7 @@ public class WrapLayout extends FlowLayout
 		//  target containter so shrinking the container size works
 		//  correctly. Removing the horizontal gap is an easy way to do this.
 
+		// sesuaikan lebar pilihan agar container dalam scroll pane bisa menyusut
 		Container scrollPane = SwingUtilities.getAncestorOfClass(JScrollPane.class, target);
 
 		if (scrollPane != null && target.isValid())
@@ -253,6 +268,7 @@ public class WrapLayout extends FlowLayout
 	 *  @param rowWidth the width of the row to add
 	 *  @param rowHeight the height of the row to add
 	 */
+	// simpan ukuran terbesar untuk baris yang baru selesai dihitung
 	private void addRow(Dimension dim, int rowWidth, int rowHeight)
 	{
 		dim.width = Math.max(dim.width, rowWidth);

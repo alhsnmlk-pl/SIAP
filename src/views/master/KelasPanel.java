@@ -5,8 +5,8 @@
 package views.master;
 
 import java.awt.FlowLayout;
-import views.component.UiStyles;
-import views.component.WrapLayout;
+import views.util.UiStyles;
+import views.util.WrapLayout;
 import views.component.cardKelas;
 
 /**
@@ -21,7 +21,7 @@ public class KelasPanel extends javax.swing.JPanel {
     public KelasPanel() {
         initComponents();
         jPanel2.setLayout(new WrapLayout(FlowLayout.LEFT, 8, 8));
-        UiStyles.setButton(btnTambahKelas, "#144D32", "#FFFFFF", "#0D3C26", "#0A2F1D", null, 0);
+        UiStyles.setPrimaryButton(btnTambahKelas);
         for (int i = 0; i < 5; i++) {
             jPanel2.add(new cardKelas());
         }

@@ -554,6 +554,11 @@
                         <Property name="focusable" type="boolean" value="false"/>
                         <Property name="selectionMode" type="int" value="0"/>
                         <Property name="showGrid" type="boolean" value="false"/>
+                        <Property name="gridColor" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                          <Color blue="eb" green="ed" red="ec" type="rgb"/>
+                        </Property>
+                        <Property name="showHorizontalLines" type="boolean" value="true"/>
+                        <Property name="showVerticalLines" type="boolean" value="false"/>
                       </Properties>
                     </Component>
                   </SubComponents>

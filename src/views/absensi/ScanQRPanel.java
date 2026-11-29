@@ -4,7 +4,7 @@
  */
 package views.absensi;
 
-import views.component.UiStyles;
+import views.util.UiStyles;
 
 /**
  *
@@ -18,27 +18,27 @@ public class ScanQRPanel extends javax.swing.JPanel {
     public ScanQRPanel() {
         initComponents();
         tglScanQR.setSelected(true);
-        UiStyles.seRoundPanel(jPanel13, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
-        UiStyles.setTogleBtn(tglScanQR, "#F6F7F5", "#66706B", "#F6F7F5", "#144D32","#FFFFFF", "#144D32", "#FFFFFF");
-        UiStyles.setTogleBtn(tglManual, "#F6F7F5", "#66706B", "#F6F7F5", "#144D32","#FFFFFF", "#144D32", "#FFFFFF");
+        UiStyles.setRoundedPanel(jPanel13, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
+        UiStyles.setChoiceToggle(tglScanQR);
+        UiStyles.setChoiceToggle(tglManual);
         tflberangkat.setSelected(true);
-        UiStyles.seRoundPanel(jPanel14, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
-        UiStyles.setTogleBtn(tflberangkat, "#F6F7F5", "#66706B", "#F6F7F5", "#FFFFFF","#144D32", "#FFFFFF", "#144D32");
-        UiStyles.setTogleBtn(tglPulang, "#F6F7F5", "#66706B", "#F6F7F5", "#FFFFFF","#144D32", "#FFFFFF", "#144D32");
-        UiStyles.seRoundPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
-        UiStyles.seRoundPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
-        UiStyles.setButton(btnSimulasiScan, "#144D32", "#FFFFFF", "#0D3C26", "#0A2F1D", null, 0);
-        UiStyles.seRoundPanel(jPanel12, 4, 4, 4, 4, 32, "#ECEDEB", 1f);
-        UiStyles.setCBox(cPerangkatCam);
-        UiStyles.setCBox(cAbsenQR);
-        
-         UiStyles.seRoundPanel(jPanel15,16, 16, 16, 16, 32, "#ECEDEB", 1f);
-         UiStyles.seRoundPanel(jPanel24,8, 16, 8, 16, 32, "#ECEDEB", 1f);
-         UiStyles.seRoundPanel(jPanel30,0, 0, 0, 0, 32, "#ECEDEB", 1f);
-         UiStyles.seRoundPanel(jPanel26,0, 0, 0, 0, 32, "#ECEDEB", 0f);
-         UiStyles.setCBox(cStatusHadir);
-         UiStyles.setButton(btnKonfirSimpan, "#144D32", "#FFFFFF", "#0D3C26", "#0D3C26", null, 0);
-         UiStyles.setButtonV2(btnbatal);
+        UiStyles.setRoundedPanel(jPanel14, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
+        UiStyles.setGreenTextToggle(tflberangkat);
+        UiStyles.setGreenTextToggle(tglPulang);
+        UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setPrimaryButton(btnSimulasiScan);
+        UiStyles.setRoundedPanel(jPanel12, 4, 4, 4, 4, 32, "#ECEDEB", 1f);
+        UiStyles.setComboBoxStyle(cPerangkatCam);
+        UiStyles.setComboBoxStyle(cAbsenQR);
+
+        UiStyles.setRoundedPanel(jPanel15, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel24, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel30, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel26, 0, 0, 0, 0, 32, "#ECEDEB", 0f);
+        UiStyles.setComboBoxStyle(cStatusHadir);
+        UiStyles.setPrimaryButton(btnKonfirSimpan, "#0D3C26");
+        UiStyles.setSecondaryButton(btnbatal);
     }
 
     /**

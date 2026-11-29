@@ -4,8 +4,8 @@
  */
 package views.master;
 
-import views.component.StyleTabel;
-import views.component.UiStyles;
+import views.util.StyleTabel;
+import views.util.UiStyles;
 /**
  *
  * @author Al
@@ -19,13 +19,15 @@ public class GuruPanel extends javax.swing.JPanel {
         initComponents();
         StyleTabel.pasang(jPanel3,tblGuru, 160, 270, 63, 150, 100, 150);
 
-        UiStyles.setButton(btnTambahGuru, "#144D32", "#FFFFFF", "#0D3C26", "#0A2F1D", null, 0);
-        UiStyles.seRoundPanel(jPanel6, 0, 0, 0, 16, 32, "#ECEDEB", 1f);
-        UiStyles.setTextFieldv2(tCariGuru, "Cari nama guru…");
-        UiStyles.setButtonV2(btnEditGuru);
-        UiStyles.setButtonV3(btnHapusGuru);
-        UiStyles.seRoundPanel(jPanel8, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
-        UiStyles.seRoundPanel(jPanel5, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setPrimaryButton(btnTambahGuru);
+        UiStyles.setRoundedPanel(jPanel6, 8, 0, 8, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setTextField(tCariGuru, "Cari nama guru…", "#FFFFFF00",
+                "#66706B", "#66706B", "#FFFFFF00", "#337253", 0f, 0f);
+        UiStyles.setSecondaryButton(btnEditGuru);
+        UiStyles.setDangerButton(btnHapusGuru);
+        UiStyles.setRoundedPanel(jPanel8, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel5, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
+        
     }
 
     /**
@@ -95,7 +97,6 @@ public class GuruPanel extends javax.swing.JPanel {
         btnTambahGuru.setMaximumSize(new java.awt.Dimension(130, 40));
         btnTambahGuru.setMinimumSize(new java.awt.Dimension(130, 40));
         btnTambahGuru.setPreferredSize(new java.awt.Dimension(147, 40));
-        btnTambahGuru.addActionListener(this::btnTambahGuruActionPerformed);
 
         javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
         pnlHeader.setLayout(pnlHeaderLayout);
@@ -141,7 +142,7 @@ public class GuruPanel extends javax.swing.JPanel {
         jLabel1.setText("Daftar Guru(7) ");
 
         jPanel6.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 16));
+        jPanel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 4, 16));
         jPanel6.setPreferredSize(new java.awt.Dimension(256, 32));
         jPanel6.setLayout(new java.awt.BorderLayout());
 
@@ -263,6 +264,9 @@ public class GuruPanel extends javax.swing.JPanel {
         tblGuru.setFocusable(false);
         tblGuru.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         tblGuru.setShowGrid(false);
+        tblGuru.setGridColor(new java.awt.Color(236, 237, 235));
+        tblGuru.setShowHorizontalLines(true);
+        tblGuru.setShowVerticalLines(false);
         jScrollPane1.setViewportView(tblGuru);
 
         jPanel3.add(jScrollPane1, java.awt.BorderLayout.CENTER);
@@ -275,10 +279,6 @@ public class GuruPanel extends javax.swing.JPanel {
 
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnTambahGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahGuruActionPerformed
-        // aksi tombol mulai scan
-    }//GEN-LAST:event_btnTambahGuruActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

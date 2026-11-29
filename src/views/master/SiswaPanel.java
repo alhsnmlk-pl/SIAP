@@ -4,8 +4,8 @@
  */
 package views.master;
 
-import views.component.StyleTabel;
-import views.component.UiStyles;
+import views.util.StyleTabel;
+import views.util.UiStyles;
 /**
  *
  * @author Al
@@ -19,14 +19,15 @@ public class SiswaPanel extends javax.swing.JPanel {
         initComponents();
         StyleTabel.pasang(jPanel11,tblSiswa, 130, 270, 63, 70, 90, 170);
 
-        UiStyles.setButton(btnTambahSiswa, "#144D32", "#FFFFFF", "#0D3C26", "#0A2F1D", null, 0);
-        UiStyles.seRoundPanel(jPanel9, 0, 0, 0, 16, 32, "#ECEDEB", 1f);
-        UiStyles.setTextFieldv2(tCariSiswa, "Cari nama siswa…");
-        UiStyles.setButtonV2(btnEditSiswa);
-        UiStyles.setButtonV3(btnHapusSiswa);
-        UiStyles.seRoundPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
-        UiStyles.seRoundPanel(jPanel7, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
-        UiStyles.setCBox(cSiswa);
+        UiStyles.setPrimaryButton(btnTambahSiswa);
+        UiStyles.setRoundedPanel(jPanel9, 0, 0, 0, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setTextField(tCariSiswa, "Cari nama siswa…", "#FFFFFF00",
+                "#66706B", "#66706B", "#FFFFFF00", "#337253", 0f, 0f);
+        UiStyles.setSecondaryButton(btnEditSiswa);
+        UiStyles.setDangerButton(btnHapusSiswa);
+        UiStyles.setRoundedPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel7, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setComboBoxStyle(cSiswa);
     }
 
     /**
@@ -256,6 +257,9 @@ public class SiswaPanel extends javax.swing.JPanel {
         tblSiswa.setFocusable(false);
         tblSiswa.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         tblSiswa.setShowGrid(false);
+        tblSiswa.setGridColor(new java.awt.Color(236, 237, 235));
+        tblSiswa.setShowHorizontalLines(true);
+        tblSiswa.setShowVerticalLines(false);
         jScrollPane1.setViewportView(tblSiswa);
 
         jPanel11.add(jScrollPane1, java.awt.BorderLayout.CENTER);

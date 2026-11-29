@@ -4,17 +4,17 @@
  */
 package views.component;
 
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.FontMetrics;
-import java.awt.Insets;
-import java.util.List;
-import java.util.Locale;
-import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
-import javax.swing.JPanel;
+import views.util.UiStyles; // helper untuk style panel
+import java.awt.Color; // warna badge
+import java.awt.Component; // alignment baris pada daftar
+import java.awt.Dimension; // ukuran badge dan baris
+import java.awt.FlowLayout; // susunan badge di sisi kanan
+import java.awt.FontMetrics; // hitung lebar teks badge
+import java.util.List; // daftar item terbaru
+import java.util.Locale; // normalisasi teks status
+import javax.swing.BorderFactory; // border kosong pada badge
+import javax.swing.BoxLayout; // susun baris dari atas ke bawah
+import javax.swing.JPanel; // container daftar dan badge
 
 /**
  *
@@ -22,6 +22,7 @@ import javax.swing.JPanel;
  */
 public class RecentComponent extends javax.swing.JPanel {
 
+    // pilihan status beserta warna label latar dan border badge
     // status yang bisa dipilih untuk badge
     public enum Status {
         HADIR("Hadir", "#EEF7F1", "#A8D5B9", "#1B5E3D"),
@@ -37,6 +38,7 @@ public class RecentComponent extends javax.swing.JPanel {
         private final String borderHex;
         private final Color textColor;
 
+        // ubah kode warna menjadi warna yang bisa dipakai komponen swing
         Status(String label, String backgroundHex, String borderHex, String textHex) {
             this.label = label;
             this.backgroundColor = Color.decode(backgroundHex);
@@ -86,11 +88,13 @@ public class RecentComponent extends javax.swing.JPanel {
 
     // data yang ditampilkan pada satu baris komponen
     public static final class Item {
+        // data ringkas yang ditampilkan dalam satu baris
         private final String initials;
         private final String name;
         private final String description;
         private final Status status;
 
+        // simpan semua nilai yang akan ditampilkan dalam satu baris
         public Item(String initials, String name, String description, Status status) {
             this.initials = initials;
             this.name = name;
@@ -107,7 +111,7 @@ public class RecentComponent extends javax.swing.JPanel {
     // buat tampilan satu baris dengan data bawaan editor formulir
     public RecentComponent() {
         initComponents();
-        UiStyles.seRoundPanel(jPanel60, 0, 0, 0, 0, 999, "#ECEDEB", 0f); 
+        UiStyles.setRoundedPanel(jPanel60, 0, 0, 0, 0, 999, "#ECEDEB", 0f); 
         jPanel58.setBorder(BorderFactory.createEmptyBorder());
         jPanel58.setLayout(new FlowLayout(FlowLayout.RIGHT, 0, 7));
         setStatus(Status.DITERIMA);
@@ -135,7 +139,7 @@ public class RecentComponent extends javax.swing.JPanel {
         jLabel65.setForeground(status.textColor);
         lblBadge.setBackground(status.backgroundColor);
         lblBadge.setOpaque(true);
-        UiStyles.seRoundPanel(lblBadge, 0, 8, 0, 8, 8, status.borderHex, 1f);
+        UiStyles.setRoundedPanel(lblBadge, 0, 8, 0, 8, 8, status.borderHex, 1f);
 
         // lebar badge menyesuaikan panjang tulisannya
         FontMetrics metrics = jLabel65.getFontMetrics(jLabel65.getFont());
@@ -195,6 +199,7 @@ public class RecentComponent extends javax.swing.JPanel {
         container.repaint();
     }
 
+    // hindari menampilkan teks null pada label
     private static String textOrEmpty(String value) {
         // ubah nilai null menjadi teks kosong
         return value == null ? "" : value;

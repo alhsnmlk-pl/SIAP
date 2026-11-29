@@ -5,20 +5,16 @@
 package views;
 
 import com.formdev.flatlaf.FlatLightLaf;
-import com.formdev.flatlaf.extras.FlatSVGIcon;
-import java.awt.CardLayout;
 import java.awt.Color;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
-import javax.swing.ButtonGroup;
+import java.text.SimpleDateFormat; // format tanggal dan jam
+import java.util.Date; // waktu yang ditampilkan pada header
+import java.util.Locale; // format tanggal bahasa indonesia
 import javax.swing.JScrollBar;
-import javax.swing.JToggleButton;
-import javax.swing.Timer;
-import javax.swing.UIManager;
+import javax.swing.Timer; // pembaruan jam pada header
+import javax.swing.UIManager; 
 import javax.swing.UnsupportedLookAndFeelException;
-import models.modelUser;
-import views.component.UiStyles;
+import views.util.UiStyles;
+import views.util.SidebarController;
 
 /**
  *
@@ -26,178 +22,30 @@ import views.component.UiStyles;
  */
 public class MainFrame extends javax.swing.JFrame {
 
-    private modelUser currentUser = new modelUser();
-    private CardLayout cardLayout; //menyipan card layout dari panelContent
+    private SidebarController sidebarController;
+    private java.awt.CardLayout cardLayout;
+    
 
     /**
      * Creates new form FrameMain
      */
     public MainFrame() {
         initComponents();
-        setSidebarSvgIcons();
-        updateSearchBorder();
-        startClock();
-        styleSidebar();
-        updateRoleLabel();
-        styleBtnSidebar();
-        styleScrollBar();
-        styleMainHeader();
         inisiasiPanel();
-    }
-
-    public void setUser(modelUser currentUser) {
-        this.currentUser = currentUser;
-    }
-
-    // mnggganti icon png ke svg agar hd ketika zoom
-    private void setSidebarSvgIcons() {
-
-        lblNamaSekolah.setIcon(new FlatSVGIcon("iconsvg/siapV2Sidebar.svg"));
-        btnLogout.setIcon(new FlatSVGIcon("iconsvg/logout.svg"));
-        lblSearch.setIcon(new FlatSVGIcon("iconsvg/search.svg"));
-
-        setSvgMenuIcon(btndashAbs, "dashboardNonaktif.svg", "dashboardAktif.svg");
-        setSvgMenuIcon(btnDataMaster, "dataMasterNonaktif.svg", "dataMasterAktif.svg");
-        setSvgMenuIcon(btnSiswa, "dotsNonaktif.svg", "dotsAktif.svg");
-        setSvgMenuIcon(btnKelas, "dotsNonaktif.svg", "dotsAktif.svg");
-        setSvgMenuIcon(btnGuru, "dotsNonaktif.svg", "dotsAktif.svg");
-        setSvgMenuIcon(btnQRSiswa, "dotsNonaktif.svg", "dotsAktif.svg");
-        setSvgMenuIcon(btnAbsQR, "absensiQrNonaktif.svg", "absensiQrAktif.svg");
-        setSvgMenuIcon(btnScanQR, "dotsNonaktif.svg", "dotsAktif.svg");
-        setSvgMenuIcon(btnHasilScan, "dotsNonaktif.svg", "dotsAktif.svg");
-        setSvgMenuIcon(btnRekapAbsensi, "rekapLaporanNonaktif.svg", "rekapLaporanAktif.svg");
-        setSvgMenuIcon(btnRekapAbsensiItem, "dotsNonaktif.svg", "dotsAktif.svg");
-        setSvgMenuIcon(btnLaporanAbsensi, "dotsNonaktif.svg", "dotsAktif.svg");
-        setSvgMenuIcon(btnDashboardPPDB, "dashboardNonaktif.svg", "dashboardAktif.svg");
-        setSvgMenuIcon(btnDataPendaftar, "dataPendaftarNonaktif.svg", "dataPendaftarAktif.svg");
-        setSvgMenuIcon(btnPenempatanKelas7, "penempatanKelasNonaktif.svg", "penempatanKelasAktif.svg");
-        setSvgMenuIcon(btnRekapPPDB, "rekapLaporanNonaktif.svg", "rekapLaporanAktif.svg");
-        setSvgMenuIcon(btnRekapPPDBItem, "dotsNonaktif.svg", "dotsAktif.svg");
-        setSvgMenuIcon(btnLaporanPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
-        setSvgMenuIcon(btnPengaturan, "pengaturanNonaktif.svg", "pengaturanAktif.svg");
-        setSvgMenuIcon(btnJamAbsensi, "dotsNonaktif.svg", "dotsAktif.svg");
-        setSvgMenuIcon(btnPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
-        setSvgMenuIcon(btnPengguna, "dotsNonaktif.svg", "dotsAktif.svg");
-        setSvgMenuIcon(btnProfil, "profilNonaktif.svg", "profilAktif.svg");
-
-    }
-
-    // atur icon normal dan aktif utk semua button menu
-    private void setSvgMenuIcon(JToggleButton button, String iconNonaktif, String iconAktif) {
-
-        // siapin icon normal dan icon waktu menu dipilih
-        FlatSVGIcon normal = new FlatSVGIcon("iconsvg/" + iconNonaktif);
-        FlatSVGIcon aktif = new FlatSVGIcon("iconsvg/" + iconAktif);
-
-        button.setIcon(normal);
-        button.setDisabledIcon(normal);
-        button.setSelectedIcon(aktif);
-        button.setDisabledSelectedIcon(aktif);
-
-    }
-
-    //tampilan sidebar
-    private void styleSidebar() {
-        UiStyles.seRoundPanel(panelSidebar, 0, 0, 0, 0, 48, "#ECEDEB", 0f);
-        UiStyles.seRoundPanel(panelIsisfooter, 16, 16, 16, 16, 24, "#ECEDEB", 0f);
-        UiStyles.setButton(btnLogout, "#FFFFFF", "#0D3B26", "#E5E5E5", "#CCCCCC", null, 0);
-    }
-
-    //role sesuai login
-    private void updateRoleLabel() {
-        String userRole = currentUser.getRole();
-        // sesuaikan tulisan role dengan user yang diterima dari login
-        if (userRole != null && "Kepala Madrasah".equalsIgnoreCase(userRole.trim())) {
-            // nama role dibuat dua baris agar muat di footer
-            lblRole.setText("<html>Kepala<br>Madrasah</html>");
-            panelFooterSidebar.setPreferredSize(new java.awt.Dimension(240, 114));
-            panelIsisfooter.setPreferredSize(new java.awt.Dimension(208, 88));
-        } else {
-            lblRole.setText("Operator");
-        }
+        sidebarController = new SidebarController();
+        styleMain();
+        pasangKlikMenuSidebar();
+        pasangKlikSubmenu();
     }
     
-    //method style berparamter agar bisa di gunakan berbeda versi
-    private void setSidebarStyle(
-            JToggleButton[] buttons,
-            String hover,
-            String pressed,
-            String selected,
-            String margin) {
-
-        for (JToggleButton b : buttons) {
-            b.putClientProperty("FlatLaf.style",
-                    "arc: 0;"
-                    + "borderWidth: 0;"
-                    + "focusWidth: 0;"
-                    + "innerFocusWidth: 0;"
-                    + "background: #FFFFFF00;"
-                    + "hoverBackground: " + hover + ";"
-                    + "pressedBackground: " + pressed + ";"
-                    + "foreground: #FFFFFFBF;"
-                    + "selectedBackground: " + selected + ";"
-                    + "selectedForeground: #FFFFFF;"
-                    + "margin: " + margin + ";"
-            );
-        }
+    private void startClock() {
+        // perbarui tanggal dan jam di header tiap detik
+        SimpleDateFormat fmt = new SimpleDateFormat("EEEE, d MMM yyyy · HH.mm 'WIB'", new Locale("id", "ID"));
+        Timer t = new Timer(1000, e -> lblDateTime.setText(fmt.format(new Date())));
+        t.setInitialDelay(0);
+        t.start();
     }
-
-    private void styleBtnSidebar() {
-
-        // tombol utama yang langsung buka halaman
-        setSidebarStyle(
-                new JToggleButton[]{
-                    btndashAbs,
-                    btnDashboardPPDB,
-                    btnDataPendaftar,
-                    btnPenempatanKelas7,
-                    btnProfil
-                },
-                "#FFFFFF15",
-                "#FFFFFF25",
-                "#FFFFFF20",
-                "0, 24, 0, 24"
-        );
-
-        // tombol utama yang punya submenu
-        setSidebarStyle(
-                new JToggleButton[]{
-                    btnDataMaster,
-                    btnAbsQR,
-                    btnRekapAbsensi,
-                    btnRekapPPDB,
-                    btnPengaturan
-                },
-                "#FFFFFF00",
-                "#FFFFFF00",
-                "#FFFFFF00",
-                "0, 0, 0, 0"
-        );
-
-        // tombol yang ada di dalam submenu
-        setSidebarStyle(
-                new JToggleButton[]{
-                    btnSiswa,
-                    btnKelas,
-                    btnGuru,
-                    btnQRSiswa,
-                    btnScanQR,
-                    btnHasilScan,
-                    btnRekapAbsensiItem,
-                    btnLaporanAbsensi,
-                    btnRekapPPDBItem,
-                    btnLaporanPPDB,
-                    btnJamAbsensi,
-                    btnPPDB,
-                    btnPengguna
-                },
-                "#FFFFFF00",
-                "#FFFFFF00",
-                "#FFFFFF26",
-                "0, 24, 0, 24"
-        );
-    }
-
+    
     private void styleScrollBar() { // atur tampilan scroll bar
         JScrollBar scrollBar = scrollBarr.getVerticalScrollBar(); // ambil scroll bar vertikal
         scrollBar.setBackground(new Color(20, 77, 50)); // atur warna latar scroll bar
@@ -209,175 +57,147 @@ public class MainFrame extends javax.swing.JFrame {
                 + "trackArc: 999; thumbArc: 999");
     }
 
-    // atur bagian header halaman utama
-    private void styleMainHeader() {
-        UiStyles.seRoundPanel(panelMainHeader, 8, 16, 8, 16, 48, "#ECEDEB", 1f);
-        UiStyles.seRoundPanel(panelContent, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
-        tField.putClientProperty("JTextField.placeholderText", "Cari menu…");
-        tField.putClientProperty("FlatLaf.style", "background:#FFFFFF00; placeholderForeground:#66706B");
-        UiStyles.seRoundPanel(pnlAvatar, 0, 0, 0, 0, 999, "#404040", 0f);
-    }
 
-    private void startClock() {
-        // perbarui tanggal dan jam di header tiap detik
-        SimpleDateFormat fmt = new SimpleDateFormat("EEEE, d MMM yyyy · HH.mm 'WIB'", new Locale("id", "ID"));
-        Timer t = new Timer(1000, e -> lblDateTime.setText(fmt.format(new Date())));
-        t.setInitialDelay(0);
-        t.start();
+    private void styleMain() {
+        UiStyles.setSvgIcon(lblSearch, "search.svg");
+        UiStyles.setRoundedPanel(panelMainHeader, 8, 16, 8, 16, 48, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(panelContent, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
+        UiStyles.setSearchField(tField, "Cari menu…");
+        UiStyles.setRoundedPanel(pnlAvatar, 0, 0, 0, 0, 999, "#404040", 0f);
+        UiStyles.setRoundedPanel(panelSidebar, 0, 0, 0, 0, 48, "#ECEDEB", 0f);
+        UiStyles.setRoundedPanel(panelIsisfooter, 16, 16, 16, 16, 24, "#ECEDEB", 0f);
+        UiStyles.setButton(btnLogout, "#FFFFFF", "#0D3B26", "#E5E5E5", "#CCCCCC", null, 0);
+        UiStyles.setSvgIcon(btnLogout, "logout.svg");
+        startClock();
+        styleScrollBar();
     }
 
     private void inisiasiPanel() {
-        // ambil card layout dari panelContent
-        cardLayout = (CardLayout) panelContent.getLayout();
-        // kosongin panel bawaan nwteans agar dashboard tdk dobel
-        panelContent.removeAll();
+        cardLayout = (java.awt.CardLayout) panelContent.getLayout();
+        panelContent.remove(dashboarAbsensiPanel1);
+        panelContent.add(dashboarAbsensiPanel1, "dashboardAbsensi");
+        panelContent.add(new views.master.SiswaPanel(), "siswa");
+        panelContent.add(new views.master.KelasPanel(), "kelas");
+        panelContent.add(new views.master.GuruPanel(), "guru");
 
-        // grup tombol menu agar yang kepilih satu
-        ButtonGroup menuPages = new ButtonGroup();
+        panelContent.add(new views.absensi.QRSiswaPanel(), "qrSiswa");
+        panelContent.add(new views.absensi.ScanQRPanel(), "scanQR");
+        panelContent.add(new views.absensi.HasilScanPanel(), "hasilScan");
 
-        addMenuPage(menuPages, btndashAbs, "dashboard-absensi", new views.absensi.DashboarAbsensiPanel());
-        addMenuPage(menuPages, btnSiswa, "siswa", new views.master.SiswaPanel());
-        addMenuPage(menuPages, btnKelas, "kelas", new views.master.KelasPanel());
-        addMenuPage(menuPages, btnGuru, "guru", new views.master.GuruPanel());
-        addMenuPage(menuPages, btnQRSiswa, "qr-siswa", new views.absensi.QRSiswaPanel());
-        addMenuPage(menuPages, btnScanQR, "scan-qr", new views.absensi.ScanQRPanel());
-        addMenuPage(menuPages, btnHasilScan, "hasil-scan", new views.absensi.HasilScanPanel());
-        addMenuPage(menuPages, btnRekapAbsensiItem, "rekap-absensi", new views.rekaplaporan.RekapAbsensiPanel());
-        addMenuPage(menuPages, btnLaporanAbsensi, "laporan-absensi", new views.rekaplaporan.LaporanAbsensiPanel());
-        addMenuPage(menuPages, btnDashboardPPDB, "dashboard-ppdb", new views.ppdb.DashboardPPDBPanel());
-        addMenuPage(menuPages, btnDataPendaftar, "data-pendaftar", new views.ppdb.DataPendaftarPanel());
-        addMenuPage(menuPages, btnPenempatanKelas7, "penempatan-kelas", new views.ppdb.PenempatanKelaspanel());
-        addMenuPage(menuPages, btnRekapPPDBItem, "rekap-ppdb", new views.rekaplaporan.RekapPPDBPanel());
-        addMenuPage(menuPages, btnLaporanPPDB, "laporan-ppdb", new views.rekaplaporan.LaporanPPDBPanel());
-        addMenuPage(menuPages, btnJamAbsensi, "pengaturan-absensi", new views.pengaturan.PengaturanAbsensiPanel());
-        addMenuPage(menuPages, btnPPDB, "pengaturan-ppdb", new views.pengaturan.PengaturanPPDBPanel());
-        addMenuPage(menuPages, btnPengguna, "pengguna", new views.pengaturan.PenggunaPanel());
-        addMenuPage(menuPages, btnProfil, "profil", new views.pengaturan.ProfilPanel());
+        panelContent.add(new views.rekaplaporan.RekapAbsensiPanel(), "rekapAbsensi");
+        panelContent.add(new views.rekaplaporan.LaporanAbsensiPanel(), "laporanAbsensi");
 
-        // buka dashboard absensi pas aplikasi pertama kali jalan
-        btndashAbs.setSelected(true);
-        cardLayout.show(panelContent, "dashboard-absensi");
+        panelContent.add(new views.ppdb.DashboardPPDBPanel(), "dashboardPPDB");
+        panelContent.add(new views.ppdb.DataPendaftarPanel(), "dataPendaftar");
+        panelContent.add(new views.ppdb.DetailVerifikasiPanel(), "detailVerifikasi");
+        panelContent.add(new views.ppdb.PenempatanKelaspanel(), "penempatanKelas");
+        panelContent.add(new views.rekaplaporan.RekapPPDBPanel(), "rekapPPDB");
+        panelContent.add(new views.rekaplaporan.LaporanPPDBPanel(), "laporanPPDB");
 
-        // tutup semua submenu pas kondisi awal
-        updateSubMenuState(btnDataMaster, lblChevronDataMaster, pnlIsiDataMaster,
-                          new JToggleButton[]{btnSiswa, btnKelas, btnGuru, btnQRSiswa});
-        
-        updateSubMenuState(btnAbsQR, lblChevronAbsensiQR, pnlIsiAbsensiQR,
-                          new JToggleButton[]{btnScanQR, btnHasilScan});
-        
-        updateSubMenuState(btnRekapAbsensi, lblChevronRekapAbsensi, pnlIsiRekapAbsensi,
-                          new JToggleButton[]{btnRekapAbsensiItem, btnLaporanAbsensi});
-        
-        updateSubMenuState(btnRekapPPDB, lblChevronRekapPPDB, pnlIsiRekapPPDB,
-                          new JToggleButton[]{btnRekapPPDBItem, btnLaporanPPDB});
-        
-        updateSubMenuState(btnPengaturan, lblChevronPengaturan, pnlIsiPengaturan,
-                          new JToggleButton[]{btnJamAbsensi, btnPPDB, btnPengguna});
+        panelContent.add(new views.pengaturan.PengaturanAbsensiPanel(), "pengaturanAbsensi");
+        panelContent.add(new views.pengaturan.PengaturanPPDBPanel(), "pengaturanPPDB");
+        panelContent.add(new views.pengaturan.PenggunaPanel(), "pengguna");
+        panelContent.add(new views.pengaturan.ProfilPanel(), "profil");
     }
 
-    private void addMenuPage(ButtonGroup menuPages, JToggleButton button, String cardName, javax.swing.JPanel page) {
-        // masukin tombol ke grup menu
-        menuPages.add(button);
-        // lepas panel dari parent sebelumnya kalau ada
-        if (page.getParent() != null) {
-            page.getParent().remove(page);
-        }
-        // tambahin panel ke card layout
-        panelContent.add(page, cardName);
-        // tampilkan card yang sesuai pas tombol diklik
-        button.addActionListener(e -> activateMenuPage(button, cardName));
+    
+     //menampilkan panel detail & verifikasi pendaftar pada CardLayout
+    public void tampilkanDetailVerifikasi() {
+        cardLayout.show(panelContent, "detailVerifikasi");
     }
 
-    private void activateMenuPage(JToggleButton button, String cardName) {
-        // cek parent kalau tombol yang diklik ada di submenu
-        JToggleButton parent = getSubMenuParent(button);
-        if (parent == null) {
-            // tutup submenu kalau yang diklik tombol utama
-            closeAllSubMenus();
-        } else if (!parent.isSelected()) {
-            // buka parent submenu yang isinya tombol tadi
-            parent.setSelected(true);
-        }
-
-        // tampilkan halaman sesuai nama card
-        cardLayout.show(panelContent, cardName);
+    //Menampilkan kembali panel daftar pendaftar pada CardLayout.
+    
+    public void tampilkanDataPendaftar() {
+        cardLayout.show(panelContent, "dataPendaftar");
     }
 
-    private JToggleButton getSubMenuParent(JToggleButton button) {
-        // cari tombol parent dari submenu yang diklik
-        if (button == btnSiswa || button == btnKelas || button == btnGuru || button == btnQRSiswa) {
-            return btnDataMaster;
-        }
-        if (button == btnScanQR || button == btnHasilScan) {
-            return btnAbsQR;
-        }
-        if (button == btnRekapAbsensiItem || button == btnLaporanAbsensi) {
-            return btnRekapAbsensi;
-        }
-        if (button == btnRekapPPDBItem || button == btnLaporanPPDB) {
-            return btnRekapPPDB;
-        }
-        if (button == btnJamAbsensi || button == btnPPDB || button == btnPengguna) {
-            return btnPengaturan;
-        }
-        return null;
+    private void pasangKlikMenuSidebar() {
+        // pasang panel, teks, ikon normal, dan ikon aktif untuk setiap menu
+        pasangKlikMenu(btnDashboardAbsensi1, txtDashboardAbsensi, iconDashboardAbsensi, "dashboardNonaktif.svg", "dashboardAktif.svg");
+        pasangKlikMenu(btnSubDataMaster1, txtDataMaster, iconDataMaster, "dataMasterNonaktif.svg", "dataMasterAktif.svg");
+        pasangKlikMenu(btnChildSiswa1, txtSiswa, dotsSiswa, "dotsNonaktif.svg", "dotsAktif.svg");
+        pasangKlikMenu(btnChildKelas1, txtKelas, dotsKelas, "dotsNonaktif.svg", "dotsAktif.svg");
+        pasangKlikMenu(btnChildGuru1, txtGuru, dotsGuru, "dotsNonaktif.svg", "dotsAktif.svg");
+        pasangKlikMenu(btnSubAbsensiQR1, txtAbsensiQR, iconAbsensiQR, "absensiQrNonaktif.svg", "absensiQrAktif.svg");
+        pasangKlikMenu(btnChildQRSiswa1, txtQRSiswa, dotsQRSiswa, "dotsNonaktif.svg", "dotsAktif.svg");
+        pasangKlikMenu(btnChildScanQR1, txtScanQR, dotsScanQR, "dotsNonaktif.svg", "dotsAktif.svg");
+        pasangKlikMenu(btnChildHasilScan1, txtHasilScan, dotsHasilScan, "dotsNonaktif.svg", "dotsAktif.svg");
+        pasangKlikMenu(btnSubRekapLaporanAbsensi1, txtRekapLaporanAbs, iconRekapLaporanAbs, "rekapLaporanNonaktif.svg", "rekapLaporanAktif.svg");
+        pasangKlikMenu(btnchildRekapAbsensi1, txtRekap, dotsRekap, "dotsNonaktif.svg", "dotsAktif.svg");
+        pasangKlikMenu(btnChildLaporanAbsensi1, jLabel79, jLabel78, "dotsNonaktif.svg", "dotsAktif.svg");
+        pasangKlikMenu(btnDashboardPPDB1, txtDashboardPPDB, iconDashboarfPPDB, "dashboardNonaktif.svg", "dashboardAktif.svg");
+        pasangKlikMenu(btnDataPendaftar1, txtDataPendaftar, iconDataPendaftar, "dataPendaftarNonaktif.svg", "dataPendaftarAktif.svg");
+        pasangKlikMenu(btnPenempatan1, txtPenempatanKelas, iconPenempatanKelas, "penempatanKelasNonaktif.svg", "penempatanKelasAktif.svg");
+        pasangKlikMenu(btnSubRekapLaporanPPDB1, txtRekapLaporanPPDB, iconRekapLaporanPPDB, "rekapLaporanNonaktif.svg", "rekapLaporanAktif.svg");
+        pasangKlikMenu(btnchildRekapPPDB1, txtRekapPPDB, dotsRekapPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
+        pasangKlikMenu(btnChildLaporanLaporan1, txtLaporanPPDB, dotsLaporanPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
+        pasangKlikMenu(btnSubPengaturan1, txtPengaturan, iconPengaturan, "pengaturanNonaktif.svg", "pengaturanAktif.svg");
+        pasangKlikMenu(btnchildJamAbsensi1, txtJamAbsensi, dotsJamAbsensi, "dotsNonaktif.svg", "dotsAktif.svg");
+        pasangKlikMenu(btnChildPPDB1, txtPPDB, dotsPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
+        pasangKlikMenu(btnChildPengguna1, txtPengguna, dotsPengguna, "dotsNonaktif.svg", "dotsAktif.svg");
+        pasangKlikMenu(btnProfil1, txtProfil, iconProfil, "profilNonaktif.svg", "profilAktif.svg");
+
     }
 
-    private void closeAllSubMenus() {
-        // matiin semua tombol parent biar semua isi submenu ikut tertutup
-        btnDataMaster.setSelected(false);
-        btnAbsQR.setSelected(false);
-        btnRekapAbsensi.setSelected(false);
-        btnRekapPPDB.setSelected(false);
-        btnPengaturan.setSelected(false);
+    private void pasangKlikMenu(javax.swing.JPanel panelMenu, javax.swing.JLabel labelMenu, javax.swing.JLabel ikonMenu, String ikonNormal, String ikonAktif) {
+        sidebarController.daftarkanMenu(panelMenu, labelMenu, ikonMenu, ikonNormal, ikonAktif);
+
+        for (java.awt.Component komponen : panelMenu.getComponents()) {
+            komponen.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        }
     }
 
-    private void updateSubMenuState(JToggleButton button, javax.swing.JLabel chevron, javax.swing.JPanel content,
-                                    JToggleButton[] children) {
-        // status tombol parent jadi penentu submenu lagi buka atau tutup
-        boolean buka = button.isSelected();
-        if (buka) {
-            // kalau submenu ini dibuka, tutup submenu lain biar satu aja yang tampil
-            if (button != btnDataMaster) {
-                btnDataMaster.setSelected(false);
-            }
-            if (button != btnAbsQR) {
-                btnAbsQR.setSelected(false);
-            }
-            if (button != btnRekapAbsensi) {
-                btnRekapAbsensi.setSelected(false);
-            }
-            if (button != btnRekapPPDB) {
-                btnRekapPPDB.setSelected(false);
-            }
-            if (button != btnPengaturan) {
-                btnPengaturan.setSelected(false);
+    private void pasangKlikSubmenu() {
+        ubahStatusSubmenu(btnSubDataMaster1, pnlChildMaster, chevronDataMaster);
+        ubahStatusSubmenu(btnSubAbsensiQR1, pnlChildAbsensiQR, chevronAbsensiQR);
+        ubahStatusSubmenu(btnSubRekapLaporanAbsensi1, pnlChildRekapLaporanAbsensi, chevronRekaplaporanAbs);
+        ubahStatusSubmenu(btnSubRekapLaporanPPDB1, pnlChildRekapLaporanPPDB, jLabel88);
+        ubahStatusSubmenu(btnSubPengaturan1, pnlChildPengaturan, chevronPengaturan);
+        aturTinggiIsiNavigasi();
+    }
+
+    private void ubahStatusSubmenu(javax.swing.JPanel panelMenu, javax.swing.JPanel panelChild, javax.swing.JLabel ikonPanah) {
+        // sembunyikan child saat aplikasi pertama dibuka
+        panelChild.setVisible(false);
+
+        // tampilkan panah kanan saat submenu masih tertutup
+        UiStyles.setSvgIcon(ikonPanah, "IconChevronRight.svg");
+        panelMenu.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        ikonPanah.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+
+    }
+
+    private void aturTinggiIsiNavigasi() {
+        int tinggiIsi = pnlNavigation.getInsets().top + pnlNavigation.getInsets().bottom;
+        int jumlahKomponenTerlihat = 0;
+
+        for (java.awt.Component komponen : pnlNavigation.getComponents()) {
+            if (komponen.isVisible()) {
+                tinggiIsi += komponen.getPreferredSize().height;
+                jumlahKomponenTerlihat++;
             }
         }
 
-        // panah ke bawah kalau buka, panah ke kanan kalau tutup
-        chevron.setIcon(new FlatSVGIcon(buka
-                ? "iconsvg/IconChevronDown.svg"
-                : "iconsvg/IconChevronRight.svg"));
-        // tampilkan isi submenu saat buka, sembunyikan saat tutup
-        content.setVisible(buka);
+        java.awt.FlowLayout tataLetak = (java.awt.FlowLayout) pnlNavigation.getLayout();
+        tinggiIsi += tataLetak.getVgap() * (jumlahKomponenTerlihat + 1);
 
-        if (buka) {
-            // cek apakah ada halaman submenu yang sudah dipilih
-            boolean childSelected = false;
-            for (JToggleButton child : children) {
-                childSelected |= child.isSelected();
-            }
-            if (!childSelected && children.length > 0) {
-                // kalau belum ada, pilih halaman pertama biar langsung tampil
-                children[0].doClick();
-            }
-        }
+        java.awt.Dimension ukuranIsi =  new java.awt.Dimension(240, tinggiIsi);
+        pnlNavigation.setPreferredSize(ukuranIsi);
+        scrollBarr.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scrollBarr.setWheelScrollingEnabled(true);
+        scrollBarr.getVerticalScrollBar().setUnitIncrement(16);
+        scrollBarr.getViewport().setViewSize(ukuranIsi);
 
-        // rapihin ulang tampilan menu setelah submenu berubah
-        pnlMenu.revalidate();
-        pnlMenu.repaint();
+        pnlNavigation.revalidate();
+        scrollBarr.getViewport().revalidate();
+        scrollBarr.revalidate();
+        pnlNavigation.repaint();
     }
+
+    
+
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -392,6 +212,94 @@ public class MainFrame extends javax.swing.JFrame {
         panelSidebar = new javax.swing.JPanel();
         panelHeaderSidebar = new javax.swing.JPanel();
         lblNamaSekolah = new javax.swing.JLabel();
+        panelCenterSidebar = new javax.swing.JPanel();
+        scrollBarr = new javax.swing.JScrollPane();
+        pnlNavigation = new javax.swing.JPanel();
+        lblAbsensi = new javax.swing.JLabel();
+        btnDashboardAbsensi1 = new javax.swing.JPanel();
+        iconDashboardAbsensi = new javax.swing.JLabel();
+        txtDashboardAbsensi = new javax.swing.JLabel();
+        btnSubDataMaster1 = new javax.swing.JPanel();
+        iconDataMaster = new javax.swing.JLabel();
+        txtDataMaster = new javax.swing.JLabel();
+        chevronDataMaster = new javax.swing.JLabel();
+        pnlChildMaster = new javax.swing.JPanel();
+        btnChildSiswa1 = new javax.swing.JPanel();
+        dotsSiswa = new javax.swing.JLabel();
+        txtSiswa = new javax.swing.JLabel();
+        btnChildKelas1 = new javax.swing.JPanel();
+        dotsKelas = new javax.swing.JLabel();
+        txtKelas = new javax.swing.JLabel();
+        btnChildGuru1 = new javax.swing.JPanel();
+        dotsGuru = new javax.swing.JLabel();
+        txtGuru = new javax.swing.JLabel();
+        btnSubAbsensiQR1 = new javax.swing.JPanel();
+        iconAbsensiQR = new javax.swing.JLabel();
+        txtAbsensiQR = new javax.swing.JLabel();
+        chevronAbsensiQR = new javax.swing.JLabel();
+        pnlChildAbsensiQR = new javax.swing.JPanel();
+        btnChildQRSiswa1 = new javax.swing.JPanel();
+        dotsQRSiswa = new javax.swing.JLabel();
+        txtQRSiswa = new javax.swing.JLabel();
+        btnChildScanQR1 = new javax.swing.JPanel();
+        dotsScanQR = new javax.swing.JLabel();
+        txtScanQR = new javax.swing.JLabel();
+        btnChildHasilScan1 = new javax.swing.JPanel();
+        dotsHasilScan = new javax.swing.JLabel();
+        txtHasilScan = new javax.swing.JLabel();
+        btnSubRekapLaporanAbsensi1 = new javax.swing.JPanel();
+        iconRekapLaporanAbs = new javax.swing.JLabel();
+        txtRekapLaporanAbs = new javax.swing.JLabel();
+        chevronRekaplaporanAbs = new javax.swing.JLabel();
+        pnlChildRekapLaporanAbsensi = new javax.swing.JPanel();
+        btnchildRekapAbsensi1 = new javax.swing.JPanel();
+        dotsRekap = new javax.swing.JLabel();
+        txtRekap = new javax.swing.JLabel();
+        btnChildLaporanAbsensi1 = new javax.swing.JPanel();
+        jLabel78 = new javax.swing.JLabel();
+        jLabel79 = new javax.swing.JLabel();
+        lblPPDB1 = new javax.swing.JLabel();
+        btnDashboardPPDB1 = new javax.swing.JPanel();
+        iconDashboarfPPDB = new javax.swing.JLabel();
+        txtDashboardPPDB = new javax.swing.JLabel();
+        btnDataPendaftar1 = new javax.swing.JPanel();
+        iconDataPendaftar = new javax.swing.JLabel();
+        txtDataPendaftar = new javax.swing.JLabel();
+        btnPenempatan1 = new javax.swing.JPanel();
+        iconPenempatanKelas = new javax.swing.JLabel();
+        txtPenempatanKelas = new javax.swing.JLabel();
+        btnKenaikan = new javax.swing.JPanel();
+        iconKenaikan = new javax.swing.JLabel();
+        txtKenaikan = new javax.swing.JLabel();
+        btnSubRekapLaporanPPDB1 = new javax.swing.JPanel();
+        iconRekapLaporanPPDB = new javax.swing.JLabel();
+        txtRekapLaporanPPDB = new javax.swing.JLabel();
+        jLabel88 = new javax.swing.JLabel();
+        pnlChildRekapLaporanPPDB = new javax.swing.JPanel();
+        btnchildRekapPPDB1 = new javax.swing.JPanel();
+        dotsRekapPPDB = new javax.swing.JLabel();
+        txtRekapPPDB = new javax.swing.JLabel();
+        btnChildLaporanLaporan1 = new javax.swing.JPanel();
+        dotsLaporanPPDB = new javax.swing.JLabel();
+        txtLaporanPPDB = new javax.swing.JLabel();
+        lblSistem1 = new javax.swing.JLabel();
+        btnSubPengaturan1 = new javax.swing.JPanel();
+        iconPengaturan = new javax.swing.JLabel();
+        txtPengaturan = new javax.swing.JLabel();
+        chevronPengaturan = new javax.swing.JLabel();
+        pnlChildPengaturan = new javax.swing.JPanel();
+        btnchildJamAbsensi1 = new javax.swing.JPanel();
+        dotsJamAbsensi = new javax.swing.JLabel();
+        txtJamAbsensi = new javax.swing.JLabel();
+        btnChildPPDB1 = new javax.swing.JPanel();
+        dotsPPDB = new javax.swing.JLabel();
+        txtPPDB = new javax.swing.JLabel();
+        btnChildPengguna1 = new javax.swing.JPanel();
+        dotsPengguna = new javax.swing.JLabel();
+        txtPengguna = new javax.swing.JLabel();
+        btnProfil1 = new javax.swing.JPanel();
+        iconProfil = new javax.swing.JLabel();
+        txtProfil = new javax.swing.JLabel();
         panelFooterSidebar = new javax.swing.JPanel();
         panelIsisfooter = new javax.swing.JPanel();
         jPanel7 = new javax.swing.JPanel();
@@ -399,76 +307,6 @@ public class MainFrame extends javax.swing.JFrame {
         jPanel8 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         lblRole = new javax.swing.JLabel();
-        panelCenterSidebar = new javax.swing.JPanel();
-        scrollBarr = new javax.swing.JScrollPane();
-        pnlMenu = new javax.swing.JPanel();
-        pnllblAbsensi = new javax.swing.JPanel();
-        jLabel5 = new javax.swing.JLabel();
-        pnlBtndashAbs = new javax.swing.JPanel();
-        btndashAbs = new javax.swing.JToggleButton();
-        pnlSubMenuMaster = new javax.swing.JPanel();
-        jPanel14 = new javax.swing.JPanel();
-        lblChevronDataMaster = new javax.swing.JLabel();
-        btnDataMaster = new javax.swing.JToggleButton();
-        pnlIsiDataMaster = new javax.swing.JPanel();
-        jPanel15 = new javax.swing.JPanel();
-        btnSiswa = new javax.swing.JToggleButton();
-        jPanel17 = new javax.swing.JPanel();
-        btnKelas = new javax.swing.JToggleButton();
-        jPanel18 = new javax.swing.JPanel();
-        btnGuru = new javax.swing.JToggleButton();
-        jPanel19 = new javax.swing.JPanel();
-        btnQRSiswa = new javax.swing.JToggleButton();
-        pnlSubMenuAbsensiQR = new javax.swing.JPanel();
-        jPanel20 = new javax.swing.JPanel();
-        lblChevronAbsensiQR = new javax.swing.JLabel();
-        btnAbsQR = new javax.swing.JToggleButton();
-        pnlIsiAbsensiQR = new javax.swing.JPanel();
-        jPanel22 = new javax.swing.JPanel();
-        btnScanQR = new javax.swing.JToggleButton();
-        jPanel23 = new javax.swing.JPanel();
-        btnHasilScan = new javax.swing.JToggleButton();
-        pnlSubMenuRekapAbsensi = new javax.swing.JPanel();
-        pnlHeaderRekapAbsensi = new javax.swing.JPanel();
-        lblChevronRekapAbsensi = new javax.swing.JLabel();
-        btnRekapAbsensi = new javax.swing.JToggleButton();
-        pnlIsiRekapAbsensi = new javax.swing.JPanel();
-        pnlItemRekapAbsensi = new javax.swing.JPanel();
-        btnRekapAbsensiItem = new javax.swing.JToggleButton();
-        pnlItemLaporanAbsensi = new javax.swing.JPanel();
-        btnLaporanAbsensi = new javax.swing.JToggleButton();
-        pnlSectionPPDB = new javax.swing.JPanel();
-        lblSectionPPDB = new javax.swing.JLabel();
-        pnlBtnDashboardPPDB = new javax.swing.JPanel();
-        btnDashboardPPDB = new javax.swing.JToggleButton();
-        pnlBtnDataPendaftar = new javax.swing.JPanel();
-        btnDataPendaftar = new javax.swing.JToggleButton();
-        pnlBtnPenempatanKelas7 = new javax.swing.JPanel();
-        btnPenempatanKelas7 = new javax.swing.JToggleButton();
-        pnlSubMenuRekapPPDB = new javax.swing.JPanel();
-        pnlHeaderRekapPPDB = new javax.swing.JPanel();
-        lblChevronRekapPPDB = new javax.swing.JLabel();
-        btnRekapPPDB = new javax.swing.JToggleButton();
-        pnlIsiRekapPPDB = new javax.swing.JPanel();
-        pnlItemRekapPPDB = new javax.swing.JPanel();
-        btnRekapPPDBItem = new javax.swing.JToggleButton();
-        pnlItemLaporanPPDB = new javax.swing.JPanel();
-        btnLaporanPPDB = new javax.swing.JToggleButton();
-        pnlSectionSistem = new javax.swing.JPanel();
-        lblSectionSistem = new javax.swing.JLabel();
-        pnlSubMenuPengaturan = new javax.swing.JPanel();
-        pnlHeaderPengaturan = new javax.swing.JPanel();
-        lblChevronPengaturan = new javax.swing.JLabel();
-        btnPengaturan = new javax.swing.JToggleButton();
-        pnlIsiPengaturan = new javax.swing.JPanel();
-        pnlItemJamAbsensi = new javax.swing.JPanel();
-        btnJamAbsensi = new javax.swing.JToggleButton();
-        pnlItemPPDB = new javax.swing.JPanel();
-        btnPPDB = new javax.swing.JToggleButton();
-        pnlItemPengguna = new javax.swing.JPanel();
-        btnPengguna = new javax.swing.JToggleButton();
-        pnlBtnProfil = new javax.swing.JPanel();
-        btnProfil = new javax.swing.JToggleButton();
         panelMain = new javax.swing.JPanel();
         panelMainHeader = new javax.swing.JPanel();
         pnlSearchBar = new javax.swing.JPanel();
@@ -509,9 +347,643 @@ public class MainFrame extends javax.swing.JFrame {
         lblNamaSekolah.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/siapV2Sidebar.png"))); // NOI18N
         lblNamaSekolah.setText("MTs Darul Ulum Kepel");
         lblNamaSekolah.setIconTextGap(8);
-        panelHeaderSidebar.add(lblNamaSekolah, "card2");
+        panelHeaderSidebar.add(lblNamaSekolah, "dashboardAbsensi");
 
         panelSidebar.add(panelHeaderSidebar, java.awt.BorderLayout.PAGE_START);
+
+        panelCenterSidebar.setMinimumSize(new java.awt.Dimension(240, 528));
+        panelCenterSidebar.setOpaque(false);
+        panelCenterSidebar.setPreferredSize(new java.awt.Dimension(240, 512));
+        panelCenterSidebar.setLayout(new java.awt.BorderLayout());
+
+        scrollBarr.setBackground(new java.awt.Color(20, 77, 50));
+        scrollBarr.setBorder(null);
+        scrollBarr.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollBarr.setMinimumSize(new java.awt.Dimension(240, 528));
+        scrollBarr.setOpaque(false);
+        scrollBarr.setPreferredSize(new java.awt.Dimension(240, 512));
+
+        pnlNavigation.setBackground(new java.awt.Color(20, 77, 50));
+        pnlNavigation.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
+        pnlNavigation.setPreferredSize(new java.awt.Dimension(240, 840));
+        pnlNavigation.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 0));
+
+        lblAbsensi.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
+        lblAbsensi.setForeground(new java.awt.Color(255, 255, 255));
+        lblAbsensi.setText("Absensi");
+        lblAbsensi.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 24, 8, 24));
+        lblAbsensi.setPreferredSize(new java.awt.Dimension(240, 32));
+        pnlNavigation.add(lblAbsensi);
+
+        btnDashboardAbsensi1.setBackground(new java.awt.Color(20, 77, 50));
+        btnDashboardAbsensi1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnDashboardAbsensi1.setOpaque(false);
+        btnDashboardAbsensi1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnDashboardAbsensi1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnDashboardAbsensi1MouseClicked(evt);
+            }
+        });
+        btnDashboardAbsensi1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        iconDashboardAbsensi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dashboardNonaktif.png"))); // NOI18N
+        iconDashboardAbsensi.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        iconDashboardAbsensi.setIconTextGap(0);
+        btnDashboardAbsensi1.add(iconDashboardAbsensi, java.awt.BorderLayout.LINE_START);
+
+        txtDashboardAbsensi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtDashboardAbsensi.setForeground(new java.awt.Color(199, 219, 209));
+        txtDashboardAbsensi.setText("Dashboard Absensi");
+        btnDashboardAbsensi1.add(txtDashboardAbsensi, java.awt.BorderLayout.CENTER);
+
+        pnlNavigation.add(btnDashboardAbsensi1);
+
+        btnSubDataMaster1.setBackground(new java.awt.Color(20, 77, 50));
+        btnSubDataMaster1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnSubDataMaster1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnSubDataMaster1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnSubDataMaster1MouseClicked(evt);
+            }
+        });
+        btnSubDataMaster1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        iconDataMaster.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dataMasterNonaktif.png"))); // NOI18N
+        iconDataMaster.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        iconDataMaster.setIconTextGap(0);
+        btnSubDataMaster1.add(iconDataMaster, java.awt.BorderLayout.LINE_START);
+
+        txtDataMaster.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtDataMaster.setForeground(new java.awt.Color(199, 219, 209));
+        txtDataMaster.setText("Data Master");
+        btnSubDataMaster1.add(txtDataMaster, java.awt.BorderLayout.CENTER);
+
+        chevronDataMaster.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        chevronDataMaster.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconChevronRight.png"))); // NOI18N
+        chevronDataMaster.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnSubDataMaster1.add(chevronDataMaster, java.awt.BorderLayout.LINE_END);
+
+        pnlNavigation.add(btnSubDataMaster1);
+
+        pnlChildMaster.setOpaque(false);
+        pnlChildMaster.setLayout(new java.awt.GridLayout(3, 0));
+
+        btnChildSiswa1.setBackground(new java.awt.Color(20, 77, 50));
+        btnChildSiswa1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnChildSiswa1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnChildSiswa1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnChildSiswa1MouseClicked(evt);
+            }
+        });
+        btnChildSiswa1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsSiswa.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsSiswa.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsSiswa.setIconTextGap(0);
+        btnChildSiswa1.add(dotsSiswa, java.awt.BorderLayout.LINE_START);
+
+        txtSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtSiswa.setForeground(new java.awt.Color(199, 219, 209));
+        txtSiswa.setText("Siswa");
+        btnChildSiswa1.add(txtSiswa, java.awt.BorderLayout.CENTER);
+
+        pnlChildMaster.add(btnChildSiswa1);
+
+        btnChildKelas1.setBackground(new java.awt.Color(20, 77, 50));
+        btnChildKelas1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnChildKelas1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnChildKelas1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnChildKelas1MouseClicked(evt);
+            }
+        });
+        btnChildKelas1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsKelas.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsKelas.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsKelas.setIconTextGap(0);
+        btnChildKelas1.add(dotsKelas, java.awt.BorderLayout.LINE_START);
+
+        txtKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtKelas.setForeground(new java.awt.Color(199, 219, 209));
+        txtKelas.setText("Kelas");
+        btnChildKelas1.add(txtKelas, java.awt.BorderLayout.CENTER);
+
+        pnlChildMaster.add(btnChildKelas1);
+
+        btnChildGuru1.setBackground(new java.awt.Color(20, 77, 50));
+        btnChildGuru1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnChildGuru1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnChildGuru1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnChildGuru1MouseClicked(evt);
+            }
+        });
+        btnChildGuru1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsGuru.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsGuru.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsGuru.setIconTextGap(0);
+        btnChildGuru1.add(dotsGuru, java.awt.BorderLayout.LINE_START);
+
+        txtGuru.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtGuru.setForeground(new java.awt.Color(199, 219, 209));
+        txtGuru.setText("Guru");
+        btnChildGuru1.add(txtGuru, java.awt.BorderLayout.CENTER);
+
+        pnlChildMaster.add(btnChildGuru1);
+
+        pnlNavigation.add(pnlChildMaster);
+
+        btnSubAbsensiQR1.setBackground(new java.awt.Color(20, 77, 50));
+        btnSubAbsensiQR1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnSubAbsensiQR1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnSubAbsensiQR1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnSubAbsensiQR1MouseClicked(evt);
+            }
+        });
+        btnSubAbsensiQR1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        iconAbsensiQR.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/absensiQrNonaktif.png"))); // NOI18N
+        iconAbsensiQR.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        iconAbsensiQR.setIconTextGap(0);
+        btnSubAbsensiQR1.add(iconAbsensiQR, java.awt.BorderLayout.LINE_START);
+
+        txtAbsensiQR.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtAbsensiQR.setForeground(new java.awt.Color(199, 219, 209));
+        txtAbsensiQR.setText("Absensi QR");
+        btnSubAbsensiQR1.add(txtAbsensiQR, java.awt.BorderLayout.CENTER);
+
+        chevronAbsensiQR.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        chevronAbsensiQR.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconChevronRight.png"))); // NOI18N
+        chevronAbsensiQR.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnSubAbsensiQR1.add(chevronAbsensiQR, java.awt.BorderLayout.LINE_END);
+
+        pnlNavigation.add(btnSubAbsensiQR1);
+
+        pnlChildAbsensiQR.setOpaque(false);
+        pnlChildAbsensiQR.setLayout(new java.awt.GridLayout(3, 0));
+
+        btnChildQRSiswa1.setBackground(new java.awt.Color(20, 77, 50));
+        btnChildQRSiswa1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnChildQRSiswa1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnChildQRSiswa1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnChildQRSiswa1MouseClicked(evt);
+            }
+        });
+        btnChildQRSiswa1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsQRSiswa.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsQRSiswa.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsQRSiswa.setIconTextGap(0);
+        btnChildQRSiswa1.add(dotsQRSiswa, java.awt.BorderLayout.LINE_START);
+
+        txtQRSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtQRSiswa.setForeground(new java.awt.Color(199, 219, 209));
+        txtQRSiswa.setText("QR Siswa");
+        btnChildQRSiswa1.add(txtQRSiswa, java.awt.BorderLayout.CENTER);
+
+        pnlChildAbsensiQR.add(btnChildQRSiswa1);
+
+        btnChildScanQR1.setBackground(new java.awt.Color(20, 77, 50));
+        btnChildScanQR1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnChildScanQR1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnChildScanQR1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnChildScanQR1MouseClicked(evt);
+            }
+        });
+        btnChildScanQR1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsScanQR.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsScanQR.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsScanQR.setIconTextGap(0);
+        btnChildScanQR1.add(dotsScanQR, java.awt.BorderLayout.LINE_START);
+
+        txtScanQR.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtScanQR.setForeground(new java.awt.Color(199, 219, 209));
+        txtScanQR.setText("Scan QR");
+        btnChildScanQR1.add(txtScanQR, java.awt.BorderLayout.CENTER);
+
+        pnlChildAbsensiQR.add(btnChildScanQR1);
+
+        btnChildHasilScan1.setBackground(new java.awt.Color(20, 77, 50));
+        btnChildHasilScan1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnChildHasilScan1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnChildHasilScan1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnChildHasilScan1MouseClicked(evt);
+            }
+        });
+        btnChildHasilScan1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsHasilScan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsHasilScan.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsHasilScan.setIconTextGap(0);
+        btnChildHasilScan1.add(dotsHasilScan, java.awt.BorderLayout.LINE_START);
+
+        txtHasilScan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtHasilScan.setForeground(new java.awt.Color(199, 219, 209));
+        txtHasilScan.setText("Hasil Scan");
+        btnChildHasilScan1.add(txtHasilScan, java.awt.BorderLayout.CENTER);
+
+        pnlChildAbsensiQR.add(btnChildHasilScan1);
+
+        pnlNavigation.add(pnlChildAbsensiQR);
+
+        btnSubRekapLaporanAbsensi1.setBackground(new java.awt.Color(20, 77, 50));
+        btnSubRekapLaporanAbsensi1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnSubRekapLaporanAbsensi1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnSubRekapLaporanAbsensi1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnSubRekapLaporanAbsensi1MouseClicked(evt);
+            }
+        });
+        btnSubRekapLaporanAbsensi1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        iconRekapLaporanAbs.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        iconRekapLaporanAbs.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/rekapLaporanNonaktif.png"))); // NOI18N
+        iconRekapLaporanAbs.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        iconRekapLaporanAbs.setIconTextGap(0);
+        btnSubRekapLaporanAbsensi1.add(iconRekapLaporanAbs, java.awt.BorderLayout.LINE_START);
+
+        txtRekapLaporanAbs.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtRekapLaporanAbs.setForeground(new java.awt.Color(199, 219, 209));
+        txtRekapLaporanAbs.setText("Rekap & Laporan");
+        btnSubRekapLaporanAbsensi1.add(txtRekapLaporanAbs, java.awt.BorderLayout.CENTER);
+
+        chevronRekaplaporanAbs.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        chevronRekaplaporanAbs.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconChevronRight.png"))); // NOI18N
+        chevronRekaplaporanAbs.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnSubRekapLaporanAbsensi1.add(chevronRekaplaporanAbs, java.awt.BorderLayout.LINE_END);
+
+        pnlNavigation.add(btnSubRekapLaporanAbsensi1);
+
+        pnlChildRekapLaporanAbsensi.setOpaque(false);
+        pnlChildRekapLaporanAbsensi.setLayout(new java.awt.GridLayout(2, 0));
+
+        btnchildRekapAbsensi1.setBackground(new java.awt.Color(20, 77, 50));
+        btnchildRekapAbsensi1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnchildRekapAbsensi1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnchildRekapAbsensi1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnchildRekapAbsensi1MouseClicked(evt);
+            }
+        });
+        btnchildRekapAbsensi1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsRekap.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsRekap.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsRekap.setIconTextGap(0);
+        btnchildRekapAbsensi1.add(dotsRekap, java.awt.BorderLayout.LINE_START);
+
+        txtRekap.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtRekap.setForeground(new java.awt.Color(199, 219, 209));
+        txtRekap.setText("Rekap");
+        btnchildRekapAbsensi1.add(txtRekap, java.awt.BorderLayout.CENTER);
+
+        pnlChildRekapLaporanAbsensi.add(btnchildRekapAbsensi1);
+
+        btnChildLaporanAbsensi1.setBackground(new java.awt.Color(20, 77, 50));
+        btnChildLaporanAbsensi1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnChildLaporanAbsensi1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnChildLaporanAbsensi1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnChildLaporanAbsensi1MouseClicked(evt);
+            }
+        });
+        btnChildLaporanAbsensi1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        jLabel78.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        jLabel78.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        jLabel78.setIconTextGap(0);
+        btnChildLaporanAbsensi1.add(jLabel78, java.awt.BorderLayout.LINE_START);
+
+        jLabel79.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        jLabel79.setForeground(new java.awt.Color(199, 219, 209));
+        jLabel79.setText("Laporan");
+        btnChildLaporanAbsensi1.add(jLabel79, java.awt.BorderLayout.CENTER);
+
+        pnlChildRekapLaporanAbsensi.add(btnChildLaporanAbsensi1);
+
+        pnlNavigation.add(pnlChildRekapLaporanAbsensi);
+
+        lblPPDB1.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
+        lblPPDB1.setForeground(new java.awt.Color(255, 255, 255));
+        lblPPDB1.setText("PPDB");
+        lblPPDB1.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 24, 8, 24));
+        lblPPDB1.setPreferredSize(new java.awt.Dimension(240, 32));
+        pnlNavigation.add(lblPPDB1);
+
+        btnDashboardPPDB1.setBackground(new java.awt.Color(20, 77, 50));
+        btnDashboardPPDB1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnDashboardPPDB1.setOpaque(false);
+        btnDashboardPPDB1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnDashboardPPDB1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnDashboardPPDB1MouseClicked(evt);
+            }
+        });
+        btnDashboardPPDB1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        iconDashboarfPPDB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dashboardNonaktif.png"))); // NOI18N
+        iconDashboarfPPDB.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        iconDashboarfPPDB.setIconTextGap(0);
+        btnDashboardPPDB1.add(iconDashboarfPPDB, java.awt.BorderLayout.LINE_START);
+
+        txtDashboardPPDB.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtDashboardPPDB.setForeground(new java.awt.Color(199, 219, 209));
+        txtDashboardPPDB.setText("Dashboard PPDB");
+        btnDashboardPPDB1.add(txtDashboardPPDB, java.awt.BorderLayout.CENTER);
+
+        pnlNavigation.add(btnDashboardPPDB1);
+
+        btnDataPendaftar1.setBackground(new java.awt.Color(20, 77, 50));
+        btnDataPendaftar1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnDataPendaftar1.setOpaque(false);
+        btnDataPendaftar1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnDataPendaftar1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnDataPendaftar1MouseClicked(evt);
+            }
+        });
+        btnDataPendaftar1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        iconDataPendaftar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dataPendaftarNonaktif.png"))); // NOI18N
+        iconDataPendaftar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        iconDataPendaftar.setIconTextGap(0);
+        btnDataPendaftar1.add(iconDataPendaftar, java.awt.BorderLayout.LINE_START);
+
+        txtDataPendaftar.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtDataPendaftar.setForeground(new java.awt.Color(199, 219, 209));
+        txtDataPendaftar.setText("Data Pendaftar");
+        btnDataPendaftar1.add(txtDataPendaftar, java.awt.BorderLayout.CENTER);
+
+        pnlNavigation.add(btnDataPendaftar1);
+
+        btnPenempatan1.setBackground(new java.awt.Color(20, 77, 50));
+        btnPenempatan1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnPenempatan1.setOpaque(false);
+        btnPenempatan1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnPenempatan1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnPenempatan1MouseClicked(evt);
+            }
+        });
+        btnPenempatan1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        iconPenempatanKelas.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        iconPenempatanKelas.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/penempatanKelasNonaktif.png"))); // NOI18N
+        iconPenempatanKelas.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        iconPenempatanKelas.setIconTextGap(0);
+        btnPenempatan1.add(iconPenempatanKelas, java.awt.BorderLayout.LINE_START);
+
+        txtPenempatanKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtPenempatanKelas.setForeground(new java.awt.Color(199, 219, 209));
+        txtPenempatanKelas.setText("Penempatan Kelas 7");
+        btnPenempatan1.add(txtPenempatanKelas, java.awt.BorderLayout.CENTER);
+
+        pnlNavigation.add(btnPenempatan1);
+
+        btnKenaikan.setBackground(new java.awt.Color(20, 77, 50));
+        btnKenaikan.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnKenaikan.setOpaque(false);
+        btnKenaikan.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnKenaikan.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnKenaikanMouseClicked(evt);
+            }
+        });
+        btnKenaikan.setLayout(new java.awt.BorderLayout(16, 16));
+
+        iconKenaikan.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        iconKenaikan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/penempatanKelasNonaktif.png"))); // NOI18N
+        iconKenaikan.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        iconKenaikan.setIconTextGap(0);
+        btnKenaikan.add(iconKenaikan, java.awt.BorderLayout.LINE_START);
+
+        txtKenaikan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtKenaikan.setForeground(new java.awt.Color(199, 219, 209));
+        txtKenaikan.setText("Kenaikan Kelas");
+        btnKenaikan.add(txtKenaikan, java.awt.BorderLayout.CENTER);
+
+        pnlNavigation.add(btnKenaikan);
+
+        btnSubRekapLaporanPPDB1.setBackground(new java.awt.Color(20, 77, 50));
+        btnSubRekapLaporanPPDB1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnSubRekapLaporanPPDB1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnSubRekapLaporanPPDB1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnSubRekapLaporanPPDB1MouseClicked(evt);
+            }
+        });
+        btnSubRekapLaporanPPDB1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        iconRekapLaporanPPDB.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        iconRekapLaporanPPDB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/rekapLaporanNonaktif.png"))); // NOI18N
+        iconRekapLaporanPPDB.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        iconRekapLaporanPPDB.setIconTextGap(0);
+        btnSubRekapLaporanPPDB1.add(iconRekapLaporanPPDB, java.awt.BorderLayout.LINE_START);
+
+        txtRekapLaporanPPDB.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtRekapLaporanPPDB.setForeground(new java.awt.Color(199, 219, 209));
+        txtRekapLaporanPPDB.setText("Rekap & Laporan");
+        btnSubRekapLaporanPPDB1.add(txtRekapLaporanPPDB, java.awt.BorderLayout.CENTER);
+
+        jLabel88.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel88.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconChevronRight.png"))); // NOI18N
+        jLabel88.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnSubRekapLaporanPPDB1.add(jLabel88, java.awt.BorderLayout.LINE_END);
+
+        pnlNavigation.add(btnSubRekapLaporanPPDB1);
+
+        pnlChildRekapLaporanPPDB.setOpaque(false);
+        pnlChildRekapLaporanPPDB.setLayout(new java.awt.GridLayout(2, 0));
+
+        btnchildRekapPPDB1.setBackground(new java.awt.Color(20, 77, 50));
+        btnchildRekapPPDB1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnchildRekapPPDB1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnchildRekapPPDB1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnchildRekapPPDB1MouseClicked(evt);
+            }
+        });
+        btnchildRekapPPDB1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsRekapPPDB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsRekapPPDB.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsRekapPPDB.setIconTextGap(0);
+        btnchildRekapPPDB1.add(dotsRekapPPDB, java.awt.BorderLayout.LINE_START);
+
+        txtRekapPPDB.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtRekapPPDB.setForeground(new java.awt.Color(199, 219, 209));
+        txtRekapPPDB.setText("Rekap");
+        btnchildRekapPPDB1.add(txtRekapPPDB, java.awt.BorderLayout.CENTER);
+
+        pnlChildRekapLaporanPPDB.add(btnchildRekapPPDB1);
+
+        btnChildLaporanLaporan1.setBackground(new java.awt.Color(20, 77, 50));
+        btnChildLaporanLaporan1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnChildLaporanLaporan1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnChildLaporanLaporan1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnChildLaporanLaporan1MouseClicked(evt);
+            }
+        });
+        btnChildLaporanLaporan1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsLaporanPPDB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsLaporanPPDB.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsLaporanPPDB.setIconTextGap(0);
+        btnChildLaporanLaporan1.add(dotsLaporanPPDB, java.awt.BorderLayout.LINE_START);
+
+        txtLaporanPPDB.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtLaporanPPDB.setForeground(new java.awt.Color(199, 219, 209));
+        txtLaporanPPDB.setText("Laporan");
+        btnChildLaporanLaporan1.add(txtLaporanPPDB, java.awt.BorderLayout.CENTER);
+
+        pnlChildRekapLaporanPPDB.add(btnChildLaporanLaporan1);
+
+        pnlNavigation.add(pnlChildRekapLaporanPPDB);
+
+        lblSistem1.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
+        lblSistem1.setForeground(new java.awt.Color(255, 255, 255));
+        lblSistem1.setText("Sistem");
+        lblSistem1.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 24, 8, 24));
+        lblSistem1.setPreferredSize(new java.awt.Dimension(240, 32));
+        pnlNavigation.add(lblSistem1);
+
+        btnSubPengaturan1.setBackground(new java.awt.Color(20, 77, 50));
+        btnSubPengaturan1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnSubPengaturan1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnSubPengaturan1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnSubPengaturan1MouseClicked(evt);
+            }
+        });
+        btnSubPengaturan1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        iconPengaturan.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        iconPengaturan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/pengaturanNonaktif.png"))); // NOI18N
+        iconPengaturan.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        iconPengaturan.setIconTextGap(0);
+        btnSubPengaturan1.add(iconPengaturan, java.awt.BorderLayout.LINE_START);
+
+        txtPengaturan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtPengaturan.setForeground(new java.awt.Color(199, 219, 209));
+        txtPengaturan.setText("Pengaturan");
+        btnSubPengaturan1.add(txtPengaturan, java.awt.BorderLayout.CENTER);
+
+        chevronPengaturan.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        chevronPengaturan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconChevronRight.png"))); // NOI18N
+        chevronPengaturan.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnSubPengaturan1.add(chevronPengaturan, java.awt.BorderLayout.LINE_END);
+
+        pnlNavigation.add(btnSubPengaturan1);
+
+        pnlChildPengaturan.setOpaque(false);
+        pnlChildPengaturan.setLayout(new java.awt.GridLayout(3, 0));
+
+        btnchildJamAbsensi1.setBackground(new java.awt.Color(20, 77, 50));
+        btnchildJamAbsensi1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnchildJamAbsensi1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnchildJamAbsensi1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnchildJamAbsensi1MouseClicked(evt);
+            }
+        });
+        btnchildJamAbsensi1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsJamAbsensi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsJamAbsensi.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsJamAbsensi.setIconTextGap(0);
+        btnchildJamAbsensi1.add(dotsJamAbsensi, java.awt.BorderLayout.LINE_START);
+
+        txtJamAbsensi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtJamAbsensi.setForeground(new java.awt.Color(199, 219, 209));
+        txtJamAbsensi.setText("Jam Absensi");
+        btnchildJamAbsensi1.add(txtJamAbsensi, java.awt.BorderLayout.CENTER);
+
+        pnlChildPengaturan.add(btnchildJamAbsensi1);
+
+        btnChildPPDB1.setBackground(new java.awt.Color(20, 77, 50));
+        btnChildPPDB1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnChildPPDB1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnChildPPDB1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnChildPPDB1MouseClicked(evt);
+            }
+        });
+        btnChildPPDB1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsPPDB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsPPDB.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsPPDB.setIconTextGap(0);
+        btnChildPPDB1.add(dotsPPDB, java.awt.BorderLayout.LINE_START);
+
+        txtPPDB.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtPPDB.setForeground(new java.awt.Color(199, 219, 209));
+        txtPPDB.setText("PPDB");
+        btnChildPPDB1.add(txtPPDB, java.awt.BorderLayout.CENTER);
+
+        pnlChildPengaturan.add(btnChildPPDB1);
+
+        btnChildPengguna1.setBackground(new java.awt.Color(20, 77, 50));
+        btnChildPengguna1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnChildPengguna1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnChildPengguna1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnChildPengguna1MouseClicked(evt);
+            }
+        });
+        btnChildPengguna1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsPengguna.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsPengguna.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsPengguna.setIconTextGap(0);
+        btnChildPengguna1.add(dotsPengguna, java.awt.BorderLayout.LINE_START);
+
+        txtPengguna.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtPengguna.setForeground(new java.awt.Color(199, 219, 209));
+        txtPengguna.setText("Pengguna");
+        btnChildPengguna1.add(txtPengguna, java.awt.BorderLayout.CENTER);
+
+        pnlChildPengaturan.add(btnChildPengguna1);
+
+        pnlNavigation.add(pnlChildPengaturan);
+
+        btnProfil1.setBackground(new java.awt.Color(20, 77, 50));
+        btnProfil1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnProfil1.setOpaque(false);
+        btnProfil1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnProfil1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnProfil1MouseClicked(evt);
+            }
+        });
+        btnProfil1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        iconProfil.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        iconProfil.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/profilNonaktif.png"))); // NOI18N
+        iconProfil.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        iconProfil.setIconTextGap(0);
+        btnProfil1.add(iconProfil, java.awt.BorderLayout.LINE_START);
+
+        txtProfil.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtProfil.setForeground(new java.awt.Color(199, 219, 209));
+        txtProfil.setText("Profil");
+        btnProfil1.add(txtProfil, java.awt.BorderLayout.CENTER);
+
+        pnlNavigation.add(btnProfil1);
+
+        scrollBarr.setViewportView(pnlNavigation);
+
+        panelCenterSidebar.add(scrollBarr, java.awt.BorderLayout.CENTER);
+
+        panelSidebar.add(panelCenterSidebar, java.awt.BorderLayout.CENTER);
 
         panelFooterSidebar.setBackground(new java.awt.Color(20, 77, 50));
         panelFooterSidebar.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 16, 16, 16));
@@ -573,677 +1045,6 @@ public class MainFrame extends javax.swing.JFrame {
 
         panelSidebar.add(panelFooterSidebar, java.awt.BorderLayout.PAGE_END);
 
-        panelCenterSidebar.setMinimumSize(new java.awt.Dimension(240, 528));
-        panelCenterSidebar.setOpaque(false);
-        panelCenterSidebar.setLayout(new java.awt.BorderLayout());
-
-        scrollBarr.setBackground(new java.awt.Color(20, 77, 50));
-        scrollBarr.setBorder(null);
-        scrollBarr.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        scrollBarr.setMinimumSize(new java.awt.Dimension(240, 528));
-        scrollBarr.setOpaque(false);
-
-        pnlMenu.setBackground(new java.awt.Color(20, 77, 50));
-        pnlMenu.setMinimumSize(new java.awt.Dimension(240, 528));
-        pnlMenu.setName(""); // NOI18N
-        pnlMenu.setLayout(new javax.swing.BoxLayout(pnlMenu, javax.swing.BoxLayout.Y_AXIS));
-
-        pnllblAbsensi.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 24, 8, 24));
-        pnllblAbsensi.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnllblAbsensi.setOpaque(false);
-        pnllblAbsensi.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnllblAbsensi.setLayout(new java.awt.CardLayout());
-
-        jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
-        jLabel5.setForeground(new java.awt.Color(137, 167, 153));
-        jLabel5.setText("Absensi");
-        pnllblAbsensi.add(jLabel5, "card2");
-
-        pnlMenu.add(pnllblAbsensi);
-
-        pnlBtndashAbs.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlBtndashAbs.setOpaque(false);
-        pnlBtndashAbs.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlBtndashAbs.setLayout(new java.awt.CardLayout());
-
-        btndashAbs.setBackground(new java.awt.Color(20, 77, 50));
-        btndashAbs.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btndashAbs.setForeground(new java.awt.Color(137, 167, 153));
-        btndashAbs.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dashboardNonaktif.png"))); // NOI18N
-        btndashAbs.setText("Dashboard Absensi");
-        btndashAbs.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btndashAbs.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dashboardNonaktif.png"))); // NOI18N
-        btndashAbs.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dashboardAktif.png"))); // NOI18N
-        btndashAbs.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btndashAbs.setIconTextGap(8);
-        btndashAbs.setMargin(new java.awt.Insets(0, 24, 0, 24));
-        btndashAbs.setRolloverEnabled(false);
-        btndashAbs.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dashboardAktif.png"))); // NOI18N
-        pnlBtndashAbs.add(btndashAbs, "card2");
-
-        pnlMenu.add(pnlBtndashAbs);
-
-        pnlSubMenuMaster.setOpaque(false);
-        pnlSubMenuMaster.setLayout(new javax.swing.BoxLayout(pnlSubMenuMaster, javax.swing.BoxLayout.Y_AXIS));
-
-        jPanel14.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
-        jPanel14.setMaximumSize(new java.awt.Dimension(32767, 32));
-        jPanel14.setOpaque(false);
-        jPanel14.setPreferredSize(new java.awt.Dimension(240, 32));
-        jPanel14.setLayout(new java.awt.BorderLayout(8, 0));
-
-        lblChevronDataMaster.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconChevronRight.png"))); // NOI18N
-        lblChevronDataMaster.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        lblChevronDataMaster.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                chevronMouseClicked(evt);
-            }
-        });
-        jPanel14.add(lblChevronDataMaster, java.awt.BorderLayout.LINE_END);
-
-        btnDataMaster.setBackground(new java.awt.Color(20, 77, 50));
-        btnDataMaster.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnDataMaster.setForeground(new java.awt.Color(137, 167, 153));
-        btnDataMaster.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dataMasterNonaktif.png"))); // NOI18N
-        btnDataMaster.setText("Data Master");
-        btnDataMaster.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnDataMaster.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dataMasterNonaktif.png"))); // NOI18N
-        btnDataMaster.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dataMasterAktif.png"))); // NOI18N
-        btnDataMaster.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnDataMaster.setIconTextGap(8);
-        btnDataMaster.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnDataMaster.setRolloverEnabled(false);
-        btnDataMaster.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dataMasterAktif.png"))); // NOI18N
-        btnDataMaster.addChangeListener(this::btnDataMasterStateChanged);
-        jPanel14.add(btnDataMaster, java.awt.BorderLayout.CENTER);
-
-        pnlSubMenuMaster.add(jPanel14);
-
-        pnlIsiDataMaster.setOpaque(false);
-        pnlIsiDataMaster.setLayout(new javax.swing.BoxLayout(pnlIsiDataMaster, javax.swing.BoxLayout.Y_AXIS));
-
-        jPanel15.setMaximumSize(new java.awt.Dimension(32767, 32));
-        jPanel15.setOpaque(false);
-        jPanel15.setPreferredSize(new java.awt.Dimension(240, 32));
-        jPanel15.setLayout(new java.awt.CardLayout());
-
-        btnSiswa.setBackground(new java.awt.Color(20, 77, 50));
-        btnSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnSiswa.setForeground(new java.awt.Color(137, 167, 153));
-        btnSiswa.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnSiswa.setText("Siswa");
-        btnSiswa.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnSiswa.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnSiswa.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        btnSiswa.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnSiswa.setIconTextGap(8);
-        btnSiswa.setMargin(new java.awt.Insets(0, 24, 0, 34));
-        btnSiswa.setRolloverEnabled(false);
-        btnSiswa.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        jPanel15.add(btnSiswa, "card3");
-
-        pnlIsiDataMaster.add(jPanel15);
-
-        jPanel17.setMaximumSize(new java.awt.Dimension(32767, 32));
-        jPanel17.setOpaque(false);
-        jPanel17.setPreferredSize(new java.awt.Dimension(240, 32));
-        jPanel17.setLayout(new java.awt.CardLayout());
-
-        btnKelas.setBackground(new java.awt.Color(20, 77, 50));
-        btnKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnKelas.setForeground(new java.awt.Color(137, 167, 153));
-        btnKelas.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnKelas.setText("Kelas");
-        btnKelas.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnKelas.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnKelas.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        btnKelas.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnKelas.setIconTextGap(8);
-        btnKelas.setMargin(new java.awt.Insets(0, 24, 0, 34));
-        btnKelas.setRolloverEnabled(false);
-        btnKelas.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        jPanel17.add(btnKelas, "card3");
-
-        pnlIsiDataMaster.add(jPanel17);
-
-        jPanel18.setMaximumSize(new java.awt.Dimension(32767, 32));
-        jPanel18.setOpaque(false);
-        jPanel18.setPreferredSize(new java.awt.Dimension(240, 32));
-        jPanel18.setLayout(new java.awt.CardLayout());
-
-        btnGuru.setBackground(new java.awt.Color(20, 77, 50));
-        btnGuru.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnGuru.setForeground(new java.awt.Color(137, 167, 153));
-        btnGuru.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnGuru.setText("Guru / Wali");
-        btnGuru.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnGuru.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnGuru.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        btnGuru.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnGuru.setIconTextGap(8);
-        btnGuru.setMargin(new java.awt.Insets(0, 24, 0, 34));
-        btnGuru.setRolloverEnabled(false);
-        btnGuru.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        jPanel18.add(btnGuru, "card3");
-
-        pnlIsiDataMaster.add(jPanel18);
-
-        jPanel19.setMaximumSize(new java.awt.Dimension(32767, 32));
-        jPanel19.setOpaque(false);
-        jPanel19.setPreferredSize(new java.awt.Dimension(240, 32));
-        jPanel19.setLayout(new java.awt.CardLayout());
-
-        btnQRSiswa.setBackground(new java.awt.Color(20, 77, 50));
-        btnQRSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnQRSiswa.setForeground(new java.awt.Color(137, 167, 153));
-        btnQRSiswa.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnQRSiswa.setText("QR Siswa");
-        btnQRSiswa.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnQRSiswa.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnQRSiswa.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        btnQRSiswa.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnQRSiswa.setIconTextGap(8);
-        btnQRSiswa.setMargin(new java.awt.Insets(0, 24, 0, 34));
-        btnQRSiswa.setRolloverEnabled(false);
-        btnQRSiswa.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        jPanel19.add(btnQRSiswa, "card3");
-
-        pnlIsiDataMaster.add(jPanel19);
-
-        pnlSubMenuMaster.add(pnlIsiDataMaster);
-
-        pnlMenu.add(pnlSubMenuMaster);
-
-        pnlSubMenuAbsensiQR.setOpaque(false);
-        pnlSubMenuAbsensiQR.setLayout(new javax.swing.BoxLayout(pnlSubMenuAbsensiQR, javax.swing.BoxLayout.Y_AXIS));
-
-        jPanel20.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
-        jPanel20.setMaximumSize(new java.awt.Dimension(32767, 32));
-        jPanel20.setOpaque(false);
-        jPanel20.setPreferredSize(new java.awt.Dimension(240, 32));
-        jPanel20.setLayout(new java.awt.BorderLayout(8, 0));
-
-        lblChevronAbsensiQR.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconChevronRight.png"))); // NOI18N
-        lblChevronAbsensiQR.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        lblChevronAbsensiQR.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                chevronMouseClicked(evt);
-            }
-        });
-        jPanel20.add(lblChevronAbsensiQR, java.awt.BorderLayout.LINE_END);
-
-        btnAbsQR.setBackground(new java.awt.Color(20, 77, 50));
-        btnAbsQR.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnAbsQR.setForeground(new java.awt.Color(137, 167, 153));
-        btnAbsQR.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/absensiQrNonaktif.png"))); // NOI18N
-        btnAbsQR.setText("Absensi QR");
-        btnAbsQR.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnAbsQR.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/absensiQrNonaktif.png"))); // NOI18N
-        btnAbsQR.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/absensiQrAktif.png"))); // NOI18N
-        btnAbsQR.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnAbsQR.setIconTextGap(8);
-        btnAbsQR.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnAbsQR.setRolloverEnabled(false);
-        btnAbsQR.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/absensiQrAktif.png"))); // NOI18N
-        btnAbsQR.addChangeListener(this::btnAbsQRStateChanged);
-        jPanel20.add(btnAbsQR, java.awt.BorderLayout.CENTER);
-
-        pnlSubMenuAbsensiQR.add(jPanel20);
-
-        pnlIsiAbsensiQR.setOpaque(false);
-        pnlIsiAbsensiQR.setLayout(new javax.swing.BoxLayout(pnlIsiAbsensiQR, javax.swing.BoxLayout.Y_AXIS));
-
-        jPanel22.setMaximumSize(new java.awt.Dimension(32767, 32));
-        jPanel22.setOpaque(false);
-        jPanel22.setPreferredSize(new java.awt.Dimension(240, 32));
-        jPanel22.setLayout(new java.awt.CardLayout());
-
-        btnScanQR.setBackground(new java.awt.Color(20, 77, 50));
-        btnScanQR.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnScanQR.setForeground(new java.awt.Color(137, 167, 153));
-        btnScanQR.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnScanQR.setText("Scan QR");
-        btnScanQR.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnScanQR.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnScanQR.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        btnScanQR.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnScanQR.setIconTextGap(8);
-        btnScanQR.setMargin(new java.awt.Insets(0, 24, 0, 34));
-        btnScanQR.setRolloverEnabled(false);
-        btnScanQR.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        jPanel22.add(btnScanQR, "card3");
-
-        pnlIsiAbsensiQR.add(jPanel22);
-
-        jPanel23.setMaximumSize(new java.awt.Dimension(32767, 32));
-        jPanel23.setOpaque(false);
-        jPanel23.setPreferredSize(new java.awt.Dimension(240, 32));
-        jPanel23.setLayout(new java.awt.CardLayout());
-
-        btnHasilScan.setBackground(new java.awt.Color(20, 77, 50));
-        btnHasilScan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnHasilScan.setForeground(new java.awt.Color(137, 167, 153));
-        btnHasilScan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnHasilScan.setText("Hasil Scan");
-        btnHasilScan.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnHasilScan.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnHasilScan.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        btnHasilScan.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnHasilScan.setIconTextGap(8);
-        btnHasilScan.setMargin(new java.awt.Insets(0, 24, 0, 34));
-        btnHasilScan.setRolloverEnabled(false);
-        btnHasilScan.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        jPanel23.add(btnHasilScan, "card3");
-
-        pnlIsiAbsensiQR.add(jPanel23);
-
-        pnlSubMenuAbsensiQR.add(pnlIsiAbsensiQR);
-
-        pnlMenu.add(pnlSubMenuAbsensiQR);
-
-        pnlSubMenuRekapAbsensi.setOpaque(false);
-        pnlSubMenuRekapAbsensi.setLayout(new javax.swing.BoxLayout(pnlSubMenuRekapAbsensi, javax.swing.BoxLayout.Y_AXIS));
-
-        pnlHeaderRekapAbsensi.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
-        pnlHeaderRekapAbsensi.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlHeaderRekapAbsensi.setOpaque(false);
-        pnlHeaderRekapAbsensi.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlHeaderRekapAbsensi.setLayout(new java.awt.BorderLayout(8, 0));
-
-        lblChevronRekapAbsensi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconChevronRight.png"))); // NOI18N
-        lblChevronRekapAbsensi.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        lblChevronRekapAbsensi.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                chevronMouseClicked(evt);
-            }
-        });
-        pnlHeaderRekapAbsensi.add(lblChevronRekapAbsensi, java.awt.BorderLayout.LINE_END);
-
-        btnRekapAbsensi.setBackground(new java.awt.Color(20, 77, 50));
-        btnRekapAbsensi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnRekapAbsensi.setForeground(new java.awt.Color(137, 167, 153));
-        btnRekapAbsensi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/rekapLaporanNonaktif.png"))); // NOI18N
-        btnRekapAbsensi.setText("Rekap & Laporan");
-        btnRekapAbsensi.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnRekapAbsensi.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/rekapLaporanNonaktif.png"))); // NOI18N
-        btnRekapAbsensi.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/rekapLaporanAktif.png"))); // NOI18N
-        btnRekapAbsensi.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnRekapAbsensi.setIconTextGap(8);
-        btnRekapAbsensi.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnRekapAbsensi.setRolloverEnabled(false);
-        btnRekapAbsensi.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/rekapLaporanAktif.png"))); // NOI18N
-        btnRekapAbsensi.addChangeListener(this::btnRekapAbsensiStateChanged);
-        pnlHeaderRekapAbsensi.add(btnRekapAbsensi, java.awt.BorderLayout.CENTER);
-
-        pnlSubMenuRekapAbsensi.add(pnlHeaderRekapAbsensi);
-
-        pnlIsiRekapAbsensi.setOpaque(false);
-        pnlIsiRekapAbsensi.setLayout(new javax.swing.BoxLayout(pnlIsiRekapAbsensi, javax.swing.BoxLayout.Y_AXIS));
-
-        pnlItemRekapAbsensi.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlItemRekapAbsensi.setOpaque(false);
-        pnlItemRekapAbsensi.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlItemRekapAbsensi.setLayout(new java.awt.CardLayout());
-
-        btnRekapAbsensiItem.setBackground(new java.awt.Color(20, 77, 50));
-        btnRekapAbsensiItem.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnRekapAbsensiItem.setForeground(new java.awt.Color(137, 167, 153));
-        btnRekapAbsensiItem.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnRekapAbsensiItem.setText("Rekap");
-        btnRekapAbsensiItem.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnRekapAbsensiItem.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnRekapAbsensiItem.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        btnRekapAbsensiItem.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnRekapAbsensiItem.setIconTextGap(8);
-        btnRekapAbsensiItem.setMargin(new java.awt.Insets(0, 24, 0, 34));
-        btnRekapAbsensiItem.setRolloverEnabled(false);
-        btnRekapAbsensiItem.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        pnlItemRekapAbsensi.add(btnRekapAbsensiItem, "card3");
-
-        pnlIsiRekapAbsensi.add(pnlItemRekapAbsensi);
-
-        pnlItemLaporanAbsensi.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlItemLaporanAbsensi.setOpaque(false);
-        pnlItemLaporanAbsensi.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlItemLaporanAbsensi.setLayout(new java.awt.CardLayout());
-
-        btnLaporanAbsensi.setBackground(new java.awt.Color(20, 77, 50));
-        btnLaporanAbsensi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnLaporanAbsensi.setForeground(new java.awt.Color(137, 167, 153));
-        btnLaporanAbsensi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnLaporanAbsensi.setText("Laporan");
-        btnLaporanAbsensi.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnLaporanAbsensi.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnLaporanAbsensi.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        btnLaporanAbsensi.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnLaporanAbsensi.setIconTextGap(8);
-        btnLaporanAbsensi.setMargin(new java.awt.Insets(0, 24, 0, 34));
-        btnLaporanAbsensi.setRolloverEnabled(false);
-        btnLaporanAbsensi.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        pnlItemLaporanAbsensi.add(btnLaporanAbsensi, "card3");
-
-        pnlIsiRekapAbsensi.add(pnlItemLaporanAbsensi);
-
-        pnlSubMenuRekapAbsensi.add(pnlIsiRekapAbsensi);
-
-        pnlMenu.add(pnlSubMenuRekapAbsensi);
-
-        pnlSectionPPDB.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 24, 8, 24));
-        pnlSectionPPDB.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlSectionPPDB.setOpaque(false);
-        pnlSectionPPDB.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlSectionPPDB.setLayout(new java.awt.CardLayout());
-
-        lblSectionPPDB.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
-        lblSectionPPDB.setForeground(new java.awt.Color(137, 167, 153));
-        lblSectionPPDB.setText("PPDB");
-        pnlSectionPPDB.add(lblSectionPPDB, "card2");
-
-        pnlMenu.add(pnlSectionPPDB);
-
-        pnlBtnDashboardPPDB.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlBtnDashboardPPDB.setOpaque(false);
-        pnlBtnDashboardPPDB.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlBtnDashboardPPDB.setLayout(new java.awt.CardLayout());
-
-        btnDashboardPPDB.setBackground(new java.awt.Color(20, 77, 50));
-        btnDashboardPPDB.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnDashboardPPDB.setForeground(new java.awt.Color(137, 167, 153));
-        btnDashboardPPDB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dashboardNonaktif.png"))); // NOI18N
-        btnDashboardPPDB.setText("Dashboard PPDB");
-        btnDashboardPPDB.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnDashboardPPDB.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dashboardNonaktif.png"))); // NOI18N
-        btnDashboardPPDB.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dashboardAktif.png"))); // NOI18N
-        btnDashboardPPDB.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnDashboardPPDB.setIconTextGap(8);
-        btnDashboardPPDB.setMargin(new java.awt.Insets(0, 24, 0, 24));
-        btnDashboardPPDB.setRolloverEnabled(false);
-        btnDashboardPPDB.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dashboardAktif.png"))); // NOI18N
-        pnlBtnDashboardPPDB.add(btnDashboardPPDB, "card2");
-
-        pnlMenu.add(pnlBtnDashboardPPDB);
-
-        pnlBtnDataPendaftar.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlBtnDataPendaftar.setOpaque(false);
-        pnlBtnDataPendaftar.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlBtnDataPendaftar.setLayout(new java.awt.CardLayout());
-
-        btnDataPendaftar.setBackground(new java.awt.Color(20, 77, 50));
-        btnDataPendaftar.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnDataPendaftar.setForeground(new java.awt.Color(137, 167, 153));
-        btnDataPendaftar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dataPendaftarNonaktif.png"))); // NOI18N
-        btnDataPendaftar.setText("Data Pendaftar");
-        btnDataPendaftar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnDataPendaftar.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dataPendaftarNonaktif.png"))); // NOI18N
-        btnDataPendaftar.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dataPendaftarAktif.png"))); // NOI18N
-        btnDataPendaftar.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnDataPendaftar.setIconTextGap(8);
-        btnDataPendaftar.setMargin(new java.awt.Insets(0, 24, 0, 24));
-        btnDataPendaftar.setRolloverEnabled(false);
-        btnDataPendaftar.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dataPendaftarAktif.png"))); // NOI18N
-        pnlBtnDataPendaftar.add(btnDataPendaftar, "card2");
-
-        pnlMenu.add(pnlBtnDataPendaftar);
-
-        pnlBtnPenempatanKelas7.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlBtnPenempatanKelas7.setOpaque(false);
-        pnlBtnPenempatanKelas7.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlBtnPenempatanKelas7.setLayout(new java.awt.CardLayout());
-
-        btnPenempatanKelas7.setBackground(new java.awt.Color(20, 77, 50));
-        btnPenempatanKelas7.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnPenempatanKelas7.setForeground(new java.awt.Color(137, 167, 153));
-        btnPenempatanKelas7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/penempatanKelasNonaktif.png"))); // NOI18N
-        btnPenempatanKelas7.setText("Penempatan Kelas 7");
-        btnPenempatanKelas7.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnPenempatanKelas7.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/penempatanKelasNonaktif.png"))); // NOI18N
-        btnPenempatanKelas7.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/penempatanKelasAktif.png"))); // NOI18N
-        btnPenempatanKelas7.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnPenempatanKelas7.setIconTextGap(8);
-        btnPenempatanKelas7.setMargin(new java.awt.Insets(0, 24, 0, 24));
-        btnPenempatanKelas7.setRolloverEnabled(false);
-        btnPenempatanKelas7.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/penempatanKelasAktif.png"))); // NOI18N
-        pnlBtnPenempatanKelas7.add(btnPenempatanKelas7, "card2");
-
-        pnlMenu.add(pnlBtnPenempatanKelas7);
-
-        pnlSubMenuRekapPPDB.setOpaque(false);
-        pnlSubMenuRekapPPDB.setLayout(new javax.swing.BoxLayout(pnlSubMenuRekapPPDB, javax.swing.BoxLayout.Y_AXIS));
-
-        pnlHeaderRekapPPDB.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
-        pnlHeaderRekapPPDB.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlHeaderRekapPPDB.setOpaque(false);
-        pnlHeaderRekapPPDB.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlHeaderRekapPPDB.setLayout(new java.awt.BorderLayout(8, 0));
-
-        lblChevronRekapPPDB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconChevronRight.png"))); // NOI18N
-        lblChevronRekapPPDB.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        lblChevronRekapPPDB.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                chevronMouseClicked(evt);
-            }
-        });
-        pnlHeaderRekapPPDB.add(lblChevronRekapPPDB, java.awt.BorderLayout.LINE_END);
-
-        btnRekapPPDB.setBackground(new java.awt.Color(20, 77, 50));
-        btnRekapPPDB.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnRekapPPDB.setForeground(new java.awt.Color(137, 167, 153));
-        btnRekapPPDB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/rekapLaporanNonaktif.png"))); // NOI18N
-        btnRekapPPDB.setText("Rekap & Laporan");
-        btnRekapPPDB.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnRekapPPDB.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/rekapLaporanNonaktif.png"))); // NOI18N
-        btnRekapPPDB.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/rekapLaporanAktif.png"))); // NOI18N
-        btnRekapPPDB.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnRekapPPDB.setIconTextGap(8);
-        btnRekapPPDB.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnRekapPPDB.setRolloverEnabled(false);
-        btnRekapPPDB.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/rekapLaporanAktif.png"))); // NOI18N
-        btnRekapPPDB.addChangeListener(this::btnRekapPPDBStateChanged);
-        pnlHeaderRekapPPDB.add(btnRekapPPDB, java.awt.BorderLayout.CENTER);
-
-        pnlSubMenuRekapPPDB.add(pnlHeaderRekapPPDB);
-
-        pnlIsiRekapPPDB.setOpaque(false);
-        pnlIsiRekapPPDB.setLayout(new javax.swing.BoxLayout(pnlIsiRekapPPDB, javax.swing.BoxLayout.Y_AXIS));
-
-        pnlItemRekapPPDB.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlItemRekapPPDB.setOpaque(false);
-        pnlItemRekapPPDB.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlItemRekapPPDB.setLayout(new java.awt.CardLayout());
-
-        btnRekapPPDBItem.setBackground(new java.awt.Color(20, 77, 50));
-        btnRekapPPDBItem.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnRekapPPDBItem.setForeground(new java.awt.Color(137, 167, 153));
-        btnRekapPPDBItem.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnRekapPPDBItem.setText("Rekap");
-        btnRekapPPDBItem.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnRekapPPDBItem.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnRekapPPDBItem.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        btnRekapPPDBItem.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnRekapPPDBItem.setIconTextGap(8);
-        btnRekapPPDBItem.setMargin(new java.awt.Insets(0, 24, 0, 34));
-        btnRekapPPDBItem.setRolloverEnabled(false);
-        btnRekapPPDBItem.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        pnlItemRekapPPDB.add(btnRekapPPDBItem, "card3");
-
-        pnlIsiRekapPPDB.add(pnlItemRekapPPDB);
-
-        pnlItemLaporanPPDB.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlItemLaporanPPDB.setOpaque(false);
-        pnlItemLaporanPPDB.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlItemLaporanPPDB.setLayout(new java.awt.CardLayout());
-
-        btnLaporanPPDB.setBackground(new java.awt.Color(20, 77, 50));
-        btnLaporanPPDB.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnLaporanPPDB.setForeground(new java.awt.Color(137, 167, 153));
-        btnLaporanPPDB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnLaporanPPDB.setText("Laporan");
-        btnLaporanPPDB.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnLaporanPPDB.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnLaporanPPDB.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        btnLaporanPPDB.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnLaporanPPDB.setIconTextGap(8);
-        btnLaporanPPDB.setMargin(new java.awt.Insets(0, 24, 0, 34));
-        btnLaporanPPDB.setRolloverEnabled(false);
-        btnLaporanPPDB.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        pnlItemLaporanPPDB.add(btnLaporanPPDB, "card3");
-
-        pnlIsiRekapPPDB.add(pnlItemLaporanPPDB);
-
-        pnlSubMenuRekapPPDB.add(pnlIsiRekapPPDB);
-
-        pnlMenu.add(pnlSubMenuRekapPPDB);
-
-        pnlSectionSistem.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 24, 8, 24));
-        pnlSectionSistem.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlSectionSistem.setOpaque(false);
-        pnlSectionSistem.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlSectionSistem.setLayout(new java.awt.CardLayout());
-
-        lblSectionSistem.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
-        lblSectionSistem.setForeground(new java.awt.Color(137, 167, 153));
-        lblSectionSistem.setText("Sistem");
-        pnlSectionSistem.add(lblSectionSistem, "card2");
-
-        pnlMenu.add(pnlSectionSistem);
-
-        pnlSubMenuPengaturan.setOpaque(false);
-        pnlSubMenuPengaturan.setLayout(new javax.swing.BoxLayout(pnlSubMenuPengaturan, javax.swing.BoxLayout.Y_AXIS));
-
-        pnlHeaderPengaturan.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
-        pnlHeaderPengaturan.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlHeaderPengaturan.setOpaque(false);
-        pnlHeaderPengaturan.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlHeaderPengaturan.setLayout(new java.awt.BorderLayout(8, 0));
-
-        lblChevronPengaturan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconChevronRight.png"))); // NOI18N
-        lblChevronPengaturan.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        lblChevronPengaturan.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                chevronMouseClicked(evt);
-            }
-        });
-        pnlHeaderPengaturan.add(lblChevronPengaturan, java.awt.BorderLayout.LINE_END);
-
-        btnPengaturan.setBackground(new java.awt.Color(20, 77, 50));
-        btnPengaturan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnPengaturan.setForeground(new java.awt.Color(137, 167, 153));
-        btnPengaturan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/pengaturanNonaktif.png"))); // NOI18N
-        btnPengaturan.setText("Pengaturan");
-        btnPengaturan.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnPengaturan.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/pengaturanNonaktif.png"))); // NOI18N
-        btnPengaturan.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/pengaturanAktif.png"))); // NOI18N
-        btnPengaturan.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnPengaturan.setIconTextGap(8);
-        btnPengaturan.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnPengaturan.setRolloverEnabled(false);
-        btnPengaturan.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/pengaturanAktif.png"))); // NOI18N
-        btnPengaturan.addChangeListener(this::btnPengaturanStateChanged);
-        pnlHeaderPengaturan.add(btnPengaturan, java.awt.BorderLayout.CENTER);
-
-        pnlSubMenuPengaturan.add(pnlHeaderPengaturan);
-
-        pnlIsiPengaturan.setOpaque(false);
-        pnlIsiPengaturan.setLayout(new javax.swing.BoxLayout(pnlIsiPengaturan, javax.swing.BoxLayout.Y_AXIS));
-
-        pnlItemJamAbsensi.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlItemJamAbsensi.setOpaque(false);
-        pnlItemJamAbsensi.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlItemJamAbsensi.setLayout(new java.awt.CardLayout());
-
-        btnJamAbsensi.setBackground(new java.awt.Color(20, 77, 50));
-        btnJamAbsensi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnJamAbsensi.setForeground(new java.awt.Color(137, 167, 153));
-        btnJamAbsensi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnJamAbsensi.setText("Jam Absensi");
-        btnJamAbsensi.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnJamAbsensi.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnJamAbsensi.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        btnJamAbsensi.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnJamAbsensi.setIconTextGap(8);
-        btnJamAbsensi.setMargin(new java.awt.Insets(0, 24, 0, 34));
-        btnJamAbsensi.setRolloverEnabled(false);
-        btnJamAbsensi.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        pnlItemJamAbsensi.add(btnJamAbsensi, "card3");
-
-        pnlIsiPengaturan.add(pnlItemJamAbsensi);
-
-        pnlItemPPDB.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlItemPPDB.setOpaque(false);
-        pnlItemPPDB.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlItemPPDB.setLayout(new java.awt.CardLayout());
-
-        btnPPDB.setBackground(new java.awt.Color(20, 77, 50));
-        btnPPDB.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnPPDB.setForeground(new java.awt.Color(137, 167, 153));
-        btnPPDB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnPPDB.setText("PPDB");
-        btnPPDB.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnPPDB.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnPPDB.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        btnPPDB.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnPPDB.setIconTextGap(8);
-        btnPPDB.setMargin(new java.awt.Insets(0, 24, 0, 34));
-        btnPPDB.setRolloverEnabled(false);
-        btnPPDB.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        pnlItemPPDB.add(btnPPDB, "card3");
-
-        pnlIsiPengaturan.add(pnlItemPPDB);
-
-        pnlItemPengguna.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlItemPengguna.setOpaque(false);
-        pnlItemPengguna.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlItemPengguna.setLayout(new java.awt.CardLayout());
-
-        btnPengguna.setBackground(new java.awt.Color(20, 77, 50));
-        btnPengguna.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnPengguna.setForeground(new java.awt.Color(137, 167, 153));
-        btnPengguna.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnPengguna.setText("Pengguna");
-        btnPengguna.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnPengguna.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        btnPengguna.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        btnPengguna.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnPengguna.setIconTextGap(8);
-        btnPengguna.setMargin(new java.awt.Insets(0, 24, 0, 34));
-        btnPengguna.setRolloverEnabled(false);
-        btnPengguna.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsAktif.png"))); // NOI18N
-        pnlItemPengguna.add(btnPengguna, "card3");
-
-        pnlIsiPengaturan.add(pnlItemPengguna);
-
-        pnlSubMenuPengaturan.add(pnlIsiPengaturan);
-
-        pnlMenu.add(pnlSubMenuPengaturan);
-
-        pnlBtnProfil.setMaximumSize(new java.awt.Dimension(32767, 32));
-        pnlBtnProfil.setOpaque(false);
-        pnlBtnProfil.setPreferredSize(new java.awt.Dimension(240, 32));
-        pnlBtnProfil.setLayout(new java.awt.CardLayout());
-
-        btnProfil.setBackground(new java.awt.Color(20, 77, 50));
-        btnProfil.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnProfil.setForeground(new java.awt.Color(137, 167, 153));
-        btnProfil.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/profilNonaktif.png"))); // NOI18N
-        btnProfil.setText("Profil");
-        btnProfil.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnProfil.setDisabledIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/profilNonaktif.png"))); // NOI18N
-        btnProfil.setDisabledSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/profilAktif.png"))); // NOI18N
-        btnProfil.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnProfil.setIconTextGap(8);
-        btnProfil.setMargin(new java.awt.Insets(0, 24, 0, 24));
-        btnProfil.setRolloverEnabled(false);
-        btnProfil.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/profilAktif.png"))); // NOI18N
-        pnlBtnProfil.add(btnProfil, "card2");
-
-        pnlMenu.add(pnlBtnProfil);
-
-        scrollBarr.setViewportView(pnlMenu);
-
-        panelCenterSidebar.add(scrollBarr, java.awt.BorderLayout.CENTER);
-
-        panelSidebar.add(panelCenterSidebar, java.awt.BorderLayout.CENTER);
-
         mainPanel.add(panelSidebar, java.awt.BorderLayout.LINE_START);
 
         panelMain.setOpaque(false);
@@ -1258,19 +1059,9 @@ public class MainFrame extends javax.swing.JFrame {
         pnlSearchBar.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 12));
         pnlSearchBar.setPreferredSize(new java.awt.Dimension(320, 40));
         pnlSearchBar.putClientProperty("FlatLaf.style", "arc:999");
-        pnlSearchBar.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mousePressed(java.awt.event.MouseEvent evt) {
-                searchMousePressed(evt);
-            }
-        });
         pnlSearchBar.setLayout(new java.awt.BorderLayout());
 
         lblSearch.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/search.png"))); // NOI18N
-        lblSearch.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mousePressed(java.awt.event.MouseEvent evt) {
-                searchMousePressed(evt);
-            }
-        });
         pnlSearchBar.add(lblSearch, java.awt.BorderLayout.LINE_START);
 
         tField.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
@@ -1278,26 +1069,20 @@ public class MainFrame extends javax.swing.JFrame {
         tField.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 8, 0, 8));
         tField.setCaretColor(new java.awt.Color(22, 32, 27));
         tField.setMargin(new java.awt.Insets(0, 8, 0, 0));
-        tField.addFocusListener(new java.awt.event.FocusAdapter() {
-            public void focusGained(java.awt.event.FocusEvent evt) {
-                searchFocusChanged(evt);
-            }
-            public void focusLost(java.awt.event.FocusEvent evt) {
-                searchFocusChanged(evt);
-            }
-        });
         pnlSearchBar.add(tField, java.awt.BorderLayout.CENTER);
 
         panelMainHeader.add(pnlSearchBar, java.awt.BorderLayout.LINE_START);
 
         pnlHeaderRight.setOpaque(false);
+        pnlHeaderRight.setPreferredSize(new java.awt.Dimension(488, 40));
         pnlHeaderRight.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 16, 0));
 
         lblDateTime.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         lblDateTime.setForeground(new java.awt.Color(102, 112, 107));
+        lblDateTime.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         lblDateTime.setText("Minggu, 18 Okt 2026 · 16.58 WIB");
         lblDateTime.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
-        lblDateTime.setPreferredSize(new java.awt.Dimension(212, 24));
+        lblDateTime.setPreferredSize(new java.awt.Dimension(222, 24));
         pnlHeaderRight.add(lblDateTime);
 
         pnlProfile.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 8, 0, 0));
@@ -1363,90 +1148,189 @@ public class MainFrame extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void searchMousePressed(java.awt.event.MouseEvent evt) {
-        // arahkan kursor ke kolom pencarian
-        tField.requestFocusInWindow();
-    }
-
-    private void searchFocusChanged(java.awt.event.FocusEvent evt) {
-        // ubah border kolom pencarian pas fokusnya berubah
-        updateSearchBorder();
-    }
-
-    private void updateSearchBorder() {
-        
-        boolean fokus = tField.hasFocus();
-        java.awt.Color c;
-        if (fokus) {
-            c = java.awt.Color.decode("#337253");
-        } else {
-            c = new java.awt.Color(51, 114, 83, 0);
-        }
-
-        pnlSearchBar.setBorder(new com.formdev.flatlaf.ui.FlatLineBorder(
-                new java.awt.Insets(0, 12, 0, 12), c, 1.5f, 999));
-    }
-
-    // klik chevron utk buka menu parent yg sesuai
-    private void chevronMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_chevronMouseClicked
-        // ambil chevron yang diklik
-        Object sumber = evt.getSource();
-
-        // ubah status parent; event state changed nanti buka atau nutup isinya
-        if (sumber == lblChevronDataMaster) {
-            // kalau kebuka, tutup; kalau tertutup, buka Data Master
-            btnDataMaster.setSelected(!btnDataMaster.isSelected());
-        } else if (sumber == lblChevronAbsensiQR) {
-            // kalau kebuka, tutup; kalau tertutup, buka Absensi QR
-            btnAbsQR.setSelected(!btnAbsQR.isSelected());
-        } else if (sumber == lblChevronRekapAbsensi) {
-            // kalau kebuka, tutup; kalau tertutup, buka Rekap Absensi
-            btnRekapAbsensi.setSelected(!btnRekapAbsensi.isSelected());
-        } else if (sumber == lblChevronRekapPPDB) {
-            // kalau kebuka, tutup; kalau tertutup, buka Rekap PPDB
-            btnRekapPPDB.setSelected(!btnRekapPPDB.isSelected());
-        } else if (sumber == lblChevronPengaturan) {
-            // kalau kebuka, tutup; kalau tertutup, buka Pengaturan
-            btnPengaturan.setSelected(!btnPengaturan.isSelected());
-        }
-    }//GEN-LAST:event_chevronMouseClicked
-
-    // semua tombol state changed pakai logika yg sama
-    private void btnDataMasterStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_btnDataMasterStateChanged
-        // perbarui isi submenu data master
-        updateSubMenuState(btnDataMaster, lblChevronDataMaster, pnlIsiDataMaster,
-                new JToggleButton[]{btnSiswa, btnKelas, btnGuru, btnQRSiswa});
-    }//GEN-LAST:event_btnDataMasterStateChanged
-
-    private void btnAbsQRStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_btnAbsQRStateChanged
-        // perbarui isi submenu absensi QR
-        updateSubMenuState(btnAbsQR, lblChevronAbsensiQR, pnlIsiAbsensiQR,
-                new JToggleButton[]{btnScanQR, btnHasilScan});
-    }//GEN-LAST:event_btnAbsQRStateChanged
-
-    private void btnRekapAbsensiStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_btnRekapAbsensiStateChanged
-        // perbarui isi submenu rekap absensi
-        updateSubMenuState(btnRekapAbsensi, lblChevronRekapAbsensi, pnlIsiRekapAbsensi,
-                new JToggleButton[]{btnRekapAbsensiItem, btnLaporanAbsensi});
-    }//GEN-LAST:event_btnRekapAbsensiStateChanged
-
-    private void btnRekapPPDBStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_btnRekapPPDBStateChanged
-        // perbarui isi submenu rekap PPDB
-        updateSubMenuState(btnRekapPPDB, lblChevronRekapPPDB, pnlIsiRekapPPDB,
-                new JToggleButton[]{btnRekapPPDBItem, btnLaporanPPDB});
-    }//GEN-LAST:event_btnRekapPPDBStateChanged
-
-    private void btnPengaturanStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_btnPengaturanStateChanged
-        // perbarui isi submenu pengaturan
-        updateSubMenuState(btnPengaturan, lblChevronPengaturan, pnlIsiPengaturan,
-                new JToggleButton[]{btnJamAbsensi, btnPPDB, btnPengguna});
-    }//GEN-LAST:event_btnPengaturanStateChanged
-
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         // tutup halaman utama lalu balik ke halaman login
         dispose();
         new LoginFrame().setVisible(true);
     }//GEN-LAST:event_btnLogoutActionPerformed
+
+    private void btnDashboardAbsensi1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnDashboardAbsensi1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnDashboardAbsensi1);
+        cardLayout.show(panelContent, "dashboardAbsensi");
+    }//GEN-LAST:event_btnDashboardAbsensi1MouseClicked
+
+    private void btnSubDataMaster1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSubDataMaster1MouseClicked
+        // TODO add your handling code here:
+        if (sidebarController.toggleSatuSubmenu(pnlChildMaster, chevronDataMaster,
+                new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
+                new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan})) {
+            sidebarController.setActiveMenu(btnChildSiswa1);
+            cardLayout.show(panelContent, "siswa");
+        } else {
+            sidebarController.setActiveMenu(btnSubDataMaster1);
+        }
+        aturTinggiIsiNavigasi();
+    }//GEN-LAST:event_btnSubDataMaster1MouseClicked
+
+    private void btnChildSiswa1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildSiswa1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnChildSiswa1);
+        cardLayout.show(panelContent, "siswa");
+    }//GEN-LAST:event_btnChildSiswa1MouseClicked
+
+    private void btnChildKelas1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildKelas1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnChildKelas1);
+        cardLayout.show(panelContent, "kelas");
+    }//GEN-LAST:event_btnChildKelas1MouseClicked
+
+    private void btnChildGuru1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildGuru1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnChildGuru1);
+        cardLayout.show(panelContent, "guru");
+    }//GEN-LAST:event_btnChildGuru1MouseClicked
+
+    private void btnSubAbsensiQR1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSubAbsensiQR1MouseClicked
+        // TODO add your handling code here:
+        if (sidebarController.toggleSatuSubmenu(pnlChildAbsensiQR, chevronAbsensiQR,
+                new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
+                new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan})) {
+            sidebarController.setActiveMenu(btnChildQRSiswa1);
+            cardLayout.show(panelContent, "qrSiswa");
+        } else {
+            sidebarController.setActiveMenu(btnSubAbsensiQR1);
+        }
+        aturTinggiIsiNavigasi();
+    }//GEN-LAST:event_btnSubAbsensiQR1MouseClicked
+
+    private void btnChildQRSiswa1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildQRSiswa1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnChildQRSiswa1);
+        cardLayout.show(panelContent, "qrSiswa");
+    }//GEN-LAST:event_btnChildQRSiswa1MouseClicked
+
+    private void btnChildScanQR1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildScanQR1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnChildScanQR1);
+        cardLayout.show(panelContent, "scanQR");
+    }//GEN-LAST:event_btnChildScanQR1MouseClicked
+
+    private void btnChildHasilScan1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildHasilScan1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnChildHasilScan1);
+        cardLayout.show(panelContent, "hasilScan");
+    }//GEN-LAST:event_btnChildHasilScan1MouseClicked
+
+    private void btnSubRekapLaporanAbsensi1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSubRekapLaporanAbsensi1MouseClicked
+        // TODO add your handling code here:
+        if (sidebarController.toggleSatuSubmenu(pnlChildRekapLaporanAbsensi, chevronRekaplaporanAbs,
+                new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
+                new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan})) {
+            sidebarController.setActiveMenu(btnchildRekapAbsensi1);
+            cardLayout.show(panelContent, "rekapAbsensi");
+        } else {
+            sidebarController.setActiveMenu(btnSubRekapLaporanAbsensi1);
+        }
+        aturTinggiIsiNavigasi();
+    }//GEN-LAST:event_btnSubRekapLaporanAbsensi1MouseClicked
+
+    private void btnchildRekapAbsensi1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnchildRekapAbsensi1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnchildRekapAbsensi1);
+        cardLayout.show(panelContent, "rekapAbsensi");
+    }//GEN-LAST:event_btnchildRekapAbsensi1MouseClicked
+
+    private void btnChildLaporanAbsensi1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildLaporanAbsensi1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnChildLaporanAbsensi1);
+        cardLayout.show(panelContent, "laporanAbsensi");
+    }//GEN-LAST:event_btnChildLaporanAbsensi1MouseClicked
+
+    private void btnDashboardPPDB1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnDashboardPPDB1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnDashboardPPDB1);
+        cardLayout.show(panelContent, "dashboardPPDB");
+    }//GEN-LAST:event_btnDashboardPPDB1MouseClicked
+
+    private void btnDataPendaftar1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnDataPendaftar1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnDataPendaftar1);
+        cardLayout.show(panelContent, "dataPendaftar");
+    }//GEN-LAST:event_btnDataPendaftar1MouseClicked
+
+    private void btnPenempatan1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnPenempatan1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnPenempatan1);
+        cardLayout.show(panelContent, "penempatanKelas");
+    }//GEN-LAST:event_btnPenempatan1MouseClicked
+
+    private void btnSubRekapLaporanPPDB1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSubRekapLaporanPPDB1MouseClicked
+        // TODO add your handling code here:
+        if (sidebarController.toggleSatuSubmenu(pnlChildRekapLaporanPPDB, jLabel88,
+                new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
+                new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan})) {
+            sidebarController.setActiveMenu(btnchildRekapPPDB1);
+            cardLayout.show(panelContent, "rekapPPDB");
+        } else {
+            sidebarController.setActiveMenu(btnSubRekapLaporanPPDB1);
+        }
+        aturTinggiIsiNavigasi();
+    }//GEN-LAST:event_btnSubRekapLaporanPPDB1MouseClicked
+
+    private void btnchildRekapPPDB1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnchildRekapPPDB1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnchildRekapPPDB1);
+        cardLayout.show(panelContent, "rekapPPDB");
+    }//GEN-LAST:event_btnchildRekapPPDB1MouseClicked
+
+    private void btnChildLaporanLaporan1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildLaporanLaporan1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnChildLaporanLaporan1);
+        cardLayout.show(panelContent, "laporanPPDB");
+    }//GEN-LAST:event_btnChildLaporanLaporan1MouseClicked
+
+    private void btnSubPengaturan1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSubPengaturan1MouseClicked
+        // TODO add your handling code here:
+        if (sidebarController.toggleSatuSubmenu(pnlChildPengaturan, chevronPengaturan,
+                new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
+                new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan})) {
+            sidebarController.setActiveMenu(btnchildJamAbsensi1);
+            cardLayout.show(panelContent, "pengaturanAbsensi");
+        } else {
+            sidebarController.setActiveMenu(btnSubPengaturan1);
+        }
+        aturTinggiIsiNavigasi();
+    }//GEN-LAST:event_btnSubPengaturan1MouseClicked
+
+    private void btnchildJamAbsensi1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnchildJamAbsensi1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnchildJamAbsensi1);
+        cardLayout.show(panelContent, "pengaturanAbsensi");
+    }//GEN-LAST:event_btnchildJamAbsensi1MouseClicked
+
+    private void btnChildPPDB1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildPPDB1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnChildPPDB1);
+        cardLayout.show(panelContent, "pengaturanPPDB");
+    }//GEN-LAST:event_btnChildPPDB1MouseClicked
+
+    private void btnChildPengguna1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildPengguna1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnChildPengguna1);
+        cardLayout.show(panelContent, "pengguna");
+    }//GEN-LAST:event_btnChildPengguna1MouseClicked
+
+    private void btnProfil1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnProfil1MouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnProfil1);
+        cardLayout.show(panelContent, "profil");
+    }//GEN-LAST:event_btnProfil1MouseClicked
+
+    private void btnKenaikanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnKenaikanMouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnKenaikan);
+    }//GEN-LAST:event_btnKenaikanMouseClicked
 
     /**
      * @param args the command line arguments
@@ -1474,55 +1358,73 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JToggleButton btnAbsQR;
-    private javax.swing.JToggleButton btnDashboardPPDB;
-    private javax.swing.JToggleButton btnDataMaster;
-    private javax.swing.JToggleButton btnDataPendaftar;
-    private javax.swing.JToggleButton btnGuru;
-    private javax.swing.JToggleButton btnHasilScan;
-    private javax.swing.JToggleButton btnJamAbsensi;
-    private javax.swing.JToggleButton btnKelas;
-    private javax.swing.JToggleButton btnLaporanAbsensi;
-    private javax.swing.JToggleButton btnLaporanPPDB;
+    private javax.swing.JPanel btnChildGuru1;
+    private javax.swing.JPanel btnChildHasilScan1;
+    private javax.swing.JPanel btnChildKelas1;
+    private javax.swing.JPanel btnChildLaporanAbsensi1;
+    private javax.swing.JPanel btnChildLaporanLaporan1;
+    private javax.swing.JPanel btnChildPPDB1;
+    private javax.swing.JPanel btnChildPengguna1;
+    private javax.swing.JPanel btnChildQRSiswa1;
+    private javax.swing.JPanel btnChildScanQR1;
+    private javax.swing.JPanel btnChildSiswa1;
+    private javax.swing.JPanel btnDashboardAbsensi1;
+    private javax.swing.JPanel btnDashboardPPDB1;
+    private javax.swing.JPanel btnDataPendaftar1;
+    private javax.swing.JPanel btnKenaikan;
     private javax.swing.JButton btnLogout;
-    private javax.swing.JToggleButton btnPPDB;
-    private javax.swing.JToggleButton btnPenempatanKelas7;
-    private javax.swing.JToggleButton btnPengaturan;
-    private javax.swing.JToggleButton btnPengguna;
-    private javax.swing.JToggleButton btnProfil;
-    private javax.swing.JToggleButton btnQRSiswa;
-    private javax.swing.JToggleButton btnRekapAbsensi;
-    private javax.swing.JToggleButton btnRekapAbsensiItem;
-    private javax.swing.JToggleButton btnRekapPPDB;
-    private javax.swing.JToggleButton btnRekapPPDBItem;
-    private javax.swing.JToggleButton btnScanQR;
-    private javax.swing.JToggleButton btnSiswa;
-    private javax.swing.JToggleButton btndashAbs;
+    private javax.swing.JPanel btnPenempatan1;
+    private javax.swing.JPanel btnProfil1;
+    private javax.swing.JPanel btnSubAbsensiQR1;
+    private javax.swing.JPanel btnSubDataMaster1;
+    private javax.swing.JPanel btnSubPengaturan1;
+    private javax.swing.JPanel btnSubRekapLaporanAbsensi1;
+    private javax.swing.JPanel btnSubRekapLaporanPPDB1;
+    private javax.swing.JPanel btnchildJamAbsensi1;
+    private javax.swing.JPanel btnchildRekapAbsensi1;
+    private javax.swing.JPanel btnchildRekapPPDB1;
+    private javax.swing.JLabel chevronAbsensiQR;
+    private javax.swing.JLabel chevronDataMaster;
+    private javax.swing.JLabel chevronPengaturan;
+    private javax.swing.JLabel chevronRekaplaporanAbs;
     private views.absensi.DashboarAbsensiPanel dashboarAbsensiPanel1;
+    private javax.swing.JLabel dotsGuru;
+    private javax.swing.JLabel dotsHasilScan;
+    private javax.swing.JLabel dotsJamAbsensi;
+    private javax.swing.JLabel dotsKelas;
+    private javax.swing.JLabel dotsLaporanPPDB;
+    private javax.swing.JLabel dotsPPDB;
+    private javax.swing.JLabel dotsPengguna;
+    private javax.swing.JLabel dotsQRSiswa;
+    private javax.swing.JLabel dotsRekap;
+    private javax.swing.JLabel dotsRekapPPDB;
+    private javax.swing.JLabel dotsScanQR;
+    private javax.swing.JLabel dotsSiswa;
+    private javax.swing.JLabel iconAbsensiQR;
+    private javax.swing.JLabel iconDashboardAbsensi;
+    private javax.swing.JLabel iconDashboarfPPDB;
+    private javax.swing.JLabel iconDataMaster;
+    private javax.swing.JLabel iconDataPendaftar;
+    private javax.swing.JLabel iconKenaikan;
+    private javax.swing.JLabel iconPenempatanKelas;
+    private javax.swing.JLabel iconPengaturan;
+    private javax.swing.JLabel iconProfil;
+    private javax.swing.JLabel iconRekapLaporanAbs;
+    private javax.swing.JLabel iconRekapLaporanPPDB;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JPanel jPanel14;
-    private javax.swing.JPanel jPanel15;
-    private javax.swing.JPanel jPanel17;
-    private javax.swing.JPanel jPanel18;
-    private javax.swing.JPanel jPanel19;
-    private javax.swing.JPanel jPanel20;
-    private javax.swing.JPanel jPanel22;
-    private javax.swing.JPanel jPanel23;
+    private javax.swing.JLabel jLabel78;
+    private javax.swing.JLabel jLabel79;
+    private javax.swing.JLabel jLabel88;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
+    private javax.swing.JLabel lblAbsensi;
     private javax.swing.JLabel lblAvatar;
-    private javax.swing.JLabel lblChevronAbsensiQR;
-    private javax.swing.JLabel lblChevronDataMaster;
-    private javax.swing.JLabel lblChevronPengaturan;
-    private javax.swing.JLabel lblChevronRekapAbsensi;
-    private javax.swing.JLabel lblChevronRekapPPDB;
     private javax.swing.JLabel lblDateTime;
     private javax.swing.JLabel lblNamaSekolah;
+    private javax.swing.JLabel lblPPDB1;
     private javax.swing.JLabel lblRole;
     private javax.swing.JLabel lblSearch;
-    private javax.swing.JLabel lblSectionPPDB;
-    private javax.swing.JLabel lblSectionSistem;
+    private javax.swing.JLabel lblSistem1;
     private javax.swing.JLabel lblUserEmail;
     private javax.swing.JLabel lblUserName;
     private javax.swing.JPanel mainPanel;
@@ -1535,40 +1437,40 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPanel panelMainHeader;
     private javax.swing.JPanel panelSidebar;
     private javax.swing.JPanel pnlAvatar;
-    private javax.swing.JPanel pnlBtnDashboardPPDB;
-    private javax.swing.JPanel pnlBtnDataPendaftar;
-    private javax.swing.JPanel pnlBtnPenempatanKelas7;
-    private javax.swing.JPanel pnlBtnProfil;
-    private javax.swing.JPanel pnlBtndashAbs;
-    private javax.swing.JPanel pnlHeaderPengaturan;
-    private javax.swing.JPanel pnlHeaderRekapAbsensi;
-    private javax.swing.JPanel pnlHeaderRekapPPDB;
+    private javax.swing.JPanel pnlChildAbsensiQR;
+    private javax.swing.JPanel pnlChildMaster;
+    private javax.swing.JPanel pnlChildPengaturan;
+    private javax.swing.JPanel pnlChildRekapLaporanAbsensi;
+    private javax.swing.JPanel pnlChildRekapLaporanPPDB;
     private javax.swing.JPanel pnlHeaderRight;
-    private javax.swing.JPanel pnlIsiAbsensiQR;
-    private javax.swing.JPanel pnlIsiDataMaster;
-    private javax.swing.JPanel pnlIsiPengaturan;
-    private javax.swing.JPanel pnlIsiRekapAbsensi;
-    private javax.swing.JPanel pnlIsiRekapPPDB;
-    private javax.swing.JPanel pnlItemJamAbsensi;
-    private javax.swing.JPanel pnlItemLaporanAbsensi;
-    private javax.swing.JPanel pnlItemLaporanPPDB;
-    private javax.swing.JPanel pnlItemPPDB;
-    private javax.swing.JPanel pnlItemPengguna;
-    private javax.swing.JPanel pnlItemRekapAbsensi;
-    private javax.swing.JPanel pnlItemRekapPPDB;
-    private javax.swing.JPanel pnlMenu;
+    private javax.swing.JPanel pnlNavigation;
     private javax.swing.JPanel pnlProfile;
     private javax.swing.JPanel pnlProfileText;
     private javax.swing.JPanel pnlSearchBar;
-    private javax.swing.JPanel pnlSectionPPDB;
-    private javax.swing.JPanel pnlSectionSistem;
-    private javax.swing.JPanel pnlSubMenuAbsensiQR;
-    private javax.swing.JPanel pnlSubMenuMaster;
-    private javax.swing.JPanel pnlSubMenuPengaturan;
-    private javax.swing.JPanel pnlSubMenuRekapAbsensi;
-    private javax.swing.JPanel pnlSubMenuRekapPPDB;
-    private javax.swing.JPanel pnllblAbsensi;
     private javax.swing.JScrollPane scrollBarr;
     private javax.swing.JTextField tField;
+    private javax.swing.JLabel txtAbsensiQR;
+    private javax.swing.JLabel txtDashboardAbsensi;
+    private javax.swing.JLabel txtDashboardPPDB;
+    private javax.swing.JLabel txtDataMaster;
+    private javax.swing.JLabel txtDataPendaftar;
+    private javax.swing.JLabel txtGuru;
+    private javax.swing.JLabel txtHasilScan;
+    private javax.swing.JLabel txtJamAbsensi;
+    private javax.swing.JLabel txtKelas;
+    private javax.swing.JLabel txtKenaikan;
+    private javax.swing.JLabel txtLaporanPPDB;
+    private javax.swing.JLabel txtPPDB;
+    private javax.swing.JLabel txtPenempatanKelas;
+    private javax.swing.JLabel txtPengaturan;
+    private javax.swing.JLabel txtPengguna;
+    private javax.swing.JLabel txtProfil;
+    private javax.swing.JLabel txtQRSiswa;
+    private javax.swing.JLabel txtRekap;
+    private javax.swing.JLabel txtRekapLaporanAbs;
+    private javax.swing.JLabel txtRekapLaporanPPDB;
+    private javax.swing.JLabel txtRekapPPDB;
+    private javax.swing.JLabel txtScanQR;
+    private javax.swing.JLabel txtSiswa;
     // End of variables declaration//GEN-END:variables
 }
