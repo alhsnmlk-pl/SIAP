@@ -21,7 +21,7 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         initComponents();
         stylePanel();
         stylebBar();
-        UiStyles.setPrimaryButton(btnVerifPendaftar, "#0D3C26");
+        UiStyles.setPrimaryButton(btnVerifPendaftar);
         UiStyles.setSecondaryButton(btnUnduhLapPPDB);
         UiStyles.setSecondaryButton(btnLhtsemua);
 

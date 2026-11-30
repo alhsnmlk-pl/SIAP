@@ -70,6 +70,16 @@ public final class UiStyles {
                         borderWidth, 
                         radius));
     }
+    
+    // Tampilkan border hijau saat pencarian aktif tanpa mengubah background panel
+    public static void updateSearchBorder(JTextField field) {
+        if (field.getParent() instanceof JPanel panel) {
+            Color color = field.hasFocus()
+                    ? Color.decode("#337253") : new Color(51, 114, 83, 0);
+            panel.setBorder(new FlatLineBorder(
+                    new Insets(0, 12, 0, 12), color, 1.5f, 999));
+        }
+    }
 
     // atur warna placeholder background teks caret dan border kolom teks
     public static void setTextField(JTextField field, 
@@ -83,9 +93,7 @@ public final class UiStyles {
                                     float innerFocuswidth) {
         field.putClientProperty("JTextField.placeholderText", placeholder);
         if (borderWidth == 0f && innerFocuswidth == 0f) {
-            field.putClientProperty("FlatLaf.style",
-                    "background:" + background + "; foreground:" + foreground
-                    + "; placeholderForeground:" + foreground + "; caretColor:" + caretColor);
+            field.putClientProperty("FlatLaf.style", "background:" + background + "; foreground:" + foreground + "; placeholderForeground:" + foreground + "; caretColor:" + caretColor);
             field.setBorder(javax.swing.BorderFactory.createEmptyBorder());
             field.addFocusListener(new FocusAdapter() {
                 @Override
@@ -112,21 +120,13 @@ public final class UiStyles {
                 + "innerFocusWidth:" + innerFocuswidth +";");
     }
 
-    // Gunakan style pencarian bersama pada header dan halaman Data Master
+    //  style pencarian pada header main frame
     public static void setSearchField(JTextField field, String placeholder) {
         setTextField(field, placeholder, "#FFFFFF00", "#66706B", "#66706B",
                 "#FFFFFF00", "#337253", 0f, 0f);
     }
 
-    // Tampilkan border hijau saat pencarian aktif tanpa mengubah background panel
-    public static void updateSearchBorder(JTextField field) {
-        if (field.getParent() instanceof JPanel panel) {
-            Color color = field.hasFocus()
-                    ? Color.decode("#337253") : new Color(51, 114, 83, 0);
-            panel.setBorder(new FlatLineBorder(
-                    new Insets(0, 12, 0, 12), color, 1.5f, 999));
-        }
-    }
+    
     
      // atur warna border hover dan pressed pada tombol biasa
     public static void setButton(JButton button,
@@ -153,24 +153,19 @@ public final class UiStyles {
     
     
 
-    // gaya tombol utama untuk aksi simpan atau tambah
+    // gaya tombol utama untuk aksi simpan atau tambah dengan backround hijau
     public static void setPrimaryButton(JButton button) {
         setButton(button, "#144D32", "#FFFFFF", "#0D3C26", "#0A2F1D", null, 0);
     }
 
-    // atur warna tombol utama dengan warna pressed yang bisa dipilih
-    public static void setPrimaryButton(JButton button, String pressedBackground) {
-        setButton(button, "#144D32", "#FFFFFF", "#0D3C26",
-                pressedBackground, null, 0);
-    }
 
-    // gaya tombol untuk aksi sekunder
+    // gaya tombol untuk aksi sekunder dengan backround putih dan outlibe hijau
     public static void setSecondaryButton(JButton button) {
         setButton(button, "#FFFFFF", "#0D3B26", "#EEEEEE",
                 "#E6E6E6", "#144D32", 1);
     }
 
-    // gaya tombol untuk aksi hapus
+    // gaya tombol untuk aksi hapus, backround putih dengan outline merah
     public static void setDangerButton(JButton button) {
         setButton(button, "#FFFFFF", "#E7000B", "#EEEEEE",
                 "#E6E6E6", "#E7000B", 1);
@@ -196,13 +191,13 @@ public final class UiStyles {
         button.setFocusPainted(false);
     }
 
-    // gaya tombol untuk pilihan peran atau mode
+    // gaya toggle utton bg berwarna hijau
     public static void setChoiceToggle(JToggleButton button) {
         setToggleButton(button, "#F6F7F5", "#66706B", "#F6F7F5",
                 "#144D32", "#FFFFFF", "#144D32", "#FFFFFF");
     }
 
-    // gaya tombol dengan teks aktif berwarna hijau
+    // gaya tombol dengan backround putih
     public static void setGreenTextToggle(JToggleButton button) {
         setToggleButton(button, "#F6F7F5", "#66706B", "#F6F7F5",
                 "#FFFFFF", "#144D32", "#FFFFFF", "#144D32");

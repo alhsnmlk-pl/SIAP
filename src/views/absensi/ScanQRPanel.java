@@ -37,7 +37,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel30, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel26, 0, 0, 0, 0, 32, "#ECEDEB", 0f);
         UiStyles.setComboBoxStyle(cStatusHadir);
-        UiStyles.setPrimaryButton(btnKonfirSimpan, "#0D3C26");
+        UiStyles.setPrimaryButton(btnKonfirSimpan);
         UiStyles.setSecondaryButton(btnbatal);
     }
 
