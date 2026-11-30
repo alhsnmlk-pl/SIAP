@@ -84,15 +84,15 @@ public class MainFrame extends javax.swing.JFrame {
         panelContent.add(new views.absensi.ScanQRPanel(), "scanQR");
         panelContent.add(new views.absensi.HasilScanPanel(), "hasilScan");
 
-        panelContent.add(new views.rekaplaporan.RekapAbsensiPanel(), "rekapAbsensi");
-        panelContent.add(new views.rekaplaporan.LaporanAbsensiPanel(), "laporanAbsensi");
+        panelContent.add(new views.absensi.RekapAbsensiPanel(), "rekapAbsensi");
+        panelContent.add(new views.absensi.LaporanAbsensiPanel(), "laporanAbsensi");
 
         panelContent.add(new views.ppdb.DashboardPPDBPanel(), "dashboardPPDB");
         panelContent.add(new views.ppdb.DataPendaftarPanel(), "dataPendaftar");
         panelContent.add(new views.ppdb.DetailVerifikasiPanel(), "detailVerifikasi");
         panelContent.add(new views.ppdb.PenempatanKelaspanel(), "penempatanKelas");
-        panelContent.add(new views.rekaplaporan.RekapPPDBPanel(), "rekapPPDB");
-        panelContent.add(new views.rekaplaporan.LaporanPPDBPanel(), "laporanPPDB");
+        panelContent.add(new views.ppdb.RekapPPDBPanel(), "rekapPPDB");
+        panelContent.add(new views.ppdb.LaporanPPDBPanel(), "laporanPPDB");
 
         panelContent.add(new views.pengaturan.PengaturanAbsensiPanel(), "pengaturanAbsensi");
         panelContent.add(new views.pengaturan.PengaturanPPDBPanel(), "pengaturanPPDB");

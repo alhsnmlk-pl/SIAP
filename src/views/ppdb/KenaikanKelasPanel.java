@@ -2,19 +2,18 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-package views.rekaplaporan;
+package views.ppdb;
 
 /**
  *
  * @author Al
  */
-public class LaporanAbsensiPanel extends javax.swing.JPanel {
+public class KenaikanKelasPanel extends javax.swing.JPanel {
 
     /**
-     * Creates new form LaporanAbsensi
+     * Creates new form KenaikanKelasPanel
      */
-    public LaporanAbsensiPanel() {
-        // siapin tampilan panel laporan absensi
+    public KenaikanKelasPanel() {
         initComponents();
     }
 
