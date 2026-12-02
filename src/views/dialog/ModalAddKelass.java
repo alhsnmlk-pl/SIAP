@@ -168,6 +168,7 @@ public class ModalAddKelass extends javax.swing.JDialog {
         jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(102, 112, 107));
         jLabel4.setText("Nama Kelas ");
+        jLabel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel4.setPreferredSize(new java.awt.Dimension(75, 32));
         jPanel10.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
