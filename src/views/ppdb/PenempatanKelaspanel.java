@@ -32,12 +32,10 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         lblHeader1 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
+        jLabel7 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
+        jComboBox1 = new javax.swing.JComboBox<>();
         jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
-        jPanel5 = new javax.swing.JPanel();
-        jLabel6 = new javax.swing.JLabel();
-        jLabel8 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
@@ -50,8 +48,7 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         jPanel7 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
-        btnHapusSiswa = new javax.swing.JButton();
-        btnEditSiswa = new javax.swing.JButton();
+        btnDetailVerifikasi = new javax.swing.JButton();
         jPanel11 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblSiswa = new javax.swing.JTable();
@@ -103,38 +100,28 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         jPanel1.setLayout(new java.awt.BorderLayout());
 
         jPanel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 16, 0));
-        jPanel2.setPreferredSize(new java.awt.Dimension(957, 95));
-        jPanel2.setLayout(new java.awt.GridLayout(1, 2, 16, 16));
+        jPanel2.setPreferredSize(new java.awt.Dimension(957, 88));
+        jPanel2.setLayout(new java.awt.BorderLayout(8, 8));
 
-        jPanel4.setBackground(new java.awt.Color(217, 238, 225));
-        jPanel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 16, 16, 16));
-        jPanel4.setLayout(new java.awt.GridLayout(2, 0));
+        jLabel7.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
+        jLabel7.setText("Kelas tujuan");
+        jLabel7.setPreferredSize(new java.awt.Dimension(37, 24));
+        jPanel2.add(jLabel7, java.awt.BorderLayout.PAGE_START);
 
-        jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 14)); // NOI18N
-        jLabel4.setText("Kelas 7A");
-        jPanel4.add(jLabel4);
+        jPanel4.setOpaque(false);
+        jPanel4.setLayout(new java.awt.BorderLayout(16, 16));
 
-        jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 12)); // NOI18N
-        jLabel5.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel5.setText("R.101 · Nur Hidayati, S.Pd");
-        jPanel4.add(jLabel5);
+        jComboBox1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        jComboBox1.setPreferredSize(new java.awt.Dimension(400, 22));
+        jPanel4.add(jComboBox1, java.awt.BorderLayout.LINE_START);
 
-        jPanel2.add(jPanel4);
+        jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        jLabel4.setForeground(new java.awt.Color(102, 112, 107));
+        jLabel4.setText("jLabel4");
+        jPanel4.add(jLabel4, java.awt.BorderLayout.CENTER);
 
-        jPanel5.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 16, 16, 16));
-        jPanel5.setLayout(new java.awt.GridLayout(2, 0));
-
-        jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 14)); // NOI18N
-        jLabel6.setText("Kelas 7B");
-        jPanel5.add(jLabel6);
-
-        jLabel8.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 12)); // NOI18N
-        jLabel8.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel8.setText("R.102 · Ahmad Syaifudin, S.Pd");
-        jPanel5.add(jLabel8);
-
-        jPanel2.add(jPanel5);
+        jPanel2.add(jPanel4, java.awt.BorderLayout.CENTER);
 
         jPanel1.add(jPanel2, java.awt.BorderLayout.PAGE_START);
 
@@ -149,14 +136,15 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
 
         jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel1.setText("Daftar Siswa (41)");
+        jLabel1.setText("Siswa tersedia (2)");
         jPanel8.add(jLabel1, java.awt.BorderLayout.LINE_START);
 
         jPanel9.setOpaque(false);
         jPanel9.setPreferredSize(new java.awt.Dimension(408, 38));
         jPanel9.setLayout(new java.awt.BorderLayout(8, 8));
 
-        jButton1.setText("jButton1");
+        jButton1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        jButton1.setText("Pilih Semua");
         jButton1.setPreferredSize(new java.awt.Dimension(120, 23));
         jPanel9.add(jButton1, java.awt.BorderLayout.LINE_END);
 
@@ -202,39 +190,19 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
 
         jPanel10.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 4, 0));
         jPanel10.setOpaque(false);
-        jPanel10.setPreferredSize(new java.awt.Dimension(196, 39));
+        jPanel10.setPreferredSize(new java.awt.Dimension(211, 39));
+        jPanel10.setLayout(new java.awt.CardLayout());
 
-        btnHapusSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnHapusSiswa.setForeground(new java.awt.Color(231, 0, 11));
-        btnHapusSiswa.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Vectorbaru.png"))); // NOI18N
-        btnHapusSiswa.setText("Hapus");
-        btnHapusSiswa.setIconTextGap(8);
-        btnHapusSiswa.setMargin(new java.awt.Insets(0, 0, 0, 0));
-
-        btnEditSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnEditSiswa.setForeground(new java.awt.Color(13, 59, 38));
-        btnEditSiswa.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/imagedhea_IconEdit.png"))); // NOI18N
-        btnEditSiswa.setText("Edit");
-        btnEditSiswa.setIconTextGap(8);
-        btnEditSiswa.setMargin(new java.awt.Insets(0, 0, 0, 0));
-
-        javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
-        jPanel10.setLayout(jPanel10Layout);
-        jPanel10Layout.setHorizontalGroup(
-            jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel10Layout.createSequentialGroup()
-                .addComponent(btnEditSiswa, javax.swing.GroupLayout.DEFAULT_SIZE, 87, Short.MAX_VALUE)
-                .addGap(8, 8, 8)
-                .addComponent(btnHapusSiswa, javax.swing.GroupLayout.DEFAULT_SIZE, 101, Short.MAX_VALUE))
-        );
-        jPanel10Layout.setVerticalGroup(
-            jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel10Layout.createSequentialGroup()
-                .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btnHapusSiswa, javax.swing.GroupLayout.DEFAULT_SIZE, 35, Short.MAX_VALUE)
-                    .addComponent(btnEditSiswa, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(0, 0, 0))
-        );
+        btnDetailVerifikasi.setBackground(new java.awt.Color(20, 77, 50));
+        btnDetailVerifikasi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnDetailVerifikasi.setForeground(new java.awt.Color(255, 255, 255));
+        btnDetailVerifikasi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconCheckPutih.png"))); // NOI18N
+        btnDetailVerifikasi.setText("Tempatkan ke Kelas 7A");
+        btnDetailVerifikasi.setIconTextGap(8);
+        btnDetailVerifikasi.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        btnDetailVerifikasi.setPreferredSize(new java.awt.Dimension(211, 21));
+        btnDetailVerifikasi.addActionListener(this::btnDetailVerifikasiActionPerformed);
+        jPanel10.add(btnDetailVerifikasi, "card2");
 
         jPanel7.add(jPanel10, java.awt.BorderLayout.LINE_END);
 
@@ -288,18 +256,24 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnDetailVerifikasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDetailVerifikasiActionPerformed
+        // pindah ke panel detail & verifikasi lewat CardLayout milik MainFrame
+        java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(this);
+        if (window instanceof views.MainFrame) {
+            ((views.MainFrame) window).tampilkanDetailVerifikasi();
+        }
+    }//GEN-LAST:event_btnDetailVerifikasiActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnEditSiswa;
-    private javax.swing.JButton btnHapusSiswa;
+    private javax.swing.JButton btnDetailVerifikasi;
     private javax.swing.JButton jButton1;
+    private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
@@ -308,7 +282,6 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
-    private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;

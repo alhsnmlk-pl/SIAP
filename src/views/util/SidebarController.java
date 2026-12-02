@@ -1,3 +1,8 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+
 package views.util;
 
 import java.awt.Color;
@@ -5,10 +10,10 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import views.util.UiStyles;
 
 /**
- * Mengatur tampilan menu aktif dan perpindahan halaman sidebar.
+ *
+ * @author Al
  */
 public class SidebarController {
 
