@@ -25,7 +25,7 @@ public class ModalEditKelas extends javax.swing.JDialog {
      */
     public static final int RET_CANCEL = 0;
     /**
-     * A return status code - returned if OK button has been pressed
+     * A return status code - returned if OK button has been pressedd
      */
     public static final int RET_OK = 1;
 
