@@ -47,13 +47,20 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jTextField1 = new javax.swing.JTextField();
         jPanel3 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
+        jPanel16 = new javax.swing.JPanel();
+        jPanel20 = new javax.swing.JPanel();
+        jPanel17 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
-        jLabel6 = new javax.swing.JLabel();
+        jPanel19 = new javax.swing.JPanel();
         jTextField2 = new javax.swing.JTextField();
+        jButton1 = new javax.swing.JButton();
+        jPanel18 = new javax.swing.JPanel();
+        jLabel6 = new javax.swing.JLabel();
         jTextField3 = new javax.swing.JTextField();
-        jButton2 = new javax.swing.JButton();
+        jPanel21 = new javax.swing.JPanel();
+        jPanel22 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
+        jButton2 = new javax.swing.JButton();
         jPanel4 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
         jLabel9 = new javax.swing.JLabel();
@@ -187,10 +194,11 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel13.setOpaque(false);
         jPanel13.setLayout(new java.awt.BorderLayout(8, 8));
 
+        jComboBox1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "2026 / 2027", "2026 / 2027", "2026 / 2027", "2026 / 2027" }));
         jPanel13.add(jComboBox1, java.awt.BorderLayout.CENTER);
 
-        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 12)); // NOI18N
+        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel2.setText("Tahun Pelajaran");
         jLabel2.setPreferredSize(new java.awt.Dimension(97, 24));
         jPanel13.add(jLabel2, java.awt.BorderLayout.PAGE_START);
@@ -198,9 +206,10 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel12.add(jPanel13, java.awt.BorderLayout.CENTER);
 
         jPanel14.setOpaque(false);
+        jPanel14.setPreferredSize(new java.awt.Dimension(96, 57));
         jPanel14.setLayout(new java.awt.BorderLayout(8, 8));
 
-        jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 12)); // NOI18N
+        jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel3.setText("Kuota Siswa");
         jLabel3.setPreferredSize(new java.awt.Dimension(73, 24));
         jPanel14.add(jLabel3, java.awt.BorderLayout.PAGE_START);
@@ -220,74 +229,87 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
 
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
         jPanel3.setPreferredSize(new java.awt.Dimension(307, 338));
+        jPanel3.setLayout(new java.awt.BorderLayout());
 
-        jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
         jLabel4.setText("Tautan Google Forms ");
+        jLabel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 0, 24));
+        jLabel4.setPreferredSize(new java.awt.Dimension(147, 40));
+        jPanel3.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
+        jPanel16.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 24, 24));
+        jPanel16.setOpaque(false);
+        jPanel16.setLayout(new java.awt.BorderLayout());
+
+        jPanel20.setOpaque(false);
+        jPanel20.setPreferredSize(new java.awt.Dimension(319, 160));
+        jPanel20.setLayout(new java.awt.BorderLayout());
+
+        jPanel17.setOpaque(false);
+        jPanel17.setPreferredSize(new java.awt.Dimension(319, 72));
+        jPanel17.setLayout(new java.awt.BorderLayout());
+
+        jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel5.setText("Link Formulir Pendaftaran");
+        jLabel5.setPreferredSize(new java.awt.Dimension(137, 24));
+        jPanel17.add(jLabel5, java.awt.BorderLayout.PAGE_START);
 
-        jButton1.setText("Buka");
+        jPanel19.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel19.setOpaque(false);
+        jPanel19.setLayout(new java.awt.BorderLayout(8, 8));
 
-        jLabel6.setText("Link Spreadsheet Jawaban");
-
+        jTextField2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jTextField2.setText("https://forms.gle/Ppdb");
+        jPanel19.add(jTextField2, java.awt.BorderLayout.CENTER);
 
+        jButton1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        jButton1.setText("Buka");
+        jPanel19.add(jButton1, java.awt.BorderLayout.LINE_END);
+
+        jPanel17.add(jPanel19, java.awt.BorderLayout.CENTER);
+
+        jPanel20.add(jPanel17, java.awt.BorderLayout.PAGE_START);
+
+        jPanel18.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 0, 0, 0));
+        jPanel18.setOpaque(false);
+        jPanel18.setLayout(new java.awt.BorderLayout());
+
+        jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
+        jLabel6.setText("Link Spreadsheet Jawaban");
+        jLabel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
+        jLabel6.setPreferredSize(new java.awt.Dimension(137, 32));
+        jPanel18.add(jLabel6, java.awt.BorderLayout.PAGE_START);
+
+        jTextField3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jTextField3.setText("https://docs.google.com/spreadsheets/d/1Ppdb-DU-Kepel/edit");
+        jPanel18.add(jTextField3, java.awt.BorderLayout.CENTER);
 
+        jPanel20.add(jPanel18, java.awt.BorderLayout.CENTER);
+
+        jPanel16.add(jPanel20, java.awt.BorderLayout.PAGE_START);
+
+        jPanel21.setOpaque(false);
+        jPanel21.setLayout(new java.awt.BorderLayout());
+
+        jPanel22.setOpaque(false);
+        jPanel22.setPreferredSize(new java.awt.Dimension(259, 40));
+        jPanel22.setLayout(new java.awt.BorderLayout());
+
+        jLabel7.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        jLabel7.setText("Sinkron 10:24");
+        jPanel22.add(jLabel7, java.awt.BorderLayout.CENTER);
+
+        jButton2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/iconAudi_IconDownload.png"))); // NOI18N
         jButton2.setText("Uji Koneksi");
+        jButton2.setPreferredSize(new java.awt.Dimension(133, 23));
+        jPanel22.add(jButton2, java.awt.BorderLayout.LINE_END);
 
-        jLabel7.setText("Sinkron 10:24");
+        jPanel21.add(jPanel22, java.awt.BorderLayout.PAGE_END);
 
-        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
-        jPanel3.setLayout(jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                        .addContainerGap())
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel4)
-                            .addComponent(jLabel6)
-                            .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 158, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addComponent(jLabel7)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(jButton2))
-                            .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addComponent(jTextField2, javax.swing.GroupLayout.DEFAULT_SIZE, 169, Short.MAX_VALUE)
-                                .addGap(43, 43, 43)
-                                .addComponent(jButton1)))
-                        .addGap(17, 17, 17))))
-        );
-        jPanel3Layout.setVerticalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
-                .addGap(18, 18, 18)
-                .addComponent(jLabel4)
-                .addGap(29, 29, 29)
-                .addComponent(jLabel5)
-                .addGap(12, 12, 12)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton1)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addComponent(jLabel6)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 92, Short.MAX_VALUE)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel7)
-                    .addComponent(jButton2))
-                .addContainerGap())
-        );
+        jPanel16.add(jPanel21, java.awt.BorderLayout.CENTER);
+
+        jPanel3.add(jPanel16, java.awt.BorderLayout.CENTER);
 
         jPanel1.add(jPanel3, java.awt.BorderLayout.CENTER);
 
@@ -509,7 +531,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jPanel8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel16))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 143, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 155, Short.MAX_VALUE)
                 .addComponent(jLabel12)
                 .addContainerGap())
         );
@@ -557,7 +579,14 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel13;
     private javax.swing.JPanel jPanel14;
     private javax.swing.JPanel jPanel15;
+    private javax.swing.JPanel jPanel16;
+    private javax.swing.JPanel jPanel17;
+    private javax.swing.JPanel jPanel18;
+    private javax.swing.JPanel jPanel19;
     private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel20;
+    private javax.swing.JPanel jPanel21;
+    private javax.swing.JPanel jPanel22;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
