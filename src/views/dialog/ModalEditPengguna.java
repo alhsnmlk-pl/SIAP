@@ -90,7 +90,6 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         jComboBox1 = new javax.swing.JComboBox<>();
         jPanel9 = new javax.swing.JPanel();
         jPanel10 = new javax.swing.JPanel();
-        jPanel12 = new javax.swing.JPanel();
         jToggleButton1 = new javax.swing.JToggleButton();
         jLabel2 = new javax.swing.JLabel();
 
@@ -162,11 +161,14 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         jPanel3.setOpaque(false);
         jPanel3.setLayout(new java.awt.BorderLayout());
 
+        jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        jLabel3.setForeground(new java.awt.Color(102, 112, 107));
         jLabel3.setText("Nama lengkap");
         jLabel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel3.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel3.add(jLabel3, java.awt.BorderLayout.PAGE_START);
 
+        jTextField1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jTextField1.setText("jTextField1");
         jPanel3.add(jTextField1, java.awt.BorderLayout.CENTER);
 
@@ -178,11 +180,14 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         jPanel7.setOpaque(false);
         jPanel7.setLayout(new java.awt.BorderLayout());
 
+        jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        jLabel4.setForeground(new java.awt.Color(102, 112, 107));
         jLabel4.setText("Username");
         jLabel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel4.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel7.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
+        jTextField2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jTextField2.setText("jTextField1");
         jPanel7.add(jTextField2, java.awt.BorderLayout.CENTER);
 
@@ -191,11 +196,14 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         jPanel8.setOpaque(false);
         jPanel8.setLayout(new java.awt.BorderLayout());
 
+        jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        jLabel5.setForeground(new java.awt.Color(102, 112, 107));
         jLabel5.setText("Role");
         jLabel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel5.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel8.add(jLabel5, java.awt.BorderLayout.PAGE_START);
 
+        jComboBox1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Admin/Operator", "Kepala Sekolah" }));
         jPanel8.add(jComboBox1, java.awt.BorderLayout.CENTER);
 
@@ -211,37 +219,15 @@ public class ModalEditPengguna extends javax.swing.JDialog {
 
         jPanel10.setOpaque(false);
         jPanel10.setPreferredSize(new java.awt.Dimension(464, 24));
-        jPanel10.setLayout(new java.awt.BorderLayout());
-
-        jPanel12.setOpaque(false);
-        jPanel12.setPreferredSize(new java.awt.Dimension(88, 24));
+        jPanel10.setLayout(new java.awt.BorderLayout(8, 8));
 
         jToggleButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Checkbox.png"))); // NOI18N
         jToggleButton1.setBorder(null);
+        jPanel10.add(jToggleButton1, java.awt.BorderLayout.LINE_START);
 
+        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jLabel2.setText("Akun aktif");
-
-        javax.swing.GroupLayout jPanel12Layout = new javax.swing.GroupLayout(jPanel12);
-        jPanel12.setLayout(jPanel12Layout);
-        jPanel12Layout.setHorizontalGroup(
-            jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel12Layout.createSequentialGroup()
-                .addGap(5, 5, 5)
-                .addComponent(jToggleButton1)
-                .addGap(5, 5, 5)
-                .addComponent(jLabel2))
-        );
-        jPanel12Layout.setVerticalGroup(
-            jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel12Layout.createSequentialGroup()
-                .addGap(7, 7, 7)
-                .addComponent(jToggleButton1))
-            .addGroup(jPanel12Layout.createSequentialGroup()
-                .addGap(5, 5, 5)
-                .addComponent(jLabel2))
-        );
-
-        jPanel10.add(jPanel12, java.awt.BorderLayout.LINE_START);
+        jPanel10.add(jLabel2, java.awt.BorderLayout.CENTER);
 
         jPanel9.add(jPanel10, java.awt.BorderLayout.PAGE_END);
 
@@ -330,7 +316,6 @@ public class ModalEditPengguna extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
-    private javax.swing.JPanel jPanel12;
     private javax.swing.JPanel jPanel13;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;

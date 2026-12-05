@@ -82,8 +82,9 @@ public class ModalDeletee extends javax.swing.JDialog {
         jLabel1 = new javax.swing.JLabel();
         btnClose = new javax.swing.JLabel();
 
-        setMinimumSize(new java.awt.Dimension(448, 259));
+        setMinimumSize(new java.awt.Dimension(448, 236));
         setUndecorated(true);
+        setPreferredSize(new java.awt.Dimension(448, 236));
         setResizable(false);
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosing(java.awt.event.WindowEvent evt) {
@@ -107,7 +108,6 @@ public class ModalDeletee extends javax.swing.JDialog {
         jPanel1.setOpaque(false);
         jPanel1.setLayout(new java.awt.BorderLayout());
 
-        jTextArea1.setBackground(new java.awt.Color(255, 255, 255));
         jTextArea1.setColumns(1);
         jTextArea1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jTextArea1.setLineWrap(true);

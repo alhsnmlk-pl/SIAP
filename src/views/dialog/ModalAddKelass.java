@@ -93,6 +93,7 @@ public class ModalAddKelass extends javax.swing.JDialog {
 
         setMinimumSize(new java.awt.Dimension(512, 324));
         setUndecorated(true);
+        setPreferredSize(new java.awt.Dimension(512, 324));
         setResizable(false);
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosing(java.awt.event.WindowEvent evt) {

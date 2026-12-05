@@ -97,8 +97,9 @@ public class ModalAddPengguna extends javax.swing.JDialog {
         jLabel1 = new javax.swing.JLabel();
         btnClose = new javax.swing.JLabel();
 
-        setMinimumSize(new java.awt.Dimension(512, 324));
+        setMinimumSize(new java.awt.Dimension(512, 492));
         setUndecorated(true);
+        setPreferredSize(new java.awt.Dimension(512, 492));
         setResizable(false);
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosing(java.awt.event.WindowEvent evt) {
@@ -118,35 +119,19 @@ public class ModalAddPengguna extends javax.swing.JDialog {
 
         jPanel12.setOpaque(false);
         jPanel12.setPreferredSize(new java.awt.Dimension(88, 24));
+        jPanel12.setLayout(new java.awt.BorderLayout(8, 8));
 
         jToggleButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Checkbox.png"))); // NOI18N
         jToggleButton1.setBorder(null);
-        jToggleButton1.setPreferredSize(new java.awt.Dimension(16, 16));
+        jPanel12.add(jToggleButton1, java.awt.BorderLayout.LINE_START);
 
+        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jLabel2.setText("Akun aktif");
-
-        javax.swing.GroupLayout jPanel12Layout = new javax.swing.GroupLayout(jPanel12);
-        jPanel12.setLayout(jPanel12Layout);
-        jPanel12Layout.setHorizontalGroup(
-            jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel12Layout.createSequentialGroup()
-                .addGap(5, 5, 5)
-                .addComponent(jToggleButton1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(5, 5, 5)
-                .addComponent(jLabel2))
-        );
-        jPanel12Layout.setVerticalGroup(
-            jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel12Layout.createSequentialGroup()
-                .addGap(7, 7, 7)
-                .addComponent(jToggleButton1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-            .addGroup(jPanel12Layout.createSequentialGroup()
-                .addGap(5, 5, 5)
-                .addComponent(jLabel2))
-        );
+        jPanel12.add(jLabel2, java.awt.BorderLayout.CENTER);
 
         jPanel1.add(jPanel12, java.awt.BorderLayout.PAGE_START);
 
+        jLabel7.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jLabel7.setForeground(new java.awt.Color(255, 153, 0));
         jLabel7.setText("*Nama dan username wajib diisi");
         jLabel7.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
@@ -160,11 +145,14 @@ public class ModalAddPengguna extends javax.swing.JDialog {
         jPanel7.setOpaque(false);
         jPanel7.setLayout(new java.awt.BorderLayout());
 
+        jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
+        jLabel3.setForeground(new java.awt.Color(102, 112, 107));
         jLabel3.setText("Nama lengkap");
         jLabel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel3.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel7.add(jLabel3, java.awt.BorderLayout.PAGE_START);
 
+        jTextField1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jTextField1.setText("jTextField1");
         jPanel7.add(jTextField1, java.awt.BorderLayout.CENTER);
 
@@ -176,11 +164,14 @@ public class ModalAddPengguna extends javax.swing.JDialog {
         jPanel10.setOpaque(false);
         jPanel10.setLayout(new java.awt.BorderLayout());
 
+        jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
+        jLabel4.setForeground(new java.awt.Color(102, 112, 107));
         jLabel4.setText("Username");
         jLabel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel4.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel10.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
+        jTextField2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jTextField2.setText("jTextField1");
         jPanel10.add(jTextField2, java.awt.BorderLayout.CENTER);
 
@@ -189,11 +180,14 @@ public class ModalAddPengguna extends javax.swing.JDialog {
         jPanel11.setOpaque(false);
         jPanel11.setLayout(new java.awt.BorderLayout());
 
+        jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
+        jLabel5.setForeground(new java.awt.Color(102, 112, 107));
         jLabel5.setText("Role");
         jLabel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel5.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel11.add(jLabel5, java.awt.BorderLayout.PAGE_START);
 
+        jComboBox1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Admin/Operator", "Kepala Sekolah", " " }));
         jPanel11.add(jComboBox1, java.awt.BorderLayout.CENTER);
 
@@ -204,11 +198,14 @@ public class ModalAddPengguna extends javax.swing.JDialog {
         jPanel9.setOpaque(false);
         jPanel9.setLayout(new java.awt.BorderLayout());
 
+        jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
+        jLabel6.setForeground(new java.awt.Color(102, 112, 107));
         jLabel6.setText("Kata sandi awal");
         jLabel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel6.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel9.add(jLabel6, java.awt.BorderLayout.PAGE_START);
 
+        jPasswordField1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jPasswordField1.setText("jPasswordField1");
         jPanel9.add(jPasswordField1, java.awt.BorderLayout.CENTER);
 
