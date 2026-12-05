@@ -91,6 +91,7 @@ public class MainFrame extends javax.swing.JFrame {
         panelContent.add(new views.ppdb.DataPendaftarPanel(), "dataPendaftar");
         panelContent.add(new views.ppdb.DetailVerifikasiPanel(), "detailVerifikasi");
         panelContent.add(new views.ppdb.PenempatanKelaspanel(), "penempatanKelas");
+        panelContent.add(new views.ppdb.KenaikanKelasPanel(), "kenaikanKelas");
         panelContent.add(new views.ppdb.RekapPPDBPanel(), "rekapPPDB");
         panelContent.add(new views.ppdb.LaporanPPDBPanel(), "laporanPPDB");
 
@@ -129,6 +130,7 @@ public class MainFrame extends javax.swing.JFrame {
         pasangKlikMenu(btnDashboardPPDB1, txtDashboardPPDB, iconDashboarfPPDB, "dashboardNonaktif.svg", "dashboardAktif.svg");
         pasangKlikMenu(btnDataPendaftar1, txtDataPendaftar, iconDataPendaftar, "dataPendaftarNonaktif.svg", "dataPendaftarAktif.svg");
         pasangKlikMenu(btnPenempatan1, txtPenempatanKelas, iconPenempatanKelas, "penempatanKelasNonaktif.svg", "penempatanKelasAktif.svg");
+        pasangKlikMenu(btnKenaikan, txtKenaikan, iconKenaikan, "KenaikanKelasNonaktif.svg", "KenaikanKelasAktif.svg");
         pasangKlikMenu(btnSubRekapLaporanPPDB1, txtRekapLaporanPPDB, iconRekapLaporanPPDB, "rekapLaporanNonaktif.svg", "rekapLaporanAktif.svg");
         pasangKlikMenu(btnchildRekapPPDB1, txtRekapPPDB, dotsRekapPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildLaporanLaporan1, txtLaporanPPDB, dotsLaporanPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
@@ -1330,6 +1332,7 @@ public class MainFrame extends javax.swing.JFrame {
     private void btnKenaikanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnKenaikanMouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnKenaikan);
+         cardLayout.show(panelContent, "kenaikanKelas");
     }//GEN-LAST:event_btnKenaikanMouseClicked
 
     /**
