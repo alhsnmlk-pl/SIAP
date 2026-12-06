@@ -38,10 +38,12 @@ public class CardSiswaManual extends javax.swing.JPanel {
         setBackground(new java.awt.Color(255, 255, 255));
         setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 2, 0, new java.awt.Color(236, 237, 235)), javax.swing.BorderFactory.createEmptyBorder(8, 16, 8, 16)));
         setMaximumSize(new java.awt.Dimension(32767, 58));
-        setMinimumSize(new java.awt.Dimension(0, 58));
+        setMinimumSize(new java.awt.Dimension(0, 0));
+        setPreferredSize(new java.awt.Dimension(417, 57));
         setLayout(new java.awt.BorderLayout(16, 16));
 
         jPanel1.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 4, 0));
+        jPanel1.setOpaque(false);
         jPanel1.setPreferredSize(new java.awt.Dimension(32, 42));
         jPanel1.setLayout(new java.awt.CardLayout());
 

@@ -52,6 +52,11 @@ public class ModalDeletee extends javax.swing.JDialog {
 
         this.setResizable(false);
     }
+    
+    public void setMessage(String title, String message) {
+        lblKonfirmasiHapus.setText(title);
+        pesanHapus.setText(message);
+    }
 
     /**
      * @return the return status of this dialog - one of RET_OK or RET_CANCEL
@@ -71,15 +76,15 @@ public class ModalDeletee extends javax.swing.JDialog {
 
         jPanel3 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
-        jLabel3 = new javax.swing.JLabel();
+        iconHapus = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        jTextArea1 = new javax.swing.JTextArea();
+        pesanHapus = new javax.swing.JTextArea();
         jPanel4 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         btnBatal = new javax.swing.JButton();
         btnSimpan = new javax.swing.JButton();
         jPanel6 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblKonfirmasiHapus = new javax.swing.JLabel();
         btnClose = new javax.swing.JLabel();
 
         setMinimumSize(new java.awt.Dimension(448, 236));
@@ -101,27 +106,27 @@ public class ModalDeletee extends javax.swing.JDialog {
         jPanel5.setOpaque(false);
         jPanel5.setLayout(new java.awt.BorderLayout(16, 16));
 
-        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/iconNjawa.png"))); // NOI18N
-        jLabel3.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        jPanel5.add(jLabel3, java.awt.BorderLayout.LINE_START);
+        iconHapus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/iconNjawa.png"))); // NOI18N
+        iconHapus.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        jPanel5.add(iconHapus, java.awt.BorderLayout.LINE_START);
 
         jPanel1.setOpaque(false);
         jPanel1.setLayout(new java.awt.BorderLayout());
 
-        jTextArea1.setColumns(1);
-        jTextArea1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextArea1.setLineWrap(true);
-        jTextArea1.setRows(16);
-        jTextArea1.setTabSize(24);
-        jTextArea1.setText("Yakin ingin menghapus data  Achmad Risyad\n(NIS 202557201033)?\n Tindakan ini tidak dapat dibatalkan");
-        jTextArea1.setBorder(null);
-        jTextArea1.setCaretColor(new java.awt.Color(255, 255, 255));
-        jTextArea1.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-        jTextArea1.setDisabledTextColor(new java.awt.Color(0, 0, 0));
-        jTextArea1.setEnabled(false);
-        jTextArea1.setFocusable(false);
-        jTextArea1.setOpaque(false);
-        jPanel1.add(jTextArea1, java.awt.BorderLayout.CENTER);
+        pesanHapus.setColumns(1);
+        pesanHapus.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        pesanHapus.setLineWrap(true);
+        pesanHapus.setRows(16);
+        pesanHapus.setTabSize(24);
+        pesanHapus.setText("Yakin ingin menghapus data  Achmad Risyad\n(NIS 202557201033)?\n Tindakan ini tidak dapat dibatalkan");
+        pesanHapus.setBorder(null);
+        pesanHapus.setCaretColor(new java.awt.Color(255, 255, 255));
+        pesanHapus.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
+        pesanHapus.setDisabledTextColor(new java.awt.Color(0, 0, 0));
+        pesanHapus.setEnabled(false);
+        pesanHapus.setFocusable(false);
+        pesanHapus.setOpaque(false);
+        jPanel1.add(pesanHapus, java.awt.BorderLayout.CENTER);
 
         jPanel5.add(jPanel1, java.awt.BorderLayout.CENTER);
 
@@ -160,10 +165,10 @@ public class ModalDeletee extends javax.swing.JDialog {
         jPanel6.setPreferredSize(new java.awt.Dimension(448, 60));
         jPanel6.setLayout(new java.awt.BorderLayout());
 
-        jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 20)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(13, 59, 38));
-        jLabel1.setText("Konfimasi Hapus");
-        jPanel6.add(jLabel1, java.awt.BorderLayout.LINE_START);
+        lblKonfirmasiHapus.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 20)); // NOI18N
+        lblKonfirmasiHapus.setForeground(new java.awt.Color(13, 59, 38));
+        lblKonfirmasiHapus.setText("Konfimasi Hapus");
+        jPanel6.add(lblKonfirmasiHapus, java.awt.BorderLayout.LINE_START);
 
         btnClose.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Button - Tutup.png"))); // NOI18N
         btnClose.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -248,15 +253,15 @@ public class ModalDeletee extends javax.swing.JDialog {
     private javax.swing.JButton btnBatal;
     private javax.swing.JLabel btnClose;
     private javax.swing.JButton btnSimpan;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel iconHapus;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
-    private javax.swing.JTextArea jTextArea1;
+    private javax.swing.JLabel lblKonfirmasiHapus;
+    private javax.swing.JTextArea pesanHapus;
     // End of variables declaration//GEN-END:variables
 
     private int returnStatus = RET_CANCEL;

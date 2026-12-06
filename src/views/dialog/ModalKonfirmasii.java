@@ -52,6 +52,18 @@ public class ModalKonfirmasii extends javax.swing.JDialog {
 
         this.setResizable(false);
     }
+    
+    public void setMessage(String title, String message, String optional) {
+        lblKonfirmasi.setText(title);
+        pesanKonfirmasi.setText(message);
+        lblOptionalKonfirmasi.setText(optional);
+        
+        if (optional == null || optional.isEmpty()) {
+            lblOptionalKonfirmasi.setVisible(false);
+        } else {
+            lblOptionalKonfirmasi.setVisible(true);
+        }
+    }
 
     /**
      * @return the return status of this dialog - one of RET_OK or RET_CANCEL
@@ -71,16 +83,16 @@ public class ModalKonfirmasii extends javax.swing.JDialog {
 
         jPanel3 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
-        jLabel3 = new javax.swing.JLabel();
+        iconKonfirmasi = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        jLabel5 = new javax.swing.JLabel();
-        jTextArea1 = new javax.swing.JTextArea();
+        lblOptionalKonfirmasi = new javax.swing.JLabel();
+        pesanKonfirmasi = new javax.swing.JTextArea();
         jPanel4 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         btnBatal = new javax.swing.JButton();
         btnSimpan = new javax.swing.JButton();
         jPanel6 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblKonfirmasi = new javax.swing.JLabel();
         btnClose = new javax.swing.JLabel();
 
         setMaximumSize(new java.awt.Dimension(448, 259));
@@ -103,30 +115,30 @@ public class ModalKonfirmasii extends javax.swing.JDialog {
         jPanel5.setOpaque(false);
         jPanel5.setLayout(new java.awt.BorderLayout(16, 16));
 
-        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Container.png"))); // NOI18N
-        jLabel3.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        jPanel5.add(jLabel3, java.awt.BorderLayout.LINE_START);
+        iconKonfirmasi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Container.png"))); // NOI18N
+        iconKonfirmasi.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        jPanel5.add(iconKonfirmasi, java.awt.BorderLayout.LINE_START);
 
         jPanel1.setOpaque(false);
         jPanel1.setLayout(new java.awt.BorderLayout());
 
-        jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel5.setText("NIS:202557201002 • Kelas: 7A • Status: Hadir");
-        jPanel1.add(jLabel5, java.awt.BorderLayout.PAGE_END);
+        lblOptionalKonfirmasi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        lblOptionalKonfirmasi.setText("NIS:202557201002 • Kelas: 7A • Status: Hadir");
+        jPanel1.add(lblOptionalKonfirmasi, java.awt.BorderLayout.PAGE_END);
 
-        jTextArea1.setColumns(20);
-        jTextArea1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextArea1.setLineWrap(true);
-        jTextArea1.setRows(16);
-        jTextArea1.setText("Yakin simpan absensi pulang untuk AHMAD RISYAD KHADAPI?");
-        jTextArea1.setBorder(null);
-        jTextArea1.setCaretColor(new java.awt.Color(255, 255, 255));
-        jTextArea1.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-        jTextArea1.setDisabledTextColor(new java.awt.Color(0, 0, 0));
-        jTextArea1.setEnabled(false);
-        jTextArea1.setFocusable(false);
-        jTextArea1.setOpaque(false);
-        jPanel1.add(jTextArea1, java.awt.BorderLayout.CENTER);
+        pesanKonfirmasi.setColumns(20);
+        pesanKonfirmasi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        pesanKonfirmasi.setLineWrap(true);
+        pesanKonfirmasi.setRows(16);
+        pesanKonfirmasi.setText("Yakin simpan absensi pulang untuk AHMAD RISYAD KHADAPI?");
+        pesanKonfirmasi.setBorder(null);
+        pesanKonfirmasi.setCaretColor(new java.awt.Color(255, 255, 255));
+        pesanKonfirmasi.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
+        pesanKonfirmasi.setDisabledTextColor(new java.awt.Color(0, 0, 0));
+        pesanKonfirmasi.setEnabled(false);
+        pesanKonfirmasi.setFocusable(false);
+        pesanKonfirmasi.setOpaque(false);
+        jPanel1.add(pesanKonfirmasi, java.awt.BorderLayout.CENTER);
 
         jPanel5.add(jPanel1, java.awt.BorderLayout.CENTER);
 
@@ -166,10 +178,10 @@ public class ModalKonfirmasii extends javax.swing.JDialog {
         jPanel6.setPreferredSize(new java.awt.Dimension(448, 60));
         jPanel6.setLayout(new java.awt.BorderLayout());
 
-        jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 20)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(13, 59, 38));
-        jLabel1.setText("Konfimasi Absensi");
-        jPanel6.add(jLabel1, java.awt.BorderLayout.LINE_START);
+        lblKonfirmasi.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 20)); // NOI18N
+        lblKonfirmasi.setForeground(new java.awt.Color(13, 59, 38));
+        lblKonfirmasi.setText("Konfimasi Absensi");
+        jPanel6.add(lblKonfirmasi, java.awt.BorderLayout.LINE_START);
 
         btnClose.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Button - Tutup.png"))); // NOI18N
         btnClose.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -254,16 +266,16 @@ public class ModalKonfirmasii extends javax.swing.JDialog {
     private javax.swing.JButton btnBatal;
     private javax.swing.JLabel btnClose;
     private javax.swing.JButton btnSimpan;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel iconKonfirmasi;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
-    private javax.swing.JTextArea jTextArea1;
+    private javax.swing.JLabel lblKonfirmasi;
+    private javax.swing.JLabel lblOptionalKonfirmasi;
+    private javax.swing.JTextArea pesanKonfirmasi;
     // End of variables declaration//GEN-END:variables
 
     private int returnStatus = RET_CANCEL;

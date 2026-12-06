@@ -10,7 +10,11 @@ import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
+import javax.swing.JOptionPane;
 import javax.swing.KeyStroke;
+import models.modelPengguna;
+import java.sql.*;
+import config.koneksi;
 
 /**
  *
@@ -19,6 +23,8 @@ import javax.swing.KeyStroke;
 public class ModalEditPengguna extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ModalEditPengguna.class.getName());
+    
+    private String idPengguna;
 
     /**
      * A return status code - returned if Cancel button has been pressed
@@ -32,8 +38,9 @@ public class ModalEditPengguna extends javax.swing.JDialog {
     /**
      * Creates new form ModalKonfirmasii
      */
-    public ModalEditPengguna(java.awt.Frame parent, boolean modal) {
+    public ModalEditPengguna(java.awt.Frame parent, boolean modal, String idPengguna) {
         super(parent, modal);
+        this.idPengguna = idPengguna;
         initComponents();
 
         // Close the dialog when Esc is pressed
@@ -48,9 +55,55 @@ public class ModalEditPengguna extends javax.swing.JDialog {
             }
         });
 
-        this.setSize(512, 324);
-
+        this.setSize(512, 364);
         this.setResizable(false);
+        
+        // Load data pengguna
+        loadDataPengguna();
+    }
+    
+    private void loadDataPengguna() {
+        try {
+            String sql = "SELECT * FROM pengguna WHERE id_pengguna = ?";
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idPengguna);
+            ResultSet rs = ps.executeQuery();
+            
+            if (rs.next()) {
+                tNamaPengguna.setText(rs.getString("nama_lengkap"));
+                tUsername.setText(rs.getString("username"));
+                
+                String role = rs.getString("role");
+                if (role.equals("ADMIN_OPERATOR")) {
+                    cRole.setSelectedIndex(0);
+                } else if (role.equals("KEPALA_MADRASAH")) {
+                    cRole.setSelectedIndex(1);
+                }
+                
+                boolean aktif = rs.getBoolean("aktif");
+                tglStatus.setSelected(aktif);
+            }
+            
+            rs.close();
+            ps.close();
+            
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, 
+                "Gagal memuat data: " + e.getMessage(), 
+                "Error", 
+                JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    private String getRoleValue() {
+        String roleText = cRole.getSelectedItem().toString();
+        if (roleText.equals("Admin/Operator")) {
+            return "ADMIN_OPERATOR";
+        } else if (roleText.equals("Kepala Sekolah")) {
+            return "KEPALA_MADRASAH";
+        }
+        return "ADMIN_OPERATOR";
     }
 
     /**
@@ -80,17 +133,17 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         jPanel1 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        tNamaPengguna = new javax.swing.JTextField();
         jPanel5 = new javax.swing.JPanel();
         jPanel7 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
+        tUsername = new javax.swing.JTextField();
         jPanel8 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        cRole = new javax.swing.JComboBox<>();
         jPanel9 = new javax.swing.JPanel();
         jPanel10 = new javax.swing.JPanel();
-        jToggleButton1 = new javax.swing.JToggleButton();
+        tglStatus = new javax.swing.JToggleButton();
         jLabel2 = new javax.swing.JLabel();
 
         setMinimumSize(new java.awt.Dimension(512, 324));
@@ -168,9 +221,9 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         jLabel3.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel3.add(jLabel3, java.awt.BorderLayout.PAGE_START);
 
-        jTextField1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField1.setText("jTextField1");
-        jPanel3.add(jTextField1, java.awt.BorderLayout.CENTER);
+        tNamaPengguna.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tNamaPengguna.setText("");
+        jPanel3.add(tNamaPengguna, java.awt.BorderLayout.CENTER);
 
         jPanel1.add(jPanel3);
 
@@ -187,9 +240,9 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         jLabel4.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel7.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
-        jTextField2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField2.setText("jTextField1");
-        jPanel7.add(jTextField2, java.awt.BorderLayout.CENTER);
+        tUsername.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tUsername.setText("");
+        jPanel7.add(tUsername, java.awt.BorderLayout.CENTER);
 
         jPanel5.add(jPanel7);
 
@@ -203,9 +256,9 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         jLabel5.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel8.add(jLabel5, java.awt.BorderLayout.PAGE_START);
 
-        jComboBox1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Admin/Operator", "Kepala Sekolah" }));
-        jPanel8.add(jComboBox1, java.awt.BorderLayout.CENTER);
+        cRole.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Admin/Operator", "Kepala Sekolah" }));
+        jPanel8.add(cRole, java.awt.BorderLayout.CENTER);
 
         jPanel5.add(jPanel8);
 
@@ -221,9 +274,9 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         jPanel10.setPreferredSize(new java.awt.Dimension(464, 24));
         jPanel10.setLayout(new java.awt.BorderLayout(8, 8));
 
-        jToggleButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Checkbox.png"))); // NOI18N
-        jToggleButton1.setBorder(null);
-        jPanel10.add(jToggleButton1, java.awt.BorderLayout.LINE_START);
+        tglStatus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Checkbox.png"))); // NOI18N
+        tglStatus.setBorder(null);
+        jPanel10.add(tglStatus, java.awt.BorderLayout.LINE_START);
 
         jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jLabel2.setText("Akun aktif");
@@ -253,7 +306,81 @@ public class ModalEditPengguna extends javax.swing.JDialog {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
-        doClose(RET_OK);
+        
+        // Validasi input
+        String nama = tNamaPengguna.getText().trim();
+        String username = tUsername.getText().trim();
+        
+        if (nama.isEmpty()) {
+            JOptionPane.showMessageDialog(this, 
+                "Nama lengkap wajib diisi", 
+                "Validasi", 
+                JOptionPane.WARNING_MESSAGE);
+            tNamaPengguna.requestFocus();
+            return;
+        }
+        
+        if (username.isEmpty()) {
+            JOptionPane.showMessageDialog(this, 
+                "Username wajib diisi", 
+                "Validasi", 
+                JOptionPane.WARNING_MESSAGE);
+            tUsername.requestFocus();
+            return;
+        }
+        
+        // Proses update
+        try {
+            String role = getRoleValue();
+            String aktif = tglStatus.isSelected() ? "1" : "0";
+            
+            modelPengguna pengguna = new modelPengguna(
+                idPengguna,
+                username,
+                null,  // password null, berarti tidak diubah
+                nama,
+                null,  // email tidak diubah di sini
+                null,  // no telepon tidak diubah di sini
+                role,
+                aktif,
+                null,
+                null
+            );
+            
+            boolean berhasil = pengguna.ubah();
+            
+            if (berhasil) {
+                doClose(RET_OK);
+                
+                java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this.getParent());
+                views.dialog.ModalKonfirmasii successDialog = new views.dialog.ModalKonfirmasii(parentFrame, true);
+                successDialog.setMessage(
+                    "Sukses",
+                    "Data pengguna berhasil diperbarui",
+                    ""
+                );
+                successDialog.setVisible(true);
+            } else {
+                java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this.getParent());
+                views.dialog.ModalKonfirmasii errorDialog = new views.dialog.ModalKonfirmasii(parentFrame, true);
+                errorDialog.setMessage(
+                    "Error",
+                    "Gagal memperbarui data pengguna",
+                    "Username mungkin sudah digunakan"
+                );
+                errorDialog.setVisible(true);
+            }
+            
+        } catch (Exception e) {
+            java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this.getParent());
+            views.dialog.ModalKonfirmasii errorDialog = new views.dialog.ModalKonfirmasii(parentFrame, true);
+            errorDialog.setMessage(
+                "Error",
+                "Terjadi kesalahan: " + e.getMessage(),
+                ""
+            );
+            errorDialog.setVisible(true);
+        }
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void btnCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCloseMouseClicked
@@ -292,7 +419,7 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         java.awt.EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
-                ModalEditPengguna dialog = new ModalEditPengguna(new javax.swing.JFrame(), true);
+                ModalEditPengguna dialog = new ModalEditPengguna(new javax.swing.JFrame(), true, "test-id");
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
                     public void windowClosing(java.awt.event.WindowEvent e) {
@@ -308,7 +435,7 @@ public class ModalEditPengguna extends javax.swing.JDialog {
     private javax.swing.JButton btnBatal;
     private javax.swing.JLabel btnClose;
     private javax.swing.JButton btnSimpan;
-    private javax.swing.JComboBox<String> jComboBox1;
+    private javax.swing.JComboBox<String> cRole;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -325,9 +452,9 @@ public class ModalEditPengguna extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JToggleButton jToggleButton1;
+    private javax.swing.JTextField tNamaPengguna;
+    private javax.swing.JTextField tUsername;
+    private javax.swing.JToggleButton tglStatus;
     // End of variables declaration//GEN-END:variables
 
     private int returnStatus = RET_CANCEL;

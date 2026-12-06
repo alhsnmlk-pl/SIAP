@@ -92,7 +92,6 @@ public class ModalAddKelass extends javax.swing.JDialog {
         btnClose = new javax.swing.JLabel();
 
         setMinimumSize(new java.awt.Dimension(512, 324));
-        setUndecorated(true);
         setPreferredSize(new java.awt.Dimension(512, 324));
         setResizable(false);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -226,7 +225,7 @@ public class ModalAddKelass extends javax.swing.JDialog {
 
         getContentPane().add(jPanel6, java.awt.BorderLayout.PAGE_START);
 
-        setSize(new java.awt.Dimension(512, 324));
+        setSize(new java.awt.Dimension(530, 334));
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 

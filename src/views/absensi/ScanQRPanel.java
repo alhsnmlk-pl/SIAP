@@ -12,19 +12,30 @@ import views.util.UiStyles;
  */
 public class ScanQRPanel extends javax.swing.JPanel {
 
+    private java.awt.CardLayout cardLayoutContent;
+
     /**
      * Creates new form ScanQRPanel
      */
     public ScanQRPanel() {
         initComponents();
+        
+        // Inisiasi CardLayout untuk perpindahan antara Scan QR dan Manual
+        inisiasiPanel();
+        
+        // Memastikan toggle Scan QR aktif di awal
         tglScanQR.setSelected(true);
+        
+        // Setup styling
         UiStyles.setRoundedPanel(jPanel13, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
         UiStyles.setChoiceToggle(tglScanQR);
         UiStyles.setChoiceToggle(tglManual);
+        
         tflberangkat.setSelected(true);
         UiStyles.setRoundedPanel(jPanel14, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
         UiStyles.setGreenTextToggle(tflberangkat);
         UiStyles.setGreenTextToggle(tglPulang);
+        
         UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setPrimaryButton(btnSimulasiScan);
@@ -40,7 +51,27 @@ public class ScanQRPanel extends javax.swing.JPanel {
         UiStyles.setPrimaryButton(btnKonfirSimpan);
         UiStyles.setSecondaryButton(btnbatal);
     }
+    
+    private void inisiasiPanel() {
+        cardLayoutContent = (java.awt.CardLayout) jPanel32.getLayout();
+        jPanel32.removeAll();
+        jPanel32.add(pnlScanQR, "scanQR");
+        jPanel32.add(absensiManualPanel1, "absensiManual");
+        cardLayoutContent.show(jPanel32, "scanQR");
+    }
+    
+    private void tampilkanScanQR() {
+        cardLayoutContent.show(jPanel32, "scanQR");
+        tglScanQR.setSelected(true);
+    }
+    
+    private void tampilkanManual() {
+        cardLayoutContent.show(jPanel32, "absensiManual");
+        tglManual.setSelected(true);
+    }
+    
 
+  
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -63,7 +94,8 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jPanel13 = new javax.swing.JPanel();
         tglScanQR = new javax.swing.JToggleButton();
         tglManual = new javax.swing.JToggleButton();
-        jPanel1 = new javax.swing.JPanel();
+        jPanel32 = new javax.swing.JPanel();
+        pnlScanQR = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
@@ -115,6 +147,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jPanel17 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
+        absensiManualPanel1 = new views.absensi.AbsensiManualPanel();
 
         setOpaque(false);
         setLayout(new java.awt.BorderLayout());
@@ -179,6 +212,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
         tglScanQR.setText("Scan QR");
         tglScanQR.setFocusPainted(false);
         tglScanQR.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        tglScanQR.addChangeListener(this::tglScanQRStateChanged);
         jPanel13.add(tglScanQR);
 
         tglManual.setBackground(new java.awt.Color(241, 245, 249));
@@ -187,6 +221,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
         tglManual.setText("Manual");
         tglManual.setFocusPainted(false);
         tglManual.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        tglManual.addChangeListener(this::tglManualStateChanged);
         jPanel13.add(tglManual);
 
         jPanel9.add(jPanel13);
@@ -216,7 +251,9 @@ public class ScanQRPanel extends javax.swing.JPanel {
 
         add(pnlHeader, java.awt.BorderLayout.PAGE_START);
 
-        jPanel1.setLayout(new java.awt.GridLayout(1, 2, 16, 16));
+        jPanel32.setLayout(new java.awt.CardLayout());
+
+        pnlScanQR.setLayout(new java.awt.GridLayout(1, 2, 16, 16));
 
         jPanel2.setBackground(new java.awt.Color(255, 255, 255));
         jPanel2.setLayout(new java.awt.BorderLayout());
@@ -303,7 +340,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
 
         jPanel2.add(jPanel5, java.awt.BorderLayout.CENTER);
 
-        jPanel1.add(jPanel2);
+        pnlScanQR.add(jPanel2);
 
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
         jPanel3.setLayout(new java.awt.BorderLayout());
@@ -486,11 +523,11 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jPanel31.setLayout(jPanel31Layout);
         jPanel31Layout.setHorizontalGroup(
             jPanel31Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 423, Short.MAX_VALUE)
+            .addGap(0, 0, Short.MAX_VALUE)
         );
         jPanel31Layout.setVerticalGroup(
             jPanel31Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 119, Short.MAX_VALUE)
+            .addGap(0, 0, Short.MAX_VALUE)
         );
 
         jPanel22.add(jPanel31, java.awt.BorderLayout.CENTER);
@@ -529,9 +566,12 @@ public class ScanQRPanel extends javax.swing.JPanel {
 
         jPanel3.add(jPanel11, java.awt.BorderLayout.CENTER);
 
-        jPanel1.add(jPanel3);
+        pnlScanQR.add(jPanel3);
 
-        add(jPanel1, java.awt.BorderLayout.CENTER);
+        jPanel32.add(pnlScanQR, "card2");
+        jPanel32.add(absensiManualPanel1, "card3");
+
+        add(jPanel32, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSimulasiScanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimulasiScanActionPerformed
@@ -542,8 +582,23 @@ public class ScanQRPanel extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_cAbsenQRActionPerformed
 
+    private void tglManualStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_tglManualStateChanged
+        // Pindah ke view Manual jika toggle Manual dipilih
+        if (tglManual.isSelected()) {
+            tampilkanManual();
+        }
+    }//GEN-LAST:event_tglManualStateChanged
+
+    private void tglScanQRStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_tglScanQRStateChanged
+        // Pindah ke view Scan QR jika toggle Scan QR dipilih
+        if (tglScanQR.isSelected()) {
+            tampilkanScanQR();
+        }
+    }//GEN-LAST:event_tglScanQRStateChanged
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private views.absensi.AbsensiManualPanel absensiManualPanel1;
     private javax.swing.JButton btnKonfirSimpan;
     private javax.swing.JButton btnSimulasiScan;
     private javax.swing.JButton btnbatal;
@@ -568,7 +623,6 @@ public class ScanQRPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
-    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
     private javax.swing.JPanel jPanel12;
@@ -593,6 +647,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel30;
     private javax.swing.JPanel jPanel31;
+    private javax.swing.JPanel jPanel32;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
@@ -604,6 +659,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
     private javax.swing.JPanel pnlHeader;
     private javax.swing.JPanel pnlKonfirmasi;
     private javax.swing.JPanel pnlKonfirmasiKosong;
+    private javax.swing.JPanel pnlScanQR;
     private javax.swing.JToggleButton tflberangkat;
     private javax.swing.JToggleButton tglManual;
     private javax.swing.JToggleButton tglPulang;

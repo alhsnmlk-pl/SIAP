@@ -268,10 +268,7 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
 
     private void btnDetailVerifikasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDetailVerifikasiActionPerformed
         // pindah ke panel detail & verifikasi lewat CardLayout milik MainFrame
-        java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(this);
-        if (window instanceof views.MainFrame) {
-            ((views.MainFrame) window).tampilkanDetailVerifikasi();
-        }
+
     }//GEN-LAST:event_btnDetailVerifikasiActionPerformed
 
 
