@@ -11,30 +11,30 @@ import java.util.UUID;
  * @author Al
  */
 public class modelKelas {
-    private String kelasId, namaKelas, tingkat, ruang, tahunId, waliGuruId ;
+    private String idKelas, namaKelas, tingkat, ruang, idTahun, idWaliGuru ;
 
     public modelKelas() {
     }
     
     
 
-    public modelKelas(String kelasId, String namaKelas, String tingkat, String ruang, String tahunId, String waliGuruId) {
-        this.kelasId = kelasId;
+    public modelKelas(String idKelas, String namaKelas, String tingkat, String ruang, String idTahun, String idWaliGuru) {
+        this.idKelas = idKelas;
         this.namaKelas = namaKelas;
         this.tingkat = tingkat;
         this.ruang = ruang;
-        this.tahunId = tahunId;
-        this.waliGuruId = waliGuruId;
+        this.idTahun = idTahun;
+        this.idWaliGuru = idWaliGuru;
     }
     
     
 
-    public String getKelasId() {
-        return kelasId;
+    public String getIdKelas() {
+        return idKelas;
     }
 
-    public void setKelasId() {
-        this.kelasId =  UUID.randomUUID().toString();
+    public void setIdKelas() {
+        this.idKelas =  UUID.randomUUID().toString();
     }
 
     public String getNamaKelas() {
@@ -61,20 +61,20 @@ public class modelKelas {
         this.ruang = ruang;
     }
 
-    public String getTahunId() {
-        return tahunId;
+    public String getIdTahun() {
+        return idTahun;
     }
 
-    public void setTahunId(String tahunId) {
-        this.tahunId = tahunId;
+    public void setIdTahun(String idTahun) {
+        this.idTahun = idTahun;
     }
 
-    public String getWaliGuruId() {
-        return waliGuruId;
+    public String getIdWaliGuru() {
+        return idWaliGuru;
     }
 
-    public void setWaliGuruId(String waliGuruId) {
-        this.waliGuruId = waliGuruId;
+    public void setIdWaliGuru(String idWaliGuru) {
+        this.idWaliGuru = idWaliGuru;
     }
 
     

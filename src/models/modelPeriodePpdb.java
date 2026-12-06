@@ -11,31 +11,31 @@ import java.util.UUID;
  * @author Al
  */
 public class modelPeriodePpdb {
-    private String periodeId, kuota, status, linkForm, linkSpreadsheet, sinkronTerakhir, tahunId ;
+    private String idPeriode, kuota, status, linkForm, linkSpreadsheet, sinkronTerakhir, idTahun ;
 
     public modelPeriodePpdb() {
     }
     
     
 
-    public modelPeriodePpdb(String periodeId, String kuota, String status, String linkForm, String linkSpreadsheet, String sinkronTerakhir, String tahunId) {
-        this.periodeId = periodeId;
+    public modelPeriodePpdb(String idPeriode, String kuota, String status, String linkForm, String linkSpreadsheet, String sinkronTerakhir, String idTahun) {
+        this.idPeriode = idPeriode;
         this.kuota = kuota;
         this.status = status;
         this.linkForm = linkForm;
         this.linkSpreadsheet = linkSpreadsheet;
         this.sinkronTerakhir = sinkronTerakhir;
-        this.tahunId = tahunId;
+        this.idTahun = idTahun;
     }
     
     
 
-    public String getPeriodeId() {
-        return periodeId;
+    public String getIdPeriode() {
+        return idPeriode;
     }
 
-    public void setPeriodeId() {
-        this.periodeId =  UUID.randomUUID().toString();
+    public void setIdPeriode() {
+        this.idPeriode =  UUID.randomUUID().toString();
     }
 
     public String getKuota() {
@@ -78,12 +78,12 @@ public class modelPeriodePpdb {
         this.sinkronTerakhir = sinkronTerakhir;
     }
 
-    public String getTahunId() {
-        return tahunId;
+    public String getIdTahun() {
+        return idTahun;
     }
 
-    public void setTahunId(String tahunId) {
-        this.tahunId = tahunId;
+    public void setIdTahun(String idTahun) {
+        this.idTahun = idTahun;
     }
 
     

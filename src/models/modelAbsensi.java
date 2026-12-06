@@ -11,15 +11,15 @@ import java.util.UUID;
  * @author Al
  */
 public class modelAbsensi {
-    private String absensiId, tanggal, status, berangkatPada, pulangPada, metodeBerangkat, metodePulang, catatan, riwayatId, aturanId, dicatatOleh ;
+    private String idAbsensi, tanggal, status, berangkatPada, pulangPada, metodeBerangkat, metodePulang, catatan, idRiwayat, idAturan, dicatatOleh ;
 
     public modelAbsensi() {
     }
     
     
 
-    public modelAbsensi(String absensiId, String tanggal, String status, String berangkatPada, String pulangPada, String metodeBerangkat, String metodePulang, String catatan, String riwayatId, String aturanId, String dicatatOleh) {
-        this.absensiId = absensiId;
+    public modelAbsensi(String idAbsensi, String tanggal, String status, String berangkatPada, String pulangPada, String metodeBerangkat, String metodePulang, String catatan, String idRiwayat, String idAturan, String dicatatOleh) {
+        this.idAbsensi = idAbsensi;
         this.tanggal = tanggal;
         this.status = status;
         this.berangkatPada = berangkatPada;
@@ -27,19 +27,19 @@ public class modelAbsensi {
         this.metodeBerangkat = metodeBerangkat;
         this.metodePulang = metodePulang;
         this.catatan = catatan;
-        this.riwayatId = riwayatId;
-        this.aturanId = aturanId;
+        this.idRiwayat = idRiwayat;
+        this.idAturan = idAturan;
         this.dicatatOleh = dicatatOleh;
     }
     
     
 
-    public String getAbsensiId() {
-        return absensiId;
+    public String getIdAbsensi() {
+        return idAbsensi;
     }
 
-    public void setAbsensiId() {
-        this.absensiId =  UUID.randomUUID().toString();
+    public void setIdAbsensi() {
+        this.idAbsensi =  UUID.randomUUID().toString();
     }
 
     public String getTanggal() {
@@ -98,20 +98,20 @@ public class modelAbsensi {
         this.catatan = catatan;
     }
 
-    public String getRiwayatId() {
-        return riwayatId;
+    public String getIdRiwayat() {
+        return idRiwayat;
     }
 
-    public void setRiwayatId(String riwayatId) {
-        this.riwayatId = riwayatId;
+    public void setIdRiwayat(String idRiwayat) {
+        this.idRiwayat = idRiwayat;
     }
 
-    public String getAturanId() {
-        return aturanId;
+    public String getIdAturan() {
+        return idAturan;
     }
 
-    public void setAturanId(String aturanId) {
-        this.aturanId = aturanId;
+    public void setIdAturan(String idAturan) {
+        this.idAturan = idAturan;
     }
 
     public String getDicatatOleh() {

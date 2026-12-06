@@ -11,30 +11,30 @@ import java.util.UUID;
  * @author Al
  */
 public class modelRiwayatKelas {
-    private String riwayatId, mulai, selesai, hasilAkhir, siswaId, kelasId ;
+    private String idRiwayat, mulai, selesai, hasilAkhir, idSiswa, idKelas ;
 
     public modelRiwayatKelas() {
     }
     
     
 
-    public modelRiwayatKelas(String riwayatId, String mulai, String selesai, String hasilAkhir, String siswaId, String kelasId) {
-        this.riwayatId = riwayatId;
+    public modelRiwayatKelas(String idRiwayat, String mulai, String selesai, String hasilAkhir, String idSiswa, String idKelas) {
+        this.idRiwayat = idRiwayat;
         this.mulai = mulai;
         this.selesai = selesai;
         this.hasilAkhir = hasilAkhir;
-        this.siswaId = siswaId;
-        this.kelasId = kelasId;
+        this.idSiswa = idSiswa;
+        this.idKelas = idKelas;
     }
     
     
 
-    public String getRiwayatId() {
-        return riwayatId;
+    public String getIdRiwayat() {
+        return idRiwayat;
     }
 
-    public void setRiwayatId() {
-        this.riwayatId =  UUID.randomUUID().toString();
+    public void setIdRiwayat() {
+        this.idRiwayat =  UUID.randomUUID().toString();
     }
 
     public String getMulai() {
@@ -61,20 +61,20 @@ public class modelRiwayatKelas {
         this.hasilAkhir = hasilAkhir;
     }
 
-    public String getSiswaId() {
-        return siswaId;
+    public String getIdSiswa() {
+        return idSiswa;
     }
 
-    public void setSiswaId(String siswaId) {
-        this.siswaId = siswaId;
+    public void setIdSiswa(String idSiswa) {
+        this.idSiswa = idSiswa;
     }
 
-    public String getKelasId() {
-        return kelasId;
+    public String getIdKelas() {
+        return idKelas;
     }
 
-    public void setKelasId(String kelasId) {
-        this.kelasId = kelasId;
+    public void setIdKelas(String idKelas) {
+        this.idKelas = idKelas;
     }
 
     

@@ -9,19 +9,19 @@ package models;
  * @author Al
  */
 public class modelQrSiswa {
-    private String tokenQr, dibuatPada, dirotasiPada, aktif, siswaId ;
+    private String tokenQr, dibuatPada, dirotasiPada, aktif, idSiswa ;
 
     public modelQrSiswa() {
     }
     
     
 
-    public modelQrSiswa(String tokenQr, String dibuatPada, String dirotasiPada, String aktif, String siswaId) {
+    public modelQrSiswa(String tokenQr, String dibuatPada, String dirotasiPada, String aktif, String idSiswa) {
         this.tokenQr = tokenQr;
         this.dibuatPada = dibuatPada;
         this.dirotasiPada = dirotasiPada;
         this.aktif = aktif;
-        this.siswaId = siswaId;
+        this.idSiswa = idSiswa;
     }
     
     
@@ -58,12 +58,12 @@ public class modelQrSiswa {
         this.aktif = aktif;
     }
 
-    public String getSiswaId() {
-        return siswaId;
+    public String getIdSiswa() {
+        return idSiswa;
     }
 
-    public void setSiswaId(String siswaId) {
-        this.siswaId = siswaId;
+    public void setIdSiswa(String idSiswa) {
+        this.idSiswa = idSiswa;
     }
 
     

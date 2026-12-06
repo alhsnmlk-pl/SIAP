@@ -9,14 +9,14 @@ package models;
  * @author Al
  */
 public class modelOrangTuaPendaftar {
-    private String namaIbu, namaBapak, pendidikanIbu, pendidikanBapak, pekerjaanIbu, pekerjaanBapak, penghasilan, noTelepon, alamat, pendaftarId ;
+    private String namaIbu, namaBapak, pendidikanIbu, pendidikanBapak, pekerjaanIbu, pekerjaanBapak, penghasilan, noTelepon, alamat, idPendaftar ;
 
     public modelOrangTuaPendaftar() {
     }
     
     
 
-    public modelOrangTuaPendaftar(String namaIbu, String namaBapak, String pendidikanIbu, String pendidikanBapak, String pekerjaanIbu, String pekerjaanBapak, String penghasilan, String noTelepon, String alamat, String pendaftarId) {
+    public modelOrangTuaPendaftar(String namaIbu, String namaBapak, String pendidikanIbu, String pendidikanBapak, String pekerjaanIbu, String pekerjaanBapak, String penghasilan, String noTelepon, String alamat, String idPendaftar) {
         this.namaIbu = namaIbu;
         this.namaBapak = namaBapak;
         this.pendidikanIbu = pendidikanIbu;
@@ -26,7 +26,7 @@ public class modelOrangTuaPendaftar {
         this.penghasilan = penghasilan;
         this.noTelepon = noTelepon;
         this.alamat = alamat;
-        this.pendaftarId = pendaftarId;
+        this.idPendaftar = idPendaftar;
     }
     
     
@@ -103,12 +103,12 @@ public class modelOrangTuaPendaftar {
         this.alamat = alamat;
     }
 
-    public String getPendaftarId() {
-        return pendaftarId;
+    public String getIdPendaftar() {
+        return idPendaftar;
     }
 
-    public void setPendaftarId(String pendaftarId) {
-        this.pendaftarId = pendaftarId;
+    public void setIdPendaftar(String idPendaftar) {
+        this.idPendaftar = idPendaftar;
     }
 
     

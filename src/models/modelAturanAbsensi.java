@@ -11,15 +11,15 @@ import java.util.UUID;
  * @author Al
  */
 public class modelAturanAbsensi {
-    private String aturanId, berlakuMulai, berlakuSelesai, hariAktif, mulaiBerangkat, batasMasuk, tutupBerangkat, jamPulang, tutupPulang ;
+    private String idAturan, berlakuMulai, berlakuSelesai, hariAktif, mulaiBerangkat, batasMasuk, tutupBerangkat, jamPulang, tutupPulang ;
 
     public modelAturanAbsensi() {
     }
     
     
 
-    public modelAturanAbsensi(String aturanId, String berlakuMulai, String berlakuSelesai, String hariAktif, String mulaiBerangkat, String batasMasuk, String tutupBerangkat, String jamPulang, String tutupPulang) {
-        this.aturanId = aturanId;
+    public modelAturanAbsensi(String idAturan, String berlakuMulai, String berlakuSelesai, String hariAktif, String mulaiBerangkat, String batasMasuk, String tutupBerangkat, String jamPulang, String tutupPulang) {
+        this.idAturan = idAturan;
         this.berlakuMulai = berlakuMulai;
         this.berlakuSelesai = berlakuSelesai;
         this.hariAktif = hariAktif;
@@ -32,12 +32,12 @@ public class modelAturanAbsensi {
     
     
 
-    public String getAturanId() {
-        return aturanId;
+    public String getIdAturan() {
+        return idAturan;
     }
 
-    public void setAturanId() {
-        this.aturanId =  UUID.randomUUID().toString();
+    public void setIdAturan() {
+        this.idAturan =  UUID.randomUUID().toString();
     }
 
     public String getBerlakuMulai() {

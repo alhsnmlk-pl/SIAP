@@ -11,15 +11,15 @@ import java.util.UUID;
  * @author Al
  */
 public class modelSiswa {
-    private String siswaId, nis, namaLengkap, jenisKelamin, namaWali, alamat, statusSiswa, tanggalMasuk, tanggalKeluar, pendaftarId ;
+    private String idSiswa, nis, namaLengkap, jenisKelamin, namaWali, alamat, statusSiswa, tanggalMasuk, tanggalKeluar, idPendaftar ;
 
     public modelSiswa() {
     }
     
     
 
-    public modelSiswa(String siswaId, String nis, String namaLengkap, String jenisKelamin, String namaWali, String alamat, String statusSiswa, String tanggalMasuk, String tanggalKeluar, String pendaftarId) {
-        this.siswaId = siswaId;
+    public modelSiswa(String idSiswa, String nis, String namaLengkap, String jenisKelamin, String namaWali, String alamat, String statusSiswa, String tanggalMasuk, String tanggalKeluar, String idPendaftar) {
+        this.idSiswa = idSiswa;
         this.nis = nis;
         this.namaLengkap = namaLengkap;
         this.jenisKelamin = jenisKelamin;
@@ -28,17 +28,17 @@ public class modelSiswa {
         this.statusSiswa = statusSiswa;
         this.tanggalMasuk = tanggalMasuk;
         this.tanggalKeluar = tanggalKeluar;
-        this.pendaftarId = pendaftarId;
+        this.idPendaftar = idPendaftar;
     }
     
     
 
-    public String getSiswaId() {
-        return siswaId;
+    public String getIdSiswa() {
+        return idSiswa;
     }
 
-    public void setSiswaId() {
-        this.siswaId =  UUID.randomUUID().toString();
+    public void setIdSiswa() {
+        this.idSiswa =  UUID.randomUUID().toString();
     }
 
     public String getNis() {
@@ -105,12 +105,12 @@ public class modelSiswa {
         this.tanggalKeluar = tanggalKeluar;
     }
 
-    public String getPendaftarId() {
-        return pendaftarId;
+    public String getIdPendaftar() {
+        return idPendaftar;
     }
 
-    public void setPendaftarId(String pendaftarId) {
-        this.pendaftarId = pendaftarId;
+    public void setIdPendaftar(String idPendaftar) {
+        this.idPendaftar = idPendaftar;
     }
 
     

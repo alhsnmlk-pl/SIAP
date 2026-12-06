@@ -11,29 +11,29 @@ import java.util.UUID;
  * @author Al
  */
 public class modelJadwalPpdb {
-    private String jadwalId, kegiatan, mulai, selesai, periodeId ;
+    private String idJadwal, kegiatan, mulai, selesai, idPeriode ;
 
     public modelJadwalPpdb() {
     }
     
     
 
-    public modelJadwalPpdb(String jadwalId, String kegiatan, String mulai, String selesai, String periodeId) {
-        this.jadwalId = jadwalId;
+    public modelJadwalPpdb(String idJadwal, String kegiatan, String mulai, String selesai, String idPeriode) {
+        this.idJadwal = idJadwal;
         this.kegiatan = kegiatan;
         this.mulai = mulai;
         this.selesai = selesai;
-        this.periodeId = periodeId;
+        this.idPeriode = idPeriode;
     }
     
     
 
-    public String getJadwalId() {
-        return jadwalId;
+    public String getIdJadwal() {
+        return idJadwal;
     }
 
-    public void setJadwalId() {
-        this.jadwalId =  UUID.randomUUID().toString();
+    public void setIdJadwal() {
+        this.idJadwal =  UUID.randomUUID().toString();
     }
 
     public String getKegiatan() {
@@ -60,12 +60,12 @@ public class modelJadwalPpdb {
         this.selesai = selesai;
     }
 
-    public String getPeriodeId() {
-        return periodeId;
+    public String getIdPeriode() {
+        return idPeriode;
     }
 
-    public void setPeriodeId(String periodeId) {
-        this.periodeId = periodeId;
+    public void setIdPeriode(String idPeriode) {
+        this.idPeriode = idPeriode;
     }
 
     

@@ -11,15 +11,15 @@ import java.util.UUID;
  * @author Al
  */
 public class modelPendaftar {
-    private String pendaftarId, noDaftar, tanggalDaftar, nisn, namaLengkap, jenisKelamin, tempatLahir, tanggalLahir, agama, anakKe, jumlahSaudara, alamat, status, catatanVerifikasi, diverifikasiPada, sumberId, periodeId, sekolahId, diverifikasiOleh ;
+    private String idPendaftar, noDaftar, tanggalDaftar, nisn, namaLengkap, jenisKelamin, tempatLahir, tanggalLahir, agama, anakKe, jumlahSaudara, alamat, status, catatanVerifikasi, diverifikasiPada, idSumber, idPeriode, idSekolah, diverifikasiOleh ;
 
     public modelPendaftar() {
     }
     
     
 
-    public modelPendaftar(String pendaftarId, String noDaftar, String tanggalDaftar, String nisn, String namaLengkap, String jenisKelamin, String tempatLahir, String tanggalLahir, String agama, String anakKe, String jumlahSaudara, String alamat, String status, String catatanVerifikasi, String diverifikasiPada, String sumberId, String periodeId, String sekolahId, String diverifikasiOleh) {
-        this.pendaftarId = pendaftarId;
+    public modelPendaftar(String idPendaftar, String noDaftar, String tanggalDaftar, String nisn, String namaLengkap, String jenisKelamin, String tempatLahir, String tanggalLahir, String agama, String anakKe, String jumlahSaudara, String alamat, String status, String catatanVerifikasi, String diverifikasiPada, String idSumber, String idPeriode, String idSekolah, String diverifikasiOleh) {
+        this.idPendaftar = idPendaftar;
         this.noDaftar = noDaftar;
         this.tanggalDaftar = tanggalDaftar;
         this.nisn = nisn;
@@ -34,20 +34,20 @@ public class modelPendaftar {
         this.status = status;
         this.catatanVerifikasi = catatanVerifikasi;
         this.diverifikasiPada = diverifikasiPada;
-        this.sumberId = sumberId;
-        this.periodeId = periodeId;
-        this.sekolahId = sekolahId;
+        this.idSumber = idSumber;
+        this.idPeriode = idPeriode;
+        this.idSekolah = idSekolah;
         this.diverifikasiOleh = diverifikasiOleh;
     }
     
     
 
-    public String getPendaftarId() {
-        return pendaftarId;
+    public String getIdPendaftar() {
+        return idPendaftar;
     }
 
-    public void setPendaftarId() {
-        this.pendaftarId =  UUID.randomUUID().toString();
+    public void setIdPendaftar() {
+        this.idPendaftar =  UUID.randomUUID().toString();
     }
 
     public String getNoDaftar() {
@@ -162,28 +162,28 @@ public class modelPendaftar {
         this.diverifikasiPada = diverifikasiPada;
     }
 
-    public String getSumberId() {
-        return sumberId;
+    public String getIdSumber() {
+        return idSumber;
     }
 
-    public void setSumberId(String sumberId) {
-        this.sumberId = sumberId;
+    public void setIdSumber(String idSumber) {
+        this.idSumber = idSumber;
     }
 
-    public String getPeriodeId() {
-        return periodeId;
+    public String getIdPeriode() {
+        return idPeriode;
     }
 
-    public void setPeriodeId(String periodeId) {
-        this.periodeId = periodeId;
+    public void setIdPeriode(String idPeriode) {
+        this.idPeriode = idPeriode;
     }
 
-    public String getSekolahId() {
-        return sekolahId;
+    public String getIdSekolah() {
+        return idSekolah;
     }
 
-    public void setSekolahId(String sekolahId) {
-        this.sekolahId = sekolahId;
+    public void setIdSekolah(String idSekolah) {
+        this.idSekolah = idSekolah;
     }
 
     public String getDiverifikasiOleh() {

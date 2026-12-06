@@ -11,27 +11,27 @@ import java.util.UUID;
  * @author Al
  */
 public class modelAsalSekolah {
-    private String sekolahId, namaSekolah, alamatSekolah ;
+    private String idSekolah, namaSekolah, alamatSekolah ;
 
     public modelAsalSekolah() {
     }
     
     
 
-    public modelAsalSekolah(String sekolahId, String namaSekolah, String alamatSekolah) {
-        this.sekolahId = sekolahId;
+    public modelAsalSekolah(String idSekolah, String namaSekolah, String alamatSekolah) {
+        this.idSekolah = idSekolah;
         this.namaSekolah = namaSekolah;
         this.alamatSekolah = alamatSekolah;
     }
     
     
 
-    public String getSekolahId() {
-        return sekolahId;
+    public String getIdSekolah() {
+        return idSekolah;
     }
 
-    public void setSekolahId() {
-        this.sekolahId =  UUID.randomUUID().toString();
+    public void setIdSekolah() {
+        this.idSekolah =  UUID.randomUUID().toString();
     }
 
     public String getNamaSekolah() {

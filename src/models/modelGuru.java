@@ -11,15 +11,15 @@ import java.util.UUID;
  * @author Al
  */
 public class modelGuru {
-    private String guruId, nip, namaGuru, jenisKelamin, mataPelajaran, noTelepon, aktif ;
+    private String idGuru, nip, namaGuru, jenisKelamin, mataPelajaran, noTelepon, aktif ;
 
     public modelGuru() {
     }
     
     
 
-    public modelGuru(String guruId, String nip, String namaGuru, String jenisKelamin, String mataPelajaran, String noTelepon, String aktif) {
-        this.guruId = guruId;
+    public modelGuru(String idGuru, String nip, String namaGuru, String jenisKelamin, String mataPelajaran, String noTelepon, String aktif) {
+        this.idGuru = idGuru;
         this.nip = nip;
         this.namaGuru = namaGuru;
         this.jenisKelamin = jenisKelamin;
@@ -30,12 +30,12 @@ public class modelGuru {
     
     
 
-    public String getGuruId() {
-        return guruId;
+    public String getIdGuru() {
+        return idGuru;
     }
 
-    public void setGuruId() {
-        this.guruId =  UUID.randomUUID().toString();
+    public void setIdGuru() {
+        this.idGuru =  UUID.randomUUID().toString();
     }
 
     public String getNip() {
