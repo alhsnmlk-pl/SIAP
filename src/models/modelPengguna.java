@@ -4,6 +4,13 @@
  */
 package models;
 
+import config.koneksi;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -114,6 +121,155 @@ public class modelPengguna {
     }
 
     
-    
+    // CRUD
+    // Tambah
+    public boolean tambah() {
+        String sql = "INSERT INTO pengguna "
+                + "(id_pengguna, username, password, nama_lengkap, email, no_telepon, role, aktif) "
+                + "VALUES (?, ?, MD5(?), ?, ?, ?, ?, ?)";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idPengguna);
+            ps.setString(2, username);
+            ps.setString(3, password);
+            ps.setString(4, namaLengkap);
+            ps.setString(5, email);
+            ps.setString(6, noTelepon);
+            ps.setString(7, role);
+            ps.setString(8, aktif);
+
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Gagal menambah pengguna: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Ubah
+    public boolean ubah() {
+        String sql;
+        if (password == null || password.isEmpty()) {
+            sql = "UPDATE pengguna SET "
+                    + "username = ?, nama_lengkap = ?, email = ?, no_telepon = ?, role = ?, aktif = ? "
+                    + "WHERE id_pengguna = ?";
+        } else {
+            sql = "UPDATE pengguna SET "
+                    + "username = ?, password = MD5(?), nama_lengkap = ?, email = ?, no_telepon = ?, role = ?, aktif = ? "
+                    + "WHERE id_pengguna = ?";
+        }
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            if (password == null || password.isEmpty()) {
+                ps.setString(1, username);
+                ps.setString(2, namaLengkap);
+                ps.setString(3, email);
+                ps.setString(4, noTelepon);
+                ps.setString(5, role);
+                ps.setString(6, aktif);
+                ps.setString(7, idPengguna);
+            } else {
+                ps.setString(1, username);
+                ps.setString(2, password);
+                ps.setString(3, namaLengkap);
+                ps.setString(4, email);
+                ps.setString(5, noTelepon);
+                ps.setString(6, role);
+                ps.setString(7, aktif);
+                ps.setString(8, idPengguna);
+            }
+
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Gagal mengubah pengguna: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Reset Password
+    public boolean resetPassword(String passwordBaru) {
+        String sql = "UPDATE pengguna SET password = MD5(?) WHERE id_pengguna = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, passwordBaru);
+            ps.setString(2, idPengguna);
+
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Gagal reset password: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Hapus
+    public boolean hapus() {
+        String sql = "DELETE FROM pengguna WHERE id_pengguna = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idPengguna);
+
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Gagal menghapus pengguna: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Untuk menampilkan semua
+    public List<modelPengguna> tampilsemua() {
+        List<modelPengguna> daftar = new ArrayList<>();
+
+        String sql = "SELECT * FROM pengguna ORDER BY nama_lengkap ASC";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                modelPengguna pengguna = new modelPengguna(
+                        rs.getString("id_pengguna"),
+                        rs.getString("username"),
+                        rs.getString("password"),
+                        rs.getString("nama_lengkap"),
+                        rs.getString("email"),
+                        rs.getString("no_telepon"),
+                        rs.getString("role"),
+                        rs.getString("aktif"),
+                        rs.getString("dibuat_pada"),
+                        rs.getString("terakhir_login")
+                );
+
+                daftar.add(pengguna);
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan pengguna: " + e.getMessage());
+        }
+
+        return daftar;
+    }
+
+    // Method cari pengguna
+    public ResultSet cariPengguna(String keyword) throws SQLException {
+        String sql = "SELECT * FROM pengguna WHERE nama_lengkap LIKE ? OR username LIKE ?";
+
+        Connection conn = koneksi.getConnection();
+        PreparedStatement ps = conn.prepareStatement(sql);
+        ps.setString(1, "%" + keyword + "%");
+        ps.setString(2, "%" + keyword + "%");
+
+        return ps.executeQuery();
+    }
     
 }
