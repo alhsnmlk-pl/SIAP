@@ -11,6 +11,7 @@ import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
+import views.util.UiStyles;
 
 /**
  *
@@ -35,7 +36,30 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
     public ModelEditDataPendaftar(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-
+        
+        UiStyles.setTextField(tNamaLengkap, "Nama Lengkap", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tNISN, "NISN", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setComboBoxStyle(cJenisKelamin);
+        UiStyles.setTextField(tTempatLahir, "Tempat Lahir", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tAnak, "Anak Ke", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tJumlahSaudara, "Jumlah Saudara", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tNomorPendaftar, "Nomor Pendaftar", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tAlamat, "Alamat", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tNamaIbu, "Nama Ibu", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tNamaBapak, "Nama Bapak", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setComboBoxStyle(cAgama);
+        UiStyles.setComboBoxStyle(cPendidikanIbu);
+        UiStyles.setComboBoxStyle(cPendidikanBapak);
+        UiStyles.setTextField(tPenghasilanOrangTua, "Penghasilan Orang Tua", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tPekerjaanIbu, "Pekerjaan Ibu", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tPekerjaanBapak, "Pekerjaan Bapak", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tTelepon, "No.Telepon", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tAlamatOrangTua, "Alamat Orang Tua", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tAsalSekolah, "Asal Sekolah", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tAlamatSekolah, "Alamat Sekolah", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setPrimaryButton(btnBatal);
+        UiStyles.setPrimaryButton(btnSimpan);
+        
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";
         InputMap inputMap = getRootPane().getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
@@ -81,83 +105,83 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jPanel20 = new javax.swing.JPanel();
         jPanel24 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        tNamaLengkap = new javax.swing.JTextField();
         jPanel27 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
+        tNISN = new javax.swing.JTextField();
         jPanel28 = new javax.swing.JPanel();
         jLabel9 = new javax.swing.JLabel();
-        jTextField3 = new javax.swing.JTextField();
+        cJenisKelamin = new javax.swing.JComboBox<>();
         jPanel29 = new javax.swing.JPanel();
         jPanel30 = new javax.swing.JPanel();
         jLabel10 = new javax.swing.JLabel();
-        jTextField4 = new javax.swing.JTextField();
+        tTempatLahir = new javax.swing.JTextField();
         jPanel31 = new javax.swing.JPanel();
         jLabel11 = new javax.swing.JLabel();
-        jTextField5 = new javax.swing.JTextField();
+        tgglLahir = new com.toedter.calendar.JDateChooser();
         jPanel32 = new javax.swing.JPanel();
         jLabel12 = new javax.swing.JLabel();
-        jTextField6 = new javax.swing.JTextField();
+        tAnak = new javax.swing.JTextField();
         jPanel33 = new javax.swing.JPanel();
         jPanel34 = new javax.swing.JPanel();
         jLabel13 = new javax.swing.JLabel();
-        jTextField7 = new javax.swing.JTextField();
+        tJumlahSaudara = new javax.swing.JTextField();
         jPanel35 = new javax.swing.JPanel();
         jLabel14 = new javax.swing.JLabel();
-        jTextField8 = new javax.swing.JTextField();
+        tNomorPendaftar = new javax.swing.JTextField();
         jPanel36 = new javax.swing.JPanel();
         jLabel15 = new javax.swing.JLabel();
-        jTextField9 = new javax.swing.JTextField();
+        tgglDaftar = new com.toedter.calendar.JDateChooser();
         jPanel37 = new javax.swing.JPanel();
         jPanel38 = new javax.swing.JPanel();
         jLabel16 = new javax.swing.JLabel();
-        jTextField10 = new javax.swing.JTextField();
+        tAlamat = new javax.swing.JTextField();
         jPanel18 = new javax.swing.JPanel();
         jLabel17 = new javax.swing.JLabel();
         jPanel21 = new javax.swing.JPanel();
         jPanel22 = new javax.swing.JPanel();
         jPanel25 = new javax.swing.JPanel();
         jLabel18 = new javax.swing.JLabel();
-        jTextField11 = new javax.swing.JTextField();
+        tNamaIbu = new javax.swing.JTextField();
         jPanel39 = new javax.swing.JPanel();
         jLabel19 = new javax.swing.JLabel();
-        jTextField12 = new javax.swing.JTextField();
+        tNamaBapak = new javax.swing.JTextField();
         jPanel40 = new javax.swing.JPanel();
         jLabel20 = new javax.swing.JLabel();
-        jTextField13 = new javax.swing.JTextField();
+        cAgama = new javax.swing.JComboBox<>();
         jPanel41 = new javax.swing.JPanel();
         jPanel42 = new javax.swing.JPanel();
         jLabel21 = new javax.swing.JLabel();
-        jTextField14 = new javax.swing.JTextField();
+        cPendidikanIbu = new javax.swing.JComboBox<>();
         jPanel43 = new javax.swing.JPanel();
         jLabel22 = new javax.swing.JLabel();
-        jTextField15 = new javax.swing.JTextField();
+        cPendidikanBapak = new javax.swing.JComboBox<>();
         jPanel44 = new javax.swing.JPanel();
         jLabel23 = new javax.swing.JLabel();
-        jTextField16 = new javax.swing.JTextField();
+        tPenghasilanOrangTua = new javax.swing.JTextField();
         jPanel45 = new javax.swing.JPanel();
         jPanel46 = new javax.swing.JPanel();
         jLabel24 = new javax.swing.JLabel();
-        jTextField17 = new javax.swing.JTextField();
+        tPekerjaanIbu = new javax.swing.JTextField();
         jPanel47 = new javax.swing.JPanel();
         jLabel25 = new javax.swing.JLabel();
-        jTextField18 = new javax.swing.JTextField();
+        tPekerjaanBapak = new javax.swing.JTextField();
         jPanel48 = new javax.swing.JPanel();
         jLabel26 = new javax.swing.JLabel();
-        jTextField19 = new javax.swing.JTextField();
+        tTelepon = new javax.swing.JTextField();
         jPanel49 = new javax.swing.JPanel();
         jPanel50 = new javax.swing.JPanel();
         jLabel27 = new javax.swing.JLabel();
-        jTextField20 = new javax.swing.JTextField();
+        tAlamatOrangTua = new javax.swing.JTextField();
         jPanel17 = new javax.swing.JPanel();
         jPanel23 = new javax.swing.JPanel();
         jLabel28 = new javax.swing.JLabel();
         jPanel51 = new javax.swing.JPanel();
         jLabel29 = new javax.swing.JLabel();
-        jTextField21 = new javax.swing.JTextField();
+        tAsalSekolah = new javax.swing.JTextField();
         jPanel52 = new javax.swing.JPanel();
         jLabel30 = new javax.swing.JLabel();
-        jTextField22 = new javax.swing.JTextField();
+        tAlamatSekolah = new javax.swing.JTextField();
         jPanel4 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         btnBatal = new javax.swing.JButton();
@@ -232,10 +256,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel7.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel24.add(jLabel7, java.awt.BorderLayout.PAGE_START);
 
-        jTextField1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField1.setText("Rifqi Maulana Yusuf");
-        jTextField1.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel24.add(jTextField1, java.awt.BorderLayout.CENTER);
+        tNamaLengkap.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tNamaLengkap.setText("Rifqi Maulana Yusuf");
+        tNamaLengkap.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        jPanel24.add(tNamaLengkap, java.awt.BorderLayout.CENTER);
 
         jPanel20.add(jPanel24);
 
@@ -247,10 +271,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel8.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel27.add(jLabel8, java.awt.BorderLayout.PAGE_START);
 
-        jTextField2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField2.setText("0112345678");
-        jTextField2.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel27.add(jTextField2, java.awt.BorderLayout.CENTER);
+        tNISN.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tNISN.setText("0112345678");
+        tNISN.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        jPanel27.add(tNISN, java.awt.BorderLayout.CENTER);
 
         jPanel20.add(jPanel27);
 
@@ -262,10 +286,9 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel9.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel28.add(jLabel9, java.awt.BorderLayout.PAGE_START);
 
-        jTextField3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField3.setText("Laki-laki");
-        jTextField3.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel28.add(jTextField3, java.awt.BorderLayout.CENTER);
+        cJenisKelamin.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cJenisKelamin.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Perempuan", "Laki-Laki" }));
+        jPanel28.add(cJenisKelamin, java.awt.BorderLayout.CENTER);
 
         jPanel20.add(jPanel28);
 
@@ -283,10 +306,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel10.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel30.add(jLabel10, java.awt.BorderLayout.PAGE_START);
 
-        jTextField4.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField4.setText("Nganjuk");
-        jTextField4.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel30.add(jTextField4, java.awt.BorderLayout.CENTER);
+        tTempatLahir.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tTempatLahir.setText("Nganjuk");
+        tTempatLahir.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        jPanel30.add(tTempatLahir, java.awt.BorderLayout.CENTER);
 
         jPanel29.add(jPanel30);
 
@@ -297,11 +320,7 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel11.setText("Tanggal Lahir");
         jLabel11.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel31.add(jLabel11, java.awt.BorderLayout.PAGE_START);
-
-        jTextField5.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField5.setText("14 Maret 2014");
-        jTextField5.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel31.add(jTextField5, java.awt.BorderLayout.CENTER);
+        jPanel31.add(tgglLahir, java.awt.BorderLayout.CENTER);
 
         jPanel29.add(jPanel31);
 
@@ -313,10 +332,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel12.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel32.add(jLabel12, java.awt.BorderLayout.PAGE_START);
 
-        jTextField6.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField6.setText("2");
-        jTextField6.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel32.add(jTextField6, java.awt.BorderLayout.CENTER);
+        tAnak.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tAnak.setText("2");
+        tAnak.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        jPanel32.add(tAnak, java.awt.BorderLayout.CENTER);
 
         jPanel29.add(jPanel32);
 
@@ -334,10 +353,11 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel13.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel34.add(jLabel13, java.awt.BorderLayout.PAGE_START);
 
-        jTextField7.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField7.setText("3");
-        jTextField7.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel34.add(jTextField7, java.awt.BorderLayout.CENTER);
+        tJumlahSaudara.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tJumlahSaudara.setText("3");
+        tJumlahSaudara.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tJumlahSaudara.addActionListener(this::tJumlahSaudaraActionPerformed);
+        jPanel34.add(tJumlahSaudara, java.awt.BorderLayout.CENTER);
 
         jPanel33.add(jPanel34);
 
@@ -349,10 +369,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel14.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel35.add(jLabel14, java.awt.BorderLayout.PAGE_START);
 
-        jTextField8.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField8.setText("PPDB-0001");
-        jTextField8.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel35.add(jTextField8, java.awt.BorderLayout.CENTER);
+        tNomorPendaftar.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tNomorPendaftar.setText("PPDB-0001");
+        tNomorPendaftar.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        jPanel35.add(tNomorPendaftar, java.awt.BorderLayout.CENTER);
 
         jPanel33.add(jPanel35);
 
@@ -363,11 +383,7 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel15.setText("Tanggal Daftar");
         jLabel15.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel36.add(jLabel15, java.awt.BorderLayout.PAGE_START);
-
-        jTextField9.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField9.setText("12 Sep 2026");
-        jTextField9.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel36.add(jTextField9, java.awt.BorderLayout.CENTER);
+        jPanel36.add(tgglDaftar, java.awt.BorderLayout.CENTER);
 
         jPanel33.add(jPanel36);
 
@@ -385,10 +401,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel16.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel38.add(jLabel16, java.awt.BorderLayout.PAGE_START);
 
-        jTextField10.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField10.setText("Dsn. Kepel RT 02/ RW 01, Ngetos, Nganjuk");
-        jTextField10.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel38.add(jTextField10, java.awt.BorderLayout.CENTER);
+        tAlamat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tAlamat.setText("Dsn. Kepel RT 02/ RW 01, Ngetos, Nganjuk");
+        tAlamat.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        jPanel38.add(tAlamat, java.awt.BorderLayout.CENTER);
 
         jPanel37.add(jPanel38);
 
@@ -420,10 +436,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel18.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel25.add(jLabel18, java.awt.BorderLayout.PAGE_START);
 
-        jTextField11.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField11.setText("Siti Aminah");
-        jTextField11.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel25.add(jTextField11, java.awt.BorderLayout.CENTER);
+        tNamaIbu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tNamaIbu.setText("Siti Aminah");
+        tNamaIbu.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        jPanel25.add(tNamaIbu, java.awt.BorderLayout.CENTER);
 
         jPanel22.add(jPanel25);
 
@@ -435,10 +451,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel19.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel39.add(jLabel19, java.awt.BorderLayout.PAGE_START);
 
-        jTextField12.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField12.setText("Slamet  Riyadi");
-        jTextField12.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel39.add(jTextField12, java.awt.BorderLayout.CENTER);
+        tNamaBapak.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tNamaBapak.setText("Slamet  Riyadi");
+        tNamaBapak.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        jPanel39.add(tNamaBapak, java.awt.BorderLayout.CENTER);
 
         jPanel22.add(jPanel39);
 
@@ -450,10 +466,9 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel20.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel40.add(jLabel20, java.awt.BorderLayout.PAGE_START);
 
-        jTextField13.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField13.setText("Islam");
-        jTextField13.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel40.add(jTextField13, java.awt.BorderLayout.CENTER);
+        cAgama.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cAgama.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Islam", "Kristen", " ", " " }));
+        jPanel40.add(cAgama, java.awt.BorderLayout.CENTER);
 
         jPanel22.add(jPanel40);
 
@@ -471,10 +486,9 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel21.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel42.add(jLabel21, java.awt.BorderLayout.PAGE_START);
 
-        jTextField14.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField14.setText("SMP");
-        jTextField14.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel42.add(jTextField14, java.awt.BorderLayout.CENTER);
+        cPendidikanIbu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cPendidikanIbu.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "SMP", " " }));
+        jPanel42.add(cPendidikanIbu, java.awt.BorderLayout.CENTER);
 
         jPanel41.add(jPanel42);
 
@@ -486,10 +500,9 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel22.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel43.add(jLabel22, java.awt.BorderLayout.PAGE_START);
 
-        jTextField15.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField15.setText("SMA");
-        jTextField15.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel43.add(jTextField15, java.awt.BorderLayout.CENTER);
+        cPendidikanBapak.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cPendidikanBapak.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "SMA", " " }));
+        jPanel43.add(cPendidikanBapak, java.awt.BorderLayout.CENTER);
 
         jPanel41.add(jPanel43);
 
@@ -501,10 +514,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel23.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel44.add(jLabel23, java.awt.BorderLayout.PAGE_START);
 
-        jTextField16.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField16.setText("RP 1.500.000");
-        jTextField16.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel44.add(jTextField16, java.awt.BorderLayout.CENTER);
+        tPenghasilanOrangTua.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tPenghasilanOrangTua.setText("RP 1.500.000");
+        tPenghasilanOrangTua.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        jPanel44.add(tPenghasilanOrangTua, java.awt.BorderLayout.CENTER);
 
         jPanel41.add(jPanel44);
 
@@ -522,10 +535,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel24.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel46.add(jLabel24, java.awt.BorderLayout.PAGE_START);
 
-        jTextField17.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField17.setText("Ibu Rumah Tangga");
-        jTextField17.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel46.add(jTextField17, java.awt.BorderLayout.CENTER);
+        tPekerjaanIbu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tPekerjaanIbu.setText("Ibu Rumah Tangga");
+        tPekerjaanIbu.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        jPanel46.add(tPekerjaanIbu, java.awt.BorderLayout.CENTER);
 
         jPanel45.add(jPanel46);
 
@@ -537,10 +550,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel25.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel47.add(jLabel25, java.awt.BorderLayout.PAGE_START);
 
-        jTextField18.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField18.setText("Petani");
-        jTextField18.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel47.add(jTextField18, java.awt.BorderLayout.CENTER);
+        tPekerjaanBapak.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tPekerjaanBapak.setText("Petani");
+        tPekerjaanBapak.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        jPanel47.add(tPekerjaanBapak, java.awt.BorderLayout.CENTER);
 
         jPanel45.add(jPanel47);
 
@@ -552,10 +565,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel26.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel48.add(jLabel26, java.awt.BorderLayout.PAGE_START);
 
-        jTextField19.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField19.setText("0813-1111-2201");
-        jTextField19.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel48.add(jTextField19, java.awt.BorderLayout.CENTER);
+        tTelepon.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tTelepon.setText("0813-1111-2201");
+        tTelepon.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        jPanel48.add(tTelepon, java.awt.BorderLayout.CENTER);
 
         jPanel45.add(jPanel48);
 
@@ -573,10 +586,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel27.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel50.add(jLabel27, java.awt.BorderLayout.PAGE_START);
 
-        jTextField20.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField20.setText("Dsn. Kepel  RT 02/ RW 01, Ngetos, Nganjuk");
-        jTextField20.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel50.add(jTextField20, java.awt.BorderLayout.CENTER);
+        tAlamatOrangTua.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tAlamatOrangTua.setText("Dsn. Kepel  RT 02/ RW 01, Ngetos, Nganjuk");
+        tAlamatOrangTua.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        jPanel50.add(tAlamatOrangTua, java.awt.BorderLayout.CENTER);
 
         jPanel49.add(jPanel50);
 
@@ -606,10 +619,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel29.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel51.add(jLabel29, java.awt.BorderLayout.PAGE_START);
 
-        jTextField21.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField21.setText("SDN Kepel 1");
-        jTextField21.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jPanel51.add(jTextField21, java.awt.BorderLayout.CENTER);
+        tAsalSekolah.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tAsalSekolah.setText("SDN Kepel 1");
+        tAsalSekolah.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        jPanel51.add(tAsalSekolah, java.awt.BorderLayout.CENTER);
 
         jPanel23.add(jPanel51, java.awt.BorderLayout.LINE_START);
 
@@ -622,11 +635,11 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jLabel30.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel52.add(jLabel30, java.awt.BorderLayout.PAGE_START);
 
-        jTextField22.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField22.setText("Ds. Kepel, Kec. Ngetos, Kab. Nganjuk");
-        jTextField22.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        jTextField22.addActionListener(this::jTextField22ActionPerformed);
-        jPanel52.add(jTextField22, java.awt.BorderLayout.CENTER);
+        tAlamatSekolah.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tAlamatSekolah.setText("Ds. Kepel, Kec. Ngetos, Kab. Nganjuk");
+        tAlamatSekolah.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tAlamatSekolah.addActionListener(this::tAlamatSekolahActionPerformed);
+        jPanel52.add(tAlamatSekolah, java.awt.BorderLayout.CENTER);
 
         jPanel23.add(jPanel52, java.awt.BorderLayout.CENTER);
 
@@ -646,6 +659,7 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         jPanel4.setLayout(new java.awt.BorderLayout());
 
         jPanel2.setOpaque(false);
+        jPanel2.setPreferredSize(new java.awt.Dimension(200, 39));
         jPanel2.setLayout(new java.awt.GridLayout(1, 0, 8, 8));
 
         btnBatal.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 12)); // NOI18N
@@ -658,6 +672,7 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
         btnSimpan.setBackground(new java.awt.Color(20, 77, 50));
         btnSimpan.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 12)); // NOI18N
         btnSimpan.setForeground(new java.awt.Color(255, 255, 255));
+        btnSimpan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconCheckPutih.png"))); // NOI18N
         btnSimpan.setText("Simpan");
         btnSimpan.setPreferredSize(new java.awt.Dimension(85, 39));
         btnSimpan.addActionListener(this::btnSimpanActionPerformed);
@@ -693,9 +708,13 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
          doClose(RET_CANCEL);
     }//GEN-LAST:event_btnCloseMouseClicked
 
-    private void jTextField22ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField22ActionPerformed
+    private void tAlamatSekolahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tAlamatSekolahActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField22ActionPerformed
+    }//GEN-LAST:event_tAlamatSekolahActionPerformed
+
+    private void tJumlahSaudaraActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tJumlahSaudaraActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tJumlahSaudaraActionPerformed
     
     private void doClose(int retStatus) {
         returnStatus = retStatus;
@@ -744,6 +763,10 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
     private javax.swing.JButton btnBatal;
     private javax.swing.JLabel btnClose;
     private javax.swing.JButton btnSimpan;
+    private javax.swing.JComboBox<String> cAgama;
+    private javax.swing.JComboBox<String> cJenisKelamin;
+    private javax.swing.JComboBox<String> cPendidikanBapak;
+    private javax.swing.JComboBox<String> cPendidikanIbu;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
@@ -812,28 +835,24 @@ public class ModelEditDataPendaftar extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel52;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField10;
-    private javax.swing.JTextField jTextField11;
-    private javax.swing.JTextField jTextField12;
-    private javax.swing.JTextField jTextField13;
-    private javax.swing.JTextField jTextField14;
-    private javax.swing.JTextField jTextField15;
-    private javax.swing.JTextField jTextField16;
-    private javax.swing.JTextField jTextField17;
-    private javax.swing.JTextField jTextField18;
-    private javax.swing.JTextField jTextField19;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField20;
-    private javax.swing.JTextField jTextField21;
-    private javax.swing.JTextField jTextField22;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
-    private javax.swing.JTextField jTextField5;
-    private javax.swing.JTextField jTextField6;
-    private javax.swing.JTextField jTextField7;
-    private javax.swing.JTextField jTextField8;
-    private javax.swing.JTextField jTextField9;
+    private javax.swing.JTextField tAlamat;
+    private javax.swing.JTextField tAlamatOrangTua;
+    private javax.swing.JTextField tAlamatSekolah;
+    private javax.swing.JTextField tAnak;
+    private javax.swing.JTextField tAsalSekolah;
+    private javax.swing.JTextField tJumlahSaudara;
+    private javax.swing.JTextField tNISN;
+    private javax.swing.JTextField tNamaBapak;
+    private javax.swing.JTextField tNamaIbu;
+    private javax.swing.JTextField tNamaLengkap;
+    private javax.swing.JTextField tNomorPendaftar;
+    private javax.swing.JTextField tPekerjaanBapak;
+    private javax.swing.JTextField tPekerjaanIbu;
+    private javax.swing.JTextField tPenghasilanOrangTua;
+    private javax.swing.JTextField tTelepon;
+    private javax.swing.JTextField tTempatLahir;
+    private com.toedter.calendar.JDateChooser tgglDaftar;
+    private com.toedter.calendar.JDateChooser tgglLahir;
     // End of variables declaration//GEN-END:variables
 
     private int returnStatus = RET_CANCEL;
