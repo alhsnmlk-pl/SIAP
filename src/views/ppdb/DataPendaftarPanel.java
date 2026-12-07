@@ -4,6 +4,9 @@
  */
 package views.ppdb;
 
+import views.util.StyleTabel;
+import views.util.UiStyles;
+
 /**
  *
  * @author Al
@@ -14,8 +17,16 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
      * Creates new form DataPendaftarPanel
      */
     public DataPendaftarPanel() {
-        // siapin tampilan panel data pendaftar
         initComponents();
+        
+        UiStyles.setSecondaryButton(btnSinkronGoogleForms);
+        UiStyles.setPrimaryButton(btnDetailVerifikasi);
+        UiStyles.setSecondaryButton(btnEditDataPendaftar);
+        UiStyles.setComboBoxStyle(cStatus);
+        UiStyles.setTextField(tCariPendaftar, "Cari nama pendaftar…", "#FFFFFF00",
+                "#66706B", "#66706B", "#FFFFFF00", "#337253", 0f, 0f);
+        StyleTabel.pasang(jPanel11, tblPendaftar, 130, 270, 63, 70, 90, 170);
+        UiStyles.setRoundedPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
     }
 
     /**
@@ -30,24 +41,24 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
-        btnTambahSiswa = new javax.swing.JButton();
+        btnSinkronGoogleForms = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblJumlahPendaftar = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
-        cSiswa = new javax.swing.JComboBox<>();
+        cStatus = new javax.swing.JComboBox<>();
         jPanel9 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        tCariSiswa = new javax.swing.JTextField();
+        tCariPendaftar = new javax.swing.JTextField();
         jPanel3 = new javax.swing.JPanel();
         jPanel7 = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
+        lblInfoTabel = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         btnDetailVerifikasi = new javax.swing.JButton();
-        btnEditSiswa = new javax.swing.JButton();
+        btnEditDataPendaftar = new javax.swing.JButton();
         jPanel11 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        tblSiswa = new javax.swing.JTable();
+        tblPendaftar = new javax.swing.JTable();
 
         setMinimumSize(new java.awt.Dimension(992, 616));
         setLayout(new java.awt.BorderLayout());
@@ -73,16 +84,16 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         lblHeader1.setMinimumSize(new java.awt.Dimension(627, 28));
         lblHeader1.setPreferredSize(new java.awt.Dimension(627, 28));
 
-        btnTambahSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnTambahSiswa.setForeground(new java.awt.Color(20, 77, 50));
-        btnTambahSiswa.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/downloadIcon.png"))); // NOI18N
-        btnTambahSiswa.setText("Sinkron google forms");
-        btnTambahSiswa.setIconTextGap(8);
-        btnTambahSiswa.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        btnTambahSiswa.setMaximumSize(new java.awt.Dimension(130, 40));
-        btnTambahSiswa.setMinimumSize(new java.awt.Dimension(130, 40));
-        btnTambahSiswa.setPreferredSize(new java.awt.Dimension(147, 40));
-        btnTambahSiswa.addActionListener(this::btnTambahSiswaActionPerformed);
+        btnSinkronGoogleForms.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnSinkronGoogleForms.setForeground(new java.awt.Color(20, 77, 50));
+        btnSinkronGoogleForms.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/downloadIcon.png"))); // NOI18N
+        btnSinkronGoogleForms.setText("Sinkron google forms");
+        btnSinkronGoogleForms.setIconTextGap(8);
+        btnSinkronGoogleForms.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        btnSinkronGoogleForms.setMaximumSize(new java.awt.Dimension(130, 40));
+        btnSinkronGoogleForms.setMinimumSize(new java.awt.Dimension(130, 40));
+        btnSinkronGoogleForms.setPreferredSize(new java.awt.Dimension(147, 40));
+        btnSinkronGoogleForms.addActionListener(this::btnSinkronGoogleFormsActionPerformed);
 
         javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
         pnlHeader.setLayout(pnlHeaderLayout);
@@ -93,13 +104,13 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
                     .addComponent(lblHeader, javax.swing.GroupLayout.DEFAULT_SIZE, 727, Short.MAX_VALUE)
                     .addComponent(lblHeader1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 70, Short.MAX_VALUE)
-                .addComponent(btnTambahSiswa, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(btnSinkronGoogleForms, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         pnlHeaderLayout.setVerticalGroup(
             pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlHeaderLayout.createSequentialGroup()
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(btnTambahSiswa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSinkronGoogleForms, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(pnlHeaderLayout.createSequentialGroup()
                         .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, 0)
@@ -118,20 +129,20 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         jPanel2.setPreferredSize(new java.awt.Dimension(954, 56));
         jPanel2.setLayout(new java.awt.BorderLayout());
 
-        jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel1.setText("Daftar Pendaftar (8)");
-        jPanel2.add(jLabel1, java.awt.BorderLayout.LINE_START);
+        lblJumlahPendaftar.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
+        lblJumlahPendaftar.setForeground(new java.awt.Color(22, 32, 27));
+        lblJumlahPendaftar.setText("Daftar Pendaftar (8)");
+        jPanel2.add(lblJumlahPendaftar, java.awt.BorderLayout.LINE_START);
 
         jPanel8.setOpaque(false);
         jPanel8.setPreferredSize(new java.awt.Dimension(408, 38));
         jPanel8.setLayout(new java.awt.BorderLayout(8, 8));
 
-        cSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cSiswa.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua Status" }));
-        cSiswa.setPreferredSize(new java.awt.Dimension(144, 22));
-        cSiswa.addActionListener(this::cSiswaActionPerformed);
-        jPanel8.add(cSiswa, java.awt.BorderLayout.LINE_START);
+        cStatus.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua Status" }));
+        cStatus.setPreferredSize(new java.awt.Dimension(144, 22));
+        cStatus.addActionListener(this::cStatusActionPerformed);
+        jPanel8.add(cStatus, java.awt.BorderLayout.LINE_START);
 
         jPanel9.setBackground(new java.awt.Color(246, 247, 245));
         jPanel9.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 16));
@@ -143,12 +154,12 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         jLabel3.setPreferredSize(new java.awt.Dimension(36, 16));
         jPanel9.add(jLabel3, java.awt.BorderLayout.LINE_START);
 
-        tCariSiswa.setBackground(new java.awt.Color(246, 247, 245));
-        tCariSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tCariSiswa.setForeground(new java.awt.Color(102, 112, 107));
-        tCariSiswa.setHorizontalAlignment(javax.swing.JTextField.LEFT);
-        tCariSiswa.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        jPanel9.add(tCariSiswa, java.awt.BorderLayout.CENTER);
+        tCariPendaftar.setBackground(new java.awt.Color(246, 247, 245));
+        tCariPendaftar.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tCariPendaftar.setForeground(new java.awt.Color(102, 112, 107));
+        tCariPendaftar.setHorizontalAlignment(javax.swing.JTextField.LEFT);
+        tCariPendaftar.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        jPanel9.add(tCariPendaftar, java.awt.BorderLayout.CENTER);
 
         jPanel8.add(jPanel9, java.awt.BorderLayout.CENTER);
 
@@ -167,11 +178,11 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         jPanel7.setPreferredSize(new java.awt.Dimension(907, 59));
         jPanel7.setLayout(new java.awt.BorderLayout());
 
-        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel2.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
-        jLabel2.setPreferredSize(new java.awt.Dimension(500, 19));
-        jPanel7.add(jLabel2, java.awt.BorderLayout.LINE_START);
+        lblInfoTabel.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        lblInfoTabel.setForeground(new java.awt.Color(102, 112, 107));
+        lblInfoTabel.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
+        lblInfoTabel.setPreferredSize(new java.awt.Dimension(500, 19));
+        jPanel7.add(lblInfoTabel, java.awt.BorderLayout.LINE_START);
 
         jPanel10.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 4, 0));
         jPanel10.setOpaque(false);
@@ -186,19 +197,19 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         btnDetailVerifikasi.setMargin(new java.awt.Insets(0, 0, 0, 0));
         btnDetailVerifikasi.addActionListener(this::btnDetailVerifikasiActionPerformed);
 
-        btnEditSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnEditSiswa.setForeground(new java.awt.Color(13, 59, 38));
-        btnEditSiswa.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/imagedhea_IconEdit.png"))); // NOI18N
-        btnEditSiswa.setText("Edit Data");
-        btnEditSiswa.setIconTextGap(8);
-        btnEditSiswa.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        btnEditDataPendaftar.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnEditDataPendaftar.setForeground(new java.awt.Color(13, 59, 38));
+        btnEditDataPendaftar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/imagedhea_IconEdit.png"))); // NOI18N
+        btnEditDataPendaftar.setText("Edit Data");
+        btnEditDataPendaftar.setIconTextGap(8);
+        btnEditDataPendaftar.setMargin(new java.awt.Insets(0, 0, 0, 0));
 
         javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
         jPanel10.setLayout(jPanel10Layout);
         jPanel10Layout.setHorizontalGroup(
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel10Layout.createSequentialGroup()
-                .addComponent(btnEditSiswa, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnEditDataPendaftar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(8, 8, 8)
                 .addComponent(btnDetailVerifikasi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
@@ -207,7 +218,7 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel10Layout.createSequentialGroup()
                 .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(btnDetailVerifikasi, javax.swing.GroupLayout.DEFAULT_SIZE, 35, Short.MAX_VALUE)
-                    .addComponent(btnEditSiswa, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(btnEditDataPendaftar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(0, 0, 0))
         );
 
@@ -222,9 +233,9 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
 
         jScrollPane1.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
 
-        tblSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tblSiswa.setForeground(new java.awt.Color(22, 32, 27));
-        tblSiswa.setModel(new javax.swing.table.DefaultTableModel(
+        tblPendaftar.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tblPendaftar.setForeground(new java.awt.Color(22, 32, 27));
+        tblPendaftar.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null},
                 {null, null, null, null, null, null},
@@ -244,12 +255,12 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblSiswa.setFocusable(false);
-        tblSiswa.setGridColor(new java.awt.Color(236, 237, 235));
-        tblSiswa.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-        tblSiswa.setShowGrid(false);
-        tblSiswa.setShowHorizontalLines(true);
-        jScrollPane1.setViewportView(tblSiswa);
+        tblPendaftar.setFocusable(false);
+        tblPendaftar.setGridColor(new java.awt.Color(236, 237, 235));
+        tblPendaftar.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblPendaftar.setShowGrid(false);
+        tblPendaftar.setShowHorizontalLines(true);
+        jScrollPane1.setViewportView(tblPendaftar);
 
         jPanel11.add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
@@ -260,13 +271,13 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnTambahSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahSiswaActionPerformed
+    private void btnSinkronGoogleFormsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSinkronGoogleFormsActionPerformed
         // aksi tombol mulai scan
-    }//GEN-LAST:event_btnTambahSiswaActionPerformed
+    }//GEN-LAST:event_btnSinkronGoogleFormsActionPerformed
 
-    private void cSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cSiswaActionPerformed
+    private void cStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_cSiswaActionPerformed
+    }//GEN-LAST:event_cStatusActionPerformed
 
     private void btnDetailVerifikasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDetailVerifikasiActionPerformed
         // pindah ke panel detail & verifikasi lewat CardLayout milik MainFrame
@@ -279,11 +290,9 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnDetailVerifikasi;
-    private javax.swing.JButton btnEditSiswa;
-    private javax.swing.JButton btnTambahSiswa;
-    private javax.swing.JComboBox<String> cSiswa;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
+    private javax.swing.JButton btnEditDataPendaftar;
+    private javax.swing.JButton btnSinkronGoogleForms;
+    private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
@@ -296,8 +305,10 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
+    private javax.swing.JLabel lblInfoTabel;
+    private javax.swing.JLabel lblJumlahPendaftar;
     private javax.swing.JPanel pnlHeader;
-    private javax.swing.JTextField tCariSiswa;
-    private javax.swing.JTable tblSiswa;
+    private javax.swing.JTextField tCariPendaftar;
+    private javax.swing.JTable tblPendaftar;
     // End of variables declaration//GEN-END:variables
 }

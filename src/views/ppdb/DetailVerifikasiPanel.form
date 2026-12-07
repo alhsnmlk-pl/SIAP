@@ -43,7 +43,7 @@
                       <Component id="lblHeader1" alignment="0" max="32767" attributes="0"/>
                   </Group>
                   <EmptySpace max="32767" attributes="0"/>
-                  <Component id="btnTambahSiswa" min="-2" pref="166" max="-2" attributes="0"/>
+                  <Component id="btnKembaliKeDaftar" min="-2" pref="166" max="-2" attributes="0"/>
               </Group>
           </Group>
         </DimensionLayout>
@@ -51,7 +51,7 @@
           <Group type="103" groupAlignment="0" attributes="0">
               <Group type="102" alignment="0" attributes="0">
                   <Group type="103" groupAlignment="1" attributes="0">
-                      <Component id="btnTambahSiswa" alignment="1" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnKembaliKeDaftar" alignment="1" min="-2" max="-2" attributes="0"/>
                       <Group type="102" alignment="1" attributes="0">
                           <Component id="lblHeader" min="-2" max="-2" attributes="0"/>
                           <EmptySpace min="0" pref="0" max="-2" attributes="0"/>
@@ -111,7 +111,7 @@
             </Property>
           </Properties>
         </Component>
-        <Component class="javax.swing.JButton" name="btnTambahSiswa">
+        <Component class="javax.swing.JButton" name="btnKembaliKeDaftar">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -138,7 +138,7 @@
             </Property>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnTambahSiswaActionPerformed"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnKembaliKeDaftarActionPerformed"/>
           </Events>
         </Component>
       </SubComponents>
@@ -195,7 +195,7 @@
                 <Property name="verticalGap" type="int" value="8"/>
               </Layout>
               <SubComponents>
-                <Component class="javax.swing.JButton" name="jButton1">
+                <Component class="javax.swing.JButton" name="btnTerima">
                   <Properties>
                     <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                       <Color blue="32" green="4d" red="14" type="rgb"/>
@@ -208,8 +208,11 @@
                     </Property>
                     <Property name="text" type="java.lang.String" value="Terima"/>
                   </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnTerimaActionPerformed"/>
+                  </Events>
                 </Component>
-                <Component class="javax.swing.JButton" name="jButton2">
+                <Component class="javax.swing.JButton" name="btnTolak">
                   <Properties>
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -219,6 +222,9 @@
                     </Property>
                     <Property name="text" type="java.lang.String" value="Tolak"/>
                   </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnTolakActionPerformed"/>
+                  </Events>
                 </Component>
               </SubComponents>
             </Container>
@@ -306,7 +312,7 @@
                         <Property name="verticalGap" type="int" value="0"/>
                       </Layout>
                       <SubComponents>
-                        <Container class="javax.swing.JPanel" name="jPanel12">
+                        <Container class="javax.swing.JPanel" name="badgeStatus">
                           <Properties>
                             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                               <Color blue="e1" green="ee" red="d9" type="rgb"/>
@@ -318,7 +324,7 @@
 
                           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignCardLayout"/>
                           <SubComponents>
-                            <Component class="javax.swing.JLabel" name="jLabel3">
+                            <Component class="javax.swing.JLabel" name="txtBadge">
                               <Properties>
                                 <Property name="horizontalAlignment" type="int" value="0"/>
                                 <Property name="text" type="java.lang.String" value="jLabel3"/>
@@ -384,7 +390,7 @@
                                 </Constraint>
                               </Constraints>
                             </Component>
-                            <Component class="javax.swing.JComboBox" name="jComboBox1">
+                            <Component class="javax.swing.JComboBox" name="cStatus">
                               <Properties>
                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                   <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -449,7 +455,7 @@
 
                               <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
                               <SubComponents>
-                                <Component class="javax.swing.JTextArea" name="jTextArea1">
+                                <Component class="javax.swing.JTextArea" name="tCatatan">
                                   <Properties>
                                     <Property name="columns" type="int" value="20"/>
                                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -679,7 +685,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField1">
+                                        <Component class="javax.swing.JTextField" name="tNamaLengkap">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -725,7 +731,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField2">
+                                        <Component class="javax.swing.JTextField" name="tNisn">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -771,7 +777,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField3">
+                                        <Component class="javax.swing.JTextField" name="tJenisKelamin">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -834,7 +840,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField4">
+                                        <Component class="javax.swing.JTextField" name="tTempatLahir">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -880,7 +886,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField5">
+                                        <Component class="javax.swing.JTextField" name="tTanggalLahir">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -926,7 +932,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField6">
+                                        <Component class="javax.swing.JTextField" name="tAnakKe">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -989,7 +995,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField7">
+                                        <Component class="javax.swing.JTextField" name="tJumlahSaudara">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1035,7 +1041,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField8">
+                                        <Component class="javax.swing.JTextField" name="tNomorPendaftaran">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1081,7 +1087,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField9">
+                                        <Component class="javax.swing.JTextField" name="tTanggalDaftar">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1142,7 +1148,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField10">
+                                        <Component class="javax.swing.JTextField" name="tAlamat">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1252,7 +1258,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField11">
+                                        <Component class="javax.swing.JTextField" name="tNamaIbu">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1296,7 +1302,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField12">
+                                        <Component class="javax.swing.JTextField" name="tNamaBapak">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1340,7 +1346,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField13">
+                                        <Component class="javax.swing.JTextField" name="tAgama">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1401,7 +1407,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField14">
+                                        <Component class="javax.swing.JTextField" name="tPendidikanIbu">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1445,7 +1451,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField15">
+                                        <Component class="javax.swing.JTextField" name="tPendidikanBapak">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1489,7 +1495,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField16">
+                                        <Component class="javax.swing.JTextField" name="tPenghasilanOrangTua">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1550,7 +1556,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField17">
+                                        <Component class="javax.swing.JTextField" name="tPekerjaanIbu">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1594,7 +1600,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField18">
+                                        <Component class="javax.swing.JTextField" name="tPekerjaanBapak">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1638,7 +1644,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField19">
+                                        <Component class="javax.swing.JTextField" name="tNoTelepon">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1699,7 +1705,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JTextField" name="jTextField20">
+                                        <Component class="javax.swing.JTextField" name="tAlamatOrangTua">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1803,7 +1809,7 @@
                                         </Constraint>
                                       </Constraints>
                                     </Component>
-                                    <Component class="javax.swing.JTextField" name="jTextField21">
+                                    <Component class="javax.swing.JTextField" name="tDariSD">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1855,7 +1861,7 @@
                                         </Constraint>
                                       </Constraints>
                                     </Component>
-                                    <Component class="javax.swing.JTextField" name="jTextField22">
+                                    <Component class="javax.swing.JTextField" name="tAlamatSekolah">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1866,7 +1872,7 @@
                                         </Property>
                                       </Properties>
                                       <Events>
-                                        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jTextField22ActionPerformed"/>
+                                        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="tAlamatSekolahActionPerformed"/>
                                       </Events>
                                       <Constraints>
                                         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">

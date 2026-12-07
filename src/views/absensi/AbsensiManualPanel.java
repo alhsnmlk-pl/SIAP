@@ -7,10 +7,7 @@ package views.absensi;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.awt.Color;
 import java.awt.Insets;
-import javax.swing.BorderFactory;
-import javax.swing.border.LineBorder;
 import views.component.CardSiswaManual;
-import views.component.cardQR;
 import views.util.UiStyles;
 
 /**
@@ -258,13 +255,15 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
 
         jPanel61.setBackground(new java.awt.Color(244, 250, 246));
         jPanel61.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        jPanel61.setPreferredSize(new java.awt.Dimension(465, 126));
         jPanel61.setLayout(new java.awt.BorderLayout(16, 16));
 
         jPanel62.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 8, 0));
-        jPanel62.setPreferredSize(new java.awt.Dimension(64, 79));
+        jPanel62.setPreferredSize(new java.awt.Dimension(77, 79));
         jPanel62.setLayout(new java.awt.CardLayout());
 
         jPanel63.setBackground(new java.awt.Color(27, 94, 61));
+        jPanel63.setPreferredSize(new java.awt.Dimension(20, 31));
         jPanel63.setLayout(new java.awt.CardLayout());
 
         jLabel26.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 24)); // NOI18N
@@ -281,7 +280,7 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
         jPanel64.setLayout(new java.awt.BorderLayout());
 
         jPanel65.setOpaque(false);
-        jPanel65.setPreferredSize(new java.awt.Dimension(353, 48));
+        jPanel65.setPreferredSize(new java.awt.Dimension(353, 62));
         jPanel65.setLayout(new java.awt.GridLayout(2, 0));
 
         jLabel27.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 18)); // NOI18N
