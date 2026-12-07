@@ -39,11 +39,11 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel25, 0, 16, 0, 16, 32, "#ECEDEB", 1f);
         
         
-        UiStyles.setTextField(tMulaiScan, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tBatasMasuk, "Password", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tTutupScan, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tJamPulang, "Password", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tTutupScanPulang, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tMulaiScan, "MulaiScan", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tBatasMasuk, "BatasMasuk", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tTutupScan, "TutupScan", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tJamPulang, "JamPulang", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tTutupScanPulang, "TutupScanPulang", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
        
     }
 

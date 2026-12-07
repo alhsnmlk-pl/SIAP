@@ -50,8 +50,8 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         UiStyles.setComboBoxStyle(cRole);
         UiStyles.setPrimaryButton(btnSimpan);
         UiStyles.setSecondaryButton(btnBatal);
-         UiStyles.setTextField(tNamaPengguna, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tUsername, "Password", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tNamaPengguna, "NamaPengguna", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tUsername, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";

@@ -44,10 +44,10 @@ public class ModalEditSiswa extends javax.swing.JDialog {
         UiStyles.setComboBoxStyle(cNamaWali);      
         UiStyles.setPrimaryButton(btnSimpan);
         UiStyles.setSecondaryButton(btnBatal);
-        UiStyles.setTextField(tNIS, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tNamaLengkap, "Password", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tAlamat, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tKelas, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tNIS, "NIS", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tNamaLengkap, "NamaLengkap", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tAlamat, "Alamt", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tKelas, "Kelas", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";
