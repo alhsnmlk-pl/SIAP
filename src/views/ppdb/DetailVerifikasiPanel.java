@@ -4,6 +4,8 @@
  */
 package views.ppdb;
 
+import views.util.UiStyles;
+
 /**
  *
  * @author Al
@@ -16,6 +18,35 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
     public DetailVerifikasiPanel() {
         // siapin tampilan panel detail verifikasi
         initComponents();
+        UiStyles.setSecondaryButton(btnKembaliKeDaftar);
+        UiStyles.setSecondaryButton(btnTolak);
+        UiStyles.setPrimaryButton(btnTerima);
+        
+        
+         UiStyles.setTextField(tNamaLengkap, "NamaLengkap", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tNisn, "NISN", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tJenisKelamin, "JenisKelamin", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tTempatLahir, "TempatLahir", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tTanggalLahir, "TanggalLahir", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tAnakKe, "AnakKe", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tJumlahSaudara, "JumlahSaudara", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tNomorPendaftaran, "NomorPendaftaran", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tTanggalDaftar, "Tanggaldaftar", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tAlamat, "Alamat", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tNamaIbu, "NamaIbu", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tNamaBapak, "NamaBapak", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tAgama, "Agama", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tPendidikanIbu, "PendidikanIbu", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f); 
+         UiStyles.setTextField(tPendidikanBapak, "PendidikanBapak", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tPenghasilanOrangTua, "PenghasilanOrangTua", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tPekerjaanIbu, "PekerjaanIbu", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tPekerjaanBapak, "PekerjaanBapak", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tNoTelepon, "NoTelepon", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tAlamatOrangTua, "AlamatOrangTua", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tDariSD, "DariSD", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         UiStyles.setTextField(tAlamatSekolah, "AlamatSekolah", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+         
+         UiStyles.setComboBoxStyle(cStatus);
     }
 
     /**
@@ -547,7 +578,7 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jPanel25.add(jLabel18, java.awt.BorderLayout.PAGE_START);
 
         tNamaIbu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tNamaIbu.setText("Siti Aminah");
+        tNamaIbu.setText(" ");
         tNamaIbu.setMargin(new java.awt.Insets(0, 8, 0, 8));
         jPanel25.add(tNamaIbu, java.awt.BorderLayout.CENTER);
 

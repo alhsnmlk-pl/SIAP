@@ -11,6 +11,7 @@ import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
+import views.util.UiStyles;
 
 /**
  *
@@ -35,6 +36,15 @@ public class ModalAddKelass extends javax.swing.JDialog {
     public ModalAddKelass(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        
+        UiStyles.setTextField(tRuang, "Ruang", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tWaliKelas, "WaliKelas", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tNamaKelas, "NamaKelas", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        
+        UiStyles.setComboBoxStyle(cTingkatan);
+        
+        UiStyles.setSecondaryButton(btnBatal);
+        UiStyles.setPrimaryButton(btnSimpan);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";
@@ -72,16 +82,16 @@ public class ModalAddKelass extends javax.swing.JDialog {
         jPanel3 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         jPanel7 = new javax.swing.JPanel();
-        jTextField1 = new javax.swing.JTextField();
+        tRuang = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        cTingkatan = new javax.swing.JComboBox<>();
         jLabel3 = new javax.swing.JLabel();
         jPanel9 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
+        tWaliKelas = new javax.swing.JTextField();
         jPanel10 = new javax.swing.JPanel();
-        jTextField3 = new javax.swing.JTextField();
+        tNamaKelas = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
@@ -112,9 +122,9 @@ public class ModalAddKelass extends javax.swing.JDialog {
         jPanel7.setOpaque(false);
         jPanel7.setLayout(new java.awt.BorderLayout());
 
-        jTextField1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField1.setText("cth. Kelas 7C");
-        jPanel7.add(jTextField1, java.awt.BorderLayout.CENTER);
+        tRuang.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tRuang.setText("cth. Kelas 7C");
+        jPanel7.add(tRuang, java.awt.BorderLayout.CENTER);
 
         jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel5.setForeground(new java.awt.Color(102, 112, 107));
@@ -128,9 +138,9 @@ public class ModalAddKelass extends javax.swing.JDialog {
         jPanel8.setOpaque(false);
         jPanel8.setLayout(new java.awt.BorderLayout());
 
-        jComboBox1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "VII", " " }));
-        jPanel8.add(jComboBox1, java.awt.BorderLayout.CENTER);
+        cTingkatan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cTingkatan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "VII", " " }));
+        jPanel8.add(cTingkatan, java.awt.BorderLayout.CENTER);
 
         jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(102, 112, 107));
@@ -152,18 +162,18 @@ public class ModalAddKelass extends javax.swing.JDialog {
         jLabel2.setPreferredSize(new java.awt.Dimension(65, 32));
         jPanel9.add(jLabel2, java.awt.BorderLayout.PAGE_START);
 
-        jTextField2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField2.setText("cth. Kelas 7C");
-        jPanel9.add(jTextField2, java.awt.BorderLayout.CENTER);
+        tWaliKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tWaliKelas.setText("cth. Kelas 7C");
+        jPanel9.add(tWaliKelas, java.awt.BorderLayout.CENTER);
 
         jPanel5.add(jPanel9);
 
         jPanel10.setOpaque(false);
         jPanel10.setLayout(new java.awt.BorderLayout());
 
-        jTextField3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField3.setText("Nama wali kelas");
-        jPanel10.add(jTextField3, java.awt.BorderLayout.CENTER);
+        tNamaKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tNamaKelas.setText("Nama wali kelas");
+        jPanel10.add(tNamaKelas, java.awt.BorderLayout.CENTER);
 
         jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(102, 112, 107));
@@ -298,7 +308,7 @@ public class ModalAddKelass extends javax.swing.JDialog {
     private javax.swing.JButton btnBatal;
     private javax.swing.JLabel btnClose;
     private javax.swing.JButton btnSimpan;
-    private javax.swing.JComboBox<String> jComboBox1;
+    private javax.swing.JComboBox<String> cTingkatan;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -313,9 +323,9 @@ public class ModalAddKelass extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
+    private javax.swing.JTextField tNamaKelas;
+    private javax.swing.JTextField tRuang;
+    private javax.swing.JTextField tWaliKelas;
     // End of variables declaration//GEN-END:variables
 
     private int returnStatus = RET_CANCEL;

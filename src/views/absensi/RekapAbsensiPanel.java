@@ -5,6 +5,8 @@
 
 package views.absensi;
 
+import views.util.UiStyles;
+
 /**
  *
  * @author Al
@@ -17,6 +19,15 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
     public RekapAbsensiPanel() {
         // siapin tampilan panel rekap PPDB
         initComponents();
+        
+        UiStyles.setRoundedPanel(jPanel11, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel15, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel16, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel17, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
+        
+        UiStyles.setComboBoxStyle(cKelas);
+        UiStyles.setSecondaryButton(btnEkspor);
+        
     }
 
     /**
@@ -38,8 +49,8 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         lblHeader1 = new javax.swing.JLabel();
         jPanel18 = new javax.swing.JPanel();
         jDateChooser1 = new com.toedter.calendar.JDateChooser();
-        jComboBox1 = new javax.swing.JComboBox<>();
-        btnMulaiScan = new javax.swing.JButton();
+        cKelas = new javax.swing.JComboBox<>();
+        btnEkspor = new javax.swing.JButton();
         jPanel9 = new javax.swing.JPanel();
         jPanel10 = new javax.swing.JPanel();
         jPanel11 = new javax.swing.JPanel();
@@ -63,7 +74,7 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         jLabel2 = new javax.swing.JLabel();
         jPanel13 = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
+        tblRekapAbsensi = new javax.swing.JTable();
 
         javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
         jPanel8.setLayout(jPanel8Layout);
@@ -127,23 +138,23 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         jPanel18.setLayout(new java.awt.GridLayout(1, 0, 8, 8));
         jPanel18.add(jDateChooser1);
 
-        jComboBox1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jComboBox1.setForeground(new java.awt.Color(22, 32, 27));
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua", "Item 2", "Item 3", "Item 4" }));
-        jComboBox1.setPreferredSize(new java.awt.Dimension(116, 40));
-        jComboBox1.addActionListener(this::jComboBox1ActionPerformed);
-        jPanel18.add(jComboBox1);
+        cKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cKelas.setForeground(new java.awt.Color(22, 32, 27));
+        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua", "Item 2", "Item 3", "Item 4" }));
+        cKelas.setPreferredSize(new java.awt.Dimension(116, 40));
+        cKelas.addActionListener(this::cKelasActionPerformed);
+        jPanel18.add(cKelas);
 
-        btnMulaiScan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnMulaiScan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/imgNajwa_IconDownload.png"))); // NOI18N
-        btnMulaiScan.setText("Ekspor Excel");
-        btnMulaiScan.setIconTextGap(8);
-        btnMulaiScan.setMargin(new java.awt.Insets(0, 16, 0, 16));
-        btnMulaiScan.setMaximumSize(new java.awt.Dimension(130, 40));
-        btnMulaiScan.setMinimumSize(new java.awt.Dimension(130, 40));
-        btnMulaiScan.setPreferredSize(new java.awt.Dimension(144, 39));
-        btnMulaiScan.addActionListener(this::btnMulaiScanActionPerformed);
-        jPanel18.add(btnMulaiScan);
+        btnEkspor.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnEkspor.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/imgNajwa_IconDownload.png"))); // NOI18N
+        btnEkspor.setText("Ekspor Excel");
+        btnEkspor.setIconTextGap(8);
+        btnEkspor.setMargin(new java.awt.Insets(0, 16, 0, 16));
+        btnEkspor.setMaximumSize(new java.awt.Dimension(130, 40));
+        btnEkspor.setMinimumSize(new java.awt.Dimension(130, 40));
+        btnEkspor.setPreferredSize(new java.awt.Dimension(144, 39));
+        btnEkspor.addActionListener(this::btnEksporActionPerformed);
+        jPanel18.add(btnEkspor);
 
         javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
         pnlHeader.setLayout(pnlHeaderLayout);
@@ -299,7 +310,7 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         jPanel13.setOpaque(false);
         jPanel13.setLayout(new java.awt.BorderLayout());
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        tblRekapAbsensi.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -310,8 +321,8 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jTable2.setPreferredSize(new java.awt.Dimension(954, 335));
-        jScrollPane2.setViewportView(jTable2);
+        tblRekapAbsensi.setPreferredSize(new java.awt.Dimension(954, 335));
+        jScrollPane2.setViewportView(tblRekapAbsensi);
 
         jPanel13.add(jScrollPane2, java.awt.BorderLayout.CENTER);
 
@@ -322,18 +333,18 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         add(jPanel9, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
+    private void cKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jComboBox1ActionPerformed
+    }//GEN-LAST:event_cKelasActionPerformed
 
-    private void btnMulaiScanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMulaiScanActionPerformed
+    private void btnEksporActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEksporActionPerformed
         // aksi tombol mulai scan
-    }//GEN-LAST:event_btnMulaiScanActionPerformed
+    }//GEN-LAST:event_btnEksporActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnMulaiScan;
-    private javax.swing.JComboBox<String> jComboBox1;
+    private javax.swing.JButton btnEkspor;
+    private javax.swing.JComboBox<String> cKelas;
     private com.toedter.calendar.JDateChooser jDateChooser1;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
@@ -364,9 +375,9 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTable jTable2;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
     private javax.swing.JPanel pnlHeader;
+    private javax.swing.JTable tblRekapAbsensi;
     // End of variables declaration//GEN-END:variables
 }

@@ -11,6 +11,7 @@ import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
+import views.util.UiStyles;
 
 /**
  *
@@ -35,6 +36,9 @@ public class ModalDeletee extends javax.swing.JDialog {
     public ModalDeletee(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        
+        UiStyles.setSecondaryButton(btnBatal);
+        UiStyles.setPrimaryButton(btnSimpan);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";

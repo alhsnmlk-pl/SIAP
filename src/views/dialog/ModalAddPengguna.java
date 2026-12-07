@@ -14,6 +14,7 @@ import javax.swing.JComponent;
 import javax.swing.JOptionPane;
 import javax.swing.KeyStroke;
 import models.modelPengguna;
+import views.util.UiStyles;
 
 /**
  *
@@ -38,6 +39,15 @@ public class ModalAddPengguna extends javax.swing.JDialog {
     public ModalAddPengguna(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        
+        UiStyles.setTextField(tNamaPengguna, "NamaPengguna", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tUsername, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tKataSandi, "KataSandi", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        
+        UiStyles.setComboBoxStyle(cRole);
+        
+        UiStyles.setSecondaryButton(btnBatal);
+        UiStyles.setPrimaryButton(btnSimpan);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";
