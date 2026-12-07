@@ -3,7 +3,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package views.pengaturan;
-
+import com.formdev.flatlaf.ui.FlatLineBorder;
+import java.awt.Color;
+import java.awt.Insets;
+import views.component.CardSiswaManual;
+import views.util.UiStyles;
 /**
  *
  * @author Al
@@ -16,6 +20,22 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     public PengaturanPPDBPanel() {
         // siapin tampilan panel pengaturan PPDB
         initComponents();
+        
+        UiStyles.setComboBoxStyle(cTahunPelajaran);
+        UiStyles.setPrimaryButton(btnMulaiScan);
+       UiStyles.setSecondaryButton(btnUjiKoneksi);
+        UiStyles.setSecondaryButton(btnTambahTahap);
+        UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel4, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        
+        UiStyles.setTextField(tKegiatan1, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tKegiatan2, "Password", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tKegiatan3, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tKegiatan4, "Password", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tKuotaSiswa, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tLinkSpreadsheetJawaban, "Password", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+       
     }
 
     /**
@@ -42,25 +62,25 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel9 = new javax.swing.JPanel();
         jPanel12 = new javax.swing.JPanel();
         jPanel13 = new javax.swing.JPanel();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        cTahunPelajaran = new javax.swing.JComboBox<>();
         jLabel2 = new javax.swing.JLabel();
         jPanel14 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        tKuotaSiswa = new javax.swing.JTextField();
         jPanel3 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
         jPanel16 = new javax.swing.JPanel();
         jPanel20 = new javax.swing.JPanel();
         jPanel17 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
-        jTextField3 = new javax.swing.JTextField();
+        tLinkSpreadsheetJawaban = new javax.swing.JTextField();
         jPanel21 = new javax.swing.JPanel();
         jPanel22 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
-        jButton2 = new javax.swing.JButton();
+        btnUjiKoneksi = new javax.swing.JButton();
         jPanel4 = new javax.swing.JPanel();
         jPanel23 = new javax.swing.JPanel();
-        jButton3 = new javax.swing.JButton();
+        btnTambahTahap = new javax.swing.JButton();
         jLabel11 = new javax.swing.JLabel();
         jPanel24 = new javax.swing.JPanel();
         jPanel25 = new javax.swing.JPanel();
@@ -73,25 +93,25 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel28 = new javax.swing.JPanel();
         jDateChooser1 = new com.toedter.calendar.JDateChooser();
         jDateChooser2 = new com.toedter.calendar.JDateChooser();
-        jTextField6 = new javax.swing.JTextField();
+        tKegiatan1 = new javax.swing.JTextField();
         jLabel13 = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jPanel29 = new javax.swing.JPanel();
         jDateChooser3 = new com.toedter.calendar.JDateChooser();
         jDateChooser4 = new com.toedter.calendar.JDateChooser();
-        jTextField7 = new javax.swing.JTextField();
+        tKegiatan2 = new javax.swing.JTextField();
         jLabel14 = new javax.swing.JLabel();
         jPanel7 = new javax.swing.JPanel();
         jPanel30 = new javax.swing.JPanel();
         jDateChooser5 = new com.toedter.calendar.JDateChooser();
         jDateChooser6 = new com.toedter.calendar.JDateChooser();
-        jTextField8 = new javax.swing.JTextField();
+        tKegiatan3 = new javax.swing.JTextField();
         jLabel15 = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
         jPanel31 = new javax.swing.JPanel();
         jDateChooser7 = new com.toedter.calendar.JDateChooser();
         jDateChooser8 = new com.toedter.calendar.JDateChooser();
-        jTextField9 = new javax.swing.JTextField();
+        tKegiatan4 = new javax.swing.JTextField();
         jLabel16 = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
 
@@ -201,9 +221,9 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel13.setOpaque(false);
         jPanel13.setLayout(new java.awt.BorderLayout(8, 8));
 
-        jComboBox1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "2026 / 2027", "2026 / 2027", "2026 / 2027", "2026 / 2027" }));
-        jPanel13.add(jComboBox1, java.awt.BorderLayout.CENTER);
+        cTahunPelajaran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cTahunPelajaran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "2026 / 2027", "2026 / 2027", "2026 / 2027", "2026 / 2027" }));
+        jPanel13.add(cTahunPelajaran, java.awt.BorderLayout.CENTER);
 
         jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel2.setText("Tahun Pelajaran");
@@ -221,10 +241,10 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jLabel3.setPreferredSize(new java.awt.Dimension(73, 24));
         jPanel14.add(jLabel3, java.awt.BorderLayout.PAGE_START);
 
-        jTextField1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField1.setText("120");
-        jTextField1.setMargin(new java.awt.Insets(2, 8, 2, 8));
-        jPanel14.add(jTextField1, java.awt.BorderLayout.CENTER);
+        tKuotaSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tKuotaSiswa.setText("120");
+        tKuotaSiswa.setMargin(new java.awt.Insets(2, 8, 2, 8));
+        jPanel14.add(tKuotaSiswa, java.awt.BorderLayout.CENTER);
 
         jPanel12.add(jPanel14, java.awt.BorderLayout.LINE_END);
 
@@ -262,9 +282,9 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jLabel6.setPreferredSize(new java.awt.Dimension(137, 32));
         jPanel17.add(jLabel6, java.awt.BorderLayout.PAGE_START);
 
-        jTextField3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField3.setText("https://docs.google.com/spreadsheets/d/1Ppdb-DU-Kepel/edit");
-        jPanel17.add(jTextField3, java.awt.BorderLayout.CENTER);
+        tLinkSpreadsheetJawaban.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tLinkSpreadsheetJawaban.setText("https://docs.google.com/spreadsheets/d/1Ppdb-DU-Kepel/edit");
+        jPanel17.add(tLinkSpreadsheetJawaban, java.awt.BorderLayout.CENTER);
 
         jPanel20.add(jPanel17, java.awt.BorderLayout.PAGE_START);
 
@@ -281,11 +301,11 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jLabel7.setText("Sinkron 10:24");
         jPanel22.add(jLabel7, java.awt.BorderLayout.CENTER);
 
-        jButton2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/iconAudi_IconDownload.png"))); // NOI18N
-        jButton2.setText("Uji Koneksi");
-        jButton2.setPreferredSize(new java.awt.Dimension(133, 23));
-        jPanel22.add(jButton2, java.awt.BorderLayout.LINE_END);
+        btnUjiKoneksi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnUjiKoneksi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/iconAudi_IconDownload.png"))); // NOI18N
+        btnUjiKoneksi.setText("Uji Koneksi");
+        btnUjiKoneksi.setPreferredSize(new java.awt.Dimension(133, 23));
+        jPanel22.add(btnUjiKoneksi, java.awt.BorderLayout.LINE_END);
 
         jPanel21.add(jPanel22, java.awt.BorderLayout.PAGE_END);
 
@@ -305,11 +325,11 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel23.setPreferredSize(new java.awt.Dimension(664, 56));
         jPanel23.setLayout(new java.awt.BorderLayout());
 
-        jButton3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jButton3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconPlusHijau.png"))); // NOI18N
-        jButton3.setText("Tambah Tahap");
-        jButton3.setPreferredSize(new java.awt.Dimension(156, 23));
-        jPanel23.add(jButton3, java.awt.BorderLayout.LINE_END);
+        btnTambahTahap.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnTambahTahap.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconPlusHijau.png"))); // NOI18N
+        btnTambahTahap.setText("Tambah Tahap");
+        btnTambahTahap.setPreferredSize(new java.awt.Dimension(156, 23));
+        jPanel23.add(btnTambahTahap, java.awt.BorderLayout.LINE_END);
 
         jLabel11.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
         jLabel11.setText("Jadwal PPDB");
@@ -364,8 +384,8 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
 
         jPanel5.add(jPanel28, java.awt.BorderLayout.LINE_START);
 
-        jTextField6.setText("Pendaftaran online (Google Forms)");
-        jPanel5.add(jTextField6, java.awt.BorderLayout.CENTER);
+        tKegiatan1.setText("Pendaftaran online (Google Forms)");
+        jPanel5.add(tKegiatan1, java.awt.BorderLayout.CENTER);
 
         jLabel13.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel13.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/iconAudi_IconX.png"))); // NOI18N
@@ -385,8 +405,8 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
 
         jPanel6.add(jPanel29, java.awt.BorderLayout.LINE_START);
 
-        jTextField7.setText("Pendaftaran online (Google Forms)");
-        jPanel6.add(jTextField7, java.awt.BorderLayout.CENTER);
+        tKegiatan2.setText("Pendaftaran online (Google Forms)");
+        jPanel6.add(tKegiatan2, java.awt.BorderLayout.CENTER);
 
         jLabel14.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel14.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/iconAudi_IconX.png"))); // NOI18N
@@ -406,8 +426,8 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
 
         jPanel7.add(jPanel30, java.awt.BorderLayout.LINE_START);
 
-        jTextField8.setText("Pendaftaran online (Google Forms)");
-        jPanel7.add(jTextField8, java.awt.BorderLayout.CENTER);
+        tKegiatan3.setText("Pendaftaran online (Google Forms)");
+        jPanel7.add(tKegiatan3, java.awt.BorderLayout.CENTER);
 
         jLabel15.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel15.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/iconAudi_IconX.png"))); // NOI18N
@@ -427,8 +447,8 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
 
         jPanel8.add(jPanel31, java.awt.BorderLayout.LINE_START);
 
-        jTextField9.setText("Pendaftaran online (Google Forms)");
-        jPanel8.add(jTextField9, java.awt.BorderLayout.CENTER);
+        tKegiatan4.setText("Pendaftaran online (Google Forms)");
+        jPanel8.add(tKegiatan4, java.awt.BorderLayout.CENTER);
 
         jLabel16.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel16.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/iconAudi_IconX.png"))); // NOI18N
@@ -478,9 +498,9 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnMulaiScan;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JComboBox<String> jComboBox1;
+    private javax.swing.JButton btnTambahTahap;
+    private javax.swing.JButton btnUjiKoneksi;
+    private javax.swing.JComboBox<String> cTahunPelajaran;
     private com.toedter.calendar.JDateChooser jDateChooser1;
     private com.toedter.calendar.JDateChooser jDateChooser2;
     private com.toedter.calendar.JDateChooser jDateChooser3;
@@ -534,15 +554,15 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField6;
-    private javax.swing.JTextField jTextField7;
-    private javax.swing.JTextField jTextField8;
-    private javax.swing.JTextField jTextField9;
     private javax.swing.JToggleButton jToggleButton1;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
     private javax.swing.JPanel pnlHeader;
+    private javax.swing.JTextField tKegiatan1;
+    private javax.swing.JTextField tKegiatan2;
+    private javax.swing.JTextField tKegiatan3;
+    private javax.swing.JTextField tKegiatan4;
+    private javax.swing.JTextField tKuotaSiswa;
+    private javax.swing.JTextField tLinkSpreadsheetJawaban;
     // End of variables declaration//GEN-END:variables
 }
