@@ -56,7 +56,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
         cardLayoutContent = (java.awt.CardLayout) jPanel32.getLayout();
         jPanel32.removeAll();
         jPanel32.add(pnlScanQR, "scanQR");
-        jPanel32.add(absensiManualPanel1, "absensiManual");
+        jPanel32.add(new views.absensi.AbsensiManualPanel(), "absensiManual");
         cardLayoutContent.show(jPanel32, "scanQR");
     }
     
@@ -147,7 +147,6 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jPanel17 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
-        absensiManualPanel1 = new views.absensi.AbsensiManualPanel();
 
         setOpaque(false);
         setLayout(new java.awt.BorderLayout());
@@ -569,7 +568,6 @@ public class ScanQRPanel extends javax.swing.JPanel {
         pnlScanQR.add(jPanel3);
 
         jPanel32.add(pnlScanQR, "card2");
-        jPanel32.add(absensiManualPanel1, "card3");
 
         add(jPanel32, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
@@ -598,7 +596,6 @@ public class ScanQRPanel extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private views.absensi.AbsensiManualPanel absensiManualPanel1;
     private javax.swing.JButton btnKonfirSimpan;
     private javax.swing.JButton btnSimulasiScan;
     private javax.swing.JButton btnbatal;

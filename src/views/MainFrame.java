@@ -74,8 +74,7 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void inisiasiPanel() {
         cardLayout = (java.awt.CardLayout) panelContent.getLayout();
-        panelContent.remove(dashboarAbsensiPanel1);
-        panelContent.add(dashboarAbsensiPanel1, "dashboardAbsensi");
+        panelContent.add(new views.absensi.DashboarAbsensiPanel(), "dashboardAbsensi");
         panelContent.add(new views.master.SiswaPanel(), "siswa");
         panelContent.add(new views.master.KelasPanel(), "kelas");
         panelContent.add(new views.master.GuruPanel(), "guru");
@@ -323,7 +322,6 @@ public class MainFrame extends javax.swing.JFrame {
         lblUserName = new javax.swing.JLabel();
         lblUserEmail = new javax.swing.JLabel();
         panelContent = new javax.swing.JPanel();
-        dashboarAbsensiPanel1 = new views.absensi.DashboarAbsensiPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new java.awt.CardLayout());
@@ -1138,8 +1136,6 @@ public class MainFrame extends javax.swing.JFrame {
         panelContent.setBackground(new java.awt.Color(246, 247, 245));
         panelContent.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 16, 16, 16));
         panelContent.setLayout(new java.awt.CardLayout());
-        panelContent.add(dashboarAbsensiPanel1, "card2");
-
         panelMain.add(panelContent, java.awt.BorderLayout.CENTER);
 
         mainPanel.add(panelMain, java.awt.BorderLayout.CENTER);
@@ -1390,7 +1386,6 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JLabel chevronDataMaster;
     private javax.swing.JLabel chevronPengaturan;
     private javax.swing.JLabel chevronRekaplaporanAbs;
-    private views.absensi.DashboarAbsensiPanel dashboarAbsensiPanel1;
     private javax.swing.JLabel dotsGuru;
     private javax.swing.JLabel dotsHasilScan;
     private javax.swing.JLabel dotsJamAbsensi;
