@@ -11,6 +11,7 @@ import javax.swing.table.DefaultTableModel;
 import models.modelPengguna;
 import java.sql.*;
 import java.util.ArrayList;
+import views.util.UiStyles;
 
 /**
  *
@@ -28,6 +29,19 @@ public class PenggunaPanel extends javax.swing.JPanel {
         initComponents();
         loadTable();
         setButtonsEnabled(false);
+        UiStyles.setRoundedPanel(jPanel10, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setPrimaryButton(btnTambahPengguna);
+        UiStyles.setPrimaryButton(btnEditPengguna);
+        UiStyles.setPrimaryButton(btnResetSandi);
+        UiStyles.setPrimaryButton(btnHapusPengguna);
+        UiStyles.setRoundedPanel(jPanel6, 4, 0, 4, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setTextField(tCariPengguna, "Cari nama pengguna…", "#FFFFFF00",
+                "#66706B", "#66706B", "#FFFFFF00", "#337253", 0f, 0f);
+        UiStyles.setRoundedPanel(jPanel5, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
+
+        
+         
+         
     }
     
     void reset() {
@@ -84,6 +98,7 @@ public class PenggunaPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        tIdPengguna = new javax.swing.JLabel();
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
@@ -95,7 +110,6 @@ public class PenggunaPanel extends javax.swing.JPanel {
         jPanel6 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
         tCariPengguna = new javax.swing.JTextField();
-        tIdPengguna = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         lblInfo = new javax.swing.JLabel();
@@ -106,6 +120,8 @@ public class PenggunaPanel extends javax.swing.JPanel {
         jPanel3 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblPengguna = new javax.swing.JTable();
+
+        tIdPengguna.setText("jLabel1");
 
         setMinimumSize(new java.awt.Dimension(954, 55));
         setPreferredSize(new java.awt.Dimension(958, 582));
@@ -209,8 +225,6 @@ public class PenggunaPanel extends javax.swing.JPanel {
             }
         });
         jPanel6.add(tCariPengguna, java.awt.BorderLayout.CENTER);
-        
-        tIdPengguna.setVisible(false);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);

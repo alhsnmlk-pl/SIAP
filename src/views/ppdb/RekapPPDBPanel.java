@@ -4,6 +4,8 @@
  */
 package views.ppdb;
 
+import views.util.UiStyles;
+
 /**
  *
  * @author Al
@@ -16,6 +18,12 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
     public RekapPPDBPanel() {
         // siapin tampilan panel rekap PPDB
         initComponents();
+        UiStyles.setRoundedPanel(jPanel11, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel15, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel16, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel17, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel4, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setSecondaryButton(btnEksporExcel);
     }
 
     /**
@@ -35,7 +43,7 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
-        btnMulaiScan = new javax.swing.JButton();
+        btnEksporExcel = new javax.swing.JButton();
         jPanel9 = new javax.swing.JPanel();
         jPanel10 = new javax.swing.JPanel();
         jPanel11 = new javax.swing.JPanel();
@@ -120,15 +128,15 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         lblHeader1.setMinimumSize(new java.awt.Dimension(627, 28));
         lblHeader1.setPreferredSize(new java.awt.Dimension(627, 28));
 
-        btnMulaiScan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnMulaiScan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/imgNajwa_IconDownload.png"))); // NOI18N
-        btnMulaiScan.setText("Ekspor Excel");
-        btnMulaiScan.setIconTextGap(8);
-        btnMulaiScan.setMargin(new java.awt.Insets(0, 16, 0, 16));
-        btnMulaiScan.setMaximumSize(new java.awt.Dimension(130, 40));
-        btnMulaiScan.setMinimumSize(new java.awt.Dimension(130, 40));
-        btnMulaiScan.setPreferredSize(new java.awt.Dimension(144, 39));
-        btnMulaiScan.addActionListener(this::btnMulaiScanActionPerformed);
+        btnEksporExcel.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnEksporExcel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/imgNajwa_IconDownload.png"))); // NOI18N
+        btnEksporExcel.setText("Ekspor Excel");
+        btnEksporExcel.setIconTextGap(8);
+        btnEksporExcel.setMargin(new java.awt.Insets(0, 16, 0, 16));
+        btnEksporExcel.setMaximumSize(new java.awt.Dimension(130, 40));
+        btnEksporExcel.setMinimumSize(new java.awt.Dimension(130, 40));
+        btnEksporExcel.setPreferredSize(new java.awt.Dimension(144, 39));
+        btnEksporExcel.addActionListener(this::btnEksporExcelActionPerformed);
 
         javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
         pnlHeader.setLayout(pnlHeaderLayout);
@@ -139,13 +147,13 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
                     .addComponent(lblHeader, javax.swing.GroupLayout.DEFAULT_SIZE, 751, Short.MAX_VALUE)
                     .addComponent(lblHeader1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 63, Short.MAX_VALUE)
-                .addComponent(btnMulaiScan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(btnEksporExcel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         pnlHeaderLayout.setVerticalGroup(
             pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlHeaderLayout.createSequentialGroup()
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(btnMulaiScan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnEksporExcel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(pnlHeaderLayout.createSequentialGroup()
                         .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, 0)
@@ -305,13 +313,13 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         add(jPanel9, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnMulaiScanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMulaiScanActionPerformed
+    private void btnEksporExcelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEksporExcelActionPerformed
         // aksi tombol mulai scan
-    }//GEN-LAST:event_btnMulaiScanActionPerformed
+    }//GEN-LAST:event_btnEksporExcelActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnMulaiScan;
+    private javax.swing.JButton btnEksporExcel;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;

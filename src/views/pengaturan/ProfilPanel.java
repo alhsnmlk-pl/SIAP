@@ -4,6 +4,8 @@
  */
 package views.pengaturan;
 
+import views.util.UiStyles;
+
 /**
  *
  * @author Al
@@ -16,6 +18,23 @@ public class ProfilPanel extends javax.swing.JPanel {
     public ProfilPanel() {
         // siapin tampilan panel profil
         initComponents();
+        UiStyles.setRoundedPanel(jPanel4, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel5, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel6, 0, 0, 0, 0, 999, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel28, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel8, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel9, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel10, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setTextField(txtNamaLengkap, "Nama Lengkap", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(txtUsername, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(txtEmail, "Email", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(txtTelepon, "No.Telepon", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(txtSandiLama, "Sandi Lama", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(txtSandiBaru, "Sandi Baru", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(txtKonfirmasi, "Konfirmasi", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setPrimaryButton(btnBatal);
+        UiStyles.setPrimaryButton(btnSimpanPerubahan);
+        
     }
 
     /**
@@ -64,34 +83,34 @@ public class ProfilPanel extends javax.swing.JPanel {
         jPanel14 = new javax.swing.JPanel();
         jPanel17 = new javax.swing.JPanel();
         jLabel14 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        txtNamaLengkap = new javax.swing.JTextField();
         jPanel21 = new javax.swing.JPanel();
         jLabel16 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
+        txtUsername = new javax.swing.JTextField();
         jPanel22 = new javax.swing.JPanel();
         jLabel17 = new javax.swing.JLabel();
-        jTextField3 = new javax.swing.JTextField();
+        txtEmail = new javax.swing.JTextField();
         jPanel30 = new javax.swing.JPanel();
         jLabel18 = new javax.swing.JLabel();
-        jTextField4 = new javax.swing.JTextField();
+        txtTelepon = new javax.swing.JTextField();
         jPanel15 = new javax.swing.JPanel();
         jPanel18 = new javax.swing.JPanel();
         jLabel19 = new javax.swing.JLabel();
         jPanel19 = new javax.swing.JPanel();
         jPanel20 = new javax.swing.JPanel();
         jLabel20 = new javax.swing.JLabel();
-        jPasswordField1 = new javax.swing.JPasswordField();
+        txtSandiLama = new javax.swing.JPasswordField();
         jPanel33 = new javax.swing.JPanel();
         jLabel23 = new javax.swing.JLabel();
-        jPasswordField2 = new javax.swing.JPasswordField();
+        txtSandiBaru = new javax.swing.JPasswordField();
         jPanel34 = new javax.swing.JPanel();
         jLabel24 = new javax.swing.JLabel();
-        jPasswordField3 = new javax.swing.JPasswordField();
+        txtKonfirmasi = new javax.swing.JPasswordField();
         jPanel16 = new javax.swing.JPanel();
         jPanel31 = new javax.swing.JPanel();
         jPanel32 = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
+        btnBatal = new javax.swing.JButton();
+        btnSimpanPerubahan = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -264,6 +283,7 @@ public class ProfilPanel extends javax.swing.JPanel {
 
         jPanel12.setBackground(new java.awt.Color(255, 255, 255));
         jPanel12.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 0, 24));
+        jPanel12.setOpaque(false);
         jPanel12.setPreferredSize(new java.awt.Dimension(630, 40));
         jPanel12.setLayout(new java.awt.CardLayout());
 
@@ -295,10 +315,10 @@ public class ProfilPanel extends javax.swing.JPanel {
         jLabel14.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel17.add(jLabel14, java.awt.BorderLayout.PAGE_START);
 
-        jTextField1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField1.setText("Fajar Anhari");
-        jTextField1.setMargin(new java.awt.Insets(0, 16, 0, 16));
-        jPanel17.add(jTextField1, java.awt.BorderLayout.CENTER);
+        txtNamaLengkap.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtNamaLengkap.setText("Fajar Anhari");
+        txtNamaLengkap.setMargin(new java.awt.Insets(0, 16, 0, 16));
+        jPanel17.add(txtNamaLengkap, java.awt.BorderLayout.CENTER);
 
         jPanel14.add(jPanel17);
 
@@ -312,10 +332,10 @@ public class ProfilPanel extends javax.swing.JPanel {
         jLabel16.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel21.add(jLabel16, java.awt.BorderLayout.PAGE_START);
 
-        jTextField2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField2.setText("operator");
-        jTextField2.setMargin(new java.awt.Insets(0, 16, 0, 16));
-        jPanel21.add(jTextField2, java.awt.BorderLayout.CENTER);
+        txtUsername.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtUsername.setText("operator");
+        txtUsername.setMargin(new java.awt.Insets(0, 16, 0, 16));
+        jPanel21.add(txtUsername, java.awt.BorderLayout.CENTER);
 
         jPanel14.add(jPanel21);
 
@@ -329,10 +349,10 @@ public class ProfilPanel extends javax.swing.JPanel {
         jLabel17.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel22.add(jLabel17, java.awt.BorderLayout.PAGE_START);
 
-        jTextField3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField3.setText("operator@darululum.sch.id");
-        jTextField3.setMargin(new java.awt.Insets(0, 16, 0, 16));
-        jPanel22.add(jTextField3, java.awt.BorderLayout.CENTER);
+        txtEmail.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtEmail.setText("operator@darululum.sch.id");
+        txtEmail.setMargin(new java.awt.Insets(0, 16, 0, 16));
+        jPanel22.add(txtEmail, java.awt.BorderLayout.CENTER);
 
         jPanel14.add(jPanel22);
 
@@ -346,10 +366,10 @@ public class ProfilPanel extends javax.swing.JPanel {
         jLabel18.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel30.add(jLabel18, java.awt.BorderLayout.PAGE_START);
 
-        jTextField4.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField4.setText("0812-3456-9090");
-        jTextField4.setMargin(new java.awt.Insets(0, 16, 0, 16));
-        jPanel30.add(jTextField4, java.awt.BorderLayout.CENTER);
+        txtTelepon.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtTelepon.setText("0812-3456-9090");
+        txtTelepon.setMargin(new java.awt.Insets(0, 16, 0, 16));
+        jPanel30.add(txtTelepon, java.awt.BorderLayout.CENTER);
 
         jPanel14.add(jPanel30);
 
@@ -382,10 +402,10 @@ public class ProfilPanel extends javax.swing.JPanel {
         jLabel20.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel20.add(jLabel20, java.awt.BorderLayout.PAGE_START);
 
-        jPasswordField1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jPasswordField1.setText("jPasswordField1");
-        jPasswordField1.setMargin(new java.awt.Insets(2, 16, 2, 16));
-        jPanel20.add(jPasswordField1, java.awt.BorderLayout.CENTER);
+        txtSandiLama.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtSandiLama.setText("jPasswordField1");
+        txtSandiLama.setMargin(new java.awt.Insets(2, 16, 2, 16));
+        jPanel20.add(txtSandiLama, java.awt.BorderLayout.CENTER);
 
         jPanel19.add(jPanel20);
 
@@ -399,10 +419,10 @@ public class ProfilPanel extends javax.swing.JPanel {
         jLabel23.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel33.add(jLabel23, java.awt.BorderLayout.PAGE_START);
 
-        jPasswordField2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jPasswordField2.setText("jPasswordField1");
-        jPasswordField2.setMargin(new java.awt.Insets(2, 16, 2, 16));
-        jPanel33.add(jPasswordField2, java.awt.BorderLayout.CENTER);
+        txtSandiBaru.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtSandiBaru.setText("jPasswordField1");
+        txtSandiBaru.setMargin(new java.awt.Insets(2, 16, 2, 16));
+        jPanel33.add(txtSandiBaru, java.awt.BorderLayout.CENTER);
 
         jPanel19.add(jPanel33);
 
@@ -416,10 +436,10 @@ public class ProfilPanel extends javax.swing.JPanel {
         jLabel24.setPreferredSize(new java.awt.Dimension(43, 32));
         jPanel34.add(jLabel24, java.awt.BorderLayout.PAGE_START);
 
-        jPasswordField3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jPasswordField3.setText("jPasswordField1");
-        jPasswordField3.setMargin(new java.awt.Insets(2, 16, 2, 16));
-        jPanel34.add(jPasswordField3, java.awt.BorderLayout.CENTER);
+        txtKonfirmasi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtKonfirmasi.setText("jPasswordField1");
+        txtKonfirmasi.setMargin(new java.awt.Insets(2, 16, 2, 16));
+        jPanel34.add(txtKonfirmasi, java.awt.BorderLayout.CENTER);
 
         jPanel19.add(jPanel34);
 
@@ -443,15 +463,15 @@ public class ProfilPanel extends javax.swing.JPanel {
         jPanel32.setPreferredSize(new java.awt.Dimension(238, 40));
         jPanel32.setLayout(new java.awt.BorderLayout(8, 8));
 
-        jButton1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jButton1.setText("Batal");
-        jPanel32.add(jButton1, java.awt.BorderLayout.LINE_START);
+        btnBatal.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnBatal.setText("Batal");
+        jPanel32.add(btnBatal, java.awt.BorderLayout.LINE_START);
 
-        jButton2.setBackground(new java.awt.Color(27, 94, 61));
-        jButton2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setText("SImpan Perubahan");
-        jPanel32.add(jButton2, java.awt.BorderLayout.CENTER);
+        btnSimpanPerubahan.setBackground(new java.awt.Color(27, 94, 61));
+        btnSimpanPerubahan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnSimpanPerubahan.setForeground(new java.awt.Color(255, 255, 255));
+        btnSimpanPerubahan.setText("Simpan Perubahan");
+        jPanel32.add(btnSimpanPerubahan, java.awt.BorderLayout.CENTER);
 
         jPanel31.add(jPanel32, java.awt.BorderLayout.LINE_END);
 
@@ -468,8 +488,8 @@ public class ProfilPanel extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
+    private javax.swing.JButton btnBatal;
+    private javax.swing.JButton btnSimpanPerubahan;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
@@ -526,12 +546,12 @@ public class ProfilPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JPasswordField jPasswordField1;
-    private javax.swing.JPasswordField jPasswordField2;
-    private javax.swing.JPasswordField jPasswordField3;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
+    private javax.swing.JTextField txtEmail;
+    private javax.swing.JPasswordField txtKonfirmasi;
+    private javax.swing.JTextField txtNamaLengkap;
+    private javax.swing.JPasswordField txtSandiBaru;
+    private javax.swing.JPasswordField txtSandiLama;
+    private javax.swing.JTextField txtTelepon;
+    private javax.swing.JTextField txtUsername;
     // End of variables declaration//GEN-END:variables
 }

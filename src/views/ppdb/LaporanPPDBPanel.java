@@ -4,6 +4,8 @@
  */
 package views.ppdb;
 
+import views.util.UiStyles;
+
 /**
  *
  * @author Al
@@ -16,6 +18,13 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
     public LaporanPPDBPanel() {
         // siapin tampilan panel laporan PPDB
         initComponents();
+         UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+    
+        UiStyles.setComboBoxStyle(cDaftarSiswa);
+        UiStyles.setComboBoxStyle(cStatus);
+        UiStyles.setPrimaryButton(btnTampilanPritinjau);
+        UiStyles.setSecondaryButton(btnCetakPDF);
     }
 
     /**
@@ -41,20 +50,20 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jPanel13 = new javax.swing.JPanel();
         jPanel18 = new javax.swing.JPanel();
         jPanel14 = new javax.swing.JPanel();
-        jComboBox2 = new javax.swing.JComboBox<>();
+        cDaftarSiswa = new javax.swing.JComboBox<>();
         jLabel2 = new javax.swing.JLabel();
         jPanel15 = new javax.swing.JPanel();
-        jComboBox3 = new javax.swing.JComboBox<>();
+        cStatus = new javax.swing.JComboBox<>();
         jLabel3 = new javax.swing.JLabel();
         jPanel16 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
         jDateChooser1 = new com.toedter.calendar.JDateChooser();
         jPanel17 = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
+        btnTampilanPritinjau = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
-        jButton2 = new javax.swing.JButton();
+        btnCetakPDF = new javax.swing.JButton();
         jPanel8 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
         jPanel19 = new javax.swing.JPanel();
@@ -62,7 +71,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jLabel7 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tblLaporanPPDB = new javax.swing.JTable();
         jPanel11 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
         jLabel9 = new javax.swing.JLabel();
@@ -163,10 +172,10 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jPanel14.setOpaque(false);
         jPanel14.setLayout(new java.awt.BorderLayout(8, 8));
 
-        jComboBox2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Daftar Siswa Diterima" }));
-        jComboBox2.addActionListener(this::jComboBox2ActionPerformed);
-        jPanel14.add(jComboBox2, java.awt.BorderLayout.CENTER);
+        cDaftarSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cDaftarSiswa.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Daftar Siswa Diterima" }));
+        cDaftarSiswa.addActionListener(this::cDaftarSiswaActionPerformed);
+        jPanel14.add(cDaftarSiswa, java.awt.BorderLayout.CENTER);
 
         jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(102, 112, 107));
@@ -179,10 +188,10 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jPanel15.setOpaque(false);
         jPanel15.setLayout(new java.awt.BorderLayout(8, 8));
 
-        jComboBox3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jComboBox3.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Diterima", "Ditolak" }));
-        jComboBox3.addActionListener(this::jComboBox3ActionPerformed);
-        jPanel15.add(jComboBox3, java.awt.BorderLayout.CENTER);
+        cStatus.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Diterima", "Ditolak" }));
+        cStatus.addActionListener(this::cStatusActionPerformed);
+        jPanel15.add(cStatus, java.awt.BorderLayout.CENTER);
 
         jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(102, 112, 107));
@@ -209,13 +218,13 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jPanel17.setOpaque(false);
         jPanel17.setLayout(new java.awt.BorderLayout());
 
-        jButton1.setBackground(new java.awt.Color(20, 77, 50));
-        jButton1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setText("Tampilkan Pritinjau");
-        jButton1.setPreferredSize(new java.awt.Dimension(133, 40));
-        jButton1.addActionListener(this::jButton1ActionPerformed);
-        jPanel17.add(jButton1, java.awt.BorderLayout.PAGE_END);
+        btnTampilanPritinjau.setBackground(new java.awt.Color(20, 77, 50));
+        btnTampilanPritinjau.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnTampilanPritinjau.setForeground(new java.awt.Color(255, 255, 255));
+        btnTampilanPritinjau.setText("Tampilkan Pritinjau");
+        btnTampilanPritinjau.setPreferredSize(new java.awt.Dimension(133, 40));
+        btnTampilanPritinjau.addActionListener(this::btnTampilanPritinjauActionPerformed);
+        jPanel17.add(btnTampilanPritinjau, java.awt.BorderLayout.PAGE_END);
 
         jPanel13.add(jPanel17, java.awt.BorderLayout.CENTER);
 
@@ -237,11 +246,11 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jLabel5.setText("Pratinjau Laporan ");
         jPanel5.add(jLabel5, java.awt.BorderLayout.LINE_START);
 
-        jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconPrint.png"))); // NOI18N
-        jButton2.setText("Cetak PDF");
-        jButton2.setPreferredSize(new java.awt.Dimension(130, 23));
-        jButton2.addActionListener(this::jButton2ActionPerformed);
-        jPanel5.add(jButton2, java.awt.BorderLayout.LINE_END);
+        btnCetakPDF.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconPrint.png"))); // NOI18N
+        btnCetakPDF.setText("Cetak PDF");
+        btnCetakPDF.setPreferredSize(new java.awt.Dimension(130, 23));
+        btnCetakPDF.addActionListener(this::btnCetakPDFActionPerformed);
+        jPanel5.add(btnCetakPDF, java.awt.BorderLayout.LINE_END);
 
         jPanel3.add(jPanel5, java.awt.BorderLayout.PAGE_START);
 
@@ -278,7 +287,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jScrollPane1.setBorder(null);
         jScrollPane1.setOpaque(false);
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tblLaporanPPDB.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -289,8 +298,8 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jTable1.setShowGrid(true);
-        jScrollPane1.setViewportView(jTable1);
+        tblLaporanPPDB.setShowGrid(true);
+        jScrollPane1.setViewportView(tblLaporanPPDB);
 
         jPanel10.add(jScrollPane1, "card2");
 
@@ -348,29 +357,29 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_jComboBox1ActionPerformed
 
-    private void jComboBox3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox3ActionPerformed
+    private void cStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jComboBox3ActionPerformed
+    }//GEN-LAST:event_cStatusActionPerformed
 
-    private void jComboBox2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox2ActionPerformed
+    private void cDaftarSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cDaftarSiswaActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jComboBox2ActionPerformed
+    }//GEN-LAST:event_cDaftarSiswaActionPerformed
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    private void btnTampilanPritinjauActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTampilanPritinjauActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }//GEN-LAST:event_btnTampilanPritinjauActionPerformed
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    private void btnCetakPDFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCetakPDFActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
+    }//GEN-LAST:event_btnCetakPDFActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
+    private javax.swing.JButton btnCetakPDF;
+    private javax.swing.JButton btnTampilanPritinjau;
+    private javax.swing.JComboBox<String> cDaftarSiswa;
+    private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JComboBox<String> jComboBox1;
-    private javax.swing.JComboBox<String> jComboBox2;
-    private javax.swing.JComboBox<String> jComboBox3;
     private javax.swing.JComboBox<String> jComboBox5;
     private com.toedter.calendar.JDateChooser jDateChooser1;
     private javax.swing.JLabel jLabel1;
@@ -402,9 +411,9 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
     private javax.swing.JPanel pnlHeader;
+    private javax.swing.JTable tblLaporanPPDB;
     // End of variables declaration//GEN-END:variables
 }

@@ -11,6 +11,7 @@ import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
+import views.util.UiStyles;
 
 /**
  *
@@ -35,6 +36,15 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
     public ModelEditDataGuru(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        
+        UiStyles.setTextField(tNIP, "NIP", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setComboBoxStyle(cJenisKelamin);
+        UiStyles.setTextField(tNamaGuru, "Nama Guru", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tMataPelajaran, "Mata Pelajaran", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setComboBoxStyle(cWaliKelas);
+        UiStyles.setTextField(tTelepon, "No.Telepon", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setPrimaryButton(btnBatal);
+        UiStyles.setPrimaryButton(btnSimpan);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";
@@ -75,23 +85,23 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         jPanel5 = new javax.swing.JPanel();
         jPanel7 = new javax.swing.JPanel();
         jPanel11 = new javax.swing.JPanel();
-        jTextField1 = new javax.swing.JTextField();
+        tNIP = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
         jPanel12 = new javax.swing.JPanel();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        cJenisKelamin = new javax.swing.JComboBox<>();
         jLabel3 = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
-        jTextField2 = new javax.swing.JTextField();
+        tNamaGuru = new javax.swing.JTextField();
         jLabel6 = new javax.swing.JLabel();
         jPanel9 = new javax.swing.JPanel();
         jPanel15 = new javax.swing.JPanel();
-        jTextField3 = new javax.swing.JTextField();
+        tMataPelajaran = new javax.swing.JTextField();
         jLabel7 = new javax.swing.JLabel();
         jPanel16 = new javax.swing.JPanel();
-        jComboBox2 = new javax.swing.JComboBox<>();
+        cWaliKelas = new javax.swing.JComboBox<>();
         jLabel4 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
-        jTextField4 = new javax.swing.JTextField();
+        tTelepon = new javax.swing.JTextField();
         jLabel8 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
@@ -139,13 +149,12 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         jPanel11.setOpaque(false);
         jPanel11.setLayout(new java.awt.BorderLayout());
 
-        jTextField1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField1.setText("cth. Kelas 7C");
-        jPanel11.add(jTextField1, java.awt.BorderLayout.CENTER);
+        tNIP.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        jPanel11.add(tNIP, java.awt.BorderLayout.CENTER);
 
         jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel5.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel5.setText("Ruang");
+        jLabel5.setText("NIP");
         jLabel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel5.setPreferredSize(new java.awt.Dimension(39, 32));
         jPanel11.add(jLabel5, java.awt.BorderLayout.PAGE_START);
@@ -155,13 +164,13 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         jPanel12.setOpaque(false);
         jPanel12.setLayout(new java.awt.BorderLayout());
 
-        jComboBox1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "VII", " " }));
-        jPanel12.add(jComboBox1, java.awt.BorderLayout.CENTER);
+        cJenisKelamin.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cJenisKelamin.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Perempuan", "Laki-Laki", " " }));
+        jPanel12.add(cJenisKelamin, java.awt.BorderLayout.CENTER);
 
         jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel3.setText("Tingkatan ");
+        jLabel3.setText("Jenis Kelamin");
         jLabel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel3.setPreferredSize(new java.awt.Dimension(64, 32));
         jPanel12.add(jLabel3, java.awt.BorderLayout.PAGE_START);
@@ -173,13 +182,13 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         jPanel8.setOpaque(false);
         jPanel8.setLayout(new java.awt.BorderLayout());
 
-        jTextField2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField2.setText("cth. Kelas 7C");
-        jPanel8.add(jTextField2, java.awt.BorderLayout.CENTER);
+        tNamaGuru.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tNamaGuru.setText("Nur Hidayati,S.Pd");
+        jPanel8.add(tNamaGuru, java.awt.BorderLayout.CENTER);
 
         jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel6.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel6.setText("Ruang");
+        jLabel6.setText("Nama Guru");
         jLabel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel6.setPreferredSize(new java.awt.Dimension(39, 32));
         jPanel8.add(jLabel6, java.awt.BorderLayout.PAGE_START);
@@ -192,13 +201,13 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         jPanel15.setOpaque(false);
         jPanel15.setLayout(new java.awt.BorderLayout());
 
-        jTextField3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField3.setText("cth. Kelas 7C");
-        jPanel15.add(jTextField3, java.awt.BorderLayout.CENTER);
+        tMataPelajaran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tMataPelajaran.setText("Bahasa Indonesia");
+        jPanel15.add(tMataPelajaran, java.awt.BorderLayout.CENTER);
 
         jLabel7.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel7.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel7.setText("Ruang");
+        jLabel7.setText("Mata Pelajaran");
         jLabel7.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel7.setPreferredSize(new java.awt.Dimension(39, 32));
         jPanel15.add(jLabel7, java.awt.BorderLayout.PAGE_START);
@@ -208,13 +217,13 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         jPanel16.setOpaque(false);
         jPanel16.setLayout(new java.awt.BorderLayout());
 
-        jComboBox2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "VII", " " }));
-        jPanel16.add(jComboBox2, java.awt.BorderLayout.CENTER);
+        cWaliKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cWaliKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "7A" }));
+        jPanel16.add(cWaliKelas, java.awt.BorderLayout.CENTER);
 
         jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel4.setText("Tingkatan ");
+        jLabel4.setText("Wali Kelas");
         jLabel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel4.setPreferredSize(new java.awt.Dimension(64, 32));
         jPanel16.add(jLabel4, java.awt.BorderLayout.PAGE_START);
@@ -226,13 +235,13 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         jPanel10.setOpaque(false);
         jPanel10.setLayout(new java.awt.BorderLayout());
 
-        jTextField4.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField4.setText("cth. Kelas 7C");
-        jPanel10.add(jTextField4, java.awt.BorderLayout.CENTER);
+        tTelepon.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tTelepon.setText("0858-5228-9809");
+        jPanel10.add(tTelepon, java.awt.BorderLayout.CENTER);
 
         jLabel8.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel8.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel8.setText("Ruang");
+        jLabel8.setText("No.Telepon");
         jLabel8.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel8.setPreferredSize(new java.awt.Dimension(39, 32));
         jPanel10.add(jLabel8, java.awt.BorderLayout.PAGE_START);
@@ -247,6 +256,7 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         jPanel4.setLayout(new java.awt.BorderLayout());
 
         jPanel2.setOpaque(false);
+        jPanel2.setPreferredSize(new java.awt.Dimension(200, 39));
         jPanel2.setLayout(new java.awt.GridLayout(1, 0, 8, 8));
 
         btnBatal.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 12)); // NOI18N
@@ -259,6 +269,7 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         btnSimpan.setBackground(new java.awt.Color(20, 77, 50));
         btnSimpan.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 12)); // NOI18N
         btnSimpan.setForeground(new java.awt.Color(255, 255, 255));
+        btnSimpan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconCheckPutih.png"))); // NOI18N
         btnSimpan.setText("Simpan");
         btnSimpan.setPreferredSize(new java.awt.Dimension(85, 39));
         btnSimpan.addActionListener(this::btnSimpanActionPerformed);
@@ -341,8 +352,8 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
     private javax.swing.JButton btnBatal;
     private javax.swing.JLabel btnClose;
     private javax.swing.JButton btnSimpan;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private javax.swing.JComboBox<String> jComboBox2;
+    private javax.swing.JComboBox<String> cJenisKelamin;
+    private javax.swing.JComboBox<String> cWaliKelas;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
@@ -362,10 +373,10 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
+    private javax.swing.JTextField tMataPelajaran;
+    private javax.swing.JTextField tNIP;
+    private javax.swing.JTextField tNamaGuru;
+    private javax.swing.JTextField tTelepon;
     // End of variables declaration//GEN-END:variables
 
     private int returnStatus = RET_CANCEL;
