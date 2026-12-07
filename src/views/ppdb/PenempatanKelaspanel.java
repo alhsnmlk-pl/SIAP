@@ -3,7 +3,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package views.ppdb;
-
+import com.formdev.flatlaf.ui.FlatLineBorder;
+import java.awt.Color;
+import java.awt.Insets;
+import views.component.CardSiswaManual;
+import views.util.UiStyles;
 /**
  *
  * @author Al
@@ -16,6 +20,15 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
     public PenempatanKelaspanel() {
         // siapin tampilan panel penempatan kelas
         initComponents();
+        
+        UiStyles.setComboBoxStyle(cKelastujuan);
+        
+        UiStyles.setSecondaryButton(btnPilihSemua);
+        UiStyles.setPrimaryButton(btnDetailVerifikasi);
+        
+        UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel7, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
+
     }
 
     /**
@@ -34,13 +47,13 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         jPanel2 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        cKelastujuan = new javax.swing.JComboBox<>();
         jLabel4 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jPanel9 = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
+        btnPilihSemua = new javax.swing.JButton();
         jPanel14 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
         tCariSiswa = new javax.swing.JTextField();
@@ -111,10 +124,10 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         jPanel4.setOpaque(false);
         jPanel4.setLayout(new java.awt.BorderLayout(16, 16));
 
-        jComboBox1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox1.setPreferredSize(new java.awt.Dimension(400, 22));
-        jPanel4.add(jComboBox1, java.awt.BorderLayout.LINE_START);
+        cKelastujuan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cKelastujuan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cKelastujuan.setPreferredSize(new java.awt.Dimension(400, 22));
+        jPanel4.add(cKelastujuan, java.awt.BorderLayout.LINE_START);
 
         jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(102, 112, 107));
@@ -143,10 +156,10 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         jPanel9.setPreferredSize(new java.awt.Dimension(408, 38));
         jPanel9.setLayout(new java.awt.BorderLayout(8, 8));
 
-        jButton1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jButton1.setText("Pilih Semua");
-        jButton1.setPreferredSize(new java.awt.Dimension(120, 23));
-        jPanel9.add(jButton1, java.awt.BorderLayout.LINE_END);
+        btnPilihSemua.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnPilihSemua.setText("Pilih Semua");
+        btnPilihSemua.setPreferredSize(new java.awt.Dimension(120, 23));
+        jPanel9.add(btnPilihSemua, java.awt.BorderLayout.LINE_END);
 
         jPanel14.setBackground(new java.awt.Color(246, 247, 245));
         jPanel14.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 16));
@@ -267,8 +280,8 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnDetailVerifikasi;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JComboBox<String> jComboBox1;
+    private javax.swing.JButton btnPilihSemua;
+    private javax.swing.JComboBox<String> cKelastujuan;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

@@ -3,7 +3,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package views.ppdb;
-
+import com.formdev.flatlaf.ui.FlatLineBorder;
+import java.awt.Color;
+import java.awt.Insets;
+import views.component.CardSiswaManual;
+import views.util.UiStyles;
 /**
  *
  * @author Al
@@ -16,6 +20,15 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
     public KenaikanKelasPanel() {
         // siapin tampilan panel penempatan kelas
         initComponents();
+        
+        UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel7, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
+        
+        UiStyles.setSecondaryButton(btnPilihSemua);
+        UiStyles.setPrimaryButton(btnDetailVerifikasi);
+        
+        UiStyles.setComboBoxStyle(cKelasAsal);
+        UiStyles.setComboBoxStyle(cKelasTujuan);
     }
 
     /**
@@ -34,15 +47,15 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         jPanel2 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        cKelasAsal = new javax.swing.JComboBox<>();
         jPanel6 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
-        jComboBox2 = new javax.swing.JComboBox<>();
+        cKelasTujuan = new javax.swing.JComboBox<>();
         jPanel3 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jPanel9 = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
+        btnPilihSemua = new javax.swing.JButton();
         jPanel14 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
         tCariSiswa = new javax.swing.JTextField();
@@ -112,10 +125,10 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         jLabel7.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel5.add(jLabel7, java.awt.BorderLayout.PAGE_START);
 
-        jComboBox1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox1.setPreferredSize(new java.awt.Dimension(400, 22));
-        jPanel5.add(jComboBox1, java.awt.BorderLayout.CENTER);
+        cKelasAsal.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cKelasAsal.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cKelasAsal.setPreferredSize(new java.awt.Dimension(400, 22));
+        jPanel5.add(cKelasAsal, java.awt.BorderLayout.CENTER);
 
         jPanel2.add(jPanel5);
 
@@ -126,10 +139,11 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         jLabel8.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel6.add(jLabel8, java.awt.BorderLayout.PAGE_START);
 
-        jComboBox2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox2.setPreferredSize(new java.awt.Dimension(400, 22));
-        jPanel6.add(jComboBox2, java.awt.BorderLayout.CENTER);
+        cKelasTujuan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cKelasTujuan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cKelasTujuan.setPreferredSize(new java.awt.Dimension(400, 22));
+        cKelasTujuan.addActionListener(this::cKelasTujuanActionPerformed);
+        jPanel6.add(cKelasTujuan, java.awt.BorderLayout.CENTER);
 
         jPanel2.add(jPanel6);
 
@@ -153,10 +167,11 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         jPanel9.setPreferredSize(new java.awt.Dimension(408, 38));
         jPanel9.setLayout(new java.awt.BorderLayout(8, 8));
 
-        jButton1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jButton1.setText("Pilih Semua");
-        jButton1.setPreferredSize(new java.awt.Dimension(120, 23));
-        jPanel9.add(jButton1, java.awt.BorderLayout.LINE_END);
+        btnPilihSemua.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnPilihSemua.setText("Pilih Semua");
+        btnPilihSemua.setPreferredSize(new java.awt.Dimension(120, 23));
+        btnPilihSemua.addActionListener(this::btnPilihSemuaActionPerformed);
+        jPanel9.add(btnPilihSemua, java.awt.BorderLayout.LINE_END);
 
         jPanel14.setBackground(new java.awt.Color(246, 247, 245));
         jPanel14.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 16));
@@ -271,12 +286,20 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
 
     }//GEN-LAST:event_btnDetailVerifikasiActionPerformed
 
+    private void cKelasTujuanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasTujuanActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cKelasTujuanActionPerformed
+
+    private void btnPilihSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPilihSemuaActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnPilihSemuaActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnDetailVerifikasi;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private javax.swing.JComboBox<String> jComboBox2;
+    private javax.swing.JButton btnPilihSemua;
+    private javax.swing.JComboBox<String> cKelasAsal;
+    private javax.swing.JComboBox<String> cKelasTujuan;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

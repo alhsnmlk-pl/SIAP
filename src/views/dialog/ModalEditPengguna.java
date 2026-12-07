@@ -15,7 +15,11 @@ import javax.swing.KeyStroke;
 import models.modelPengguna;
 import java.sql.*;
 import config.koneksi;
-
+import com.formdev.flatlaf.ui.FlatLineBorder;
+import java.awt.Color;
+import java.awt.Insets;
+import views.component.CardSiswaManual;
+import views.util.UiStyles;
 /**
  *
  * @author Al
@@ -42,6 +46,12 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         super(parent, modal);
         this.idPengguna = idPengguna;
         initComponents();
+        
+        UiStyles.setComboBoxStyle(cRole);
+        UiStyles.setPrimaryButton(btnSimpan);
+        UiStyles.setSecondaryButton(btnBatal);
+         UiStyles.setTextField(tNamaPengguna, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tUsername, "Password", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";
@@ -222,7 +232,7 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         jPanel3.add(jLabel3, java.awt.BorderLayout.PAGE_START);
 
         tNamaPengguna.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tNamaPengguna.setText("");
+        tNamaPengguna.setText("jTextField1");
         jPanel3.add(tNamaPengguna, java.awt.BorderLayout.CENTER);
 
         jPanel1.add(jPanel3);
@@ -241,7 +251,7 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         jPanel7.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
         tUsername.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tUsername.setText("");
+        tUsername.setText("jTextField1");
         jPanel7.add(tUsername, java.awt.BorderLayout.CENTER);
 
         jPanel5.add(jPanel7);

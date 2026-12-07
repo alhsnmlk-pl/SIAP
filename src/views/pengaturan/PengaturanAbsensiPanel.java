@@ -3,7 +3,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package views.pengaturan;
-
+import com.formdev.flatlaf.ui.FlatLineBorder;
+import java.awt.Color;
+import java.awt.Insets;
+import views.component.CardSiswaManual;
+import views.util.UiStyles;
 /**
  *
  * @author Al
@@ -16,6 +20,31 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
     public PengaturanAbsensiPanel() {
         // siapin tampilan panel pengaturan absensi
         initComponents();
+        
+        
+        UiStyles.setPrimaryButton(btnMulaiScan);
+        
+         UiStyles.setRoundedPanel(jPanel13, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+         UiStyles.setRoundedPanel(jPanel14, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel15, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel16, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel17, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel18, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel19, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel32, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel20, 0, 16, 0, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel24, 0, 16, 0, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel25, 0, 16, 0, 16, 32, "#ECEDEB", 1f);
+        
+        
+        UiStyles.setTextField(tMulaiScan, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tBatasMasuk, "Password", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tTutupScan, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tJamPulang, "Password", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setTextField(tTutupScanPulang, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+       
     }
 
     /**
@@ -78,13 +107,13 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         jPanel27 = new javax.swing.JPanel();
         jPanel29 = new javax.swing.JPanel();
         jPanel26 = new javax.swing.JPanel();
-        jTextField6 = new javax.swing.JTextField();
+        tMulaiScan = new javax.swing.JTextField();
         jLabel20 = new javax.swing.JLabel();
         jPanel30 = new javax.swing.JPanel();
-        jTextField7 = new javax.swing.JTextField();
+        tBatasMasuk = new javax.swing.JTextField();
         jLabel32 = new javax.swing.JLabel();
         jPanel31 = new javax.swing.JPanel();
-        jTextField8 = new javax.swing.JTextField();
+        tTutupScan = new javax.swing.JTextField();
         jLabel33 = new javax.swing.JLabel();
         jPanel32 = new javax.swing.JPanel();
         jLabel12 = new javax.swing.JLabel();
@@ -93,10 +122,10 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         jPanel34 = new javax.swing.JPanel();
         jPanel35 = new javax.swing.JPanel();
         jPanel36 = new javax.swing.JPanel();
-        jTextField9 = new javax.swing.JTextField();
+        tJamPulang = new javax.swing.JTextField();
         jLabel35 = new javax.swing.JLabel();
         jPanel37 = new javax.swing.JPanel();
-        jTextField10 = new javax.swing.JTextField();
+        tTutupScanPulang = new javax.swing.JTextField();
         jLabel36 = new javax.swing.JLabel();
         jPanel38 = new javax.swing.JPanel();
 
@@ -398,8 +427,8 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         jPanel26.setOpaque(false);
         jPanel26.setLayout(new java.awt.BorderLayout());
 
-        jTextField6.addActionListener(this::jTextField6ActionPerformed);
-        jPanel26.add(jTextField6, java.awt.BorderLayout.CENTER);
+        tMulaiScan.addActionListener(this::tMulaiScanActionPerformed);
+        jPanel26.add(tMulaiScan, java.awt.BorderLayout.CENTER);
 
         jLabel20.setText("Mulai Scan");
         jLabel20.setToolTipText("");
@@ -413,8 +442,8 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         jPanel30.setOpaque(false);
         jPanel30.setLayout(new java.awt.BorderLayout());
 
-        jTextField7.addActionListener(this::jTextField7ActionPerformed);
-        jPanel30.add(jTextField7, java.awt.BorderLayout.CENTER);
+        tBatasMasuk.addActionListener(this::tBatasMasukActionPerformed);
+        jPanel30.add(tBatasMasuk, java.awt.BorderLayout.CENTER);
 
         jLabel32.setText("Batas Masuk");
         jLabel32.setToolTipText("");
@@ -427,8 +456,8 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         jPanel31.setOpaque(false);
         jPanel31.setLayout(new java.awt.BorderLayout());
 
-        jTextField8.addActionListener(this::jTextField8ActionPerformed);
-        jPanel31.add(jTextField8, java.awt.BorderLayout.CENTER);
+        tTutupScan.addActionListener(this::tTutupScanActionPerformed);
+        jPanel31.add(tTutupScan, java.awt.BorderLayout.CENTER);
 
         jLabel33.setText("Tutup Scan");
         jLabel33.setToolTipText("");
@@ -476,8 +505,8 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         jPanel36.setOpaque(false);
         jPanel36.setLayout(new java.awt.BorderLayout());
 
-        jTextField9.addActionListener(this::jTextField9ActionPerformed);
-        jPanel36.add(jTextField9, java.awt.BorderLayout.CENTER);
+        tJamPulang.addActionListener(this::tJamPulangActionPerformed);
+        jPanel36.add(tJamPulang, java.awt.BorderLayout.CENTER);
 
         jLabel35.setText("Jam Pulang");
         jLabel35.setToolTipText("");
@@ -490,8 +519,8 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         jPanel37.setOpaque(false);
         jPanel37.setLayout(new java.awt.BorderLayout());
 
-        jTextField10.addActionListener(this::jTextField10ActionPerformed);
-        jPanel37.add(jTextField10, java.awt.BorderLayout.CENTER);
+        tTutupScanPulang.addActionListener(this::tTutupScanPulangActionPerformed);
+        jPanel37.add(tTutupScanPulang, java.awt.BorderLayout.CENTER);
 
         jLabel36.setText("Tutup Scan");
         jLabel36.setToolTipText("");
@@ -522,25 +551,25 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         // aksi tombol mulai scan
     }//GEN-LAST:event_btnMulaiScanActionPerformed
 
-    private void jTextField6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField6ActionPerformed
+    private void tMulaiScanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tMulaiScanActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField6ActionPerformed
+    }//GEN-LAST:event_tMulaiScanActionPerformed
 
-    private void jTextField7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField7ActionPerformed
+    private void tBatasMasukActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tBatasMasukActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField7ActionPerformed
+    }//GEN-LAST:event_tBatasMasukActionPerformed
 
-    private void jTextField8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField8ActionPerformed
+    private void tTutupScanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tTutupScanActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField8ActionPerformed
+    }//GEN-LAST:event_tTutupScanActionPerformed
 
-    private void jTextField9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField9ActionPerformed
+    private void tJamPulangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tJamPulangActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField9ActionPerformed
+    }//GEN-LAST:event_tJamPulangActionPerformed
 
-    private void jTextField10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField10ActionPerformed
+    private void tTutupScanPulangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tTutupScanPulangActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField10ActionPerformed
+    }//GEN-LAST:event_tTutupScanPulangActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -608,13 +637,13 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextField jTextField10;
-    private javax.swing.JTextField jTextField6;
-    private javax.swing.JTextField jTextField7;
-    private javax.swing.JTextField jTextField8;
-    private javax.swing.JTextField jTextField9;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
     private javax.swing.JPanel pnlHeader;
+    private javax.swing.JTextField tBatasMasuk;
+    private javax.swing.JTextField tJamPulang;
+    private javax.swing.JTextField tMulaiScan;
+    private javax.swing.JTextField tTutupScan;
+    private javax.swing.JTextField tTutupScanPulang;
     // End of variables declaration//GEN-END:variables
 }
