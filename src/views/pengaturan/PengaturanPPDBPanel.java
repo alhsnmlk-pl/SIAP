@@ -52,11 +52,6 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel16 = new javax.swing.JPanel();
         jPanel20 = new javax.swing.JPanel();
         jPanel17 = new javax.swing.JPanel();
-        jLabel5 = new javax.swing.JLabel();
-        jPanel19 = new javax.swing.JPanel();
-        jTextField2 = new javax.swing.JTextField();
-        jButton1 = new javax.swing.JButton();
-        jPanel18 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
         jTextField3 = new javax.swing.JTextField();
         jPanel21 = new javax.swing.JPanel();
@@ -261,42 +256,17 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel17.setPreferredSize(new java.awt.Dimension(319, 72));
         jPanel17.setLayout(new java.awt.BorderLayout());
 
-        jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
-        jLabel5.setText("Link Formulir Pendaftaran");
-        jLabel5.setPreferredSize(new java.awt.Dimension(137, 24));
-        jPanel17.add(jLabel5, java.awt.BorderLayout.PAGE_START);
-
-        jPanel19.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel19.setOpaque(false);
-        jPanel19.setLayout(new java.awt.BorderLayout(8, 8));
-
-        jTextField2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField2.setText("https://forms.gle/Ppdb");
-        jPanel19.add(jTextField2, java.awt.BorderLayout.CENTER);
-
-        jButton1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jButton1.setText("Buka");
-        jPanel19.add(jButton1, java.awt.BorderLayout.LINE_END);
-
-        jPanel17.add(jPanel19, java.awt.BorderLayout.CENTER);
-
-        jPanel20.add(jPanel17, java.awt.BorderLayout.PAGE_START);
-
-        jPanel18.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 0, 0, 0));
-        jPanel18.setOpaque(false);
-        jPanel18.setLayout(new java.awt.BorderLayout());
-
         jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel6.setText("Link Spreadsheet Jawaban");
         jLabel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel6.setPreferredSize(new java.awt.Dimension(137, 32));
-        jPanel18.add(jLabel6, java.awt.BorderLayout.PAGE_START);
+        jPanel17.add(jLabel6, java.awt.BorderLayout.PAGE_START);
 
         jTextField3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jTextField3.setText("https://docs.google.com/spreadsheets/d/1Ppdb-DU-Kepel/edit");
-        jPanel18.add(jTextField3, java.awt.BorderLayout.CENTER);
+        jPanel17.add(jTextField3, java.awt.BorderLayout.CENTER);
 
-        jPanel20.add(jPanel18, java.awt.BorderLayout.CENTER);
+        jPanel20.add(jPanel17, java.awt.BorderLayout.PAGE_START);
 
         jPanel16.add(jPanel20, java.awt.BorderLayout.PAGE_START);
 
@@ -508,7 +478,6 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnMulaiScan;
-    private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
     private javax.swing.JComboBox<String> jComboBox1;
@@ -532,7 +501,6 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
@@ -546,8 +514,6 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel15;
     private javax.swing.JPanel jPanel16;
     private javax.swing.JPanel jPanel17;
-    private javax.swing.JPanel jPanel18;
-    private javax.swing.JPanel jPanel19;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel20;
     private javax.swing.JPanel jPanel21;
@@ -569,7 +535,6 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
     private javax.swing.JTextField jTextField3;
     private javax.swing.JTextField jTextField6;
     private javax.swing.JTextField jTextField7;
