@@ -57,6 +57,49 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
 
         this.setResizable(false);
     }
+    public ModelEditDataGuru(
+            java.awt.Frame parent,
+            boolean modal,
+            String nip,
+            String nama,
+            String jenisKelamin,
+            String mataPelajaran,
+            String waliKelas,
+            String telepon) {
+
+        this(parent, modal);
+
+        tNIP.setText(nip);
+        tNamaGuru.setText(nama);
+        cJenisKelamin.setSelectedItem(jenisKelamin);
+        tMataPelajaran.setText(mataPelajaran);
+        cWaliKelas.setSelectedItem(waliKelas);
+        tTelepon.setText(telepon);
+    }
+
+    public String getNIP() {
+        return tNIP.getText().trim();
+    }
+
+    public String getNamaGuru() {
+        return tNamaGuru.getText().trim();
+    }
+
+    public String getJenisKelamin() {
+        return cJenisKelamin.getSelectedItem().toString();
+    }
+
+    public String getMataPelajaran() {
+        return tMataPelajaran.getText().trim();
+    }
+
+    public String getWaliKelas() {
+        return cWaliKelas.getSelectedItem().toString();
+    }
+
+    public String getTelepon() {
+        return tTelepon.getText().trim();
+    }
 
     /**
      * @return the return status of this dialog - one of RET_OK or RET_CANCEL
@@ -104,7 +147,6 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         btnSimpan = new javax.swing.JButton();
 
         setMinimumSize(new java.awt.Dimension(512, 500));
-        setUndecorated(false);
         setPreferredSize(new java.awt.Dimension(512, 500));
         setResizable(false);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -292,12 +334,51 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
+        if (getNIP().isEmpty()) {
+        views.dialog.info.ModalWarning.showWarning(
+                this, "Validasi", "NIP wajib diisi."
+        );
+        tNIP.requestFocus();
+        return;
+    }
+
+    if (getNamaGuru().isEmpty()) {
+        views.dialog.info.ModalWarning.showWarning(
+                this, "Validasi", "Nama guru wajib diisi."
+        );
+        tNamaGuru.requestFocus();
+        return;
+    }
+
+    if (getMataPelajaran().isEmpty()) {
+        views.dialog.info.ModalWarning.showWarning(
+                this, "Validasi", "Mata pelajaran wajib diisi."
+        );
+        tMataPelajaran.requestFocus();
+        return;
+    }
+
         doClose(RET_OK);
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void btnCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCloseMouseClicked
         // TODO add your handling code here:
-         doClose(RET_CANCEL);
+         if (getNIP().isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Validasi", "NIP wajib diisi."
+            );
+            tNIP.requestFocus();
+            return;
+        }
+
+        if (getNamaGuru().isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Validasi", "Nama guru wajib diisi."
+            );
+            tNamaGuru.requestFocus();
+            return;
+        }
+        doClose(RET_CANCEL);
     }//GEN-LAST:event_btnCloseMouseClicked
     
     private void doClose(int retStatus) {
