@@ -277,4 +277,52 @@ public class modelPengguna {
         }
     }
     
+    public modelPengguna login(String username, String password, String role) {
+
+    String sql = "SELECT * FROM pengguna "
+            + "WHERE username = ? "
+            + "AND password = MD5(?) "
+            + "AND role = ? "
+            + "AND aktif = '1'";
+
+    try (Connection conn = koneksi.getConnection()) {
+
+        if (conn == null) {
+            return null;
+        }
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, username);
+            ps.setString(2, password);
+            ps.setString(3, role);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+                    return new modelPengguna(
+                            rs.getString("id_pengguna"),
+                            rs.getString("username"),
+                            rs.getString("password"),
+                            rs.getString("nama_lengkap"),
+                            rs.getString("email"),
+                            rs.getString("no_telepon"),
+                            rs.getString("role"),
+                            rs.getString("aktif"),
+                            rs.getString("dibuat_pada"),
+                            rs.getString("terakhir_login")
+                    );
+                }
+            }
+        }
+
+    } catch (SQLException e) {
+        views.dialog.info.ModalGagal.showGagal(
+                null, "Login Gagal", e.getMessage()
+        );
+    }
+
+    return null;
 }
+}
+
