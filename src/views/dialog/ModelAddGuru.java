@@ -40,9 +40,6 @@ public class ModelAddGuru extends javax.swing.JDialog {
         UiStyles.setComboBoxStyle(cWaliKelas);
         UiStyles.setPrimaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
-        
-        
-        
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";
@@ -57,8 +54,45 @@ public class ModelAddGuru extends javax.swing.JDialog {
         });
 
         this.setSize(512, 324);
-
         this.setResizable(false);
+
+        setLocationRelativeTo(parent);
+        resetForm();
+
+    }
+
+    private void resetForm() {
+        tNIP.setText("");
+        tNamaGuru.setText("");
+        tMataPelajaran.setText("");
+        tTelepon.setText("");
+
+        cJenisKelamin.setSelectedIndex(0);
+        cWaliKelas.setSelectedIndex(0);
+    }
+
+    public String getNIP() {
+        return tNIP.getText().trim();
+    }
+
+    public String getNamaGuru() {
+        return tNamaGuru.getText().trim();
+    }
+
+    public String getJenisKelamin() {
+        return cJenisKelamin.getSelectedItem().toString();
+    }
+
+    public String getMataPelajaran() {
+        return tMataPelajaran.getText().trim();
+    }
+
+    public String getWaliKelas() {
+        return cWaliKelas.getSelectedItem().toString();
+    }
+
+    public String getTelepon() {
+        return tTelepon.getText().trim();
     }
 
     /**
@@ -322,6 +356,33 @@ public class ModelAddGuru extends javax.swing.JDialog {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
+        String nip = getNIP();
+    String nama = getNamaGuru();
+    String mapel = getMataPelajaran();
+
+    if (nip.isEmpty()) {
+        views.dialog.info.ModalWarning.showWarning(
+                this, "Validasi", "NIP wajib diisi."
+        );
+        tNIP.requestFocus();
+        return;
+    }
+
+    if (nama.isEmpty()) {
+        views.dialog.info.ModalWarning.showWarning(
+                this, "Validasi", "Nama guru wajib diisi."
+        );
+        tNamaGuru.requestFocus();
+        return;
+    }
+
+    if (mapel.isEmpty()) {
+        views.dialog.info.ModalWarning.showWarning(
+                this, "Validasi", "Mata pelajaran wajib diisi."
+        );
+        tMataPelajaran.requestFocus();
+        return;
+    }
         doClose(RET_OK);
     }//GEN-LAST:event_btnSimpanActionPerformed
 
