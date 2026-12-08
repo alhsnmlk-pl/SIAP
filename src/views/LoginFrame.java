@@ -11,6 +11,9 @@ import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import views.util.UiStyles;
 
+import javax.swing.JOptionPane;
+import models.modelPengguna;
+
 /**
  *
  * @author Al
@@ -57,6 +60,74 @@ public class LoginFrame extends javax.swing.JFrame {
                 + " foreground:#16201B; caretColor:#66706B; borderWidth:1;"
                 + " borderColor:#ECEDEB; focusedBorderColor:#337253;"
                 + " focusWidth:0; innerFocusWidth:1;");
+    }
+    
+    private boolean validasiLogin() {
+
+        String username = txtUsername.getText().trim();
+        String password = new String(txtPassword.getPassword()).trim();
+
+        if (username.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Username harus diisi!");
+            txtUsername.requestFocus();
+            return false;
+        }
+
+        if (password.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Password harus diisi!");
+            txtPassword.requestFocus();
+            return false;
+        }
+
+        /* if (!tglOp.isSelected() && !tglKeps.isSelected()) {
+            JOptionPane.showMessageDialog(this,
+                    "Silakan pilih peran terlebih dahulu!");
+            return false;
+        } */
+
+        return true;
+    }
+
+    private void prosesLogin() {
+
+        if (!validasiLogin()) {
+            return;
+        }
+
+        String username = txtUsername.getText().trim();
+        String password = new String(txtPassword.getPassword());
+
+        String role = tglOp.isSelected()
+                ? "operator"
+                : "kepala madrasah";
+
+        modelPengguna pengguna = new modelPengguna();
+
+        /* modelPengguna hasil = pengguna.login(
+                username,
+                password,
+                role
+        ); */
+
+        /* if (hasil != null) {
+            
+            MainFrame mainFrame = new MainFrame();
+            mainFrame.setVisible(true);
+
+            dispose();
+
+        } else {
+
+            JOptionPane.showMessageDialog(this,
+                    "Username atau password salah, atau akun tidak aktif!",
+                    "Login Gagal",
+                    JOptionPane.ERROR_MESSAGE);
+
+            txtPassword.setText("");
+            txtPassword.requestFocus();
+        } */
     }
 
     /**
@@ -397,9 +468,11 @@ public class LoginFrame extends javax.swing.JFrame {
 
 
 
-        MainFrame mainFrame = new MainFrame();
+      /*  MainFrame mainFrame = new MainFrame();
         mainFrame.setVisible(true);
-        dispose();
+        dispose(); */
+      
+        prosesLogin();
     }//GEN-LAST:event_btnLoginActionPerformed
 
     /**
