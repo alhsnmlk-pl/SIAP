@@ -29,6 +29,7 @@ public class StyleTabel extends JPanel {
         table.setFillsViewportHeight(true);
         table.setBorder(null);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setSelectionForeground(Color.decode("#16201B"));
         table.setRowSelectionAllowed(true);
         table.setColumnSelectionAllowed(false);
 

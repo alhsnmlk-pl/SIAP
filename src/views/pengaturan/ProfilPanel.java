@@ -25,13 +25,6 @@ public class ProfilPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel8, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel9, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel10, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
-        UiStyles.setTextField(txtNamaLengkap, "Nama Lengkap", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(txtUsername, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(txtEmail, "Email", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(txtTelepon, "No.Telepon", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(txtSandiLama, "Sandi Lama", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(txtSandiBaru, "Sandi Baru", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(txtKonfirmasi, "Konfirmasi", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
         UiStyles.setPrimaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpanPerubahan);
         
@@ -215,7 +208,7 @@ public class ProfilPanel extends javax.swing.JPanel {
         jPanel25.setLayout(new java.awt.BorderLayout());
 
         jPanel26.setOpaque(false);
-        jPanel26.setPreferredSize(new java.awt.Dimension(108, 96));
+        jPanel26.setPreferredSize(new java.awt.Dimension(128, 111));
 
         jPanel6.setBackground(new java.awt.Color(27, 94, 61));
         jPanel6.setPreferredSize(new java.awt.Dimension(96, 96));
@@ -238,9 +231,10 @@ public class ProfilPanel extends javax.swing.JPanel {
         jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 18)); // NOI18N
         jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel5.setText("Fajar Anhari");
-        jLabel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 0, 0, 0));
+        jLabel5.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        jLabel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
         jLabel5.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-        jLabel5.setPreferredSize(new java.awt.Dimension(103, 40));
+        jLabel5.setPreferredSize(new java.awt.Dimension(103, 30));
         jPanel27.add(jLabel5, java.awt.BorderLayout.PAGE_START);
 
         jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N

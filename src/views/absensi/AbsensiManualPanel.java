@@ -21,6 +21,7 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
      */
     public AbsensiManualPanel() {
         initComponents();
+        UiStyles.setSvgIcon(jLabel21, "search.svg");
         
         UiStyles.setRoundedPanel(jPanel45, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel58, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
@@ -29,8 +30,7 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
         UiStyles.setComboBoxStyle(jComboBox1);
         
         UiStyles.setRoundedPanel(jPanel49, 8, 0, 8, 16, 32, "#ECEDEB", 1f);
-        UiStyles.setTextField(tCariAbsensiManual, "Cari nama guru…", "#FFFFFF00",
-                "#66706B", "#66706B", "#FFFFFF00", "#337253", 0f, 0f);
+        UiStyles.setSearchField(tCariAbsensiManual, "Cari nama guru…");
         
         jScrollPane1.setBorder(new FlatLineBorder(
                 new Insets(2, 2, 2, 2), 

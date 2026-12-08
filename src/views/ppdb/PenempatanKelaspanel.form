@@ -195,7 +195,7 @@
                     </Constraint>
                   </Constraints>
                 </Component>
-                <Component class="javax.swing.JLabel" name="jLabel4">
+                <Component class="javax.swing.JLabel" name="lblInfoKelas">
                   <Properties>
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Plus Jakarta Sans" size="12" style="0"/>
@@ -203,7 +203,7 @@
                     <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                       <Color blue="6b" green="70" red="66" type="rgb"/>
                     </Property>
-                    <Property name="text" type="java.lang.String" value="jLabel4"/>
+                    <Property name="text" type="java.lang.String" value="R.101 &#xb7; Nur Hidayati, S.Pd &#xb7; 7 siswa"/>
                   </Properties>
                   <Constraints>
                     <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
@@ -252,7 +252,7 @@
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
               <SubComponents>
-                <Component class="javax.swing.JLabel" name="jLabel1">
+                <Component class="javax.swing.JLabel" name="lblInfoJumlah">
                   <Properties>
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Plus Jakarta Sans" size="14" style="1"/>
@@ -340,7 +340,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="javax.swing.JTextField" name="tCariSiswa">
+                        <Component class="javax.swing.JTextField" name="tCariSiswaBaru">
                           <Properties>
                             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                               <Color blue="f5" green="f7" red="f6" type="rgb"/>
@@ -413,7 +413,7 @@
 
                   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
                   <SubComponents>
-                    <Component class="javax.swing.JLabel" name="jLabel2">
+                    <Component class="javax.swing.JLabel" name="lblInfoTbl">
                       <Properties>
                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                           <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -452,7 +452,7 @@
 
                       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignCardLayout"/>
                       <SubComponents>
-                        <Component class="javax.swing.JButton" name="btnDetailVerifikasi">
+                        <Component class="javax.swing.JButton" name="btnTempatkan">
                           <Properties>
                             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                               <Color blue="32" green="4d" red="14" type="rgb"/>
@@ -476,7 +476,7 @@
                             </Property>
                           </Properties>
                           <Events>
-                            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnDetailVerifikasiActionPerformed"/>
+                            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnTempatkanActionPerformed"/>
                           </Events>
                           <Constraints>
                             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignCardLayout" value="org.netbeans.modules.form.compat2.layouts.DesignCardLayout$CardConstraintsDescription">
@@ -525,7 +525,7 @@
 
                       <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
                       <SubComponents>
-                        <Component class="javax.swing.JTable" name="tblSiswa">
+                        <Component class="javax.swing.JTable" name="tblSiswaBaru">
                           <Properties>
                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -534,8 +534,8 @@
                               <Color blue="1b" green="20" red="16" type="rgb"/>
                             </Property>
                             <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
-                              <Table columnCount="6" rowCount="6">
-                                <Column editable="false" title="NIM" type="java.lang.Object">
+                              <Table columnCount="5" rowCount="6">
+                                <Column editable="false" title="No. Daftar" type="java.lang.Object">
                                   <Data value="202557201002"/>
                                   <Data value="null"/>
                                   <Data value="null"/>
@@ -559,7 +559,7 @@
                                   <Data value="null"/>
                                   <Data value="null"/>
                                 </Column>
-                                <Column editable="false" title="Kelas" type="java.lang.Object">
+                                <Column editable="false" title="Asal Sekolah" type="java.lang.Object">
                                   <Data value="7A"/>
                                   <Data value="null"/>
                                   <Data value="null"/>
@@ -567,16 +567,8 @@
                                   <Data value="null"/>
                                   <Data value="null"/>
                                 </Column>
-                                <Column editable="false" title="Alamat" type="java.lang.Object">
+                                <Column editable="false" title="Status" type="java.lang.Object">
                                   <Data value="Nganjuk"/>
-                                  <Data value="null"/>
-                                  <Data value="null"/>
-                                  <Data value="null"/>
-                                  <Data value="null"/>
-                                  <Data value="null"/>
-                                </Column>
-                                <Column editable="false" title="Nama Wali" type="java.lang.Object">
-                                  <Data value="Bpk Risyad"/>
                                   <Data value="null"/>
                                   <Data value="null"/>
                                   <Data value="null"/>
@@ -586,11 +578,11 @@
                               </Table>
                             </Property>
                             <Property name="focusable" type="boolean" value="false"/>
-                            <Property name="selectionMode" type="int" value="0"/>
-                            <Property name="showGrid" type="boolean" value="false"/>
                             <Property name="gridColor" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                               <Color blue="eb" green="ed" red="ec" type="rgb"/>
                             </Property>
+                            <Property name="selectionMode" type="int" value="0"/>
+                            <Property name="showGrid" type="boolean" value="false"/>
                             <Property name="showHorizontalLines" type="boolean" value="true"/>
                           </Properties>
                         </Component>

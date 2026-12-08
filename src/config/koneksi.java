@@ -24,7 +24,7 @@ public class koneksi {
         try {
             conn = DriverManager.getConnection(URL, USER, PASSWORD);
         } catch (SQLException e) {
-            System.out.println("Koneksi database gagal: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal Terhubung", "Koneksi database gagal: " + e.getMessage());
         }
         return conn;
     }

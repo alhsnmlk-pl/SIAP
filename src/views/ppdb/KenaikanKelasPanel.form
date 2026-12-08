@@ -569,8 +569,8 @@
                               <Color blue="1b" green="20" red="16" type="rgb"/>
                             </Property>
                             <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
-                              <Table columnCount="6" rowCount="6">
-                                <Column editable="false" title="NIM" type="java.lang.Object">
+                              <Table columnCount="5" rowCount="6">
+                                <Column editable="false" title="NIS" type="java.lang.Object">
                                   <Data value="202557201002"/>
                                   <Data value="null"/>
                                   <Data value="null"/>
@@ -610,22 +610,14 @@
                                   <Data value="null"/>
                                   <Data value="null"/>
                                 </Column>
-                                <Column editable="false" title="Nama Wali" type="java.lang.Object">
-                                  <Data value="Bpk Risyad"/>
-                                  <Data value="null"/>
-                                  <Data value="null"/>
-                                  <Data value="null"/>
-                                  <Data value="null"/>
-                                  <Data value="null"/>
-                                </Column>
                               </Table>
                             </Property>
                             <Property name="focusable" type="boolean" value="false"/>
-                            <Property name="selectionMode" type="int" value="0"/>
-                            <Property name="showGrid" type="boolean" value="false"/>
                             <Property name="gridColor" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                               <Color blue="eb" green="ed" red="ec" type="rgb"/>
                             </Property>
+                            <Property name="selectionMode" type="int" value="0"/>
+                            <Property name="showGrid" type="boolean" value="false"/>
                             <Property name="showHorizontalLines" type="boolean" value="true"/>
                           </Properties>
                         </Component>

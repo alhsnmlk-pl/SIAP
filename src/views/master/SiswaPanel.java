@@ -17,12 +17,12 @@ public class SiswaPanel extends javax.swing.JPanel {
      */
     public SiswaPanel() {
         initComponents();
+        UiStyles.setSvgIcon(jLabel3, "search.svg");
         StyleTabel.pasang(jPanel11,tblSiswa, 130, 270, 63, 70, 90, 170);
 
         UiStyles.setPrimaryButton(btnTambahSiswa);
         UiStyles.setRoundedPanel(jPanel9, 0, 0, 0, 16, 32, "#ECEDEB", 1f);
-        UiStyles.setTextField(tCariSiswa, "Cari nama siswa…", "#FFFFFF00",
-                "#66706B", "#66706B", "#FFFFFF00", "#337253", 0f, 0f);
+        UiStyles.setSearchField(tCariSiswa, "Cari nama siswa…");
         UiStyles.setSecondaryButton(btnEditSiswa);
         UiStyles.setDangerButton(btnHapusSiswa);
         UiStyles.setRoundedPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);

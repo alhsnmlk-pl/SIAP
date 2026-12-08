@@ -3,10 +3,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package views.ppdb;
-import com.formdev.flatlaf.ui.FlatLineBorder;
-import java.awt.Color;
-import java.awt.Insets;
-import views.component.CardSiswaManual;
 import views.util.UiStyles;
 /**
  *
@@ -20,6 +16,7 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
     public KenaikanKelasPanel() {
         // siapin tampilan panel penempatan kelas
         initComponents();
+        UiStyles.setSvgIcon(jLabel3, "search.svg");
         
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel7, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
@@ -244,19 +241,19 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         tblSiswa.setForeground(new java.awt.Color(22, 32, 27));
         tblSiswa.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {"202557201002", "Achmad Risyad", "L", "7A", "Nganjuk", "Bpk Risyad"},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null}
+                {"202557201002", "Achmad Risyad", "L", "7A", "Nganjuk"},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
             },
             new String [] {
-                "NIM", "Nama Siswa", "L/P", "Kelas", "Alamat", "Nama Wali"
+                "NIS", "Nama Siswa", "L/P", "Kelas", "Alamat"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false
+                false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -264,9 +261,9 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
             }
         });
         tblSiswa.setFocusable(false);
+        tblSiswa.setGridColor(new java.awt.Color(236, 237, 235));
         tblSiswa.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         tblSiswa.setShowGrid(false);
-        tblSiswa.setGridColor(new java.awt.Color(236, 237, 235));
         tblSiswa.setShowHorizontalLines(true);
         jScrollPane1.setViewportView(tblSiswa);
 

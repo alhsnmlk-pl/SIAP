@@ -195,7 +195,7 @@
                 <Property name="verticalGap" type="int" value="8"/>
               </Layout>
               <SubComponents>
-                <Component class="javax.swing.JButton" name="btnTerima">
+                <Component class="javax.swing.JButton" name="btnSimpan">
                   <Properties>
                     <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                       <Color blue="32" green="4d" red="14" type="rgb"/>
@@ -206,13 +206,13 @@
                     <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                       <Color blue="ff" green="ff" red="ff" type="rgb"/>
                     </Property>
-                    <Property name="text" type="java.lang.String" value="Terima"/>
+                    <Property name="text" type="java.lang.String" value="Simpan"/>
                   </Properties>
                   <Events>
-                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnTerimaActionPerformed"/>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSimpanActionPerformed"/>
                   </Events>
                 </Component>
-                <Component class="javax.swing.JButton" name="btnTolak">
+                <Component class="javax.swing.JButton" name="btnUbah">
                   <Properties>
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -220,10 +220,10 @@
                     <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                       <Color blue="32" green="4d" red="14" type="rgb"/>
                     </Property>
-                    <Property name="text" type="java.lang.String" value="Tolak"/>
+                    <Property name="text" type="java.lang.String" value="Ubah"/>
                   </Properties>
                   <Events>
-                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnTolakActionPerformed"/>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnUbahActionPerformed"/>
                   </Events>
                 </Component>
               </SubComponents>
@@ -318,16 +318,16 @@
                               <Color blue="e1" green="ee" red="d9" type="rgb"/>
                             </Property>
                             <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
-                              <Dimension value="[68, 26]"/>
+                              <Dimension value="[82, 26]"/>
                             </Property>
                           </Properties>
 
                           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignCardLayout"/>
                           <SubComponents>
-                            <Component class="javax.swing.JLabel" name="txtBadge">
+                            <Component class="javax.swing.JLabel" name="txtBadgeStatus">
                               <Properties>
                                 <Property name="horizontalAlignment" type="int" value="0"/>
-                                <Property name="text" type="java.lang.String" value="jLabel3"/>
+                                <Property name="text" type="java.lang.String" value="Diterima"/>
                               </Properties>
                               <Constraints>
                                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignCardLayout" value="org.netbeans.modules.form.compat2.layouts.DesignCardLayout$CardConstraintsDescription">
@@ -396,11 +396,18 @@
                                   <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                 </Property>
                                 <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                                  <StringArray count="1">
-                                    <StringItem index="0" value="Diterima"/>
+                                  <StringArray count="4">
+                                    <StringItem index="0" value="Menunggu"/>
+                                    <StringItem index="1" value="Terverifikasi"/>
+                                    <StringItem index="2" value="Diterima"/>
+                                    <StringItem index="3" value="Ditolak"/>
                                   </StringArray>
                                 </Property>
                               </Properties>
+                              <Events>
+                                <EventHandler event="hierarchyChanged" listener="java.awt.event.HierarchyListener" parameters="java.awt.event.HierarchyEvent" handler="cStatusHierarchyChanged"/>
+                                <EventHandler event="propertyChange" listener="java.beans.PropertyChangeListener" parameters="java.beans.PropertyChangeEvent" handler="cStatusPropertyChange"/>
+                              </Events>
                               <AuxValues>
                                 <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
                               </AuxValues>
@@ -687,12 +694,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tNamaLengkap">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="Rifqi Maulana Yusuf"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -733,12 +740,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tNisn">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="0112345678"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -779,12 +786,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tJenisKelamin">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="Laki-laki"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -842,12 +849,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tTempatLahir">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="Nganjuk"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -888,12 +895,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tTanggalLahir">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="14 Maret 2014"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -934,12 +941,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tAnakKe">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="2"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -997,12 +1004,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tJumlahSaudara">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="3"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -1043,12 +1050,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tNomorPendaftaran">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="PPDB-0001"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -1089,12 +1096,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tTanggalDaftar">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="12 Sep 2026"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -1150,12 +1157,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tAlamat">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="Dsn. Kepel RT 02/ RW 01, Ngetos, Nganjuk"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -1260,12 +1267,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tNamaIbu">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value=" "/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -1304,12 +1311,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tNamaBapak">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="Slamet  Riyadi"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -1348,12 +1355,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tAgama">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="Islam"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -1409,12 +1416,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tPendidikanIbu">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="SMP"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -1453,12 +1460,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tPendidikanBapak">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="SMA"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -1497,12 +1504,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tPenghasilanOrangTua">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="RP 1.500.000"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -1558,12 +1565,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tPekerjaanIbu">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="Ibu Rumah Tangga"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -1602,12 +1609,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tPekerjaanBapak">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="Petani"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -1646,12 +1653,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tNoTelepon">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="0813-1111-2201"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -1707,12 +1714,12 @@
                                         </Component>
                                         <Component class="javax.swing.JTextField" name="tAlamatOrangTua">
                                           <Properties>
+                                            <Property name="editable" type="boolean" value="false"/>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                             </Property>
-                                            <Property name="text" type="java.lang.String" value="Dsn. Kepel  RT 02/ RW 01, Ngetos, Nganjuk"/>
                                             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                              <Insets value="[0, 8, 0, 8]"/>
+                                              <Insets value="[0, 16, 0, 16]"/>
                                             </Property>
                                           </Properties>
                                           <Constraints>
@@ -1811,12 +1818,12 @@
                                     </Component>
                                     <Component class="javax.swing.JTextField" name="tDariSD">
                                       <Properties>
+                                        <Property name="editable" type="boolean" value="false"/>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                         </Property>
-                                        <Property name="text" type="java.lang.String" value="SDN Kepel 1"/>
                                         <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                          <Insets value="[0, 8, 0, 8]"/>
+                                          <Insets value="[0, 16, 0, 16]"/>
                                         </Property>
                                       </Properties>
                                       <Constraints>
@@ -1863,12 +1870,12 @@
                                     </Component>
                                     <Component class="javax.swing.JTextField" name="tAlamatSekolah">
                                       <Properties>
+                                        <Property name="editable" type="boolean" value="false"/>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                         </Property>
-                                        <Property name="text" type="java.lang.String" value="Ds. Kepel, Kec. Ngetos, Kab. Nganjuk"/>
                                         <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
-                                          <Insets value="[0, 8, 0, 8]"/>
+                                          <Insets value="[0, 16, 0, 16]"/>
                                         </Property>
                                       </Properties>
                                       <Events>

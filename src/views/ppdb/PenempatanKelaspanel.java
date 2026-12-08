@@ -3,10 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package views.ppdb;
-import com.formdev.flatlaf.ui.FlatLineBorder;
-import java.awt.Color;
-import java.awt.Insets;
-import views.component.CardSiswaManual;
+import views.util.StyleTabel;
 import views.util.UiStyles;
 /**
  *
@@ -18,13 +15,15 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
      * Creates new form PenempatanKelaspanel
      */
     public PenempatanKelaspanel() {
-        // siapin tampilan panel penempatan kelas
         initComponents();
+        
+        //StyleTabel.pasang(jPanel11, tblSiswaBaru,null);
+        UiStyles.setSvgIcon(jLabel3, "search.svg");
         
         UiStyles.setComboBoxStyle(cKelastujuan);
         
         UiStyles.setSecondaryButton(btnPilihSemua);
-        UiStyles.setPrimaryButton(btnDetailVerifikasi);
+        UiStyles.setPrimaryButton(btnTempatkan);
         
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel7, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
@@ -48,23 +47,23 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         jLabel7 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         cKelastujuan = new javax.swing.JComboBox<>();
-        jLabel4 = new javax.swing.JLabel();
+        lblInfoKelas = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblInfoJumlah = new javax.swing.JLabel();
         jPanel9 = new javax.swing.JPanel();
         btnPilihSemua = new javax.swing.JButton();
         jPanel14 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        tCariSiswa = new javax.swing.JTextField();
+        tCariSiswaBaru = new javax.swing.JTextField();
         jPanel15 = new javax.swing.JPanel();
         jPanel7 = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
+        lblInfoTbl = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
-        btnDetailVerifikasi = new javax.swing.JButton();
+        btnTempatkan = new javax.swing.JButton();
         jPanel11 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        tblSiswa = new javax.swing.JTable();
+        tblSiswaBaru = new javax.swing.JTable();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -129,10 +128,10 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         cKelastujuan.setPreferredSize(new java.awt.Dimension(400, 22));
         jPanel4.add(cKelastujuan, java.awt.BorderLayout.LINE_START);
 
-        jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel4.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel4.setText("jLabel4");
-        jPanel4.add(jLabel4, java.awt.BorderLayout.CENTER);
+        lblInfoKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblInfoKelas.setForeground(new java.awt.Color(102, 112, 107));
+        lblInfoKelas.setText("R.101 · Nur Hidayati, S.Pd · 7 siswa");
+        jPanel4.add(lblInfoKelas, java.awt.BorderLayout.CENTER);
 
         jPanel2.add(jPanel4, java.awt.BorderLayout.CENTER);
 
@@ -147,10 +146,10 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         jPanel8.setPreferredSize(new java.awt.Dimension(954, 56));
         jPanel8.setLayout(new java.awt.BorderLayout());
 
-        jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel1.setText("Siswa tersedia (2)");
-        jPanel8.add(jLabel1, java.awt.BorderLayout.LINE_START);
+        lblInfoJumlah.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
+        lblInfoJumlah.setForeground(new java.awt.Color(22, 32, 27));
+        lblInfoJumlah.setText("Siswa tersedia (2)");
+        jPanel8.add(lblInfoJumlah, java.awt.BorderLayout.LINE_START);
 
         jPanel9.setOpaque(false);
         jPanel9.setPreferredSize(new java.awt.Dimension(408, 38));
@@ -171,12 +170,12 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         jLabel3.setPreferredSize(new java.awt.Dimension(36, 16));
         jPanel14.add(jLabel3, java.awt.BorderLayout.LINE_START);
 
-        tCariSiswa.setBackground(new java.awt.Color(246, 247, 245));
-        tCariSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tCariSiswa.setForeground(new java.awt.Color(102, 112, 107));
-        tCariSiswa.setHorizontalAlignment(javax.swing.JTextField.LEFT);
-        tCariSiswa.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        jPanel14.add(tCariSiswa, java.awt.BorderLayout.CENTER);
+        tCariSiswaBaru.setBackground(new java.awt.Color(246, 247, 245));
+        tCariSiswaBaru.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tCariSiswaBaru.setForeground(new java.awt.Color(102, 112, 107));
+        tCariSiswaBaru.setHorizontalAlignment(javax.swing.JTextField.LEFT);
+        tCariSiswaBaru.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        jPanel14.add(tCariSiswaBaru, java.awt.BorderLayout.CENTER);
 
         jPanel9.add(jPanel14, java.awt.BorderLayout.CENTER);
 
@@ -195,27 +194,27 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         jPanel7.setPreferredSize(new java.awt.Dimension(907, 59));
         jPanel7.setLayout(new java.awt.BorderLayout());
 
-        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel2.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
-        jLabel2.setPreferredSize(new java.awt.Dimension(500, 19));
-        jPanel7.add(jLabel2, java.awt.BorderLayout.LINE_START);
+        lblInfoTbl.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        lblInfoTbl.setForeground(new java.awt.Color(102, 112, 107));
+        lblInfoTbl.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
+        lblInfoTbl.setPreferredSize(new java.awt.Dimension(500, 19));
+        jPanel7.add(lblInfoTbl, java.awt.BorderLayout.LINE_START);
 
         jPanel10.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 4, 0));
         jPanel10.setOpaque(false);
         jPanel10.setPreferredSize(new java.awt.Dimension(211, 39));
         jPanel10.setLayout(new java.awt.CardLayout());
 
-        btnDetailVerifikasi.setBackground(new java.awt.Color(20, 77, 50));
-        btnDetailVerifikasi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnDetailVerifikasi.setForeground(new java.awt.Color(255, 255, 255));
-        btnDetailVerifikasi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconCheckPutih.png"))); // NOI18N
-        btnDetailVerifikasi.setText("Tempatkan ke Kelas 7A");
-        btnDetailVerifikasi.setIconTextGap(8);
-        btnDetailVerifikasi.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnDetailVerifikasi.setPreferredSize(new java.awt.Dimension(211, 21));
-        btnDetailVerifikasi.addActionListener(this::btnDetailVerifikasiActionPerformed);
-        jPanel10.add(btnDetailVerifikasi, "card2");
+        btnTempatkan.setBackground(new java.awt.Color(20, 77, 50));
+        btnTempatkan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnTempatkan.setForeground(new java.awt.Color(255, 255, 255));
+        btnTempatkan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconCheckPutih.png"))); // NOI18N
+        btnTempatkan.setText("Tempatkan ke Kelas 7A");
+        btnTempatkan.setIconTextGap(8);
+        btnTempatkan.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        btnTempatkan.setPreferredSize(new java.awt.Dimension(211, 21));
+        btnTempatkan.addActionListener(this::btnTempatkanActionPerformed);
+        jPanel10.add(btnTempatkan, "card2");
 
         jPanel7.add(jPanel10, java.awt.BorderLayout.LINE_END);
 
@@ -228,35 +227,35 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
 
         jScrollPane1.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
 
-        tblSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tblSiswa.setForeground(new java.awt.Color(22, 32, 27));
-        tblSiswa.setModel(new javax.swing.table.DefaultTableModel(
+        tblSiswaBaru.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tblSiswaBaru.setForeground(new java.awt.Color(22, 32, 27));
+        tblSiswaBaru.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {"202557201002", "Achmad Risyad", "L", "7A", "Nganjuk", "Bpk Risyad"},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null}
+                {"202557201002", "Achmad Risyad", "L", "7A", "Nganjuk"},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
             },
             new String [] {
-                "NIM", "Nama Siswa", "L/P", "Kelas", "Alamat", "Nama Wali"
+                "No. Daftar", "Nama Siswa", "L/P", "Asal Sekolah", "Status"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false
+                false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
         });
-        tblSiswa.setFocusable(false);
-        tblSiswa.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-        tblSiswa.setShowGrid(false);
-        tblSiswa.setGridColor(new java.awt.Color(236, 237, 235));
-        tblSiswa.setShowHorizontalLines(true);
-        jScrollPane1.setViewportView(tblSiswa);
+        tblSiswaBaru.setFocusable(false);
+        tblSiswaBaru.setGridColor(new java.awt.Color(236, 237, 235));
+        tblSiswaBaru.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblSiswaBaru.setShowGrid(false);
+        tblSiswaBaru.setShowHorizontalLines(true);
+        jScrollPane1.setViewportView(tblSiswaBaru);
 
         jPanel11.add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
@@ -269,23 +268,20 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnDetailVerifikasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDetailVerifikasiActionPerformed
+    private void btnTempatkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTempatkanActionPerformed
         // pindah ke panel detail & verifikasi lewat CardLayout milik MainFrame
         java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(this);
         if (window instanceof views.MainFrame) {
             ((views.MainFrame) window).tampilkanDetailVerifikasi();
         }
-    }//GEN-LAST:event_btnDetailVerifikasiActionPerformed
+    }//GEN-LAST:event_btnTempatkanActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnDetailVerifikasi;
     private javax.swing.JButton btnPilihSemua;
+    private javax.swing.JButton btnTempatkan;
     private javax.swing.JComboBox<String> cKelastujuan;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
@@ -301,8 +297,11 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
+    private javax.swing.JLabel lblInfoJumlah;
+    private javax.swing.JLabel lblInfoKelas;
+    private javax.swing.JLabel lblInfoTbl;
     private javax.swing.JPanel pnlHeader;
-    private javax.swing.JTextField tCariSiswa;
-    private javax.swing.JTable tblSiswa;
+    private javax.swing.JTextField tCariSiswaBaru;
+    private javax.swing.JTable tblSiswaBaru;
     // End of variables declaration//GEN-END:variables
 }

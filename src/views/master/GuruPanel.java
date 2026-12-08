@@ -17,12 +17,12 @@ public class GuruPanel extends javax.swing.JPanel {
      */
     public GuruPanel() {
         initComponents();
+        UiStyles.setSvgIcon(jLabel3, "search.svg");
         StyleTabel.pasang(jPanel3,tblGuru, 160, 270, 63, 150, 100, 150);
 
         UiStyles.setPrimaryButton(btnTambahGuru);
         UiStyles.setRoundedPanel(jPanel6, 8, 0, 8, 16, 32, "#ECEDEB", 1f);
-        UiStyles.setTextField(tCariGuru, "Cari nama guru…", "#FFFFFF00",
-                "#66706B", "#66706B", "#FFFFFF00", "#337253", 0f, 0f);
+        UiStyles.setSearchField(tCariGuru, "Cari nama guru…");
         UiStyles.setSecondaryButton(btnEditGuru);
         UiStyles.setDangerButton(btnHapusGuru);
         UiStyles.setRoundedPanel(jPanel8, 0, 0, 0, 0, 32, "#ECEDEB", 1f);

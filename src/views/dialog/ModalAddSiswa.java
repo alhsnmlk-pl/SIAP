@@ -37,11 +37,6 @@ public class ModalAddSiswa extends javax.swing.JDialog {
         super(parent, modal);
         initComponents();
         
-        UiStyles.setTextField(tNamaLengkap, "NamaLengkap", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tNis, "NIS", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tNamaWali, "NamaWali", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tAlamat, "Alamat", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        
         UiStyles.setComboBoxStyle(cJenisKelamin);
         UiStyles.setComboBoxStyle(cKelas);
         
@@ -113,7 +108,6 @@ public class ModalAddSiswa extends javax.swing.JDialog {
         btnClose = new javax.swing.JLabel();
 
         setMinimumSize(new java.awt.Dimension(512, 540));
-        setUndecorated(true);
         setPreferredSize(new java.awt.Dimension(512, 540));
         setResizable(false);
         addWindowListener(new java.awt.event.WindowAdapter() {

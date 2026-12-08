@@ -24,6 +24,7 @@ public class LoginFrame extends javax.swing.JFrame {
      */
     public LoginFrame() {
         // siapin tampilan login dan atur style komponennya
+        setDefaultInputStyle();
         initComponents();
         headerLeftLogin.setIcon(new FlatSVGIcon("iconsvg/siapV1Login.svg"));
         UiStyles.setRoundedPanel(PanelKiri, 40, 40, 40, 40, 48, "#ECEDEB", 0f);
@@ -34,12 +35,29 @@ public class LoginFrame extends javax.swing.JFrame {
         UiStyles.setChoiceToggle(tglOp);
         UiStyles.setChoiceToggle(tglKeps);
         
-        UiStyles.setTextField(txtUsername, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(txtPassword, "Password", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        styleLoginField(txtUsername);
+        styleLoginField(txtPassword);
         
         UiStyles.setPrimaryButton(btnLogin);
     }
 
+    private void setDefaultInputStyle() {
+        UIManager.put("TextComponent.arc", 999);
+        UIManager.put("TextField.background", Color.WHITE);
+        UIManager.put("TextField.foreground", Color.decode("#16201B"));
+        UIManager.put("TextField.caretForeground", Color.decode("#66706B"));
+        UIManager.put("Component.borderColor", Color.decode("#ECEDEB"));
+        UIManager.put("Component.focusedBorderColor", Color.decode("#337253"));
+        UIManager.put("Component.focusWidth", 0);
+        UIManager.put("Component.innerFocusWidth", 1);
+    }
+
+    private void styleLoginField(javax.swing.JTextField field) {
+        field.putClientProperty("FlatLaf.style", "arc:999; background:#F6F7F5;"
+                + " foreground:#16201B; caretColor:#66706B; borderWidth:1;"
+                + " borderColor:#ECEDEB; focusedBorderColor:#337253;"
+                + " focusWidth:0; innerFocusWidth:1;");
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.

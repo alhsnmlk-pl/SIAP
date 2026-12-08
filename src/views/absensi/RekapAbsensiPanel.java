@@ -19,6 +19,9 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
     public RekapAbsensiPanel() {
         // siapin tampilan panel rekap PPDB
         initComponents();
+        UiStyles.setSvgIcon(jLabel14, "IconClock.svg");
+        UiStyles.setSvgIcon(jLabel17, "IconCheck.svg");
+        UiStyles.setSvgIcon(jLabel20, "IconX.svg");
         
         UiStyles.setRoundedPanel(jPanel11, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel15, 16, 16, 16, 16, 32, "#ECEDEB", 1f);

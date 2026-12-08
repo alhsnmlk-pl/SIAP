@@ -30,6 +30,7 @@ public class RecentComponent extends javax.swing.JPanel {
         PULANG("Pulang", "#F0F9FF", "#74D4FF", "#0069A8"),
         PULANG_AWAL("Pulang Awal", "#FFFBEB", "#FFD230", "#BB4D00"),
         MENUNGGU_VERIFIKASI("Menunggu", "#FFFBEB", "#FFD230", "#BB4D00"),
+        TERVERIFIKASI("Terverifikasi", "#EFF6FF", "#BFDBFE", "#1D4ED8"),
         DITERIMA("Diterima", "#EEF7F1", "#A8D5B5", "#1B5E3D"),
         DITOLAK("Ditolak", "#FEF2F2", "#FECACA", "#B91C1C");
 
@@ -50,37 +51,37 @@ public class RecentComponent extends javax.swing.JPanel {
         public static Status fromDatabaseValue(String databaseValue) {
             try {
                 if (databaseValue == null || databaseValue.trim().isEmpty()) {
-                    System.err.println("RecentComponent: status dari database kosong.");
                     return null;
                 }
 
-                // ubah teks menjadi huruf besar agar mudah dicocokkan
-                String value = databaseValue.trim().toUpperCase(Locale.ROOT);
+                // samakan status menjadi huruf kecil agar mudah dicocokkan
+                String value = databaseValue.trim().toLowerCase(Locale.ROOT);
                 value = value.replace(" ", "_");
                 value = value.replace("-", "_");
 
                 switch (value) {
-                    case "HADIR":
+                    case "hadir":
                         return HADIR;
-                    case "TERLAMBAT":
+                    case "terlambat":
                         return TERLAMBAT;
-                    case "PULANG":
+                    case "pulang":
                         return PULANG;
-                    case "PULANG_AWAL":
+                    case "pulang_awal":
                         return PULANG_AWAL;
-                    case "MENUNGGU":
-                    case "MENUNGGU_VERIFIKASI":
+                    case "menunggu":
+                    case "menunggu_verifikasi":
                         return MENUNGGU_VERIFIKASI;
-                    case "DITERIMA":
+                    case "terverifikasi":
+                        return TERVERIFIKASI;
+                    case "diterima":
                         return DITERIMA;
-                    case "DITOLAK":
+                    case "ditolak":
                         return DITOLAK;
                     default:
-                        System.err.println("RecentComponent: status tidak dikenal: " + databaseValue);
                         return null;
                 }
             } catch (Exception error) {
-                System.err.println("RecentComponent: gagal membaca status. " + error.getMessage());
+                views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal membaca status: " + error.getMessage());
                 return null;
             }
         }
@@ -130,7 +131,6 @@ public class RecentComponent extends javax.swing.JPanel {
     // ubah tulisan dan warna badge sesuai status
     public void setStatus(Status status) {
         if (status == null) {
-            System.err.println("RecentComponent: status kosong, badge tidak diubah.");
             return;
         }
 
@@ -162,7 +162,6 @@ public class RecentComponent extends javax.swing.JPanel {
     // isi inisial, nama, keterangan, dan status untuk satu baris
     public void setItem(Item item) {
         if (item == null || item.status == null) {
-            System.err.println("RecentComponent: item kosong atau statusnya tidak dikenal.");
             setVisible(false);
             return;
         }
@@ -177,7 +176,6 @@ public class RecentComponent extends javax.swing.JPanel {
     // gunakan container di dalam scrollpane jika daftar panjang
     public static void populate(JPanel container, List<Item> items) {
         if (container == null || items == null) {
-            System.err.println("RecentComponent: container atau daftar item kosong.");
             return;
         }
 
@@ -186,7 +184,6 @@ public class RecentComponent extends javax.swing.JPanel {
         container.setLayout(new BoxLayout(container, BoxLayout.Y_AXIS));
         for (Item item : items) {
             if (item == null || item.status == null) {
-                System.err.println("RecentComponent: satu item dilewati karena datanya tidak lengkap.");
                 continue;
             }
             RecentComponent row = new RecentComponent(item);

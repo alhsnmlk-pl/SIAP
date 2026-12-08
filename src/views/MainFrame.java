@@ -24,6 +24,8 @@ public class MainFrame extends javax.swing.JFrame {
 
     private SidebarController sidebarController;
     private java.awt.CardLayout cardLayout;
+    private views.ppdb.DataPendaftarPanel panelDataPendaftar;
+    private views.ppdb.DetailVerifikasiPanel panelDetailVerifikasi;
     
 
     /**
@@ -36,6 +38,7 @@ public class MainFrame extends javax.swing.JFrame {
         styleMain();
         pasangKlikMenuSidebar();
         pasangKlikSubmenu();
+        sidebarController.setActiveMenu(btnDashboardAbsensi1);
     }
     
     private void startClock() {
@@ -60,9 +63,10 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void styleMain() {
         UiStyles.setSvgIcon(lblSearch, "search.svg");
+        UiStyles.setSvgIcon(lblNamaSekolah, "siapV2Sidebar.svg");
         UiStyles.setRoundedPanel(panelMainHeader, 8, 16, 8, 16, 48, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(panelContent, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
-        UiStyles.setSearchField(tField, "Cari menu…");
+        styleHeaderSearchField();
         UiStyles.setRoundedPanel(pnlAvatar, 0, 0, 0, 0, 999, "#404040", 0f);
         UiStyles.setRoundedPanel(panelSidebar, 0, 0, 0, 0, 48, "#ECEDEB", 0f);
         UiStyles.setRoundedPanel(panelIsisfooter, 16, 16, 16, 16, 24, "#ECEDEB", 0f);
@@ -70,6 +74,33 @@ public class MainFrame extends javax.swing.JFrame {
         UiStyles.setSvgIcon(btnLogout, "logout.svg");
         startClock();
         styleScrollBar();
+    }
+
+    private void styleHeaderSearchField() {
+        tField.putClientProperty("JTextField.placeholderText", "Cari menu…");
+        tField.putClientProperty("FlatLaf.style", "background:#FFFFFF00;"
+                + " foreground:#66706B; placeholderForeground:#66706B;"
+                + " caretColor:#66706B;");
+        tField.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+        tField.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusGained(java.awt.event.FocusEvent event) {
+                updateHeaderSearchBorder();
+            }
+
+            @Override
+            public void focusLost(java.awt.event.FocusEvent event) {
+                updateHeaderSearchBorder();
+            }
+        });
+        updateHeaderSearchBorder();
+    }
+
+    private void updateHeaderSearchBorder() {
+        java.awt.Color color = tField.hasFocus()
+                ? java.awt.Color.decode("#337253") : new java.awt.Color(51, 114, 83, 0);
+        pnlSearchBar.setBorder(new com.formdev.flatlaf.ui.FlatLineBorder(
+                new java.awt.Insets(0, 12, 0, 12), color, 1.5f, 999));
     }
 
     private void inisiasiPanel() {
@@ -87,8 +118,10 @@ public class MainFrame extends javax.swing.JFrame {
         panelContent.add(new views.absensi.LaporanAbsensiPanel(), "laporanAbsensi");
 
         panelContent.add(new views.ppdb.DashboardPPDBPanel(), "dashboardPPDB");
-        panelContent.add(new views.ppdb.DataPendaftarPanel(), "dataPendaftar");
-        panelContent.add(new views.ppdb.DetailVerifikasiPanel(), "detailVerifikasi");
+        panelDataPendaftar = new views.ppdb.DataPendaftarPanel();
+        panelDetailVerifikasi = new views.ppdb.DetailVerifikasiPanel();
+        panelContent.add(panelDataPendaftar, "dataPendaftar");
+        panelContent.add(panelDetailVerifikasi, "detailVerifikasi");
         panelContent.add(new views.ppdb.PenempatanKelaspanel(), "penempatanKelas");
         panelContent.add(new views.ppdb.KenaikanKelasPanel(), "kenaikanKelas");
         panelContent.add(new views.ppdb.RekapPPDBPanel(), "rekapPPDB");
@@ -104,6 +137,17 @@ public class MainFrame extends javax.swing.JFrame {
      //menampilkan panel detail & verifikasi pendaftar pada CardLayout
     public void tampilkanDetailVerifikasi() {
         cardLayout.show(panelContent, "detailVerifikasi");
+    }
+
+    public void tampilkanDetailVerifikasi(String[] dataPendaftar) {
+        panelDetailVerifikasi.tampilkanDataPendaftar(dataPendaftar);
+        cardLayout.show(panelContent, "detailVerifikasi");
+    }
+
+    public void perbaruiStatusPendaftar(
+            String nomorPendaftaran, String statusPendaftar, String catatanVerifikasi) {
+        panelDataPendaftar.perbaruiStatusPendaftar(
+                nomorPendaftaran, statusPendaftar, catatanVerifikasi);
     }
 
     //Menampilkan kembali panel daftar pendaftar pada CardLayout.
@@ -123,21 +167,21 @@ public class MainFrame extends javax.swing.JFrame {
         pasangKlikMenu(btnChildQRSiswa1, txtQRSiswa, dotsQRSiswa, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildScanQR1, txtScanQR, dotsScanQR, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildHasilScan1, txtHasilScan, dotsHasilScan, "dotsNonaktif.svg", "dotsAktif.svg");
-        pasangKlikMenu(btnSubRekapLaporanAbsensi1, txtRekapLaporanAbs, iconRekapLaporanAbs, "rekapLaporanNonaktif.svg", "rekapLaporanAktif.svg");
+        pasangKlikMenu(btnSubRekapLaporanAbsensi1, txtRekapLaporanAbs, iconRekapLaporanAbs, "IconReport.svg", "rekapLaporanAktif.svg");
         pasangKlikMenu(btnchildRekapAbsensi1, txtRekap, dotsRekap, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildLaporanAbsensi1, jLabel79, jLabel78, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnDashboardPPDB1, txtDashboardPPDB, iconDashboarfPPDB, "dashboardNonaktif.svg", "dashboardAktif.svg");
-        pasangKlikMenu(btnDataPendaftar1, txtDataPendaftar, iconDataPendaftar, "dataPendaftarNonaktif.svg", "dataPendaftarAktif.svg");
+        pasangKlikMenu(btnDataPendaftar1, txtDataPendaftar, iconDataPendaftar, "IconPpdb.svg", "dataPendaftarAktif.svg");
         pasangKlikMenu(btnPenempatan1, txtPenempatanKelas, iconPenempatanKelas, "penempatanKelasNonaktif.svg", "penempatanKelasAktif.svg");
         pasangKlikMenu(btnKenaikan, txtKenaikan, iconKenaikan, "KenaikanKelasNonaktif.svg", "KenaikanKelasAktif.svg");
-        pasangKlikMenu(btnSubRekapLaporanPPDB1, txtRekapLaporanPPDB, iconRekapLaporanPPDB, "rekapLaporanNonaktif.svg", "rekapLaporanAktif.svg");
+        pasangKlikMenu(btnSubRekapLaporanPPDB1, txtRekapLaporanPPDB, iconRekapLaporanPPDB, "IconReport.svg", "rekapLaporanAktif.svg");
         pasangKlikMenu(btnchildRekapPPDB1, txtRekapPPDB, dotsRekapPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildLaporanLaporan1, txtLaporanPPDB, dotsLaporanPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
-        pasangKlikMenu(btnSubPengaturan1, txtPengaturan, iconPengaturan, "pengaturanNonaktif.svg", "pengaturanAktif.svg");
+        pasangKlikMenu(btnSubPengaturan1, txtPengaturan, iconPengaturan, "IconKey.svg", "pengaturanAktif.svg");
         pasangKlikMenu(btnchildJamAbsensi1, txtJamAbsensi, dotsJamAbsensi, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildPPDB1, txtPPDB, dotsPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildPengguna1, txtPengguna, dotsPengguna, "dotsNonaktif.svg", "dotsAktif.svg");
-        pasangKlikMenu(btnProfil1, txtProfil, iconProfil, "profilNonaktif.svg", "profilAktif.svg");
+        pasangKlikMenu(btnProfil1, txtProfil, iconProfil, "IconProfile.svg", "profilAktif.svg");
 
     }
 
@@ -1348,7 +1392,7 @@ public class MainFrame extends javax.swing.JFrame {
             UIManager.put("Component.accentColor", Color.decode("#337253"));
             UIManager.setLookAndFeel(new FlatLightLaf());
         } catch (UnsupportedLookAndFeelException e) {
-            e.printStackTrace();
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal Memuat Tampilan", "Gagal memuat tampilan: " + e.getMessage());
         }
         //</editor-fold>
 

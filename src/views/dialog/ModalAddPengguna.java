@@ -11,7 +11,6 @@ import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
-import javax.swing.JOptionPane;
 import javax.swing.KeyStroke;
 import models.modelPengguna;
 import views.util.UiStyles;
@@ -40,9 +39,9 @@ public class ModalAddPengguna extends javax.swing.JDialog {
         super(parent, modal);
         initComponents();
         
-        UiStyles.setTextField(tNamaPengguna, "NamaPengguna", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tUsername, "Username", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tKataSandi, "KataSandi", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setSvgIcon(tglStatus, "checkBoxNonaktif.svg", "checkBoxAktif.svg");
+        
+        
         
         UiStyles.setComboBoxStyle(cRole);
         
@@ -60,9 +59,6 @@ public class ModalAddPengguna extends javax.swing.JDialog {
                 doClose(RET_CANCEL);
             }
         });
-
-        this.setSize(512, 420);
-        this.setResizable(false);
         
         // Set default values
         resetForm();
@@ -78,12 +74,12 @@ public class ModalAddPengguna extends javax.swing.JDialog {
     
     private String getRoleValue() {
         String roleText = cRole.getSelectedItem().toString();
-        if (roleText.equals("Admin/Operator")) {
-            return "ADMIN_OPERATOR";
-        } else if (roleText.equals("Kepala Sekolah")) {
-            return "KEPALA_MADRASAH";
+        if (roleText.equals("Operator")) {
+            return "Operator";
+        } else if (roleText.equals("Kepala Madrasah")) {
+            return "Kepala Madrasah";
         }
-        return "ADMIN_OPERATOR";
+        return "Operator";
     }
 
     /**
@@ -102,6 +98,10 @@ public class ModalAddPengguna extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jPanel4 = new javax.swing.JPanel();
+        jPanel2 = new javax.swing.JPanel();
+        btnBatal = new javax.swing.JButton();
+        btnSimpan = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
         jPanel12 = new javax.swing.JPanel();
@@ -122,10 +122,6 @@ public class ModalAddPengguna extends javax.swing.JDialog {
         jPanel9 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
         tKataSandi = new javax.swing.JPasswordField();
-        jPanel4 = new javax.swing.JPanel();
-        jPanel2 = new javax.swing.JPanel();
-        btnBatal = new javax.swing.JButton();
-        btnSimpan = new javax.swing.JButton();
         jPanel6 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
 
@@ -139,116 +135,9 @@ public class ModalAddPengguna extends javax.swing.JDialog {
             }
         });
 
-        jPanel3.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 16, 24));
-        jPanel3.setFocusable(false);
-        jPanel3.setPreferredSize(new java.awt.Dimension(448, 113));
-        jPanel3.setLayout(new java.awt.BorderLayout(16, 16));
-
-        jPanel1.setOpaque(false);
-        jPanel1.setPreferredSize(new java.awt.Dimension(100, 64));
-        jPanel1.setLayout(new java.awt.BorderLayout());
-
-        jPanel12.setOpaque(false);
-        jPanel12.setPreferredSize(new java.awt.Dimension(88, 24));
-        jPanel12.setLayout(new java.awt.BorderLayout(8, 8));
-
-        tglStatus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Checkbox.png"))); // NOI18N
-        tglStatus.setBorder(null);
-        jPanel12.add(tglStatus, java.awt.BorderLayout.LINE_START);
-
-        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel2.setText("Akun aktif");
-        jPanel12.add(jLabel2, java.awt.BorderLayout.CENTER);
-
-        jPanel1.add(jPanel12, java.awt.BorderLayout.PAGE_START);
-
-        jLabel7.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel7.setForeground(new java.awt.Color(255, 153, 0));
-        jLabel7.setText("*Nama dan username wajib diisi");
-        jLabel7.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jPanel1.add(jLabel7, java.awt.BorderLayout.CENTER);
-
-        jPanel3.add(jPanel1, java.awt.BorderLayout.PAGE_END);
-
-        jPanel5.setOpaque(false);
-        jPanel5.setLayout(new java.awt.GridLayout(3, 2, 16, 16));
-
-        jPanel7.setOpaque(false);
-        jPanel7.setLayout(new java.awt.BorderLayout());
-
-        jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
-        jLabel3.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel3.setText("Nama lengkap");
-        jLabel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
-        jLabel3.setPreferredSize(new java.awt.Dimension(43, 32));
-        jPanel7.add(jLabel3, java.awt.BorderLayout.PAGE_START);
-
-        tNamaPengguna.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tNamaPengguna.setText("jTextField1");
-        jPanel7.add(tNamaPengguna, java.awt.BorderLayout.CENTER);
-
-        jPanel5.add(jPanel7);
-
-        jPanel8.setOpaque(false);
-        jPanel8.setLayout(new java.awt.GridLayout(1, 2, 16, 16));
-
-        jPanel10.setOpaque(false);
-        jPanel10.setLayout(new java.awt.BorderLayout());
-
-        jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
-        jLabel4.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel4.setText("Username");
-        jLabel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
-        jLabel4.setPreferredSize(new java.awt.Dimension(43, 32));
-        jPanel10.add(jLabel4, java.awt.BorderLayout.PAGE_START);
-
-        tUsername.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tUsername.setText("jTextField1");
-        jPanel10.add(tUsername, java.awt.BorderLayout.CENTER);
-
-        jPanel8.add(jPanel10);
-
-        jPanel11.setOpaque(false);
-        jPanel11.setLayout(new java.awt.BorderLayout());
-
-        jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
-        jLabel5.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel5.setText("Role");
-        jLabel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
-        jLabel5.setPreferredSize(new java.awt.Dimension(43, 32));
-        jPanel11.add(jLabel5, java.awt.BorderLayout.PAGE_START);
-
-        cRole.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Admin/Operator", "Kepala Sekolah", " " }));
-        jPanel11.add(cRole, java.awt.BorderLayout.CENTER);
-
-        jPanel8.add(jPanel11);
-
-        jPanel5.add(jPanel8);
-
-        jPanel9.setOpaque(false);
-        jPanel9.setLayout(new java.awt.BorderLayout());
-
-        jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
-        jLabel6.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel6.setText("Kata sandi awal");
-        jLabel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
-        jLabel6.setPreferredSize(new java.awt.Dimension(43, 32));
-        jPanel9.add(jLabel6, java.awt.BorderLayout.PAGE_START);
-
-        tKataSandi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tKataSandi.setText("jPasswordField1");
-        jPanel9.add(tKataSandi, java.awt.BorderLayout.CENTER);
-
-        jPanel5.add(jPanel9);
-
-        jPanel3.add(jPanel5, java.awt.BorderLayout.CENTER);
-
-        getContentPane().add(jPanel3, java.awt.BorderLayout.CENTER);
-
         jPanel4.setBackground(new java.awt.Color(255, 255, 255));
         jPanel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 24, 24, 24));
+        jPanel4.setMinimumSize(new java.awt.Dimension(448, 71));
         jPanel4.setPreferredSize(new java.awt.Dimension(448, 71));
         jPanel4.setLayout(new java.awt.BorderLayout());
 
@@ -274,8 +163,127 @@ public class ModalAddPengguna extends javax.swing.JDialog {
 
         getContentPane().add(jPanel4, java.awt.BorderLayout.PAGE_END);
 
+        jPanel3.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 16, 24));
+        jPanel3.setFocusable(false);
+        jPanel3.setMinimumSize(new java.awt.Dimension(448, 360));
+        jPanel3.setPreferredSize(new java.awt.Dimension(448, 360));
+        jPanel3.setLayout(new java.awt.BorderLayout(8, 8));
+
+        jPanel1.setOpaque(false);
+        jPanel1.setPreferredSize(new java.awt.Dimension(100, 55));
+        jPanel1.setLayout(new java.awt.BorderLayout());
+
+        jPanel12.setOpaque(false);
+        jPanel12.setPreferredSize(new java.awt.Dimension(88, 24));
+        jPanel12.setLayout(new java.awt.BorderLayout(8, 8));
+
+        tglStatus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Checkbox.png"))); // NOI18N
+        tglStatus.setBorder(null);
+        tglStatus.setContentAreaFilled(false);
+        tglStatus.setFocusPainted(false);
+        tglStatus.setRequestFocusEnabled(false);
+        tglStatus.setRolloverEnabled(false);
+        jPanel12.add(tglStatus, java.awt.BorderLayout.LINE_START);
+
+        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        jLabel2.setText("Akun aktif");
+        jPanel12.add(jLabel2, java.awt.BorderLayout.CENTER);
+
+        jPanel1.add(jPanel12, java.awt.BorderLayout.PAGE_START);
+
+        jLabel7.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        jLabel7.setForeground(new java.awt.Color(255, 153, 0));
+        jLabel7.setText("*Nama dan username wajib diisi");
+        jLabel7.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        jPanel1.add(jLabel7, java.awt.BorderLayout.CENTER);
+
+        jPanel3.add(jPanel1, java.awt.BorderLayout.PAGE_END);
+
+        jPanel5.setMinimumSize(new java.awt.Dimension(310, 248));
+        jPanel5.setOpaque(false);
+        jPanel5.setPreferredSize(new java.awt.Dimension(310, 248));
+        jPanel5.setLayout(new java.awt.GridLayout(3, 2, 4, 4));
+
+        jPanel7.setOpaque(false);
+        jPanel7.setLayout(new java.awt.BorderLayout());
+
+        jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
+        jLabel3.setForeground(new java.awt.Color(102, 112, 107));
+        jLabel3.setText("Nama lengkap");
+        jLabel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
+        jLabel3.setPreferredSize(new java.awt.Dimension(43, 32));
+        jPanel7.add(jLabel3, java.awt.BorderLayout.PAGE_START);
+
+        tNamaPengguna.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tNamaPengguna.setText("jTextField1");
+        tNamaPengguna.setMargin(new java.awt.Insets(2, 16, 2, 16));
+        jPanel7.add(tNamaPengguna, java.awt.BorderLayout.CENTER);
+
+        jPanel5.add(jPanel7);
+
+        jPanel8.setOpaque(false);
+        jPanel8.setLayout(new java.awt.GridLayout(1, 2, 16, 16));
+
+        jPanel10.setOpaque(false);
+        jPanel10.setLayout(new java.awt.BorderLayout());
+
+        jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
+        jLabel4.setForeground(new java.awt.Color(102, 112, 107));
+        jLabel4.setText("Username");
+        jLabel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
+        jLabel4.setPreferredSize(new java.awt.Dimension(43, 32));
+        jPanel10.add(jLabel4, java.awt.BorderLayout.PAGE_START);
+
+        tUsername.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tUsername.setText("jTextField1");
+        tUsername.setMargin(new java.awt.Insets(2, 16, 2, 16));
+        jPanel10.add(tUsername, java.awt.BorderLayout.CENTER);
+
+        jPanel8.add(jPanel10);
+
+        jPanel11.setOpaque(false);
+        jPanel11.setLayout(new java.awt.BorderLayout());
+
+        jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
+        jLabel5.setForeground(new java.awt.Color(102, 112, 107));
+        jLabel5.setText("Role");
+        jLabel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
+        jLabel5.setPreferredSize(new java.awt.Dimension(43, 32));
+        jPanel11.add(jLabel5, java.awt.BorderLayout.PAGE_START);
+
+        cRole.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Operator", "Kepala Madrasah" }));
+        jPanel11.add(cRole, java.awt.BorderLayout.CENTER);
+
+        jPanel8.add(jPanel11);
+
+        jPanel5.add(jPanel8);
+
+        jPanel9.setOpaque(false);
+        jPanel9.setLayout(new java.awt.BorderLayout());
+
+        jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
+        jLabel6.setForeground(new java.awt.Color(102, 112, 107));
+        jLabel6.setText("Kata sandi awal");
+        jLabel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
+        jLabel6.setPreferredSize(new java.awt.Dimension(43, 32));
+        jPanel9.add(jLabel6, java.awt.BorderLayout.PAGE_START);
+
+        tKataSandi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tKataSandi.setText("jPasswordField1");
+        tKataSandi.setMargin(new java.awt.Insets(2, 16, 2, 16));
+        jPanel9.add(tKataSandi, java.awt.BorderLayout.CENTER);
+
+        jPanel5.add(jPanel9);
+
+        jPanel3.add(jPanel5, java.awt.BorderLayout.CENTER);
+
+        getContentPane().add(jPanel3, java.awt.BorderLayout.CENTER);
+
         jPanel6.setBackground(new java.awt.Color(255, 255, 255));
         jPanel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 4, 24));
+        jPanel6.setMinimumSize(new java.awt.Dimension(448, 60));
         jPanel6.setPreferredSize(new java.awt.Dimension(448, 60));
         jPanel6.setLayout(new java.awt.BorderLayout());
 
@@ -311,37 +319,25 @@ public class ModalAddPengguna extends javax.swing.JDialog {
         String password = new String(tKataSandi.getPassword()).trim();
         
         if (nama.isEmpty()) {
-            JOptionPane.showMessageDialog(this, 
-                "Nama lengkap wajib diisi", 
-                "Validasi", 
-                JOptionPane.WARNING_MESSAGE);
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Nama lengkap wajib diisi");
             tNamaPengguna.requestFocus();
             return;
         }
         
         if (username.isEmpty()) {
-            JOptionPane.showMessageDialog(this, 
-                "Username wajib diisi", 
-                "Validasi", 
-                JOptionPane.WARNING_MESSAGE);
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Username wajib diisi");
             tUsername.requestFocus();
             return;
         }
         
         if (password.isEmpty()) {
-            JOptionPane.showMessageDialog(this, 
-                "Kata sandi wajib diisi", 
-                "Validasi", 
-                JOptionPane.WARNING_MESSAGE);
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Kata sandi wajib diisi");
             tKataSandi.requestFocus();
             return;
         }
         
         if (password.length() < 6) {
-            JOptionPane.showMessageDialog(this, 
-                "Kata sandi minimal 6 karakter", 
-                "Validasi", 
-                JOptionPane.WARNING_MESSAGE);
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Kata sandi minimal 6 karakter");
             tKataSandi.requestFocus();
             return;
         }
@@ -371,36 +367,17 @@ public class ModalAddPengguna extends javax.swing.JDialog {
             boolean berhasil = penggunaBaru.tambah();
             
             if (berhasil) {
+                java.awt.Window owner = getOwner();
                 doClose(RET_OK);
-                
-                java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this.getParent());
-                views.dialog.ModalKonfirmasii successDialog = new views.dialog.ModalKonfirmasii(parentFrame, true);
-                successDialog.setMessage(
-                    "Sukses",
-                    "Pengguna berhasil ditambahkan",
-                    "Username: " + username
-                );
-                successDialog.setVisible(true);
+                views.dialog.info.ModalInformasi.showMessage(
+                        owner, "Sukses", "Pengguna berhasil ditambahkan\nUsername: " + username);
             } else {
-                java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this.getParent());
-                views.dialog.ModalKonfirmasii errorDialog = new views.dialog.ModalKonfirmasii(parentFrame, true);
-                errorDialog.setMessage(
-                    "Error",
-                    "Gagal menambahkan pengguna",
-                    "Username mungkin sudah digunakan"
-                );
-                errorDialog.setVisible(true);
+                views.dialog.info.ModalGagal.showGagal(
+                        this, "Gagal", "Gagal menambahkan pengguna. Username mungkin sudah digunakan.");
             }
             
         } catch (Exception e) {
-            java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this.getParent());
-            views.dialog.ModalKonfirmasii errorDialog = new views.dialog.ModalKonfirmasii(parentFrame, true);
-            errorDialog.setMessage(
-                "Error",
-                "Terjadi kesalahan: " + e.getMessage(),
-                ""
-            );
-            errorDialog.setVisible(true);
+            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Terjadi kesalahan: " + e.getMessage());
         }
     }//GEN-LAST:event_btnSimpanActionPerformed
     

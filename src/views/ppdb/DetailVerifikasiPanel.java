@@ -4,6 +4,7 @@
  */
 package views.ppdb;
 
+import models.modelPendaftar;
 import views.util.UiStyles;
 
 /**
@@ -12,6 +13,8 @@ import views.util.UiStyles;
  */
 public class DetailVerifikasiPanel extends javax.swing.JPanel {
 
+    private String[] dataPendaftarTerpilih;
+
     /**
      * Creates new form DetailVerifikasiPanel
      */
@@ -19,34 +22,167 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         // siapin tampilan panel detail verifikasi
         initComponents();
         UiStyles.setSecondaryButton(btnKembaliKeDaftar);
-        UiStyles.setSecondaryButton(btnTolak);
-        UiStyles.setPrimaryButton(btnTerima);
-        
-        
-         UiStyles.setTextField(tNamaLengkap, "NamaLengkap", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tNisn, "NISN", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tJenisKelamin, "JenisKelamin", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tTempatLahir, "TempatLahir", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tTanggalLahir, "TanggalLahir", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tAnakKe, "AnakKe", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tJumlahSaudara, "JumlahSaudara", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tNomorPendaftaran, "NomorPendaftaran", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tTanggalDaftar, "Tanggaldaftar", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tAlamat, "Alamat", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tNamaIbu, "NamaIbu", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tNamaBapak, "NamaBapak", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tAgama, "Agama", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tPendidikanIbu, "PendidikanIbu", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f); 
-         UiStyles.setTextField(tPendidikanBapak, "PendidikanBapak", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tPenghasilanOrangTua, "PenghasilanOrangTua", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tPekerjaanIbu, "PekerjaanIbu", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tPekerjaanBapak, "PekerjaanBapak", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tNoTelepon, "NoTelepon", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tAlamatOrangTua, "AlamatOrangTua", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tDariSD, "DariSD", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-         UiStyles.setTextField(tAlamatSekolah, "AlamatSekolah", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
+        UiStyles.setSecondaryButton(btnUbah);
+        UiStyles.setPrimaryButton(btnSimpan);
          
-         UiStyles.setComboBoxStyle(cStatus);
+        UiStyles.setComboBoxStyle(cStatus);
+         
+        UiStyles.setSvgIcon(btnKembaliKeDaftar, "iconKembali.svg");
+        perbaruiBadgeStatus();
+    }
+
+    // Menampilkan data pendaftar dan mengatur tombol berdasarkan kondisi penyimpanan.
+    public void tampilkanDataPendaftar(String[] dataPendaftar) {
+        dataPendaftarTerpilih = dataPendaftar;
+
+        tNomorPendaftaran.setText(dataPendaftar[0]);
+        tTanggalDaftar.setText(dataPendaftar[3]);
+        tNamaLengkap.setText(dataPendaftar[4]);
+        tNisn.setText(dataPendaftar[5]);
+        tJenisKelamin.setText(dataPendaftar[6]);
+        tTempatLahir.setText(dataPendaftar[7]);
+        tTanggalLahir.setText(dataPendaftar[8]);
+        tAnakKe.setText(dataPendaftar[9]);
+        tJumlahSaudara.setText(dataPendaftar[10]);
+        tAlamat.setText(dataPendaftar[11]);
+        tNamaIbu.setText(dataPendaftar[12]);
+        tNamaBapak.setText(dataPendaftar[13]);
+        tAgama.setText(dataPendaftar[14]);
+        tPendidikanIbu.setText(dataPendaftar[15]);
+        tPendidikanBapak.setText(dataPendaftar[16]);
+        tPenghasilanOrangTua.setText(dataPendaftar[17]);
+        tPekerjaanIbu.setText(dataPendaftar[18]);
+        tPekerjaanBapak.setText(dataPendaftar[19]);
+        tNoTelepon.setText(dataPendaftar[20]);
+        tAlamatOrangTua.setText(dataPendaftar[21]);
+        tDariSD.setText(dataPendaftar[22]);
+        tAlamatSekolah.setText(dataPendaftar[23]);
+        lblHeader1.setText(dataPendaftar[0] + " — " + dataPendaftar[4]);
+        if (dataPendaftar.length > 24) {
+            tCatatan.setText(dataPendaftar[24]);
+        } else {
+            tCatatan.setText("");
+        }
+        cStatus.setSelectedItem(ubahStatusMenjadiLabel(dataPendaftar[1]));
+        boolean sudahTersimpan = false;
+        if (dataPendaftar.length > 25) {
+            sudahTersimpan = "TERSIMPAN".equals(dataPendaftar[25]);
+        }
+        btnSimpan.setEnabled(!sudahTersimpan);
+        btnUbah.setEnabled(sudahTersimpan);
+        perbaruiBadgeStatus();
+    }
+
+    // memperbarui tulisan dan warna badge sesuai pilihan status
+    private void perbaruiBadgeStatus() {
+        String statusDipilih = "Menunggu";
+        if (cStatus.getSelectedItem() != null) {
+            statusDipilih = cStatus.getSelectedItem().toString();
+        }
+        txtBadgeStatus.setText(statusDipilih);
+
+        if (statusDipilih.equals("Diterima")) {
+            badgeStatus.setBackground(java.awt.Color.decode("#D9EEE1"));
+            txtBadgeStatus.setForeground(java.awt.Color.decode("#144D32"));
+        } else if (statusDipilih.equals("Ditolak")) {
+            badgeStatus.setBackground(java.awt.Color.decode("#FEF2F2"));
+            txtBadgeStatus.setForeground(java.awt.Color.decode("#B91C1C"));
+        } else if (statusDipilih.equals("Terverifikasi")) {
+            badgeStatus.setBackground(java.awt.Color.decode("#EFF6FF"));
+            txtBadgeStatus.setForeground(java.awt.Color.decode("#1D4ED8"));
+        } else {
+            badgeStatus.setBackground(java.awt.Color.decode("#F3F4F6"));
+            txtBadgeStatus.setForeground(java.awt.Color.decode("#52525B"));
+        }
+    }
+
+    // mengubah nilai status database menjadi tulisan untuk tampilan
+    private String ubahStatusMenjadiLabel(String statusDatabase) {
+        if ("Diterima".equals(statusDatabase)
+                || "Ditolak".equals(statusDatabase)
+                || "Terverifikasi".equals(statusDatabase)) {
+            return statusDatabase;
+        }
+        return "Menunggu";
+    }
+
+    // Memindahkan data yang tampil di panel ke objek model untuk disimpan.
+    private modelPendaftar ambilDataPendaftar() {
+        modelPendaftar data = new modelPendaftar();
+        data.setNoDaftar(dataPendaftarTerpilih[0]);
+        data.setIdPeriode(dataPendaftarTerpilih[2]);
+        data.setTanggalDaftar(dataPendaftarTerpilih[3]);
+        data.setNamaLengkap(tNamaLengkap.getText().trim());
+        data.setNisn(tNisn.getText().trim());
+        data.setJenisKelamin(tJenisKelamin.getText().trim());
+        data.setTempatLahir(tTempatLahir.getText().trim());
+        data.setTanggalLahir(tTanggalLahir.getText().trim());
+        data.setAnakKe(tAnakKe.getText().trim());
+        data.setJumlahSaudara(tJumlahSaudara.getText().trim());
+        data.setAlamat(tAlamat.getText().trim());
+        data.setAgama(tAgama.getText().trim());
+        data.setNamaIbu(tNamaIbu.getText().trim());
+        data.setNamaBapak(tNamaBapak.getText().trim());
+        data.setPendidikanIbu(tPendidikanIbu.getText().trim());
+        data.setPendidikanBapak(tPendidikanBapak.getText().trim());
+        data.setPenghasilan(tPenghasilanOrangTua.getText().trim());
+        data.setPekerjaanIbu(tPekerjaanIbu.getText().trim());
+        data.setPekerjaanBapak(tPekerjaanBapak.getText().trim());
+        data.setNoTeleponOrangTua(tNoTelepon.getText().trim());
+        data.setAlamatOrangTua(tAlamatOrangTua.getText().trim());
+        data.setNamaSekolah(tDariSD.getText().trim());
+        data.setAlamatSekolah(tAlamatSekolah.getText().trim());
+        data.setStatus(cStatus.getSelectedItem().toString());
+        data.setCatatanVerifikasi(tCatatan.getText().trim());
+        return data;
+    }
+
+    // Memperbarui tampilan dan daftar pendaftar setelah model berhasil menyimpan data.
+    private void perbaruiSetelahSimpan(modelPendaftar data) {
+        dataPendaftarTerpilih[1] = data.getStatus();
+        dataPendaftarTerpilih[24] = data.getCatatanVerifikasi();
+        dataPendaftarTerpilih[25] = "TERSIMPAN";
+        btnSimpan.setEnabled(false);
+        btnUbah.setEnabled(true);
+        cStatus.setSelectedItem(ubahStatusMenjadiLabel(data.getStatus()));
+        perbaruiBadgeStatus();
+
+        java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(this);
+        if (window instanceof views.MainFrame) {
+            ((views.MainFrame) window).perbaruiStatusPendaftar(
+                    dataPendaftarTerpilih[0], data.getStatus(), data.getCatatanVerifikasi());
+        }
+
+        views.dialog.info.ModalInformasi.showMessage(
+                this, "Berhasil", "Data pendaftar berhasil disimpan");
+    }
+
+    // Menyimpan data lengkap jika pendaftar belum ada di database.
+    private void tambahPendaftar() {
+        if (dataPendaftarTerpilih == null) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Peringatan", "Pilih data pendaftar terlebih dahulu");
+            return;
+        }
+
+        modelPendaftar data = ambilDataPendaftar();
+        if (data.tambah()) {
+            perbaruiSetelahSimpan(data);
+        }
+    }
+
+    // Menyimpan status dan catatan saja jika pendaftar sudah ada di database.
+    private void ubahVerifikasi() {
+        if (dataPendaftarTerpilih == null) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Peringatan", "Pilih data pendaftar terlebih dahulu");
+            return;
+        }
+
+        modelPendaftar data = ambilDataPendaftar();
+        if (data.ubah()) {
+            perbaruiSetelahSimpan(data);
+        }
     }
 
     /**
@@ -65,15 +201,15 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
-        btnTerima = new javax.swing.JButton();
-        btnTolak = new javax.swing.JButton();
+        btnSimpan = new javax.swing.JButton();
+        btnUbah = new javax.swing.JButton();
         jPanel5 = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jPanel7 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
         badgeStatus = new javax.swing.JPanel();
-        txtBadge = new javax.swing.JLabel();
+        txtBadgeStatus = new javax.swing.JLabel();
         jPanel9 = new javax.swing.JPanel();
         jPanel10 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
@@ -241,18 +377,18 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jPanel4.setPreferredSize(new java.awt.Dimension(308, 40));
         jPanel4.setLayout(new java.awt.GridLayout(1, 2, 8, 8));
 
-        btnTerima.setBackground(new java.awt.Color(20, 77, 50));
-        btnTerima.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnTerima.setForeground(new java.awt.Color(255, 255, 255));
-        btnTerima.setText("Terima");
-        btnTerima.addActionListener(this::btnTerimaActionPerformed);
-        jPanel4.add(btnTerima);
+        btnSimpan.setBackground(new java.awt.Color(20, 77, 50));
+        btnSimpan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnSimpan.setForeground(new java.awt.Color(255, 255, 255));
+        btnSimpan.setText("Simpan");
+        btnSimpan.addActionListener(this::btnSimpanActionPerformed);
+        jPanel4.add(btnSimpan);
 
-        btnTolak.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnTolak.setForeground(new java.awt.Color(20, 77, 50));
-        btnTolak.setText("Tolak");
-        btnTolak.addActionListener(this::btnTolakActionPerformed);
-        jPanel4.add(btnTolak);
+        btnUbah.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnUbah.setForeground(new java.awt.Color(20, 77, 50));
+        btnUbah.setText("Ubah");
+        btnUbah.addActionListener(this::btnUbahActionPerformed);
+        jPanel4.add(btnUbah);
 
         jPanel2.add(jPanel4, java.awt.BorderLayout.PAGE_END);
 
@@ -279,12 +415,12 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jPanel8.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 0));
 
         badgeStatus.setBackground(new java.awt.Color(217, 238, 225));
-        badgeStatus.setPreferredSize(new java.awt.Dimension(68, 26));
+        badgeStatus.setPreferredSize(new java.awt.Dimension(82, 26));
         badgeStatus.setLayout(new java.awt.CardLayout());
 
-        txtBadge.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        txtBadge.setText("jLabel3");
-        badgeStatus.add(txtBadge, "card2");
+        txtBadgeStatus.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        txtBadgeStatus.setText("Diterima");
+        badgeStatus.add(txtBadgeStatus, "card2");
 
         jPanel8.add(badgeStatus);
 
@@ -303,7 +439,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jPanel10.add(jLabel2, java.awt.BorderLayout.PAGE_START);
 
         cStatus.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Diterima" }));
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Menunggu", "Terverifikasi", "Diterima", "Ditolak" }));
+        cStatus.addHierarchyListener(this::cStatusHierarchyChanged);
+        cStatus.addPropertyChangeListener(this::cStatusPropertyChange);
         jPanel10.add(cStatus, java.awt.BorderLayout.CENTER);
 
         jPanel9.add(jPanel10, java.awt.BorderLayout.PAGE_START);
@@ -389,9 +527,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel7.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel24.add(jLabel7, java.awt.BorderLayout.PAGE_START);
 
+        tNamaLengkap.setEditable(false);
         tNamaLengkap.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tNamaLengkap.setText("Rifqi Maulana Yusuf");
-        tNamaLengkap.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tNamaLengkap.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel24.add(tNamaLengkap, java.awt.BorderLayout.CENTER);
 
         jPanel20.add(jPanel24);
@@ -404,9 +542,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel8.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel27.add(jLabel8, java.awt.BorderLayout.PAGE_START);
 
+        tNisn.setEditable(false);
         tNisn.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tNisn.setText("0112345678");
-        tNisn.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tNisn.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel27.add(tNisn, java.awt.BorderLayout.CENTER);
 
         jPanel20.add(jPanel27);
@@ -419,9 +557,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel9.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel28.add(jLabel9, java.awt.BorderLayout.PAGE_START);
 
+        tJenisKelamin.setEditable(false);
         tJenisKelamin.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tJenisKelamin.setText("Laki-laki");
-        tJenisKelamin.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tJenisKelamin.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel28.add(tJenisKelamin, java.awt.BorderLayout.CENTER);
 
         jPanel20.add(jPanel28);
@@ -440,9 +578,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel10.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel30.add(jLabel10, java.awt.BorderLayout.PAGE_START);
 
+        tTempatLahir.setEditable(false);
         tTempatLahir.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tTempatLahir.setText("Nganjuk");
-        tTempatLahir.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tTempatLahir.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel30.add(tTempatLahir, java.awt.BorderLayout.CENTER);
 
         jPanel29.add(jPanel30);
@@ -455,9 +593,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel11.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel31.add(jLabel11, java.awt.BorderLayout.PAGE_START);
 
+        tTanggalLahir.setEditable(false);
         tTanggalLahir.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tTanggalLahir.setText("14 Maret 2014");
-        tTanggalLahir.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tTanggalLahir.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel31.add(tTanggalLahir, java.awt.BorderLayout.CENTER);
 
         jPanel29.add(jPanel31);
@@ -470,9 +608,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel12.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel32.add(jLabel12, java.awt.BorderLayout.PAGE_START);
 
+        tAnakKe.setEditable(false);
         tAnakKe.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tAnakKe.setText("2");
-        tAnakKe.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tAnakKe.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel32.add(tAnakKe, java.awt.BorderLayout.CENTER);
 
         jPanel29.add(jPanel32);
@@ -491,9 +629,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel13.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel34.add(jLabel13, java.awt.BorderLayout.PAGE_START);
 
+        tJumlahSaudara.setEditable(false);
         tJumlahSaudara.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tJumlahSaudara.setText("3");
-        tJumlahSaudara.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tJumlahSaudara.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel34.add(tJumlahSaudara, java.awt.BorderLayout.CENTER);
 
         jPanel33.add(jPanel34);
@@ -506,9 +644,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel14.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel35.add(jLabel14, java.awt.BorderLayout.PAGE_START);
 
+        tNomorPendaftaran.setEditable(false);
         tNomorPendaftaran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tNomorPendaftaran.setText("PPDB-0001");
-        tNomorPendaftaran.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tNomorPendaftaran.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel35.add(tNomorPendaftaran, java.awt.BorderLayout.CENTER);
 
         jPanel33.add(jPanel35);
@@ -521,9 +659,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel15.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel36.add(jLabel15, java.awt.BorderLayout.PAGE_START);
 
+        tTanggalDaftar.setEditable(false);
         tTanggalDaftar.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tTanggalDaftar.setText("12 Sep 2026");
-        tTanggalDaftar.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tTanggalDaftar.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel36.add(tTanggalDaftar, java.awt.BorderLayout.CENTER);
 
         jPanel33.add(jPanel36);
@@ -542,9 +680,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel16.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel38.add(jLabel16, java.awt.BorderLayout.PAGE_START);
 
+        tAlamat.setEditable(false);
         tAlamat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tAlamat.setText("Dsn. Kepel RT 02/ RW 01, Ngetos, Nganjuk");
-        tAlamat.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tAlamat.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel38.add(tAlamat, java.awt.BorderLayout.CENTER);
 
         jPanel37.add(jPanel38);
@@ -577,9 +715,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel18.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel25.add(jLabel18, java.awt.BorderLayout.PAGE_START);
 
+        tNamaIbu.setEditable(false);
         tNamaIbu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tNamaIbu.setText(" ");
-        tNamaIbu.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tNamaIbu.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel25.add(tNamaIbu, java.awt.BorderLayout.CENTER);
 
         jPanel22.add(jPanel25);
@@ -592,9 +730,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel19.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel39.add(jLabel19, java.awt.BorderLayout.PAGE_START);
 
+        tNamaBapak.setEditable(false);
         tNamaBapak.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tNamaBapak.setText("Slamet  Riyadi");
-        tNamaBapak.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tNamaBapak.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel39.add(tNamaBapak, java.awt.BorderLayout.CENTER);
 
         jPanel22.add(jPanel39);
@@ -607,9 +745,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel20.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel40.add(jLabel20, java.awt.BorderLayout.PAGE_START);
 
+        tAgama.setEditable(false);
         tAgama.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tAgama.setText("Islam");
-        tAgama.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tAgama.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel40.add(tAgama, java.awt.BorderLayout.CENTER);
 
         jPanel22.add(jPanel40);
@@ -628,9 +766,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel21.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel42.add(jLabel21, java.awt.BorderLayout.PAGE_START);
 
+        tPendidikanIbu.setEditable(false);
         tPendidikanIbu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tPendidikanIbu.setText("SMP");
-        tPendidikanIbu.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tPendidikanIbu.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel42.add(tPendidikanIbu, java.awt.BorderLayout.CENTER);
 
         jPanel41.add(jPanel42);
@@ -643,9 +781,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel22.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel43.add(jLabel22, java.awt.BorderLayout.PAGE_START);
 
+        tPendidikanBapak.setEditable(false);
         tPendidikanBapak.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tPendidikanBapak.setText("SMA");
-        tPendidikanBapak.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tPendidikanBapak.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel43.add(tPendidikanBapak, java.awt.BorderLayout.CENTER);
 
         jPanel41.add(jPanel43);
@@ -658,9 +796,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel23.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel44.add(jLabel23, java.awt.BorderLayout.PAGE_START);
 
+        tPenghasilanOrangTua.setEditable(false);
         tPenghasilanOrangTua.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tPenghasilanOrangTua.setText("RP 1.500.000");
-        tPenghasilanOrangTua.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tPenghasilanOrangTua.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel44.add(tPenghasilanOrangTua, java.awt.BorderLayout.CENTER);
 
         jPanel41.add(jPanel44);
@@ -679,9 +817,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel24.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel46.add(jLabel24, java.awt.BorderLayout.PAGE_START);
 
+        tPekerjaanIbu.setEditable(false);
         tPekerjaanIbu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tPekerjaanIbu.setText("Ibu Rumah Tangga");
-        tPekerjaanIbu.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tPekerjaanIbu.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel46.add(tPekerjaanIbu, java.awt.BorderLayout.CENTER);
 
         jPanel45.add(jPanel46);
@@ -694,9 +832,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel25.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel47.add(jLabel25, java.awt.BorderLayout.PAGE_START);
 
+        tPekerjaanBapak.setEditable(false);
         tPekerjaanBapak.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tPekerjaanBapak.setText("Petani");
-        tPekerjaanBapak.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tPekerjaanBapak.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel47.add(tPekerjaanBapak, java.awt.BorderLayout.CENTER);
 
         jPanel45.add(jPanel47);
@@ -709,9 +847,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel26.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel48.add(jLabel26, java.awt.BorderLayout.PAGE_START);
 
+        tNoTelepon.setEditable(false);
         tNoTelepon.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tNoTelepon.setText("0813-1111-2201");
-        tNoTelepon.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tNoTelepon.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel48.add(tNoTelepon, java.awt.BorderLayout.CENTER);
 
         jPanel45.add(jPanel48);
@@ -730,9 +868,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel27.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel50.add(jLabel27, java.awt.BorderLayout.PAGE_START);
 
+        tAlamatOrangTua.setEditable(false);
         tAlamatOrangTua.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tAlamatOrangTua.setText("Dsn. Kepel  RT 02/ RW 01, Ngetos, Nganjuk");
-        tAlamatOrangTua.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tAlamatOrangTua.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel50.add(tAlamatOrangTua, java.awt.BorderLayout.CENTER);
 
         jPanel49.add(jPanel50);
@@ -763,9 +901,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel29.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel51.add(jLabel29, java.awt.BorderLayout.PAGE_START);
 
+        tDariSD.setEditable(false);
         tDariSD.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tDariSD.setText("SDN Kepel 1");
-        tDariSD.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tDariSD.setMargin(new java.awt.Insets(0, 16, 0, 16));
         jPanel51.add(tDariSD, java.awt.BorderLayout.CENTER);
 
         jPanel23.add(jPanel51, java.awt.BorderLayout.LINE_START);
@@ -779,9 +917,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jLabel30.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel52.add(jLabel30, java.awt.BorderLayout.PAGE_START);
 
+        tAlamatSekolah.setEditable(false);
         tAlamatSekolah.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tAlamatSekolah.setText("Ds. Kepel, Kec. Ngetos, Kab. Nganjuk");
-        tAlamatSekolah.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        tAlamatSekolah.setMargin(new java.awt.Insets(0, 16, 0, 16));
         tAlamatSekolah.addActionListener(this::tAlamatSekolahActionPerformed);
         jPanel52.add(tAlamatSekolah, java.awt.BorderLayout.CENTER);
 
@@ -814,20 +952,32 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_tAlamatSekolahActionPerformed
 
-    private void btnTerimaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTerimaActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnTerimaActionPerformed
+    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
+        tambahPendaftar();
+    }//GEN-LAST:event_btnSimpanActionPerformed
 
-    private void btnTolakActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTolakActionPerformed
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+        ubahVerifikasi();
+    }//GEN-LAST:event_btnUbahActionPerformed
+
+    private void cStatusHierarchyChanged(java.awt.event.HierarchyEvent evt) {//GEN-FIRST:event_cStatusHierarchyChanged
         // TODO add your handling code here:
-    }//GEN-LAST:event_btnTolakActionPerformed
+
+    }//GEN-LAST:event_cStatusHierarchyChanged
+
+    private void cStatusPropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_cStatusPropertyChange
+        // TODO add your handling code here:
+        perbaruiBadgeStatus();
+
+    }//GEN-LAST:event_cStatusPropertyChange
+
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel badgeStatus;
     private javax.swing.JButton btnKembaliKeDaftar;
-    private javax.swing.JButton btnTerima;
-    private javax.swing.JButton btnTolak;
+    private javax.swing.JButton btnSimpan;
+    private javax.swing.JButton btnUbah;
     private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
@@ -936,6 +1086,6 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
     private javax.swing.JTextField tTanggalDaftar;
     private javax.swing.JTextField tTanggalLahir;
     private javax.swing.JTextField tTempatLahir;
-    private javax.swing.JLabel txtBadge;
+    private javax.swing.JLabel txtBadgeStatus;
     // End of variables declaration//GEN-END:variables
 }

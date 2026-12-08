@@ -37,10 +37,6 @@ public class ModalAddKelass extends javax.swing.JDialog {
         super(parent, modal);
         initComponents();
         
-        UiStyles.setTextField(tRuang, "Ruang", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tWaliKelas, "WaliKelas", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tNamaKelas, "NamaKelas", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        
         UiStyles.setComboBoxStyle(cTingkatan);
         
         UiStyles.setSecondaryButton(btnBatal);

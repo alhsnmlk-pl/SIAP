@@ -18,7 +18,12 @@ public class HasilScanPanel extends javax.swing.JPanel {
      */
     public HasilScanPanel() {
         initComponents();
-        
+        UiStyles.setSvgIcon(btnSimulasiScan, "IconScan.svg");
+        UiStyles.setSvgIcon(jLabel1, "IconStudents.svg");
+        UiStyles.setSvgIcon(jLabel4, "IconCheck.svg");
+        UiStyles.setSvgIcon(jLabel7, "IconClock.svg");
+        UiStyles.setSvgIcon(jLabel10, "IconCheckBlue.svg");
+
         styleButton();
        
         

@@ -37,13 +37,6 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel20, 0, 16, 0, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel24, 0, 16, 0, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel25, 0, 16, 0, 16, 32, "#ECEDEB", 1f);
-        
-        
-        UiStyles.setTextField(tMulaiScan, "MulaiScan", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tBatasMasuk, "BatasMasuk", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tTutupScan, "TutupScan", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tJamPulang, "JamPulang", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tTutupScanPulang, "TutupScanPulang", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
        
     }
 

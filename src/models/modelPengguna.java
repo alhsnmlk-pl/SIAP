@@ -143,7 +143,7 @@ public class modelPengguna {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Gagal menambah pengguna: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah pengguna: " + e.getMessage());
             return false;
         }
     }
@@ -186,7 +186,7 @@ public class modelPengguna {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Gagal mengubah pengguna: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah pengguna: " + e.getMessage());
             return false;
         }
     }
@@ -204,7 +204,7 @@ public class modelPengguna {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Gagal reset password: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal reset password: " + e.getMessage());
             return false;
         }
     }
@@ -221,7 +221,7 @@ public class modelPengguna {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Gagal menghapus pengguna: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menghapus pengguna: " + e.getMessage());
             return false;
         }
     }
@@ -254,22 +254,27 @@ public class modelPengguna {
                 daftar.add(pengguna);
             }
         } catch (SQLException e) {
-            System.out.println("Gagal menampilkan pengguna: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan pengguna: " + e.getMessage());
         }
 
         return daftar;
     }
 
     // Method cari pengguna
-    public ResultSet cariPengguna(String keyword) throws SQLException {
-        String sql = "SELECT * FROM pengguna WHERE nama_lengkap LIKE ? OR username LIKE ?";
+    public ResultSet cariPengguna(String keyword) {
+        String sql = "SELECT * FROM pengguna USE INDEX (idx_pengguna_nama_lengkap) "
+                + "WHERE nama_lengkap LIKE ?";
 
-        Connection conn = koneksi.getConnection();
-        PreparedStatement ps = conn.prepareStatement(sql);
-        ps.setString(1, "%" + keyword + "%");
-        ps.setString(2, "%" + keyword + "%");
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, keyword.trim() + "%");
 
-        return ps.executeQuery();
+            return ps.executeQuery();
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mencari pengguna: " + e.getMessage());
+            return null;
+        }
     }
     
 }

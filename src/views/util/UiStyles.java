@@ -5,15 +5,9 @@
 package views.util;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
-import com.formdev.flatlaf.ui.FlatComboBoxUI; // ui combobox flatlaf yang bisa disesuaikan
 import com.formdev.flatlaf.ui.FlatLineBorder; // border panel dengan sudut membulat
-import com.formdev.flatlaf.util.UIScale; // ukuran yang menyesuaikan skala tampilan
-import java.awt.Component; // komponen yang diatur oleh layout
 import java.awt.Color; // warna komponen
-import java.awt.Container; // wadah komponen
-import java.awt.Dimension; // ukuran komponen
 import java.awt.Insets; // jarak dalam komponen
-import java.awt.LayoutManager; // pengelola posisi komponen
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import javax.swing.JButton; // tombol aksi
@@ -71,62 +65,64 @@ public final class UiStyles {
                         radius));
     }
     
-    // Tampilkan border hijau saat pencarian aktif tanpa mengubah background panel
-    public static void updateSearchBorder(JTextField field) {
-        if (field.getParent() instanceof JPanel panel) {
-            Color color = field.hasFocus()
-                    ? Color.decode("#337253") : new Color(51, 114, 83, 0);
-            panel.setBorder(new FlatLineBorder(
-                    new Insets(0, 12, 0, 12), color, 1.5f, 999));
-        }
-    }
+    // gaya kolom pencarian di dalam panel
+    public static void setSearchField(JTextField kolomPencarian, String teksPetunjuk) {
+        kolomPencarian.putClientProperty("JTextField.placeholderText", teksPetunjuk);
+        kolomPencarian.putClientProperty("FlatLaf.style", "background:#FFFFFF00;"
+                + " foreground:#66706B; placeholderForeground:#66706B;"
+                + " caretColor:#66706B;");
+        kolomPencarian.setBorder(javax.swing.BorderFactory.createEmptyBorder());
 
-    // atur warna placeholder background teks caret dan border kolom teks
-    public static void setTextField(JTextField field, 
-                                    String placeholder, 
-                                    String background, 
-                                    String foreground,
-                                    String caretColor, 
-                                    String borderColor, 
-                                    String focusedBorderColor, 
-                                    float borderWidth,
-                                    float innerFocuswidth) {
-        field.putClientProperty("JTextField.placeholderText", placeholder);
-        if (borderWidth == 0f && innerFocuswidth == 0f) {
-            field.putClientProperty("FlatLaf.style", "background:" + background + "; foreground:" + foreground + "; placeholderForeground:" + foreground + "; caretColor:" + caretColor);
-            field.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-            field.addFocusListener(new FocusAdapter() {
+        // mengambil panel yang membungkus kolom pencarian
+        if (kolomPencarian.getParent() instanceof JPanel panelPencarian) {
+            // menyimpan jarak dalam panel sebelum border diubah
+            Insets jarakDalamPanel = panelPencarian.getInsets();
+
+            // menjalankan perubahan border saat fokus berpindah
+            kolomPencarian.addFocusListener(new FocusAdapter() {
                 @Override
-                public void focusGained(FocusEvent event) {
-                    updateSearchBorder(field);
+                public void focusGained(FocusEvent peristiwaFokus) {
+                    // memberi border hijau saat kolom pencarian dipilih
+                    ubahWarnaBorderPanelPencarian(
+                            panelPencarian, jarakDalamPanel, true);
                 }
 
                 @Override
-                public void focusLost(FocusEvent event) {
-                    updateSearchBorder(field);
+                public void focusLost(FocusEvent peristiwaFokus) {
+                    // menghilangkan border hijau saat kolom pencarian tidak dipilih
+                    ubahWarnaBorderPanelPencarian(
+                            panelPencarian, jarakDalamPanel, false);
                 }
             });
-            updateSearchBorder(field);
-            return;
+
+            // mengatur warna border sesuai keadaan fokus saat ini
+            ubahWarnaBorderPanelPencarian(
+                    panelPencarian, jarakDalamPanel, kolomPencarian.hasFocus());
         }
-        field.putClientProperty("FlatLaf.style", "arc:999; "
-                + "background:" + background 
-                + "; foreground:" + foreground
-                + "; caretColor:" + caretColor 
-                + "; borderWidth:" + borderWidth 
-                + "; borderColor:" + borderColor
-                + "; focusedBorderColor:" + focusedBorderColor 
-                + "; focusWidth:0; "
-                + "innerFocusWidth:" + innerFocuswidth +";");
     }
 
-    //  style pencarian pada header main frame
-    public static void setSearchField(JTextField field, String placeholder) {
-        setTextField(field, placeholder, "#FFFFFF00", "#66706B", "#66706B",
-                "#FFFFFF00", "#337253", 0f, 0f);
+    // mengubah border panel pencarian saat kolom teks fokus atau tidak fokus
+    private static void ubahWarnaBorderPanelPencarian(
+            JPanel panelPencarian, Insets jarakDalamPanel, boolean kolomSedangFokus) {
+        // menyiapkan warna border panel
+        Color warnaBorder;
+
+        // memilih warna hijau jika kolom pencarian sedang fokus
+        if (kolomSedangFokus) {
+            warnaBorder = Color.decode("#337253");
+        } else {
+            // membuat border transparan jika kolom pencarian tidak fokus
+            warnaBorder = new Color(51, 114, 83, 0);
+        }
+
+        // memasang border dengan jarak, ketebalan, dan sudut membulat
+        panelPencarian.setBorder(new FlatLineBorder(
+                jarakDalamPanel,
+                warnaBorder,
+                1.5f,
+                999));
     }
 
-    
     
      // atur warna border hover dan pressed pada tombol biasa
     public static void setButton(JButton button,
@@ -205,71 +201,16 @@ public final class UiStyles {
 
    
     
-    // atur tinggi warna border dan posisi panah pada combobox
+    // Gaya combo box, dengan border berubah warna saat fokus.
     public static void setComboBoxStyle(JComboBox<?> cbox) {
-
         cbox.putClientProperty("JComponent.minimumHeight", 40);
-
+        cbox.setFocusable(true);
         cbox.putClientProperty("FlatLaf.style",
-                "arc:999;"
-                + "focusWidth:0; innerFocusWidth:0;"
-                + "padding:0,16,0,0;"
-                + "background:#FFFFFF;"
-                + "foreground:#16201B;"
-                + "borderColor:#337253;"
-                + "focusedBorderColor:#337253;"
-                + "buttonStyle:none;"
-                + "arrowType:chevron;"
-                + "buttonArrowColor:#16201B;"
-                + "popupBackground:#FFFFFF;");
-
-        cbox.setUI(new FlatComboBoxUI() {
-            @Override
-            // gunakan layout flatlaf lalu atur lebar area panah
-            protected LayoutManager createLayoutManager() {
-                LayoutManager flatLayout = super.createLayoutManager();
-                return new LayoutManager() {
-                    @Override
-                    // teruskan pendaftaran komponen ke layout flatlaf
-                    public void addLayoutComponent(String name, Component component) {
-                        flatLayout.addLayoutComponent(name, component);
-                    }
-
-                    @Override
-                    // teruskan penghapusan komponen ke layout flatlaf
-                    public void removeLayoutComponent(Component component) {
-                        flatLayout.removeLayoutComponent(component);
-                    }
-
-                    @Override
-                    // gunakan ukuran pilihan dari layout flatlaf
-                    public Dimension preferredLayoutSize(Container parent) {
-                        return flatLayout.preferredLayoutSize(parent);
-                    }
-
-                    @Override
-                    // gunakan ukuran minimum dari layout flatlaf
-                    public Dimension minimumLayoutSize(Container parent) {
-                        return flatLayout.minimumLayoutSize(parent);
-                    }
-
-                    @Override
-                    // sisakan ruang agar ikon panah tidak menutupi teks pilihan
-                    public void layoutContainer(Container parent) {
-                        flatLayout.layoutContainer(parent);
-                        if (arrowButton == null) {
-                            return;
-                        }
-
-                        Insets insets = comboBox.getInsets();
-                        int width = UIScale.scale(42); // 16px + 10px chevron + 16px
-                        int x = comboBox.getComponentOrientation().isLeftToRight()
-                                ? comboBox.getWidth() - insets.right - width
-                                : insets.left;
-                        arrowButton.setBounds(x, arrowButton.getY(), width, arrowButton.getHeight());
-                    }
-                };
-            }
-        });
+                "arc:999; padding:0,16,0,0; borderWidth:1;"
+                + "background:#FFFFFF; foreground:#16201B;"
+                + "borderColor:#ECEDEB; focusedBorderColor:#337253;"
+                + "focusWidth:0; innerFocusWidth:1;"
+                + "buttonStyle:none; arrowType:chevron;"
+                + "buttonArrowColor:#16201B; popupBackground:#FFFFFF;");
     }
 }

@@ -19,6 +19,11 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
      */
     public DashboardPPDBPanel() {
         initComponents();
+        UiStyles.setSvgIcon(btnVerifPendaftar, "IconVerify.svg");
+        UiStyles.setSvgIcon(jLabel1, "IconVerify.svg");
+        UiStyles.setSvgIcon(jLabel4, "IconResult.svg");
+        UiStyles.setSvgIcon(jLabel7, "IconCheck.svg");
+        UiStyles.setSvgIcon(jLabel10, "IconX.svg");
         stylePanel();
         stylebBar();
         UiStyles.setPrimaryButton(btnVerifPendaftar);

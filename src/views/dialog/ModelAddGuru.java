@@ -36,13 +36,8 @@ public class ModelAddGuru extends javax.swing.JDialog {
     public ModelAddGuru(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        
-        UiStyles.setTextField(tNIP, "NIP", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
         UiStyles.setComboBoxStyle(cJenisKelamin);
-        UiStyles.setTextField(tNamaGuru, "Nama Guru", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tMataPelajaran, "Mata Pelajaran", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
         UiStyles.setComboBoxStyle(cWaliKelas);
-        UiStyles.setTextField(tTelepon, "No.Telepon", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
         UiStyles.setPrimaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
         
@@ -130,7 +125,6 @@ public class ModelAddGuru extends javax.swing.JDialog {
         jLabel11.setText("jLabel11");
 
         setMinimumSize(new java.awt.Dimension(512, 540));
-        setUndecorated(true);
         setPreferredSize(new java.awt.Dimension(512, 540));
         setResizable(false);
         addWindowListener(new java.awt.event.WindowAdapter() {

@@ -36,13 +36,8 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
     public ModelEditDataGuru(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        
-        UiStyles.setTextField(tNIP, "NIP", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
         UiStyles.setComboBoxStyle(cJenisKelamin);
-        UiStyles.setTextField(tNamaGuru, "Nama Guru", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
-        UiStyles.setTextField(tMataPelajaran, "Mata Pelajaran", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
         UiStyles.setComboBoxStyle(cWaliKelas);
-        UiStyles.setTextField(tTelepon, "No.Telepon", "#F6F7F5", "#16201B", "#66706B", "#ECEDEB", "#337253", 1f,1f);
         UiStyles.setPrimaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
 
@@ -109,7 +104,7 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         btnSimpan = new javax.swing.JButton();
 
         setMinimumSize(new java.awt.Dimension(512, 500));
-        setUndecorated(true);
+        setUndecorated(false);
         setPreferredSize(new java.awt.Dimension(512, 500));
         setResizable(false);
         addWindowListener(new java.awt.event.WindowAdapter() {

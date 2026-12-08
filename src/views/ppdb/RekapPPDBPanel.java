@@ -18,6 +18,7 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
     public RekapPPDBPanel() {
         // siapin tampilan panel rekap PPDB
         initComponents();
+        UiStyles.setSvgIcon(jLabel14, "IconCheck.svg");
         UiStyles.setRoundedPanel(jPanel11, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel15, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel16, 16, 16, 16, 16, 32, "#ECEDEB", 1f);

@@ -4,6 +4,11 @@
  */
 package views.ppdb;
 
+import config.GoogleFormsServices;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.SwingWorker;
+import javax.swing.table.DefaultTableModel;
 import views.util.StyleTabel;
 import views.util.UiStyles;
 
@@ -13,20 +18,58 @@ import views.util.UiStyles;
  */
 public class DataPendaftarPanel extends javax.swing.JPanel {
 
+    private List<String[]> dataPendaftarGoogleForms = new ArrayList<>();
+
     /**
      * Creates new form DataPendaftarPanel
      */
     public DataPendaftarPanel() {
         initComponents();
+        UiStyles.setSvgIcon(btnSinkronGoogleForms, "iconDownload.svg");
+        UiStyles.setSvgIcon(btnDetailVerifikasi, "iconVerifyNonaktif.svg", "iconVerifyAktif.svg");
         
         UiStyles.setSecondaryButton(btnSinkronGoogleForms);
         UiStyles.setPrimaryButton(btnDetailVerifikasi);
-        UiStyles.setSecondaryButton(btnEditDataPendaftar);
         UiStyles.setComboBoxStyle(cStatus);
-        UiStyles.setTextField(tCariPendaftar, "Cari nama pendaftar…", "#FFFFFF00",
-                "#66706B", "#66706B", "#FFFFFF00", "#337253", 0f, 0f);
-        StyleTabel.pasang(jPanel11, tblPendaftar, 130, 270, 63, 70, 90, 170);
+
+        StyleTabel.pasang(jPanel11, tblPendaftar, 130, 270, 170, 90, 110);
         UiStyles.setRoundedPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+    }
+
+    // Kosongkan tabel, lalu tampilkan semua data atau data dengan status terpilih.
+    private void tampilkanDataPendaftar() {
+        DefaultTableModel tabelPendaftar = (DefaultTableModel) tblPendaftar.getModel();
+        tabelPendaftar.setRowCount(0);
+        String statusDipilih = cStatus.getSelectedItem().toString();
+
+        for (String[] dataPendaftar : dataPendaftarGoogleForms) {
+            if (statusDipilih.equals("Semua Status")
+                    || statusDipilih.equals(dataPendaftar[1])) {
+                tabelPendaftar.addRow(new Object[]{
+                    dataPendaftar[0],
+                    dataPendaftar[4],
+                    dataPendaftar[22],
+                    dataPendaftar[3],
+                    dataPendaftar[1]
+                });
+            }
+        }
+
+        lblJumlahPendaftar.setText("Daftar Pendaftar (" + tabelPendaftar.getRowCount() + ")");
+    }
+
+    // Perbarui data pada daftar lokal setelah status dan catatan tersimpan.
+    public void perbaruiStatusPendaftar(
+            String nomorPendaftaran, String statusPendaftar, String catatanVerifikasi) {
+        for (String[] dataPendaftar : dataPendaftarGoogleForms) {
+            if (dataPendaftar[0].equals(nomorPendaftaran)) {
+                dataPendaftar[1] = statusPendaftar;
+                dataPendaftar[24] = catatanVerifikasi;
+                break;
+            }
+        }
+
+        tampilkanDataPendaftar();
     }
 
     /**
@@ -47,15 +90,11 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         lblJumlahPendaftar = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
         cStatus = new javax.swing.JComboBox<>();
-        jPanel9 = new javax.swing.JPanel();
-        jLabel3 = new javax.swing.JLabel();
-        tCariPendaftar = new javax.swing.JTextField();
         jPanel3 = new javax.swing.JPanel();
         jPanel7 = new javax.swing.JPanel();
         lblInfoTabel = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         btnDetailVerifikasi = new javax.swing.JButton();
-        btnEditDataPendaftar = new javax.swing.JButton();
         jPanel11 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblPendaftar = new javax.swing.JTable();
@@ -139,29 +178,12 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         jPanel8.setLayout(new java.awt.BorderLayout(8, 8));
 
         cStatus.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua Status" }));
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] {
+            "Semua Status", "Menunggu", "Terverifikasi", "Diterima", "Ditolak"
+        }));
         cStatus.setPreferredSize(new java.awt.Dimension(144, 22));
         cStatus.addActionListener(this::cStatusActionPerformed);
-        jPanel8.add(cStatus, java.awt.BorderLayout.LINE_START);
-
-        jPanel9.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel9.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 16));
-        jPanel9.setPreferredSize(new java.awt.Dimension(256, 32));
-        jPanel9.setLayout(new java.awt.BorderLayout());
-
-        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconSearchbaru.png"))); // NOI18N
-        jLabel3.setPreferredSize(new java.awt.Dimension(36, 16));
-        jPanel9.add(jLabel3, java.awt.BorderLayout.LINE_START);
-
-        tCariPendaftar.setBackground(new java.awt.Color(246, 247, 245));
-        tCariPendaftar.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tCariPendaftar.setForeground(new java.awt.Color(102, 112, 107));
-        tCariPendaftar.setHorizontalAlignment(javax.swing.JTextField.LEFT);
-        tCariPendaftar.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        jPanel9.add(tCariPendaftar, java.awt.BorderLayout.CENTER);
-
-        jPanel8.add(jPanel9, java.awt.BorderLayout.CENTER);
+        jPanel8.add(cStatus, java.awt.BorderLayout.LINE_END);
 
         jPanel2.add(jPanel8, java.awt.BorderLayout.LINE_END);
 
@@ -197,28 +219,18 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         btnDetailVerifikasi.setMargin(new java.awt.Insets(0, 0, 0, 0));
         btnDetailVerifikasi.addActionListener(this::btnDetailVerifikasiActionPerformed);
 
-        btnEditDataPendaftar.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnEditDataPendaftar.setForeground(new java.awt.Color(13, 59, 38));
-        btnEditDataPendaftar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/imagedhea_IconEdit.png"))); // NOI18N
-        btnEditDataPendaftar.setText("Edit Data");
-        btnEditDataPendaftar.setIconTextGap(8);
-        btnEditDataPendaftar.setMargin(new java.awt.Insets(0, 0, 0, 0));
-
         javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
         jPanel10.setLayout(jPanel10Layout);
         jPanel10Layout.setHorizontalGroup(
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel10Layout.createSequentialGroup()
-                .addComponent(btnEditDataPendaftar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(8, 8, 8)
-                .addComponent(btnDetailVerifikasi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(129, 129, 129)
+                .addComponent(btnDetailVerifikasi, javax.swing.GroupLayout.DEFAULT_SIZE, 173, Short.MAX_VALUE))
         );
         jPanel10Layout.setVerticalGroup(
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel10Layout.createSequentialGroup()
-                .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btnDetailVerifikasi, javax.swing.GroupLayout.DEFAULT_SIZE, 35, Short.MAX_VALUE)
-                    .addComponent(btnEditDataPendaftar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(btnDetailVerifikasi, javax.swing.GroupLayout.DEFAULT_SIZE, 35, Short.MAX_VALUE)
                 .addGap(0, 0, 0))
         );
 
@@ -237,18 +249,18 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         tblPendaftar.setForeground(new java.awt.Color(22, 32, 27));
         tblPendaftar.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null}
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
             },
             new String [] {
-                "No. Daftar", "Nama Lengkap", "Asal Sekolah", "Tgl Daftar", "Berkas", "Status"
+                "No. Daftar", "Nama Lengkap", "Asal Sekolah", "Tgl Daftar", "Status"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false
+                false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -272,28 +284,67 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSinkronGoogleFormsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSinkronGoogleFormsActionPerformed
-        // aksi tombol mulai scan
+        btnSinkronGoogleForms.setEnabled(false); // menonaktifkan tombol selama proses berjalan
+        btnSinkronGoogleForms.setText("Menyinkronkan..."); // menampilkan status proses kepada pengguna
+        new SwingWorker<List<String[]>, Void>() { // menjalankan proses di luar tampilan utama
+            @Override
+            protected List<String[]> doInBackground() { // menjalankan pengambilan data di latar belakang
+                return new GoogleFormsServices().ambilDataPendaftar(); // mengambil data dari spreadsheet
+            } 
+
+            @Override // menandai bahwa metode hasil sedang ditimpa
+            protected void done() { // menampilkan hasil setelah proses selesai
+                btnSinkronGoogleForms.setEnabled(true); // mengaktifkan kembali tombol
+                btnSinkronGoogleForms.setText("Sinkron google forms"); // mengembalikan teks tombol
+                try { // mencoba mengambil dan menampilkan hasil sinkronisasi
+                    List<String[]> daftarPendaftar = get(); // mengambil hasil sinkronisasi
+                    if (daftarPendaftar == null) { // memeriksa apakah data gagal diambil
+                        views.dialog.info.ModalGagal.showGagal(DataPendaftarPanel.this,"Gagal",  "Data tidak berhasil diambil. Periksa koneksi database dan akses spreadsheet.");
+                        return; // menghentikan proses karena data tidak tersedia
+                    } 
+                    dataPendaftarGoogleForms = daftarPendaftar;
+                    tampilkanDataPendaftar();
+                    views.dialog.info.ModalInformasi.showMessage(DataPendaftarPanel.this,"Berhasil", daftarPendaftar.size() + " data pendaftar berhasil disinkronkan."); // menampilkan jumlah data yang masuk
+                } catch (Exception kesalahan) {
+                    views.dialog.info.ModalGagal.showGagal( DataPendaftarPanel.this, "Gagal","Gagal menyinkronkan data: " + kesalahan.getMessage()); // menampilkan penyebab kesalahan
+                }
+            }
+        }.execute(); // memulai proses sinkronisas
     }//GEN-LAST:event_btnSinkronGoogleFormsActionPerformed
 
     private void cStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusActionPerformed
-        // TODO add your handling code here:
+        tampilkanDataPendaftar();
     }//GEN-LAST:event_cStatusActionPerformed
 
     private void btnDetailVerifikasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDetailVerifikasiActionPerformed
-        // pindah ke panel detail & verifikasi lewat CardLayout milik MainFrame
-        java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(this);
-        if (window instanceof views.MainFrame) {
-            ((views.MainFrame) window).tampilkanDetailVerifikasi();
+        int barisTerpilih = tblPendaftar.getSelectedRow();
+        if (barisTerpilih < 0) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Peringatan", "Pilih data pendaftar terlebih dahulu");
+            return;
         }
+
+        String nomorPendaftaran
+                = tblPendaftar.getValueAt(barisTerpilih, 0).toString();
+        for (String[] dataPendaftar : dataPendaftarGoogleForms) {
+            if (dataPendaftar[0].equals(nomorPendaftaran)) {
+                java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(this);
+                if (window instanceof views.MainFrame) {
+                    ((views.MainFrame) window).tampilkanDetailVerifikasi(dataPendaftar);
+                }
+                return;
+            }
+        }
+
+        views.dialog.info.ModalGagal.showGagal(
+                this, "Gagal", "Data pendaftar yang dipilih tidak ditemukan");
     }//GEN-LAST:event_btnDetailVerifikasiActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnDetailVerifikasi;
-    private javax.swing.JButton btnEditDataPendaftar;
     private javax.swing.JButton btnSinkronGoogleForms;
     private javax.swing.JComboBox<String> cStatus;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
@@ -301,14 +352,12 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
-    private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
     private javax.swing.JLabel lblInfoTabel;
     private javax.swing.JLabel lblJumlahPendaftar;
     private javax.swing.JPanel pnlHeader;
-    private javax.swing.JTextField tCariPendaftar;
     private javax.swing.JTable tblPendaftar;
     // End of variables declaration//GEN-END:variables
 }
