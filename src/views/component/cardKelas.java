@@ -4,8 +4,8 @@
  */
 package views.component;
 
+import models.modelKelas;
 import views.util.UiStyles; // helper untuk style panel dan tombol
-
 
 /**
  *
@@ -24,13 +24,52 @@ public class cardKelas extends javax.swing.JPanel {
                 "#ECEDEB", 1f
         );
         UiStyles.setRoundedPanel(
-                jPanel1, 0, 0,0, 0, 32,
+                jPanel1, 0, 0, 0, 0, 32,
                 "#ECEDEB", 0f
         );
         // samakan tampilan tombol aksi pada kartu kelas
-        UiStyles.setSecondaryButton(jButton1);
-        UiStyles.setSecondaryButton(jButton2);
-        
+        UiStyles.setSecondaryButton(btnEdit);
+        UiStyles.setSecondaryButton(btnLihatSiswa);
+
+    }
+
+    private modelKelas kelas;
+
+    public void setData(modelKelas k) {
+        this.kelas = k;
+
+        lblWaliKelas.setText(k.getNamaWali());
+        lblNamaKelas.setText("Kelas " + k.getNamaKelas());
+        lblTingkatanDanRuang.setText("Tingkat " + romawi(k.getTingkat()) + " · " + k.getRuang());
+        lblJumlahSiswa.setText(k.getJumlahSiswa() + " Siswa");
+    }
+
+    public modelKelas getKelas() {
+        return kelas;
+    }
+
+    public javax.swing.JButton getBtnLihatSiswa() {
+        return btnLihatSiswa;
+    }
+
+    public javax.swing.JButton getBtnEdit() {
+        return btnEdit;
+    }
+
+    private String romawi(String tingkat) {
+        if (tingkat == null) {
+            return "-";
+        }
+
+        if (tingkat.equals("7")) {
+            return "VII";
+        } else if (tingkat.equals("8")) {
+            return "VIII";
+        } else if (tingkat.equals("9")) {
+            return "IX";
+        } else {
+            return tingkat;
+        }
     }
 
     /**
@@ -45,18 +84,18 @@ public class cardKelas extends javax.swing.JPanel {
         jPanel11 = new javax.swing.JPanel();
         jPanel19 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblJumlahSiswa = new javax.swing.JLabel();
         jPanel14 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
-        jLabel6 = new javax.swing.JLabel();
+        lblWaliKelas = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         jSeparator1 = new javax.swing.JSeparator();
         jPanel13 = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
+        lblNamaKelas = new javax.swing.JLabel();
+        lblTingkatanDanRuang = new javax.swing.JLabel();
         jPanel12 = new javax.swing.JPanel();
-        jButton2 = new javax.swing.JButton();
-        jButton1 = new javax.swing.JButton();
+        btnLihatSiswa = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 24, 24));
@@ -76,11 +115,11 @@ public class cardKelas extends javax.swing.JPanel {
         jPanel1.setBackground(new java.awt.Color(238, 247, 241));
         jPanel1.setLayout(new java.awt.CardLayout());
 
-        jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 13)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(27, 94, 61));
-        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setText("28 Siswa");
-        jPanel1.add(jLabel1, "card2");
+        lblJumlahSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 13)); // NOI18N
+        lblJumlahSiswa.setForeground(new java.awt.Color(27, 94, 61));
+        lblJumlahSiswa.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblJumlahSiswa.setText("28 Siswa");
+        jPanel1.add(lblJumlahSiswa, "card2");
 
         jPanel19.add(jPanel1, "card2");
 
@@ -94,10 +133,10 @@ public class cardKelas extends javax.swing.JPanel {
         jLabel5.setText("Wali Kelas");
         jPanel14.add(jLabel5);
 
-        jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel6.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel6.setText("Nur Hidayati, S.Pd");
-        jPanel14.add(jLabel6);
+        lblWaliKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        lblWaliKelas.setForeground(new java.awt.Color(102, 112, 107));
+        lblWaliKelas.setText("Nur Hidayati, S.Pd");
+        jPanel14.add(lblWaliKelas);
 
         jPanel11.add(jPanel14, java.awt.BorderLayout.CENTER);
 
@@ -113,15 +152,15 @@ public class cardKelas extends javax.swing.JPanel {
         jPanel13.setPreferredSize(new java.awt.Dimension(122, 50));
         jPanel13.setLayout(new java.awt.GridLayout(2, 0));
 
-        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel2.setText("Kelas 7A");
-        jPanel13.add(jLabel2);
+        lblNamaKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        lblNamaKelas.setForeground(new java.awt.Color(102, 112, 107));
+        lblNamaKelas.setText("Kelas 7A");
+        jPanel13.add(lblNamaKelas);
 
-        jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
-        jLabel4.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel4.setText("Tinggkat VII  ·  R.101");
-        jPanel13.add(jLabel4);
+        lblTingkatanDanRuang.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
+        lblTingkatanDanRuang.setForeground(new java.awt.Color(22, 32, 27));
+        lblTingkatanDanRuang.setText("Tingkat VII  ·  R.101");
+        jPanel13.add(lblTingkatanDanRuang);
 
         jPanel10.add(jPanel13, java.awt.BorderLayout.CENTER);
 
@@ -132,28 +171,24 @@ public class cardKelas extends javax.swing.JPanel {
         jPanel12.setPreferredSize(new java.awt.Dimension(178, 65));
         jPanel12.setLayout(new java.awt.GridLayout(1, 2, 8, 8));
 
-        jButton2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(13, 59, 38));
-        jButton2.setText("Lihat Siswa");
-        jPanel12.add(jButton2);
+        btnLihatSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnLihatSiswa.setForeground(new java.awt.Color(13, 59, 38));
+        btnLihatSiswa.setText("Lihat Siswa");
+        jPanel12.add(btnLihatSiswa);
 
-        jButton1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(13, 59, 38));
-        jButton1.setText("Edit");
-        jPanel12.add(jButton1);
+        btnEdit.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnEdit.setForeground(new java.awt.Color(13, 59, 38));
+        btnEdit.setText("Edit");
+        jPanel12.add(btnEdit);
 
         add(jPanel12, java.awt.BorderLayout.PAGE_END);
     }// </editor-fold>//GEN-END:initComponents
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel4;
+    private javax.swing.JButton btnEdit;
+    private javax.swing.JButton btnLihatSiswa;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
@@ -162,5 +197,9 @@ public class cardKelas extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel14;
     private javax.swing.JPanel jPanel19;
     private javax.swing.JSeparator jSeparator1;
+    private javax.swing.JLabel lblJumlahSiswa;
+    private javax.swing.JLabel lblNamaKelas;
+    private javax.swing.JLabel lblTingkatanDanRuang;
+    private javax.swing.JLabel lblWaliKelas;
     // End of variables declaration//GEN-END:variables
 }

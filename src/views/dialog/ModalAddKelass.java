@@ -6,11 +6,15 @@ package views.dialog;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.util.UUID;
 import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
+import models.modelKelas;
+import models.modelPengguna;
+import static views.dialog.ModalAddPengguna.RET_OK;
 import views.util.UiStyles;
 
 /**
@@ -57,6 +61,13 @@ public class ModalAddKelass extends javax.swing.JDialog {
         this.setSize(512, 324);
 
         this.setResizable(false);
+    }
+    
+    private void resetForm() {
+        tRuang.setText("");
+        tWaliKelas.setText("");
+        tNamaKelas.setText("");
+        cTingkatan.setSelectedIndex(0);
     }
 
     /**
@@ -135,7 +146,7 @@ public class ModalAddKelass extends javax.swing.JDialog {
         jPanel8.setLayout(new java.awt.BorderLayout());
 
         cTingkatan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cTingkatan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "VII", " " }));
+        cTingkatan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "7", "8", "9", " " }));
         jPanel8.add(cTingkatan, java.awt.BorderLayout.CENTER);
 
         jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
@@ -249,7 +260,73 @@ public class ModalAddKelass extends javax.swing.JDialog {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
-        doClose(RET_OK);
+         // Validasi input
+        String ruang = tRuang.getText().trim();
+        String walikelas = tWaliKelas.getText().trim();
+        String namakelas = tNamaKelas.getText().trim();
+        
+        if (ruang.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Nama lengkap wajib diisi");
+            tRuang.requestFocus();
+            return;
+        }
+
+        if (walikelas.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Username wajib diisi");
+            tWaliKelas.requestFocus();
+            return;
+        }
+
+        if (namakelas.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Kata sandi wajib diisi");
+            tNamaKelas.requestFocus();
+            return;
+        }
+        if (cTingkatan.getSelectedIndex() <= 0) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Tingkatan wajib dipilih");
+            cTingkatan.requestFocus();
+            return;
+        }
+        String tingkatan = cTingkatan.getSelectedItem().toString();
+
+
+        
+
+        
+        // Proses simpan
+        try {
+            modelKelas kelas = new modelKelas();
+            kelas.setIdKelas();
+            
+            String idKelas = UUID.randomUUID().toString();
+            
+            
+            modelKelas kelass = new modelKelas(
+                idKelas,
+                namakelas,
+                tingkatan,
+                ruang,
+                "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                walikelas
+             
+            );
+            
+            boolean berhasil = kelass.tambah();
+            
+            if (berhasil) {
+                java.awt.Window owner = getOwner();
+                doClose(RET_OK);
+                views.dialog.info.ModalInformasi.showMessage(
+                        owner, "Sukses", "Kelas berhasil ditambahkan");
+            } else {
+                views.dialog.info.ModalGagal.showGagal(
+                        this, "Gagal", "Gagal menambahkan kelas");
+            }
+            
+        } catch (Exception e) {
+            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Terjadi kesalahan: " + e.getMessage());
+        }
+        
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void btnCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCloseMouseClicked
