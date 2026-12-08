@@ -60,6 +60,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel14 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
         tKuotaSiswa = new javax.swing.JTextField();
+        jButton1 = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
         jPanel16 = new javax.swing.JPanel();
@@ -174,7 +175,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel1.setLayout(new java.awt.BorderLayout(16, 16));
 
         jPanel2.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel2.setPreferredSize(new java.awt.Dimension(307, 156));
+        jPanel2.setPreferredSize(new java.awt.Dimension(307, 196));
         jPanel2.setLayout(new java.awt.BorderLayout());
 
         jPanel10.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 0, 24));
@@ -206,7 +207,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
 
         jPanel9.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 24, 24));
         jPanel9.setOpaque(false);
-        jPanel9.setLayout(new java.awt.CardLayout());
+        jPanel9.setLayout(new java.awt.BorderLayout(8, 8));
 
         jPanel12.setOpaque(false);
         jPanel12.setLayout(new java.awt.BorderLayout(16, 16));
@@ -241,7 +242,12 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
 
         jPanel12.add(jPanel14, java.awt.BorderLayout.LINE_END);
 
-        jPanel9.add(jPanel12, "card2");
+        jPanel9.add(jPanel12, java.awt.BorderLayout.CENTER);
+
+        jButton1.setText("Tambah Tahun Pelajaran");
+        jButton1.setPreferredSize(new java.awt.Dimension(83, 40));
+        jButton1.addActionListener(this::jButton1ActionPerformed);
+        jPanel9.add(jButton1, java.awt.BorderLayout.PAGE_END);
 
         jPanel2.add(jPanel9, java.awt.BorderLayout.CENTER);
 
@@ -488,12 +494,20 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         // aksi tombol mulai scan
     }//GEN-LAST:event_btnMulaiScanActionPerformed
 
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // TODO add your handling code here:
+        java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+        views.dialog.ModalAddTahunPelajaran dialog = new views.dialog.ModalAddTahunPelajaran(parentFrame, true);
+        dialog.setVisible(true);
+    }//GEN-LAST:event_jButton1ActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnMulaiScan;
     private javax.swing.JButton btnTambahTahap;
     private javax.swing.JButton btnUjiKoneksi;
     private javax.swing.JComboBox<String> cTahunPelajaran;
+    private javax.swing.JButton jButton1;
     private com.toedter.calendar.JDateChooser jDateChooser1;
     private com.toedter.calendar.JDateChooser jDateChooser2;
     private com.toedter.calendar.JDateChooser jDateChooser3;

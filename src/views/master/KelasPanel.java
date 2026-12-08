@@ -5,6 +5,10 @@
 package views.master;
 
 import java.awt.FlowLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.List;
+import models.modelKelas;
 import views.util.UiStyles;
 import views.util.WrapLayout;
 import views.component.cardKelas;
@@ -20,13 +24,44 @@ public class KelasPanel extends javax.swing.JPanel {
      */
     public KelasPanel() {
         initComponents();
-        jPanel2.setLayout(new WrapLayout(FlowLayout.LEFT, 8, 8));
+        pnlContainer.setLayout(new WrapLayout(FlowLayout.LEFT, 8, 8));
         UiStyles.setPrimaryButton(btnTambahKelas);
-        for (int i = 0; i < 5; i++) {
-            jPanel2.add(new cardKelas());
-        }
+        loadKelas();
+
     }
-    
+
+    public void loadKelas() {
+        pnlContainer.removeAll();
+
+        modelKelas model = new modelKelas();
+        List<modelKelas> daftar = model.tampilSemua();
+
+        for (modelKelas k : daftar) {
+            final modelKelas kelasDipilih = k;
+            cardKelas card = new cardKelas();
+            card.setData(k);
+
+            card.getBtnLihatSiswa().addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    // buka daftar siswa untuk kelasDipilih.getIdKelas()
+                }
+            });
+
+            card.getBtnEdit().addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    // buka ModalAddKelas mode edit dengan data kelasDipilih
+                }
+            });
+
+            pnlContainer.add(card);
+        }
+
+        pnlContainer.revalidate();
+        pnlContainer.repaint();
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -42,7 +77,7 @@ public class KelasPanel extends javax.swing.JPanel {
         btnTambahKelas = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jPanel2 = new javax.swing.JPanel();
+        pnlContainer = new javax.swing.JPanel();
 
         setBackground(new java.awt.Color(246, 247, 245));
         setMaximumSize(new java.awt.Dimension(957, 581));
@@ -116,20 +151,20 @@ public class KelasPanel extends javax.swing.JPanel {
         jScrollPane1.setBorder(null);
         jScrollPane1.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
-        jPanel2.setBackground(new java.awt.Color(246, 247, 245));
+        pnlContainer.setBackground(new java.awt.Color(246, 247, 245));
 
-        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
-        jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        javax.swing.GroupLayout pnlContainerLayout = new javax.swing.GroupLayout(pnlContainer);
+        pnlContainer.setLayout(pnlContainerLayout);
+        pnlContainerLayout.setHorizontalGroup(
+            pnlContainerLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGap(0, 957, Short.MAX_VALUE)
         );
-        jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        pnlContainerLayout.setVerticalGroup(
+            pnlContainerLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGap(0, 512, Short.MAX_VALUE)
         );
 
-        jScrollPane1.setViewportView(jPanel2);
+        jScrollPane1.setViewportView(pnlContainer);
 
         jPanel1.add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
@@ -138,16 +173,24 @@ public class KelasPanel extends javax.swing.JPanel {
 
     private void btnTambahKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahKelasActionPerformed
         // aksi tombol mulai scan
+        java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+        views.dialog.ModalAddKelass dialog = new views.dialog.ModalAddKelass(parentFrame, true);
+        dialog.setVisible(true);
+        
+        if (dialog.getReturnStatus() == views.dialog.ModalAddKelass.RET_OK){
+            loadKelas();
+           
+        }
     }//GEN-LAST:event_btnTambahKelasActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnTambahKelas;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
+    private javax.swing.JPanel pnlContainer;
     private javax.swing.JPanel pnlHeader;
     // End of variables declaration//GEN-END:variables
 }
