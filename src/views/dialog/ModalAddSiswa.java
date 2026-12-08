@@ -6,19 +6,27 @@ package views.dialog;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.util.UUID;
 import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
+import models.modelPengguna;
 import views.util.UiStyles;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.util.UUID;
+import models.modelSiswa;
+import config.koneksi;
 
 /**
  *
  * @author Al
  */
 public class ModalAddSiswa extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ModalAddSiswa.class.getName());
 
     /**
@@ -36,10 +44,10 @@ public class ModalAddSiswa extends javax.swing.JDialog {
     public ModalAddSiswa(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        
+
         UiStyles.setComboBoxStyle(cJenisKelamin);
         UiStyles.setComboBoxStyle(cKelas);
-        
+
         UiStyles.setSecondaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
 
@@ -58,6 +66,45 @@ public class ModalAddSiswa extends javax.swing.JDialog {
         this.setSize(512, 324);
 
         this.setResizable(false);
+
+        resetForm();
+    }
+
+    private void resetForm() {
+
+        tNis.setText("");
+        tNamaLengkap.setText("");
+        tNamaWali.setText("");
+        tAlamat.setText("");
+
+        cJenisKelamin.setSelectedIndex(0);
+        cKelas.setSelectedIndex(0);
+
+        tNis.requestFocus();
+    }
+
+    private String getJenisKelamin() {
+
+        String jk = cJenisKelamin.getSelectedItem().toString();
+
+        if (jk.equals("Laki-laki")) {
+            return "L";
+        } else if (jk.equals("Perempuan")) {
+            return "P";
+        }
+
+        return null;
+    }
+
+    private String getKelas() {
+
+        Object kelas = cKelas.getSelectedItem();
+
+        if (kelas == null) {
+            return null;
+        }
+
+        return kelas.toString().trim();
     }
 
     /**
@@ -301,23 +348,119 @@ public class ModalAddSiswa extends javax.swing.JDialog {
 
     private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
         // TODO add your handling code here:
-         doClose(RET_CANCEL);
+        doClose(RET_CANCEL);
     }//GEN-LAST:event_btnBatalActionPerformed
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
         doClose(RET_OK);
+
+        String nis = tNis.getText().trim();
+        String nama = tNamaLengkap.getText().trim();
+        String jk = getJenisKelamin();
+        String namaWali = tNamaWali.getText().trim();
+        String alamat = tAlamat.getText().trim();
+
+// Ambil kelas dan tanggal masuk
+        String kelas = cKelas.getSelectedItem() == null
+                ? ""
+                : cKelas.getSelectedItem().toString();
+
+        String tanggalMasuk = "2026-08-08";
+
+// Validasi NIS
+        if (nis.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Validasi", "NIS wajib diisi"
+            );
+            tNis.requestFocus();
+            return;
+        }
+
+// Validasi nama
+        if (nama.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Validasi", "Nama lengkap wajib diisi"
+            );
+            tNamaLengkap.requestFocus();
+            return;
+        }
+
+// Validasi jenis kelamin
+        if (jk == null) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Validasi", "Jenis kelamin wajib dipilih"
+            );
+            cJenisKelamin.requestFocus();
+            return;
+        }
+
+// Validasi kelas
+        if (kelas.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Validasi", "Kelas wajib dipilih"
+            );
+            cKelas.requestFocus();
+            return;
+        }
+
+//// Validasi tanggal masuk
+//        if (tanggalMasuk.isEmpty()) {
+//            views.dialog.info.ModalWarning.showWarning(
+//                    this, "Validasi", "Tanggal masuk wajib diisi"
+//            );
+//            tTanggalMasuk.requestFocus();
+//            return;
+//        }
+
+// Buat objek siswa
+        modelSiswa siswaBaru = new modelSiswa();
+
+        siswaBaru.setIdSiswa();
+        siswaBaru.setNis(nis);
+        siswaBaru.setNamaLengkap(nama);
+        siswaBaru.setJenisKelamin(jk);
+        siswaBaru.setNamaWali(namaWali.isEmpty() ? null : namaWali);
+        siswaBaru.setAlamat(alamat.isEmpty() ? null : alamat);
+        siswaBaru.setStatusSiswa("Aktif");
+        siswaBaru.setIdPendaftar(null);
+
+// Isi kelas dan tanggal masuk
+        siswaBaru.setKelas(kelas);
+        siswaBaru.setTanggalMasuk(tanggalMasuk);
+
+// Simpan data
+        if (siswaBaru.tambah()) {
+
+            java.awt.Window owner = getOwner();
+
+            doClose(RET_OK);
+
+            views.dialog.info.ModalInformasi.showMessage(
+                    owner,
+                    "Sukses",
+                    "Data siswa berhasil ditambahkan"
+            );
+
+        } else {
+
+            views.dialog.info.ModalGagal.showGagal(
+                    this,
+                    "Gagal",
+                    "Data siswa gagal ditambahkan"
+            );
+        }
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void btnCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCloseMouseClicked
         // TODO add your handling code here:
-         doClose(RET_CANCEL);
+        doClose(RET_CANCEL);
     }//GEN-LAST:event_btnCloseMouseClicked
 
     private void tNisActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tNisActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_tNisActionPerformed
-    
+
     private void doClose(int retStatus) {
         returnStatus = retStatus;
         setVisible(false);

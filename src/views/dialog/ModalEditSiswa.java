@@ -11,10 +11,9 @@ import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
-import com.formdev.flatlaf.ui.FlatLineBorder;
-import java.awt.Color;
-import java.awt.Insets;
-import views.component.CardSiswaManual;
+import models.modelPengguna;
+import java.sql.*;
+import config.koneksi;
 import views.util.UiStyles;
 /**
  *
@@ -24,6 +23,7 @@ public class ModalEditSiswa extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ModalEditSiswa.class.getName());
 
+    private String idSiswa;
     /**
      * A return status code - returned if Cancel button has been pressed
      */
@@ -36,9 +36,10 @@ public class ModalEditSiswa extends javax.swing.JDialog {
     /**
      * Creates new form ModalKonfirmasii
      */
-    public ModalEditSiswa(java.awt.Frame parent, boolean modal) {
-        super(parent, modal);
-        initComponents();
+    public ModalEditSiswa(java.awt.Frame parent, boolean modal, String idSiswa) {
+    super(parent, modal);
+    this.idSiswa = idSiswa;
+    initComponents();
         
         UiStyles.setComboBoxStyle(cJenisKelamin);
         UiStyles.setComboBoxStyle(cNamaWali);      
@@ -60,8 +61,55 @@ public class ModalEditSiswa extends javax.swing.JDialog {
         this.setSize(512, 324);
 
         this.setResizable(false);
+        loadDataSiswa();
     }
 
+    private void loadDataSiswa() {
+
+    String sql = "SELECT * FROM siswa WHERE id_siswa = ?";
+
+    try (Connection conn = koneksi.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setString(1, idSiswa);
+
+        try (ResultSet rs = ps.executeQuery()) {
+
+            if (rs.next()) {
+
+                tNIS.setText(rs.getString("nis"));
+
+                tNamaLengkap.setText(
+                        rs.getString("nama_lengkap")
+                );
+
+                String jk = rs.getString("jenis_kelamin");
+
+                if ("L".equals(jk)) {
+                    cJenisKelamin.setSelectedItem("Laki-laki");
+                } else {
+                    cJenisKelamin.setSelectedItem("Perempuan");
+                }
+
+                cNamaWali.setEditable(true);
+                cNamaWali.setSelectedItem(
+                        rs.getString("nama_wali")
+                );
+
+                tAlamat.setText(rs.getString("alamat"));
+            }
+        }
+
+    } catch (SQLException e) {
+
+        views.dialog.info.ModalGagal.showGagal(
+                this,
+                "Gagal",
+                "Gagal memuat data siswa: " + e.getMessage()
+        );
+    }
+
+}
     /**
      * @return the return status of this dialog - one of RET_OK or RET_CANCEL
      */
@@ -108,7 +156,6 @@ public class ModalEditSiswa extends javax.swing.JDialog {
         btnClose = new javax.swing.JLabel();
 
         setMinimumSize(new java.awt.Dimension(512, 500));
-        setUndecorated(false);
         setPreferredSize(new java.awt.Dimension(512, 500));
         setResizable(false);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -173,7 +220,7 @@ public class ModalEditSiswa extends javax.swing.JDialog {
         jPanel12.setLayout(new java.awt.BorderLayout());
 
         cJenisKelamin.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cJenisKelamin.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Laki-laki", " ", " " }));
+        cJenisKelamin.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Laki-laki", "Perempuan", " ", " " }));
         jPanel12.add(cJenisKelamin, java.awt.BorderLayout.CENTER);
 
         jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
@@ -300,6 +347,87 @@ public class ModalEditSiswa extends javax.swing.JDialog {
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
         doClose(RET_OK);
+        // Validasi input
+         String nis = tNIS.getText().trim();
+         String nama = tNamaLengkap.getText().trim();
+
+         String jk = cJenisKelamin.getSelectedIndex() == 0
+                 ? "L" : "P";
+
+         String namaWali = cNamaWali.getSelectedItem() == null
+                 ? null
+                 : cNamaWali.getSelectedItem().toString().trim();
+
+         String alamat = tAlamat.getText().trim();
+
+         if (nis.isEmpty()) {
+             views.dialog.info.ModalWarning.showWarning(
+                     this, "Validasi", "NIS wajib diisi"
+             );
+             tNIS.requestFocus();
+             return;
+         }
+
+         if (nama.isEmpty()) {
+             views.dialog.info.ModalWarning.showWarning(
+                     this, "Validasi", "Nama lengkap wajib diisi"
+             );
+             tNamaLengkap.requestFocus();
+             return;
+         }
+
+         // Proses update
+         String sql = "UPDATE siswa SET "
+                 + "nis = ?, "
+                 + "nama_lengkap = ?, "
+                 + "jenis_kelamin = ?, "
+                 + "nama_wali = ?, "
+                 + "alamat = ? "
+                 + "WHERE id_siswa = ?";
+
+         try (Connection conn = koneksi.getConnection();
+              PreparedStatement ps = conn.prepareStatement(sql)) {
+
+             ps.setString(1, nis);
+             ps.setString(2, nama);
+             ps.setString(3, jk);
+             ps.setString(4, namaWali);
+             ps.setString(5, alamat);
+             ps.setString(6, idSiswa);
+
+             int hasil = ps.executeUpdate();
+
+             if (hasil > 0) {
+
+                 java.awt.Window owner = getOwner();
+
+                 doClose(RET_OK);
+
+                 views.dialog.info.ModalInformasi.showMessage(
+                         owner,
+                         "Sukses",
+                         "Data siswa berhasil diperbarui"
+                 );
+
+             } else {
+
+                 views.dialog.info.ModalGagal.showGagal(
+                         this,
+                         "Gagal",
+                         "Data siswa gagal diperbarui"
+                 );
+             }
+
+         } catch (SQLException e) {
+
+             views.dialog.info.ModalGagal.showGagal(
+                     this,
+                     "Gagal",
+                     "Gagal memperbarui data siswa: " + e.getMessage()
+             );
+         }
+
+ 
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void btnCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCloseMouseClicked
@@ -354,7 +482,9 @@ public class ModalEditSiswa extends javax.swing.JDialog {
         java.awt.EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
-                ModalEditSiswa dialog = new ModalEditSiswa(new javax.swing.JFrame(), true);
+                ModalEditSiswa dialog = new ModalEditSiswa(
+                new javax.swing.JFrame(), true, ""
+);
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
                     public void windowClosing(java.awt.event.WindowEvent e) {
