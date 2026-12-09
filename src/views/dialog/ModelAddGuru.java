@@ -11,6 +11,7 @@ import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
+import models.modelGuru;
 import views.util.UiStyles;
 
 /**
@@ -38,7 +39,7 @@ public class ModelAddGuru extends javax.swing.JDialog {
         initComponents();
         UiStyles.setComboBoxStyle(cJenisKelamin);
         UiStyles.setComboBoxStyle(cWaliKelas);
-        UiStyles.setPrimaryButton(btnBatal);
+        UiStyles.setSecondaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
 
         // Close the dialog when Esc is pressed
@@ -71,29 +72,7 @@ public class ModelAddGuru extends javax.swing.JDialog {
         cWaliKelas.setSelectedIndex(0);
     }
 
-    public String getNIP() {
-        return tNIP.getText().trim();
-    }
 
-    public String getNamaGuru() {
-        return tNamaGuru.getText().trim();
-    }
-
-    public String getJenisKelamin() {
-        return cJenisKelamin.getSelectedItem().toString();
-    }
-
-    public String getMataPelajaran() {
-        return tMataPelajaran.getText().trim();
-    }
-
-    public String getWaliKelas() {
-        return cWaliKelas.getSelectedItem().toString();
-    }
-
-    public String getTelepon() {
-        return tTelepon.getText().trim();
-    }
 
     /**
      * @return the return status of this dialog - one of RET_OK or RET_CANCEL
@@ -356,34 +335,25 @@ public class ModelAddGuru extends javax.swing.JDialog {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
-        String nip = getNIP();
-    String nama = getNamaGuru();
-    String mapel = getMataPelajaran();
-
-    if (nip.isEmpty()) {
-        views.dialog.info.ModalWarning.showWarning(
-                this, "Validasi", "NIP wajib diisi."
-        );
-        tNIP.requestFocus();
-        return;
-    }
-
-    if (nama.isEmpty()) {
-        views.dialog.info.ModalWarning.showWarning(
-                this, "Validasi", "Nama guru wajib diisi."
-        );
-        tNamaGuru.requestFocus();
-        return;
-    }
-
-    if (mapel.isEmpty()) {
-        views.dialog.info.ModalWarning.showWarning(
-                this, "Validasi", "Mata pelajaran wajib diisi."
-        );
-        tMataPelajaran.requestFocus();
-        return;
-    }
-        doClose(RET_OK);
+        String nip = tNIP.getText().trim();
+        String nama = tNamaGuru.getText().trim();
+        if (nip.isEmpty() || nama.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "NIP dan nama guru wajib diisi.");
+            (nip.isEmpty() ? tNIP : tNamaGuru).requestFocus();
+            return;
+        }
+        String jenisKelamin = "Laki-Laki".equals(cJenisKelamin.getSelectedItem()) ? "L" : "P";
+        modelGuru guru = new modelGuru();
+        guru.setIdGuru();
+        guru.setNip(nip);
+        guru.setNamaGuru(nama);
+        guru.setJenisKelamin(jenisKelamin);
+        guru.setMataPelajaran(tMataPelajaran.getText().trim().isEmpty() ? null : tMataPelajaran.getText().trim());
+        guru.setNoTelepon(tTelepon.getText().trim().isEmpty() ? null : tTelepon.getText().trim());
+        if (guru.tambah()) {
+            doClose(RET_OK);
+            views.dialog.info.ModalInformasi.showMessage(getOwner(), "Sukses", "Data guru berhasil ditambahkan.");
+        }
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void btnCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCloseMouseClicked

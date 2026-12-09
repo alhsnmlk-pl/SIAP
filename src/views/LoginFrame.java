@@ -19,15 +19,13 @@ import models.modelPengguna;
  * @author Al
  */
 public class LoginFrame extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginFrame.class.getName());
 
     /**
      * Creates new form FrameLogin
      */
     public LoginFrame() {
-        // siapin tampilan login dan atur style komponennya
-        setDefaultInputStyle();
         initComponents();
         headerLeftLogin.setIcon(new FlatSVGIcon("iconsvg/siapV1Login.svg"));
         UiStyles.setRoundedPanel(PanelKiri, 40, 40, 40, 40, 48, "#ECEDEB", 0f);
@@ -37,22 +35,11 @@ public class LoginFrame extends javax.swing.JFrame {
         tglOp.setSelected(true);
         UiStyles.setChoiceToggle(tglOp);
         UiStyles.setChoiceToggle(tglKeps);
-        
+
         styleLoginField(txtUsername);
         styleLoginField(txtPassword);
-        
-        UiStyles.setPrimaryButton(btnLogin);
-    }
 
-    private void setDefaultInputStyle() {
-        UIManager.put("TextComponent.arc", 999);
-        UIManager.put("TextField.background", Color.WHITE);
-        UIManager.put("TextField.foreground", Color.decode("#16201B"));
-        UIManager.put("TextField.caretForeground", Color.decode("#66706B"));
-        UIManager.put("Component.borderColor", Color.decode("#ECEDEB"));
-        UIManager.put("Component.focusedBorderColor", Color.decode("#337253"));
-        UIManager.put("Component.focusWidth", 0);
-        UIManager.put("Component.innerFocusWidth", 1);
+        UiStyles.setPrimaryButton(btnLogin);
     }
 
     private void styleLoginField(javax.swing.JTextField field) {
@@ -61,74 +48,28 @@ public class LoginFrame extends javax.swing.JFrame {
                 + " borderColor:#ECEDEB; focusedBorderColor:#337253;"
                 + " focusWidth:0; innerFocusWidth:1;");
     }
-    
+
     private boolean validasiLogin() {
 
         String username = txtUsername.getText().trim();
         String password = new String(txtPassword.getPassword()).trim();
 
         if (username.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Username harus diisi!");
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Username wajib diisi");
             txtUsername.requestFocus();
             return false;
         }
 
         if (password.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Password harus diisi!");
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Password wajib diisi");
             txtPassword.requestFocus();
             return false;
         }
-
-        /* if (!tglOp.isSelected() && !tglKeps.isSelected()) {
-            JOptionPane.showMessageDialog(this,
-                    "Silakan pilih peran terlebih dahulu!");
-            return false;
-        } */
 
         return true;
     }
 
-    private void prosesLogin() {
 
-        if (!validasiLogin()) {
-            return;
-        }
-
-        String username = txtUsername.getText().trim();
-        String password = new String(txtPassword.getPassword());
-
-        String role = tglOp.isSelected()
-                ? "operator"
-                : "kepala madrasah";
-
-        modelPengguna pengguna = new modelPengguna();
-
-        /* modelPengguna hasil = pengguna.login(
-                username,
-                password,
-                role
-        ); */
-
-        /* if (hasil != null) {
-            
-            MainFrame mainFrame = new MainFrame();
-            mainFrame.setVisible(true);
-
-            dispose();
-
-        } else {
-
-            JOptionPane.showMessageDialog(this,
-                    "Username atau password salah, atau akun tidak aktif!",
-                    "Login Gagal",
-                    JOptionPane.ERROR_MESSAGE);
-
-            txtPassword.setText("");
-            txtPassword.requestFocus();
-        } */
-    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -466,13 +407,30 @@ public class LoginFrame extends javax.swing.JFrame {
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
 
+        if (!validasiLogin()) {
+            return;
+        }
 
+        modelPengguna pengguna = new modelPengguna();
+        pengguna.setUsername(txtUsername.getText().trim());
+        pengguna.setPassword(new String(txtPassword.getPassword()));
+        pengguna.setRole(tglOp.isSelected() ? "Operator" : "Kepala Madrasah");
 
-      /*  MainFrame mainFrame = new MainFrame();
-        mainFrame.setVisible(true);
-        dispose(); */
-      
-        prosesLogin();
+        boolean login = pengguna.login();
+
+        if (login == true) {
+
+            MainFrame mainFrame = new MainFrame();
+            mainFrame.setVisible(true);
+
+            dispose();
+
+        } else {
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Username atau password salah, atau akun tidak aktif",
+                    "Login gagal", JOptionPane.WARNING_MESSAGE);
+        }
     }//GEN-LAST:event_btnLoginActionPerformed
 
     /**
@@ -488,6 +446,15 @@ public class LoginFrame extends javax.swing.JFrame {
         System.setProperty("sun.java2d.uiScale", "1.25");
 
         try {
+            UIManager.put("TextComponent.arc", 999);
+            UIManager.put("TextField.background", Color.WHITE);
+            UIManager.put("TextField.foreground", Color.decode("#16201B"));
+            UIManager.put("TextField.caretForeground", Color.decode("#66706B"));
+            UIManager.put("Component.borderColor", Color.decode("#ECEDEB"));
+            UIManager.put("Component.focusedBorderColor", Color.decode("#337253"));
+            UIManager.put("Component.focusWidth", 0);
+            UIManager.put("Component.innerFocusWidth", 1);
+
             UIManager.put("Component.focusColor", Color.decode("#337253"));
             UIManager.put("Component.focusedBorderColor", Color.decode("#337253"));
             UIManager.put("Component.accentColor", Color.decode("#337253"));

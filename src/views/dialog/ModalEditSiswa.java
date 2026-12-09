@@ -11,7 +11,7 @@ import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
-import models.modelPengguna;
+import models.modelSiswa;
 import java.sql.*;
 import config.koneksi;
 import views.util.UiStyles;
@@ -346,88 +346,33 @@ public class ModalEditSiswa extends javax.swing.JDialog {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
-        doClose(RET_OK);
-        // Validasi input
-         String nis = tNIS.getText().trim();
-         String nama = tNamaLengkap.getText().trim();
+        String nis = tNIS.getText().trim();
+        String nama = tNamaLengkap.getText().trim();
+        if (nis.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "NIS wajib diisi.");
+            tNIS.requestFocus();
+            return;
+        }
+        if (nama.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Nama lengkap wajib diisi.");
+            tNamaLengkap.requestFocus();
+            return;
+        }
 
-         String jk = cJenisKelamin.getSelectedIndex() == 0
-                 ? "L" : "P";
+        modelSiswa siswa = new modelSiswa();
+        siswa.setIdSiswa(idSiswa);
+        siswa.setNis(nis);
+        siswa.setNamaLengkap(nama);
+        siswa.setJenisKelamin(cJenisKelamin.getSelectedIndex() == 0 ? "L" : "P");
+        Object wali = cNamaWali.getSelectedItem();
+        siswa.setNamaWali(wali == null || wali.toString().trim().isEmpty() ? null : wali.toString().trim());
+        siswa.setAlamat(tAlamat.getText().trim());
 
-         String namaWali = cNamaWali.getSelectedItem() == null
-                 ? null
-                 : cNamaWali.getSelectedItem().toString().trim();
-
-         String alamat = tAlamat.getText().trim();
-
-         if (nis.isEmpty()) {
-             views.dialog.info.ModalWarning.showWarning(
-                     this, "Validasi", "NIS wajib diisi"
-             );
-             tNIS.requestFocus();
-             return;
-         }
-
-         if (nama.isEmpty()) {
-             views.dialog.info.ModalWarning.showWarning(
-                     this, "Validasi", "Nama lengkap wajib diisi"
-             );
-             tNamaLengkap.requestFocus();
-             return;
-         }
-
-         // Proses update
-         String sql = "UPDATE siswa SET "
-                 + "nis = ?, "
-                 + "nama_lengkap = ?, "
-                 + "jenis_kelamin = ?, "
-                 + "nama_wali = ?, "
-                 + "alamat = ? "
-                 + "WHERE id_siswa = ?";
-
-         try (Connection conn = koneksi.getConnection();
-              PreparedStatement ps = conn.prepareStatement(sql)) {
-
-             ps.setString(1, nis);
-             ps.setString(2, nama);
-             ps.setString(3, jk);
-             ps.setString(4, namaWali);
-             ps.setString(5, alamat);
-             ps.setString(6, idSiswa);
-
-             int hasil = ps.executeUpdate();
-
-             if (hasil > 0) {
-
-                 java.awt.Window owner = getOwner();
-
-                 doClose(RET_OK);
-
-                 views.dialog.info.ModalInformasi.showMessage(
-                         owner,
-                         "Sukses",
-                         "Data siswa berhasil diperbarui"
-                 );
-
-             } else {
-
-                 views.dialog.info.ModalGagal.showGagal(
-                         this,
-                         "Gagal",
-                         "Data siswa gagal diperbarui"
-                 );
-             }
-
-         } catch (SQLException e) {
-
-             views.dialog.info.ModalGagal.showGagal(
-                     this,
-                     "Gagal",
-                     "Gagal memperbarui data siswa: " + e.getMessage()
-             );
-         }
-
- 
+        if (siswa.ubah()) {
+            java.awt.Window owner = getOwner();
+            doClose(RET_OK);
+            views.dialog.info.ModalInformasi.showMessage(owner, "Sukses", "Data siswa berhasil diperbarui.");
+        }
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void btnCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCloseMouseClicked

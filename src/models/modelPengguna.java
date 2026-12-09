@@ -18,14 +18,13 @@ import java.util.UUID;
  * @author Al
  */
 public class modelPengguna {
-    private String idPengguna, username, password, namaLengkap, email, noTelepon, role, aktif, dibuatPada, terakhirLogin ;
+
+    private String idPengguna, username, password, namaLengkap, email, noTelepon, role, aktif, dibuatPada;
 
     public modelPengguna() {
     }
-    
-    
 
-    public modelPengguna(String idPengguna, String username, String password, String namaLengkap, String email, String noTelepon, String role, String aktif, String dibuatPada, String terakhirLogin) {
+    public modelPengguna(String idPengguna, String username, String password, String namaLengkap, String email, String noTelepon, String role, String aktif, String dibuatPada) {
         this.idPengguna = idPengguna;
         this.username = username;
         this.password = password;
@@ -35,17 +34,14 @@ public class modelPengguna {
         this.role = role;
         this.aktif = aktif;
         this.dibuatPada = dibuatPada;
-        this.terakhirLogin = terakhirLogin;
     }
-    
-    
 
     public String getIdPengguna() {
         return idPengguna;
     }
 
     public void setIdPengguna() {
-        this.idPengguna =  UUID.randomUUID().toString();
+        this.idPengguna = UUID.randomUUID().toString();
     }
 
     public String getUsername() {
@@ -112,15 +108,8 @@ public class modelPengguna {
         this.dibuatPada = dibuatPada;
     }
 
-    public String getTerakhirLogin() {
-        return terakhirLogin;
-    }
 
-    public void setTerakhirLogin(String terakhirLogin) {
-        this.terakhirLogin = terakhirLogin;
-    }
 
-    
     // CRUD
     // Tambah
     public boolean tambah() {
@@ -247,8 +236,7 @@ public class modelPengguna {
                         rs.getString("no_telepon"),
                         rs.getString("role"),
                         rs.getString("aktif"),
-                        rs.getString("dibuat_pada"),
-                        rs.getString("terakhir_login")
+                        rs.getString("dibuat_pada")
                 );
 
                 daftar.add(pengguna);
@@ -276,53 +264,33 @@ public class modelPengguna {
             return null;
         }
     }
-    
-    public modelPengguna login(String username, String password, String role) {
 
-    String sql = "SELECT * FROM pengguna "
-            + "WHERE username = ? "
-            + "AND password = MD5(?) "
-            + "AND role = ? "
-            + "AND aktif = '1'";
+    public boolean login() {
+        String sql = "SELECT * FROM pengguna "
+                + "WHERE username = ? "
+                + "AND password = MD5(?) "
+                + "AND role = ? "
+                + "AND aktif = '1'";
 
-    try (Connection conn = koneksi.getConnection()) {
-
-        if (conn == null) {
-            return null;
-        }
-
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-
+        try {
+            Connection conn = koneksi.getConnection();
+            if (conn == null) {
+                return false;
+            }
+            PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, username);
             ps.setString(2, password);
             ps.setString(3, role);
+            ResultSet rs = ps.executeQuery();
 
-            try (ResultSet rs = ps.executeQuery()) {
-
-                if (rs.next()) {
-                    return new modelPengguna(
-                            rs.getString("id_pengguna"),
-                            rs.getString("username"),
-                            rs.getString("password"),
-                            rs.getString("nama_lengkap"),
-                            rs.getString("email"),
-                            rs.getString("no_telepon"),
-                            rs.getString("role"),
-                            rs.getString("aktif"),
-                            rs.getString("dibuat_pada"),
-                            rs.getString("terakhir_login")
-                    );
-                }
+            if (rs.next()) {
+                return true;
+            } else {
+                return false;
             }
+        } catch (SQLException e) {
+            System.out.println("Username dan Password Salah: " + e.getMessage());
         }
-
-    } catch (SQLException e) {
-        views.dialog.info.ModalGagal.showGagal(
-                null, "Login Gagal", e.getMessage()
-        );
+        return false;
     }
-
-    return null;
 }
-}
-

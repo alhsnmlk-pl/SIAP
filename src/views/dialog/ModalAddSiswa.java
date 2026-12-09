@@ -6,20 +6,14 @@ package views.dialog;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
-import java.util.UUID;
 import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
-import models.modelPengguna;
 import views.util.UiStyles;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.util.UUID;
 import models.modelSiswa;
-import config.koneksi;
+import models.modelKelas;
 
 /**
  *
@@ -47,6 +41,10 @@ public class ModalAddSiswa extends javax.swing.JDialog {
 
         UiStyles.setComboBoxStyle(cJenisKelamin);
         UiStyles.setComboBoxStyle(cKelas);
+        cKelas.removeAllItems();
+        for (modelKelas kelas : new modelKelas().tampilSemua()) {
+            cKelas.addItem(kelas.getNamaKelas());
+        }
 
         UiStyles.setSecondaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
@@ -353,8 +351,6 @@ public class ModalAddSiswa extends javax.swing.JDialog {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
-        doClose(RET_OK);
-
         String nis = tNis.getText().trim();
         String nama = tNamaLengkap.getText().trim();
         String jk = getJenisKelamin();
@@ -362,11 +358,15 @@ public class ModalAddSiswa extends javax.swing.JDialog {
         String alamat = tAlamat.getText().trim();
 
 // Ambil kelas dan tanggal masuk
-        String kelas = cKelas.getSelectedItem() == null
-                ? ""
-                : cKelas.getSelectedItem().toString();
-
-        String tanggalMasuk = "2026-08-08";
+        String namaKelas = cKelas.getSelectedItem() == null
+                ? "" : cKelas.getSelectedItem().toString();
+        String idKelas = null;
+        for (modelKelas kelas : new modelKelas().tampilSemua()) {
+            if (kelas.getNamaKelas().equals(namaKelas)) {
+                idKelas = kelas.getIdKelas();
+                break;
+            }
+        }
 
 // Validasi NIS
         if (nis.isEmpty()) {
@@ -396,7 +396,7 @@ public class ModalAddSiswa extends javax.swing.JDialog {
         }
 
 // Validasi kelas
-        if (kelas.isEmpty()) {
+        if (idKelas == null) {
             views.dialog.info.ModalWarning.showWarning(
                     this, "Validasi", "Kelas wajib dipilih"
             );
@@ -426,8 +426,7 @@ public class ModalAddSiswa extends javax.swing.JDialog {
         siswaBaru.setIdPendaftar(null);
 
 // Isi kelas dan tanggal masuk
-        siswaBaru.setKelas(kelas);
-        siswaBaru.setTanggalMasuk(tanggalMasuk);
+        siswaBaru.setKelas(idKelas);
 
 // Simpan data
         if (siswaBaru.tambah()) {

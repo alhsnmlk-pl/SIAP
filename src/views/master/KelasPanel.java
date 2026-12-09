@@ -37,7 +37,6 @@ public class KelasPanel extends javax.swing.JPanel {
         List<modelKelas> daftar = model.tampilSemua();
 
         for (modelKelas k : daftar) {
-            final modelKelas kelasDipilih = k;
             cardKelas card = new cardKelas();
             card.setData(k);
 
@@ -51,7 +50,13 @@ public class KelasPanel extends javax.swing.JPanel {
             card.getBtnEdit().addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                    // buka ModalAddKelas mode edit dengan data kelasDipilih
+                    java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(KelasPanel.this);
+                    views.dialog.ModalEditKelass dialog = new views.dialog.ModalEditKelass(parentFrame, true, k);
+                    dialog.setLocationRelativeTo(parentFrame);
+                    dialog.setVisible(true);
+                    if (dialog.getReturnStatus() == views.dialog.ModalEditKelass.RET_OK) {
+                        loadKelas();
+                    }
                 }
             });
 

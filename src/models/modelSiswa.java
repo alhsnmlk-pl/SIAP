@@ -27,21 +27,16 @@ private String idSiswa;
     private String namaWali;
     private String alamat;
     private String statusSiswa;
-    private String tanggalMasuk;
-    private String tanggalKeluar;
     private String idPendaftar;
     private String kelas;
+    private String namaKelas;
 
-    // Constructor kosong
     public modelSiswa() {
     }
 
-    // Constructor lengkap
-    public modelSiswa(String idSiswa, String nis,
-            String namaLengkap, String jenisKelamin,
-            String namaWali, String alamat,
-            String statusSiswa, String tanggalMasuk,
-            String tanggalKeluar, String idPendaftar) {
+    public modelSiswa(String idSiswa, String nis, String namaLengkap,
+            String jenisKelamin, String namaWali, String alamat,
+            String statusSiswa, String idPendaftar) {
 
         this.idSiswa = idSiswa;
         this.nis = nis;
@@ -50,14 +45,9 @@ private String idSiswa;
         this.namaWali = namaWali;
         this.alamat = alamat;
         this.statusSiswa = statusSiswa;
-        this.tanggalMasuk = tanggalMasuk;
-        this.tanggalKeluar = tanggalKeluar;
         this.idPendaftar = idPendaftar;
     }
 
-    // ==============================
-    // GETTER DAN SETTER
-    // ==============================
 
     public String getIdSiswa() {
         return idSiswa;
@@ -119,22 +109,6 @@ private String idSiswa;
         this.statusSiswa = statusSiswa;
     }
 
-    public String getTanggalMasuk() {
-        return tanggalMasuk;
-    }
-
-    public void setTanggalMasuk(String tanggalMasuk) {
-        this.tanggalMasuk = tanggalMasuk;
-    }
-
-    public String getTanggalKeluar() {
-        return tanggalKeluar;
-    }
-
-    public void setTanggalKeluar(String tanggalKeluar) {
-        this.tanggalKeluar = tanggalKeluar;
-    }
-
     public String getIdPendaftar() {
         return idPendaftar;
     }
@@ -151,9 +125,15 @@ private String idSiswa;
         this.kelas = kelas;
     }
 
-    // ==============================
-    // TAMBAH SISWA
-    // ==============================
+    public String getNamaKelas() {
+        return namaKelas;
+    }
+
+    public void setNamaKelas(String namaKelas) {
+        this.namaKelas = namaKelas;
+    }
+
+
     
     public boolean tambah() {
 
@@ -163,19 +143,18 @@ private String idSiswa;
                 + "VALUES (?, ?, ?, ?, ?, ?)";
 
         String sqlRiwayat = "INSERT INTO riwayat_kelas "
-                + "(id_riwayat, mulai, id_siswa, id_kelas) "
-                + "VALUES (?, ?, ?, ?)";
+                + "(id_riwayat, hasil_akhir, id_siswa, id_kelas) "
+                + "VALUES (?, NULL, ?, ?)";
 
         if (idSiswa == null || idSiswa.isEmpty()) {
             setIdSiswa();
         }
 
-        if (kelas == null || kelas.isEmpty()
-                || tanggalMasuk == null || tanggalMasuk.isEmpty()) {
+        if (kelas == null || kelas.isEmpty()) {
 
             views.dialog.info.ModalGagal.showGagal(
                     null, "Validasi",
-                    "Kelas dan tanggal masuk wajib diisi."
+                    "Kelas wajib diisi."
             );
 
             return false;
@@ -212,10 +191,8 @@ private String idSiswa;
                     conn.prepareStatement(sqlRiwayat)) {
 
                 ps.setString(1, UUID.randomUUID().toString());
-                ps.setDate(2,
-                        java.sql.Date.valueOf(tanggalMasuk));
-                ps.setString(3, idSiswa);
-                ps.setString(4, kelas);
+                ps.setString(2, idSiswa);
+                ps.setString(3, kelas);
 
                 ps.executeUpdate();
             }
@@ -254,9 +231,7 @@ private String idSiswa;
         }
     }
 
-    // ==============================
-    // UBAH SISWA
-    // ==============================
+
 
     public boolean ubah() {
 
@@ -265,8 +240,7 @@ private String idSiswa;
                 + "nama_lengkap = ?, "
                 + "jenis_kelamin = ?, "
                 + "nama_wali = ?, "
-                + "alamat = ?, "
-                + "status_siswa = ? "
+                + "alamat = ? "
                 + "WHERE id_siswa = ?";
 
         try (Connection conn = koneksi.getConnection()) {
@@ -283,8 +257,7 @@ private String idSiswa;
                 ps.setString(3, jenisKelamin);
                 ps.setString(4, namaWali);
                 ps.setString(5, alamat);
-                ps.setString(6, statusSiswa);
-                ps.setString(7, idSiswa);
+                ps.setString(6, idSiswa);
 
                 return ps.executeUpdate() > 0;
             }
@@ -300,9 +273,6 @@ private String idSiswa;
         }
     }
 
-    // ==============================
-    // HAPUS SISWA
-    // ==============================
 
     public boolean hapus() {
 
@@ -334,9 +304,7 @@ private String idSiswa;
         }
     }
 
-    // ==============================
-    // TAMPILKAN SEMUA SISWA
-    // ==============================
+
 
     public List<modelSiswa> tampilsemua() {
 
@@ -351,13 +319,12 @@ private String idSiswa;
                 + "s.alamat, "
                 + "s.status_siswa, "
                 + "s.id_pendaftar, "
-                + "rk.mulai, "
-                + "rk.selesai, "
-                + "k.id_kelas "
+                + "k.id_kelas, "
+                + "k.nama_kelas "
                 + "FROM siswa s "
                 + "LEFT JOIN riwayat_kelas rk "
                 + "ON s.id_siswa = rk.id_siswa "
-                + "AND rk.selesai IS NULL "
+                + "AND rk.hasil_akhir IS NULL "
                 + "LEFT JOIN kelas k "
                 + "ON rk.id_kelas = k.id_kelas "
                 + "ORDER BY s.nama_lengkap ASC";
@@ -383,13 +350,8 @@ private String idSiswa;
                 siswa.setIdPendaftar(
                         rs.getString("id_pendaftar"));
 
-                siswa.setTanggalMasuk(
-                        rs.getString("mulai"));
-
-                siswa.setTanggalKeluar(
-                        rs.getString("selesai"));
-
                 siswa.setKelas(rs.getString("id_kelas"));
+                siswa.setNamaKelas(rs.getString("nama_kelas"));
 
                 daftar.add(siswa);
             }
@@ -406,9 +368,7 @@ private String idSiswa;
     }
 
 
-    // ==============================
-    // CARI SISWA
-    // ==============================
+
 
     public ResultSet cariSiswa(String keyword) {
 

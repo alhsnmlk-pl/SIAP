@@ -102,20 +102,21 @@ public class modelKelas {
     public boolean tambah() {
         String sql = "INSERT INTO kelas "
                 + "(id_kelas, nama_kelas, tingkat, ruang, id_tahun, id_wali_guru) "
-                + "VALUES (?, ?,?, ?, ?, ?)";
+                + "VALUES (?, ?, ?, ?, ?, ?)";
 
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-
-            ps.setString(1, idKelas);
-            ps.setString(2, namaKelas);
-            ps.setString(3, tingkat);
-            ps.setString(4, ruang);
-            ps.setString(5, idTahun);
-            ps.setString(6, idWaliGuru);
-
-            return ps.executeUpdate() > 0;
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                return false;
+            }
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, idKelas);
+                ps.setString(2, namaKelas);
+                ps.setString(3, tingkat);
+                ps.setString(4, ruang);
+                ps.setString(5, idTahun);
+                ps.setString(6, idWaliGuru);
+                return ps.executeUpdate() > 0;
+            }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah kelas: " + e.getMessage());
             return false;
@@ -124,23 +125,82 @@ public class modelKelas {
 
     public boolean ubah() {
         String sql = "UPDATE kelas SET "
-                + "(id_kelas, nama_kelas, tingkat, ruang, id_tahun, id_wali_guru) "
-                + "VALUES (?, ?,?, ?, ?, ?)";
+                + "nama_kelas = ?, tingkat = ?, ruang = ?, "
+                + "id_tahun = ?, id_wali_guru = ? "
+                + "WHERE id_kelas = ?";
 
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-
-            ps.setString(1, idKelas);
-            ps.setString(2, namaKelas);
-            ps.setString(3, tingkat);
-            ps.setString(4, ruang);
-            ps.setString(5, idTahun);
-            ps.setString(6, idWaliGuru);
-
-            return ps.executeUpdate() > 0;
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                return false;
+            }
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, namaKelas);
+                ps.setString(2, tingkat);
+                ps.setString(3, ruang);
+                ps.setString(4, idTahun);
+                ps.setString(5, idWaliGuru);
+                ps.setString(6, idKelas);
+                return ps.executeUpdate() > 0;
+            }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah kelas: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah kelas: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static String getIdTahunAktif() {
+        String sql = "SELECT id_tahun FROM tahun_pelajaran WHERE status = 'Aktif' LIMIT 1";
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                return null;
+            }
+            try (PreparedStatement ps = conn.prepareStatement(sql);
+                    ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("id_tahun");
+                }
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal memuat tahun pelajaran: " + e.getMessage());
+        }
+        return null;
+    }
+
+    public static String getIdGuru(String namaGuru) {
+        if (namaGuru == null || namaGuru.trim().isEmpty() || "-".equals(namaGuru.trim())) {
+            return null;
+        }
+        String sql = "SELECT id_guru FROM guru WHERE nama_guru = ? LIMIT 1";
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                return null;
+            }
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, namaGuru.trim());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return rs.getString("id_guru");
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mencari wali kelas: " + e.getMessage());
+        }
+        return null;
+    }
+
+    public boolean hapus() {
+        String sql = "DELETE FROM kelas WHERE id_kelas = ?";
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                return false;
+            }
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, idKelas);
+                return ps.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Kelas tidak dapat dihapus: " + e.getMessage());
             return false;
         }
     }
@@ -153,21 +213,21 @@ public class modelKelas {
                 + "(SELECT COUNT(*) FROM riwayat_kelas rk "
                 + "JOIN siswa s ON s.id_siswa = rk.id_siswa "
                 + "WHERE rk.id_kelas = k.id_kelas "
-                + "AND rk.selesai IS NULL "
+                + "AND rk.hasil_akhir IS NULL "
                 + "AND s.status_siswa = 'Aktif') AS jumlah_siswa "
                 + "FROM kelas k "
                 + "LEFT JOIN guru g ON g.id_guru = k.id_wali_guru "
-                + "ORDER BY k.tingkat ASC, k.nama_kelas ASC";
+                + "ORDER BY CASE k.tingkat "
+                + "WHEN 'VII' THEN 7 WHEN 'VIII' THEN 8 WHEN 'IX' THEN 9 "
+                + "ELSE 99 END, k.nama_kelas ASC";
 
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-
-        try {
-            Connection conn = koneksi.getConnection();
-            ps = conn.prepareStatement(sql);
-            rs = ps.executeQuery();
-
-            while (rs.next()) {
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                return daftar;
+            }
+            try (PreparedStatement ps = conn.prepareStatement(sql);
+                    ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
                 modelKelas k = new modelKelas(
                         rs.getString("id_kelas"),
                         rs.getString("nama_kelas"),
@@ -183,21 +243,11 @@ public class modelKelas {
                 }
 
                 k.setJumlahSiswa(rs.getInt("jumlah_siswa"));
-                daftar.add(k);
+                    daftar.add(k);
+                }
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan kelas: " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (ps != null) {
-                    ps.close();
-                }
-            } catch (SQLException e) {
-                e.printStackTrace();
-            }
         }
 
         return daftar;
