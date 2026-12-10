@@ -38,7 +38,7 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         initComponents();
         UiStyles.setComboBoxStyle(cJenisKelamin);
         UiStyles.setComboBoxStyle(cWaliKelas);
-        UiStyles.setSecondaryButton(btnBatal);
+        UiStyles.setPrimaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
 
         // Close the dialog when Esc is pressed
@@ -220,6 +220,7 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         jPanel8.setLayout(new java.awt.BorderLayout());
 
         tNamaGuru.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tNamaGuru.setText("Nur Hidayati,S.Pd");
         jPanel8.add(tNamaGuru, java.awt.BorderLayout.CENTER);
 
         jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
@@ -238,6 +239,7 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         jPanel15.setLayout(new java.awt.BorderLayout());
 
         tMataPelajaran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tMataPelajaran.setText("Bahasa Indonesia");
         jPanel15.add(tMataPelajaran, java.awt.BorderLayout.CENTER);
 
         jLabel7.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
@@ -271,6 +273,7 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         jPanel10.setLayout(new java.awt.BorderLayout());
 
         tTelepon.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tTelepon.setText("0858-5228-9809");
         jPanel10.add(tTelepon, java.awt.BorderLayout.CENTER);
 
         jLabel8.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
@@ -360,7 +363,22 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
 
     private void btnCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCloseMouseClicked
         // TODO add your handling code here:
-         doClose(RET_CANCEL);
+         if (getNIP().isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Validasi", "NIP wajib diisi."
+            );
+            tNIP.requestFocus();
+            return;
+        }
+
+        if (getNamaGuru().isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Validasi", "Nama guru wajib diisi."
+            );
+            tNamaGuru.requestFocus();
+            return;
+        }
+        doClose(RET_CANCEL);
     }//GEN-LAST:event_btnCloseMouseClicked
     
     private void doClose(int retStatus) {

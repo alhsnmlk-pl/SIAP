@@ -40,7 +40,7 @@ public class cardKelas extends javax.swing.JPanel {
 
         lblWaliKelas.setText(k.getNamaWali());
         lblNamaKelas.setText("Kelas " + k.getNamaKelas());
-        lblTingkatanDanRuang.setText("Tingkat " + k.getTingkat() + " · " + k.getRuang());
+        lblTingkatanDanRuang.setText("Tingkat " + romawi(k.getTingkat()) + " · " + k.getRuang());
         lblJumlahSiswa.setText(k.getJumlahSiswa() + " Siswa");
     }
 
@@ -54,6 +54,22 @@ public class cardKelas extends javax.swing.JPanel {
 
     public javax.swing.JButton getBtnEdit() {
         return btnEdit;
+    }
+
+    private String romawi(String tingkat) {
+        if (tingkat == null) {
+            return "-";
+        }
+
+        if (tingkat.equals("7")) {
+            return "VII";
+        } else if (tingkat.equals("8")) {
+            return "VIII";
+        } else if (tingkat.equals("9")) {
+            return "IX";
+        } else {
+            return tingkat;
+        }
     }
 
     /**

@@ -4,6 +4,8 @@
  */
 package views.master;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
@@ -36,8 +38,6 @@ public class SiswaPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel7, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
         UiStyles.setComboBoxStyle(cSiswa);
-        loadTable();
-        setButtonsEnabled(false);
     }
     
     // Reset pilihan
@@ -62,8 +62,9 @@ public class SiswaPanel extends javax.swing.JPanel {
         tabel.addColumn("Nama Lengkap");
         tabel.addColumn("L/P");
         tabel.addColumn("Nama Wali");
-        tabel.addColumn("Kelas");
         tabel.addColumn("Status");
+        tabel.addColumn("Tanggal Masuk");
+        tabel.addColumn("Tanggal Keluar");
 
         modelSiswa siswa = new modelSiswa();
         daftarSiswa = siswa.tampilsemua();
@@ -75,16 +76,18 @@ public class SiswaPanel extends javax.swing.JPanel {
             String nama = daftarSiswa.get(i).getNamaLengkap();
             String jenisKelamin = daftarSiswa.get(i).getJenisKelamin();
             String namaWali = daftarSiswa.get(i).getNamaWali();
-            String kelas = daftarSiswa.get(i).getNamaKelas();
             String status = daftarSiswa.get(i).getStatusSiswa();
+            String tanggalMasuk = daftarSiswa.get(i).getTanggalMasuk();
+            String tanggalKeluar = daftarSiswa.get(i).getTanggalKeluar();
 
             Object[] baris = {
                 nis,
                 nama,
                 jenisKelamin,
                 namaWali,
-                kelas == null ? "-" : kelas,
-                status
+                status,
+                tanggalMasuk,
+                tanggalKeluar
             };
 
             tabel.addRow(baris);
@@ -384,20 +387,14 @@ public class SiswaPanel extends javax.swing.JPanel {
 
         int baris = tblSiswa.getSelectedRow();
 
-        if (baris != -1) {
-            String nis = String.valueOf(tblSiswa.getValueAt(baris, 0));
-            modelSiswa terpilih = daftarSiswa.stream()
-                    .filter(s -> nis.equals(s.getNis()))
-                    .findFirst().orElse(null);
-            if (terpilih == null) {
-                return;
-            }
-            String id = terpilih.getIdSiswa();
+        if (baris != -1 && baris < daftarSiswa.size()) {
+
+            String id = daftarSiswa.get(baris).getIdSiswa();
 
             tIdSiswa.setText(id);
             setButtonsEnabled(true);
 
-            String nama = String.valueOf(tblSiswa.getValueAt(baris, 1));
+            String nama = tblSiswa.getValueAt(baris, 1).toString();
 
             lblInfo.setText("Terpilih: " + nama);
         }
@@ -468,8 +465,10 @@ public class SiswaPanel extends javax.swing.JPanel {
 
     if (konfirmasiHapus) {
 
-        modelSiswa siswaHapus = new modelSiswa();
-        siswaHapus.setIdSiswa(tIdSiswa.getText());
+        modelSiswa siswaHapus = new modelSiswa(
+            tIdSiswa.getText(),
+            "", "", "", "", "", "", "", "", ""
+        );
 
         boolean hapus = siswaHapus.hapus();
 
@@ -504,24 +503,74 @@ public class SiswaPanel extends javax.swing.JPanel {
         // TODO add your handling code here:
         // Pencarian siswa          
 
-        String keyword = tCariSiswa.getText().trim().toLowerCase();
-        DefaultTableModel tabel = (DefaultTableModel) tblSiswa.getModel();
-        tabel.setRowCount(0);
-        for (modelSiswa siswa : daftarSiswa) {
-            String nama = siswa.getNamaLengkap() == null ? "" : siswa.getNamaLengkap().toLowerCase();
-            String nis = siswa.getNis() == null ? "" : siswa.getNis().toLowerCase();
-            if (nama.contains(keyword) || nis.contains(keyword)) {
-                tabel.addRow(new Object[]{
-                    siswa.getNis(), siswa.getNamaLengkap(), siswa.getJenisKelamin(),
-                    siswa.getNamaKelas() == null ? "-" : siswa.getNamaKelas(),
-                    siswa.getNamaWali(), siswa.getStatusSiswa()
-                });
+        try {
+
+            String keyword = tCariSiswa.getText();
+
+            modelSiswa ms = new modelSiswa();
+
+            ResultSet rs = ms.cariSiswa(keyword);
+
+            if (rs == null) {
+                return;
             }
+
+            DefaultTableModel dtm =
+                (DefaultTableModel) tblSiswa.getModel();
+
+            dtm.setRowCount(0);
+
+            daftarSiswa.clear();
+
+            int jumlah = 0;
+
+            while (rs.next()) {
+
+                modelSiswa siswaItem = new modelSiswa(
+                    rs.getString("id_siswa"),
+                    rs.getString("nis"),
+                    rs.getString("nama_lengkap"),
+                    rs.getString("jenis_kelamin"),
+                    rs.getString("nama_wali"),
+                    rs.getString("alamat"),
+                    rs.getString("status_siswa"),
+                    rs.getString("tanggal_masuk"),
+                    rs.getString("tanggal_keluar"),
+                    rs.getString("id_pendaftar")
+                );
+
+                daftarSiswa.add(siswaItem);
+
+                dtm.addRow(new Object[] {
+                    rs.getString("nis"),
+                    rs.getString("nama_lengkap"),
+                    rs.getString("jenis_kelamin"),
+                    rs.getString("nama_wali"),
+                    rs.getString("status_siswa"),
+                    rs.getString("tanggal_masuk"),
+                    rs.getString("tanggal_keluar")
+                });
+
+                jumlah++;
+            }
+
+            rs.close();
+
+            lblInfoJumlahSiswa.setText(
+                "Daftar Siswa (" + jumlah + ")"
+            );
+
+            setButtonsEnabled(false);
+            tIdSiswa.setText("");
+
+        } catch (SQLException e) {
+
+            views.dialog.info.ModalGagal.showGagal(
+                this,
+                "Gagal",
+                "Gagal mencari siswa: " + e.getMessage()
+            );
         }
-        lblInfoJumlahSiswa.setText("Daftar Siswa (" + tabel.getRowCount() + ")");
-        tIdSiswa.setText("");
-        tblSiswa.clearSelection();
-        setButtonsEnabled(false);
     
     }//GEN-LAST:event_tCariSiswaKeyReleased
 

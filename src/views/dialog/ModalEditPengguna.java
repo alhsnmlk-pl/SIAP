@@ -323,6 +323,7 @@ public class ModalEditPengguna extends javax.swing.JDialog {
                 null,  // no telepon tidak diubah di sini
                 role,
                 aktif,
+                null,
                 null
             );
             

@@ -360,7 +360,8 @@ public class ModalAddPengguna extends javax.swing.JDialog {
                 null,  // no telepon kosong, nanti user edit sendiri
                 role,
                 aktif,
-                null  // dibuat_pada diisi otomatis database
+                null,  // dibuat_pada diisi otomatis database
+                null   // terakhir_login null
             );
             
             boolean berhasil = penggunaBaru.tambah();

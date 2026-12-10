@@ -413,7 +413,7 @@ public class PenggunaPanel extends javax.swing.JPanel {
         if (konfirmasiHapus) {
             // Set id untuk hapus
             modelPengguna penggunaHapus = new modelPengguna(
-                tIdPengguna.getText(), "", "", "", "", "", "", "", ""
+                tIdPengguna.getText(), "", "", "", "", "", "", "", "", ""
             );
             
             boolean hapus = penggunaHapus.hapus();
@@ -454,7 +454,7 @@ public class PenggunaPanel extends javax.swing.JPanel {
         }
 
         modelPengguna pengguna = new modelPengguna(
-            tIdPengguna.getText(), "", "", "", "", "", "", "", ""
+            tIdPengguna.getText(), "", "", "", "", "", "", "", "", ""
         );
         if (pengguna.resetPassword(passwordBaru)) {
             views.dialog.info.ModalInformasi.showMessage(
@@ -496,6 +496,7 @@ public class PenggunaPanel extends javax.swing.JPanel {
                     rs.getString("no_telepon"),
                     rs.getString("role"),
                     aktif,
+                    null,
                     null
                 );
                 daftarPengguna.add(penggunaItem);

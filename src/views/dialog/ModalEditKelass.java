@@ -14,7 +14,6 @@ import javax.swing.KeyStroke;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.awt.Color;
 import java.awt.Insets;
-import models.modelKelas;
 import views.component.CardSiswaManual;
 import views.util.UiStyles;
 /**
@@ -24,7 +23,6 @@ import views.util.UiStyles;
 public class ModalEditKelass extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ModalEditKelass.class.getName());
-    private modelKelas kelas;
 
     /**
      * A return status code - returned if Cancel button has been pressed
@@ -61,16 +59,6 @@ public class ModalEditKelass extends javax.swing.JDialog {
         this.setSize(512, 324);
 
         this.setResizable(false);
-    }
-
-    public ModalEditKelass(java.awt.Frame parent, boolean modal, modelKelas kelas) {
-        this(parent, modal);
-        this.kelas = kelas;
-        tNamaKelas.setText(kelas.getNamaKelas());
-        tRuang.setText(kelas.getRuang());
-        tWaliKelas.setText(kelas.getNamaWali());
-        cTingkat.setSelectedItem(kelas.getTingkat());
-        jLabel1.setText("Edit Kelas " + kelas.getNamaKelas());
     }
 
     /**
@@ -150,7 +138,7 @@ public class ModalEditKelass extends javax.swing.JDialog {
         jPanel8.setLayout(new java.awt.BorderLayout());
 
         cTingkat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cTingkat.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "VII", "VIII", "IX" }));
+        cTingkat.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "VII", " " }));
         jPanel8.add(cTingkat, java.awt.BorderLayout.CENTER);
 
         jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
@@ -265,28 +253,7 @@ public class ModalEditKelass extends javax.swing.JDialog {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
-        String namaKelas = tNamaKelas.getText().trim();
-        String ruang = tRuang.getText().trim();
-        String waliKelas = tWaliKelas.getText().trim();
-        if (namaKelas.isEmpty() || ruang.isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Nama kelas dan ruang wajib diisi.");
-            return;
-        }
-        String idGuru = modelKelas.getIdGuru(waliKelas);
-        if (!waliKelas.isEmpty() && !"-".equals(waliKelas) && idGuru == null) {
-            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Nama wali kelas tidak ditemukan pada data guru.");
-            tWaliKelas.requestFocus();
-            return;
-        }
-        kelas.setNamaKelas(namaKelas);
-        kelas.setTingkat(cTingkat.getSelectedItem().toString());
-        kelas.setRuang(ruang);
-        kelas.setIdWaliGuru(idGuru);
-        if (kelas.ubah()) {
-            java.awt.Window owner = getOwner();
-            doClose(RET_OK);
-            views.dialog.info.ModalInformasi.showMessage(owner, "Sukses", "Data kelas berhasil diperbarui.");
-        }
+        doClose(RET_OK);
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void btnCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCloseMouseClicked
