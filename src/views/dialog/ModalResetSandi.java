@@ -77,7 +77,7 @@ public class ModalResetSandi extends javax.swing.JDialog {
 
         jPanel3 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
-        tSandiBaru = new javax.swing.JTextField();
+        tSandiBaru = new javax.swing.JPasswordField();
         jPanel4 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         btnBatal = new javax.swing.JButton();
@@ -107,8 +107,7 @@ public class ModalResetSandi extends javax.swing.JDialog {
         jLabel5.setPreferredSize(new java.awt.Dimension(39, 32));
         jPanel3.add(jLabel5, java.awt.BorderLayout.PAGE_START);
 
-        tSandiBaru.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tSandiBaru.setMargin(new java.awt.Insets(2, 16, 2, 16));
+        tSandiBaru.setText("jPasswordField1");
         jPanel3.add(tSandiBaru, java.awt.BorderLayout.CENTER);
 
         getContentPane().add(jPanel3, java.awt.BorderLayout.CENTER);
@@ -227,7 +226,7 @@ public class ModalResetSandi extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel6;
-    private javax.swing.JTextField tSandiBaru;
+    private javax.swing.JPasswordField tSandiBaru;
     // End of variables declaration//GEN-END:variables
 
     private int returnStatus = RET_CANCEL;

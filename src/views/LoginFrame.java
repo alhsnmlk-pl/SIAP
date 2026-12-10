@@ -81,11 +81,11 @@ public class LoginFrame extends javax.swing.JFrame {
             return false;
         }
 
-        /* if (!tglOp.isSelected() && !tglKeps.isSelected()) {
+        if (!tglOp.isSelected() && !tglKeps.isSelected()) {
             JOptionPane.showMessageDialog(this,
                     "Silakan pilih peran terlebih dahulu!");
             return false;
-        } */
+        }
 
         return true;
     }
@@ -95,39 +95,29 @@ public class LoginFrame extends javax.swing.JFrame {
         if (!validasiLogin()) {
             return;
         }
-
-        String username = txtUsername.getText().trim();
-        String password = new String(txtPassword.getPassword());
-
-        String role = tglOp.isSelected()
-                ? "operator"
-                : "kepala madrasah";
-
         modelPengguna pengguna = new modelPengguna();
+        
 
-        /* modelPengguna hasil = pengguna.login(
-                username,
-                password,
-                role
-        ); */
-
-        /* if (hasil != null) {
-            
-            MainFrame mainFrame = new MainFrame();
-            mainFrame.setVisible(true);
-
-            dispose();
-
+        pengguna.setUsername(txtUsername.getText());
+        pengguna.setPassword(txtPassword.getText());
+        String role;
+        if (tglOp.isSelected()){
+            role = "Operator";
         } else {
+            role = "Kepala Madrasah";
+        }
+        pengguna.setRole(role);
+        boolean login = pengguna.login();
 
-            JOptionPane.showMessageDialog(this,
-                    "Username atau password salah, atau akun tidak aktif!",
-                    "Login Gagal",
-                    JOptionPane.ERROR_MESSAGE);
-
-            txtPassword.setText("");
-            txtPassword.requestFocus();
-        } */
+        if (login == true) {
+            new MainFrame().setVisible(true);
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Maaf username atau password salah",
+                    "Login gagal", JOptionPane.WARNING_MESSAGE);
+        }
     }
 
     /**
@@ -468,9 +458,6 @@ public class LoginFrame extends javax.swing.JFrame {
 
 
 
-      /*  MainFrame mainFrame = new MainFrame();
-        mainFrame.setVisible(true);
-        dispose(); */
       
         prosesLogin();
     }//GEN-LAST:event_btnLoginActionPerformed

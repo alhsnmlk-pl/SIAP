@@ -11,19 +11,15 @@ import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
-import models.modelPengguna;
-import java.sql.*;
-import config.koneksi;
 import views.util.UiStyles;
+
 /**
  *
  * @author Al
  */
 public class ModalEditPengguna extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ModalEditPengguna.class.getName());
-    
-    private String idPengguna;
 
     /**
      * A return status code - returned if Cancel button has been pressed
@@ -37,14 +33,15 @@ public class ModalEditPengguna extends javax.swing.JDialog {
     /**
      * Creates new form ModalKonfirmasii
      */
-    public ModalEditPengguna(java.awt.Frame parent, boolean modal, String idPengguna) {
+    public ModalEditPengguna(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
-        this.idPengguna = idPengguna;
         initComponents();
-        
+
         UiStyles.setComboBoxStyle(cRole);
         UiStyles.setPrimaryButton(btnSimpan);
         UiStyles.setSecondaryButton(btnBatal);
+        
+        UiStyles.setSvgIcon(tglStatus, "CheckBoxNonaktif.svg", "CheckBoxAktif.svg");
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";
@@ -60,44 +57,58 @@ public class ModalEditPengguna extends javax.swing.JDialog {
 
         this.setSize(512, 364);
         this.setResizable(false);
-        
-        // Load data pengguna
-        loadDataPengguna();
+
+
     }
-    
-    private void loadDataPengguna() {
-        try {
-            String sql = "SELECT * FROM pengguna WHERE id_pengguna = ?";
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, idPengguna);
-            ResultSet rs = ps.executeQuery();
-            
-            if (rs.next()) {
-                tNamaPengguna.setText(rs.getString("nama_lengkap"));
-                tUsername.setText(rs.getString("username"));
-                
-                String role = rs.getString("role");
-                if (role.equals("Operator")) {
-                    cRole.setSelectedIndex(0);
-                } else if (role.equals("Kepala Madrasah")) {
-                    cRole.setSelectedIndex(1);
-                }
-                
-                boolean aktif = rs.getBoolean("aktif");
-                tglStatus.setSelected(aktif);
-            }
-            
-            rs.close();
-            ps.close();
-            
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal memuat data: " + e.getMessage());
+
+
+
+    public void setNamaLengkap(String value) {
+        if (value == null) {
+            tNamaPengguna.setText("");
+        } else {
+            tNamaPengguna.setText(value);
         }
     }
-    
-    private String getRoleValue() {
+
+    public String getNamaLengkap() {
+        return tNamaPengguna.getText().trim();
+    }
+
+    public void setUsername(String value) {
+        if (value == null) {
+            tUsername.setText("");
+        } else {
+            tUsername.setText(value);
+        }
+    }
+
+    public String getUsername() {
+        return tUsername.getText().trim();
+    }
+
+    public void setRole(String value) {
+        cRole.setSelectedItem(value);
+    }
+
+    public String getRole() {
         return cRole.getSelectedItem().toString();
+    }
+
+    public void setStatus(String value) {
+        if ("Aktif".equalsIgnoreCase(value)) {
+            tglStatus.setSelected(true);
+        } else {
+            tglStatus.setSelected(false);
+        }
+    }
+
+    public String getStatus() {
+        if (tglStatus.isSelected()) {
+            return "Aktif";
+        } else {
+            return "Tidak Aktif";
+        }
     }
 
     /**
@@ -262,6 +273,8 @@ public class ModalEditPengguna extends javax.swing.JDialog {
 
         tglStatus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Checkbox.png"))); // NOI18N
         tglStatus.setBorder(null);
+        tglStatus.setContentAreaFilled(false);
+        tglStatus.setFocusPainted(false);
         jPanel10.add(tglStatus, java.awt.BorderLayout.LINE_START);
 
         jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
@@ -287,62 +300,14 @@ public class ModalEditPengguna extends javax.swing.JDialog {
 
     private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
         // TODO add your handling code here:
-         doClose(RET_CANCEL);
+        doClose(RET_CANCEL);
     }//GEN-LAST:event_btnBatalActionPerformed
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
-        
-        // Validasi input
-        String nama = tNamaPengguna.getText().trim();
-        String username = tUsername.getText().trim();
-        
-        if (nama.isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Nama lengkap wajib diisi");
-            tNamaPengguna.requestFocus();
-            return;
-        }
-        
-        if (username.isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Username wajib diisi");
-            tUsername.requestFocus();
-            return;
-        }
-        
-        // Proses update
-        try {
-            String role = getRoleValue();
-            String aktif = tglStatus.isSelected() ? "1" : "0";
-            
-            modelPengguna pengguna = new modelPengguna(
-                idPengguna,
-                username,
-                null,  // password null, berarti tidak diubah
-                nama,
-                null,  // email tidak diubah di sini
-                null,  // no telepon tidak diubah di sini
-                role,
-                aktif,
-                null,
-                null
-            );
-            
-            boolean berhasil = pengguna.ubah();
-            
-            if (berhasil) {
-                java.awt.Window owner = getOwner();
-                doClose(RET_OK);
-                views.dialog.info.ModalInformasi.showMessage(owner, "Sukses", "Data pengguna berhasil diperbarui");
-            } else {
-                views.dialog.info.ModalGagal.showGagal(
-                        this, "Gagal", "Gagal memperbarui data pengguna. Username mungkin sudah digunakan.");
-            }
-            
-        } catch (Exception e) {
-            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Terjadi kesalahan: " + e.getMessage());
-        }
+        doClose(RET_OK);
     }//GEN-LAST:event_btnSimpanActionPerformed
-    
+
     private void doClose(int retStatus) {
         returnStatus = retStatus;
         setVisible(false);
@@ -374,7 +339,7 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         java.awt.EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
-                ModalEditPengguna dialog = new ModalEditPengguna(new javax.swing.JFrame(), true, "test-id");
+                ModalEditPengguna dialog = new ModalEditPengguna(new javax.swing.JFrame(), true);
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
                     public void windowClosing(java.awt.event.WindowEvent e) {

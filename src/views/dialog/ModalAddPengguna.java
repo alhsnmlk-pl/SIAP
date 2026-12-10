@@ -6,13 +6,11 @@ package views.dialog;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
-import java.util.UUID;
 import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
-import models.modelPengguna;
 import views.util.UiStyles;
 
 /**
@@ -72,21 +70,37 @@ public class ModalAddPengguna extends javax.swing.JDialog {
         tglStatus.setSelected(true);
     }
     
-    private String getRoleValue() {
-        String roleText = cRole.getSelectedItem().toString();
-        if (roleText.equals("Operator")) {
-            return "Operator";
-        } else if (roleText.equals("Kepala Madrasah")) {
-            return "Kepala Madrasah";
-        }
-        return "Operator";
-    }
+
 
     /**
      * @return the return status of this dialog - one of RET_OK or RET_CANCEL
      */
     public int getReturnStatus() {
         return returnStatus;
+    }
+
+    public String getNamaLengkap() {
+        return tNamaPengguna.getText().trim();
+    }
+
+    public String getUsername() {
+        return tUsername.getText().trim();
+    }
+
+    public String getPassword() {
+        return new String(tKataSandi.getPassword()).trim();
+    }
+
+    public String getRole() {
+        return cRole.getSelectedItem().toString();
+    }
+
+    public String getStatus() {
+        if (tglStatus.isSelected()) {
+            return "Aktif";
+        } else {
+            return "Tidak Aktif";
+        }
     }
 
     /**
@@ -312,73 +326,8 @@ public class ModalAddPengguna extends javax.swing.JDialog {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
-        
-        // Validasi input
-        String nama = tNamaPengguna.getText().trim();
-        String username = tUsername.getText().trim();
-        String password = new String(tKataSandi.getPassword()).trim();
-        
-        if (nama.isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Nama lengkap wajib diisi");
-            tNamaPengguna.requestFocus();
-            return;
-        }
-        
-        if (username.isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Username wajib diisi");
-            tUsername.requestFocus();
-            return;
-        }
-        
-        if (password.isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Kata sandi wajib diisi");
-            tKataSandi.requestFocus();
-            return;
-        }
-        
-        if (password.length() < 6) {
-            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Kata sandi minimal 6 karakter");
-            tKataSandi.requestFocus();
-            return;
-        }
-        
-        // Proses simpan
-        try {
-            modelPengguna pengguna = new modelPengguna();
-            pengguna.setIdPengguna();
-            
-            String idPengguna = UUID.randomUUID().toString();
-            String role = getRoleValue();
-            String aktif = tglStatus.isSelected() ? "1" : "0";
-            
-            modelPengguna penggunaBaru = new modelPengguna(
-                idPengguna,
-                username,
-                password,
-                nama,
-                null,  // email kosong, nanti user edit sendiri
-                null,  // no telepon kosong, nanti user edit sendiri
-                role,
-                aktif,
-                null,  // dibuat_pada diisi otomatis database
-                null   // terakhir_login null
-            );
-            
-            boolean berhasil = penggunaBaru.tambah();
-            
-            if (berhasil) {
-                java.awt.Window owner = getOwner();
-                doClose(RET_OK);
-                views.dialog.info.ModalInformasi.showMessage(
-                        owner, "Sukses", "Pengguna berhasil ditambahkan\nUsername: " + username);
-            } else {
-                views.dialog.info.ModalGagal.showGagal(
-                        this, "Gagal", "Gagal menambahkan pengguna. Username mungkin sudah digunakan.");
-            }
-            
-        } catch (Exception e) {
-            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Terjadi kesalahan: " + e.getMessage());
-        }
+
+        doClose(RET_OK);
     }//GEN-LAST:event_btnSimpanActionPerformed
     
     private void doClose(int retStatus) {
