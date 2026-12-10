@@ -283,13 +283,16 @@ public class modelPengguna {
 
     // Method cari pengguna
     public ResultSet cariPengguna(String keyword) {
-        String sql = "SELECT * FROM pengguna USE INDEX (idx_pengguna_nama_lengkap) "
-                + "WHERE nama_lengkap LIKE ?";
+        String sql = "SELECT * FROM pengguna "
+                + "WHERE nama_lengkap LIKE ? OR username LIKE ? "
+                + "ORDER BY nama_lengkap ASC";
 
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, keyword.trim() + "%");
+            String pola = "%" + keyword.trim() + "%";
+            ps.setString(1, pola);
+            ps.setString(2, pola);
 
             return ps.executeQuery();
         } catch (SQLException e) {

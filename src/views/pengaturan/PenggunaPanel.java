@@ -60,15 +60,19 @@ public class PenggunaPanel extends javax.swing.JPanel {
     }
 
     void loadTable() {
+        modelPengguna pengguna = new modelPengguna();
+        daftarPengguna = pengguna.tampilsemua();
+
+        tampilkanDaftarPengguna();
+    }
+
+    private void tampilkanDaftarPengguna() {
         DefaultTableModel tabel = new DefaultTableModel();
         tabel.addColumn("Id Pengguna");
         tabel.addColumn("Nama Lengkap");
         tabel.addColumn("Username");
         tabel.addColumn("Role");
         tabel.addColumn("Status");
-
-        modelPengguna pengguna = new modelPengguna();
-        daftarPengguna = pengguna.tampilsemua();
 
         for (int i = 0; i < daftarPengguna.size(); i++) {
             String idPengguna = daftarPengguna.get(i).getIdPengguna();
@@ -83,8 +87,6 @@ public class PenggunaPanel extends javax.swing.JPanel {
 
         tblPengguna.setModel(tabel);
         tblPengguna.removeColumn(tblPengguna.getColumnModel().getColumn(0));
-
-
         lblInfoJumlahPengguna.setText("Daftar Pengguna (" + daftarPengguna.size() + ")");
     }
 
@@ -361,7 +363,7 @@ public class PenggunaPanel extends javax.swing.JPanel {
         int barisModel = tblPengguna.convertRowIndexToModel(baris);
 
         String id = tblPengguna.getModel().getValueAt(barisModel, 0).toString();
-        String nama = tblPengguna.getModel().getValueAt(barisModel, 2).toString();
+        String nama = tblPengguna.getModel().getValueAt(barisModel, 1).toString();
 
         tIdPengguna.setText(id);
         lblInfo.setText("Terpilih: " + nama);
@@ -544,12 +546,13 @@ public class PenggunaPanel extends javax.swing.JPanel {
                 null,
                 null,
                 null);
+        
         if (!pengguna.resetPassword(passwordBaru)) {
             views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal mereset password");
             return;
         }
-        views.dialog.info.ModalInformasi.showMessage(
-                this, "Sukses", "Password berhasil direset untuk " + namaPengguna);
+        
+        views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Password berhasil direset untuk " + namaPengguna);
         loadTable();
         reset();
     }//GEN-LAST:event_btnResetSandiActionPerformed
@@ -557,25 +560,15 @@ public class PenggunaPanel extends javax.swing.JPanel {
     private void tCariPenggunaKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariPenggunaKeyReleased
         // TODO add your handling code here:
         try {
-            String keyword = tCariPengguna.getText();
             modelPengguna mp = new modelPengguna();
-
-            ResultSet rs = mp.cariPengguna(keyword);
+            ResultSet rs = mp.cariPengguna(tCariPengguna.getText());
             if (rs == null) {
                 return;
             }
 
-            DefaultTableModel dtm = (DefaultTableModel) tblPengguna.getModel();
-            dtm.setRowCount(0);
-
             daftarPengguna.clear();
-            int jumlah = 0;
             while (rs.next()) {
-                String aktif = rs.getString("aktif");
-                String status = aktif.equals("1") || aktif.equalsIgnoreCase("true") ? "Aktif" : "Nonaktif";
-                
-                // Tambahkan ke list untuk mapping ID
-                modelPengguna penggunaItem = new modelPengguna(
+                modelPengguna pengguna = new modelPengguna(
                     rs.getString("id_pengguna"),
                     rs.getString("username"),
                     null,
@@ -583,24 +576,17 @@ public class PenggunaPanel extends javax.swing.JPanel {
                     rs.getString("email"),
                     rs.getString("no_telepon"),
                     rs.getString("role"),
-                    aktif,
+                    rs.getString("status"),
                     null
-                    
                 );
-                daftarPengguna.add(penggunaItem);
-                
-                dtm.addRow(new Object[]{
-                    rs.getString("nama_lengkap"),
-                    rs.getString("username"),
-                    rs.getString("role"),
-                    status
-                });
-                jumlah++;
+                daftarPengguna.add(pengguna);
             }
 
             rs.close();
-            
-            lblInfoJumlahPengguna.setText("Daftar Pengguna (" + jumlah + ")");
+            tampilkanDaftarPengguna();
+            buttonAktif(false);
+            tIdPengguna.setText("");
+            lblInfo.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
 
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal mencari pengguna: " + e.getMessage());
