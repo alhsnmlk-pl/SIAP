@@ -26,6 +26,8 @@ public class MainFrame extends javax.swing.JFrame {
     private java.awt.CardLayout cardLayout;
     private views.ppdb.DataPendaftarPanel panelDataPendaftar;
     private views.ppdb.DetailVerifikasiPanel panelDetailVerifikasi;
+    private views.master.SiswaPanel panelSiswa;
+    private views.master.KelasPanel panelKelas;
     
 
     /**
@@ -106,8 +108,10 @@ public class MainFrame extends javax.swing.JFrame {
     private void inisiasiPanel() {
         cardLayout = (java.awt.CardLayout) panelContent.getLayout();
         panelContent.add(new views.absensi.DashboarAbsensiPanel(), "dashboardAbsensi");
-        panelContent.add(new views.master.SiswaPanel(), "siswa");
-        panelContent.add(new views.master.KelasPanel(), "kelas");
+        panelSiswa = new views.master.SiswaPanel();
+        panelKelas = new views.master.KelasPanel();
+        panelContent.add(panelSiswa, "siswa");
+        panelContent.add(panelKelas, "kelas");
         panelContent.add(new views.master.GuruPanel(), "guru");
 
         panelContent.add(new views.absensi.QRSiswaPanel(), "qrSiswa");
@@ -131,6 +135,12 @@ public class MainFrame extends javax.swing.JFrame {
         panelContent.add(new views.pengaturan.PengaturanPPDBPanel(), "pengaturanPPDB");
         panelContent.add(new views.pengaturan.PenggunaPanel(), "pengguna");
         panelContent.add(new views.pengaturan.ProfilPanel(), "profil");
+    }
+
+    public void tampilkanSiswaKelas(String idKelas, String namaKelas) {
+        panelSiswa.tampilkanSiswaKelas(idKelas, namaKelas);
+        sidebarController.setActiveMenu(btnChildSiswa1);
+        cardLayout.show(panelContent, "siswa");
     }
 
     

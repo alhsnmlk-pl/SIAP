@@ -44,14 +44,19 @@ public class KelasPanel extends javax.swing.JPanel {
             card.getBtnLihatSiswa().addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                    // buka daftar siswa untuk kelasDipilih.getIdKelas()
+                    java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(KelasPanel.this);
+                    if (window instanceof views.MainFrame) {
+                        ((views.MainFrame) window).tampilkanSiswaKelas(
+                                kelasDipilih.getIdKelas(),
+                                kelasDipilih.getNamaKelas());
+                    }
                 }
             });
 
             card.getBtnEdit().addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                    // buka ModalAddKelas mode edit dengan data kelasDipilih
+                    bukaEditKelas(kelasDipilih);
                 }
             });
 
@@ -172,16 +177,77 @@ public class KelasPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnTambahKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahKelasActionPerformed
-        // aksi tombol mulai scan
         java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
         views.dialog.ModalAddKelass dialog = new views.dialog.ModalAddKelass(parentFrame, true);
         dialog.setVisible(true);
-        
-        if (dialog.getReturnStatus() == views.dialog.ModalAddKelass.RET_OK){
-            loadKelas();
-           
+
+        if (dialog.getReturnStatus() != views.dialog.ModalAddKelass.RET_OK) {
+            return;
         }
+
+        String namaKelas = dialog.getNamaKelas();
+        String ruang = dialog.getRuang();
+        String tingkat = dialog.getTingkat();
+        if (namaKelas.isEmpty() || ruang.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Nama kelas dan ruang wajib diisi.");
+            return;
+        }
+
+        String idWaliGuru = dialog.getIdWaliGuru();
+
+        modelKelas model = new modelKelas();
+        model.setIdKelas();
+        modelKelas kelasBaru = new modelKelas(
+                model.getIdKelas(),
+                namaKelas,
+                tingkat,
+                ruang,
+                idWaliGuru);
+        if (!kelasBaru.tambah()) {
+            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal menambahkan kelas.");
+            return;
+        }
+
+        views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Kelas berhasil ditambahkan.");
+        loadKelas();
     }//GEN-LAST:event_btnTambahKelasActionPerformed
+
+    private void bukaEditKelas(modelKelas kelas) {
+        java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+        views.dialog.ModalEditKelass dialog = new views.dialog.ModalEditKelass(parentFrame, true);
+        dialog.setNamaKelas(kelas.getNamaKelas());
+        dialog.setTingkat(kelas.getTingkat());
+        dialog.setRuang(kelas.getRuang());
+        dialog.setIdWaliGuru(kelas.getIdWaliGuru());
+        dialog.setVisible(true);
+
+        if (dialog.getReturnStatus() != views.dialog.ModalEditKelass.RET_OK) {
+            return;
+        }
+
+        String namaKelas = dialog.getNamaKelas();
+        String ruang = dialog.getRuang();
+        if (namaKelas.isEmpty() || ruang.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Nama kelas dan ruang wajib diisi.");
+            return;
+        }
+
+        String idWaliGuru = dialog.getIdWaliGuru();
+
+        modelKelas kelasUpdate = new modelKelas(
+                kelas.getIdKelas(),
+                namaKelas,
+                dialog.getTingkat(),
+                ruang,
+                idWaliGuru);
+        if (!kelasUpdate.ubah()) {
+            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal mengubah kelas.");
+            return;
+        }
+
+        views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Data kelas berhasil diperbarui.");
+        loadKelas();
+    }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

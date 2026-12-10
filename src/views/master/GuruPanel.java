@@ -4,6 +4,8 @@
  */
 package views.master;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
@@ -20,9 +22,6 @@ public class GuruPanel extends javax.swing.JPanel {
 
     // Menampung data guru dari database
     private List<modelGuru> daftarGuru = new ArrayList<>();
-
-    // Menyimpan ID guru yang dipilih
-    private String idGuruTerpilih = "";
 
     /**
      * Creates new form FormDataGuru
@@ -43,8 +42,9 @@ public class GuruPanel extends javax.swing.JPanel {
         // Menampilkan data guru  
         loadTable();
         // Menonaktifkan tombol Edit dan Hapus
-       reset();
+        reset();
     }
+
     // METHOD SET BUTTON
     private void setButtonsEnabled(boolean status) {
         btnEditGuru.setEnabled(status);
@@ -52,14 +52,23 @@ public class GuruPanel extends javax.swing.JPanel {
     }
 
     private void loadTable() {
-        DefaultTableModel model = (DefaultTableModel) tblGuru.getModel();
-        model.setRowCount(0);
-
-        // Ambil data guru dan simpan ke daftarGuru milik class
         daftarGuru = new modelGuru().tampilSemua();
+        tampilkanDaftarGuru(daftarGuru);
+    }
 
-        for (modelGuru guru : daftarGuru) {
+    private void tampilkanDaftarGuru(List<modelGuru> daftar) {
+        DefaultTableModel model = new DefaultTableModel();
+        model.addColumn("Id Guru");
+        model.addColumn("NIP");
+        model.addColumn("Nama Guru");
+        model.addColumn("L/P");
+        model.addColumn("Mata Pelajaran");
+        model.addColumn("Wali Kelas");
+        model.addColumn("No. Telepon");
+
+        for (modelGuru guru : daftar) {
             Object[] data = {
+                guru.getIdGuru(),
                 guru.getNip(),
                 guru.getNamaGuru(),
                 guru.getJenisKelamin(),
@@ -71,24 +80,20 @@ public class GuruPanel extends javax.swing.JPanel {
             model.addRow(data);
         }
 
-        lblJumlahGuru.setText(
-                "Daftar Guru (" + daftarGuru.size() + ")"
-        );
+        tblGuru.setModel(model);
+        tblGuru.removeColumn(tblGuru.getColumnModel().getColumn(0));
+        lblJumlahGuru.setText("Daftar Guru (" + daftar.size() + ")");
     }
 
     private void reset() {
-            idGuruTerpilih = "";
-            tIdGuru.setText("");
-            tCariGuru.setText("");
+        tIdGuru.setText("");
+        tCariGuru.setText("");
 
-            tblGuru.clearSelection();
-            setButtonsEnabled(false);
+        tblGuru.clearSelection();
+        setButtonsEnabled(false);
 
-            lblInfoGuru.setText(
-                    "Pilih baris pada tabel untuk mengaktifkan aksi."
-            );
-        }
-    
+        lblInfoGuru.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -357,231 +362,198 @@ public class GuruPanel extends javax.swing.JPanel {
 
     private void tblGuruMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblGuruMouseClicked
         // TODO add your handling code here:
-    int baris = tblGuru.getSelectedRow();
+        int baris = tblGuru.getSelectedRow();
 
-    if (baris == -1) {
-        return;
-    }
-
-    String nip = tblGuru.getValueAt(baris, 0).toString();
-
-    for (modelGuru guru : daftarGuru) {
-        if (guru.getNip().equals(nip)) {
-            idGuruTerpilih = guru.getIdGuru();
-            tIdGuru.setText(idGuruTerpilih);
-
-            String nama = guru.getNamaGuru();
-            lblInfoGuru.setText("Guru terpilih: " + nama);
-
-            setButtonsEnabled(true);
+        if (baris == -1) {
             return;
         }
-    }
 
-    idGuruTerpilih = "";
-    tIdGuru.setText("");
-    setButtonsEnabled(false);
+        int barisModel = tblGuru.convertRowIndexToModel(baris);
+        String idGuru = tblGuru.getModel().getValueAt(barisModel, 0).toString();
+        String nama = tblGuru.getModel().getValueAt(barisModel, 2).toString();
+        tIdGuru.setText(idGuru);
+        lblInfoGuru.setText("Guru terpilih: " + nama);
+        setButtonsEnabled(true);
     }//GEN-LAST:event_tblGuruMouseClicked
 
     private void tCariGuruKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariGuruKeyReleased
-        // TODO add your handling code here:
-        String keyword = tCariGuru.getText().trim().toLowerCase();
-
-    DefaultTableModel model =
-            (DefaultTableModel) tblGuru.getModel();
-
-    model.setRowCount(0);
-
-    for (modelGuru data : daftarGuru) {
-
-        if (data.getNamaGuru().toLowerCase().contains(keyword)
-                || data.getNip().toLowerCase().contains(keyword)) {
-
-            Object[] row = {
-                data.getNip(),
-                data.getNamaGuru(),
-                data.getJenisKelamin(),
-                data.getMataPelajaran(),
-                "-",
-                data.getNoTelepon()
-            };
-
-            model.addRow(row);
+        String keyword = tCariGuru.getText().trim();
+        List<modelGuru> hasilCari = new ArrayList<>();
+        ResultSet rs = new modelGuru().cariGuru(keyword);
+        if (rs != null) {
+            try {
+                while (rs.next()) {
+                    hasilCari.add(new modelGuru(
+                            rs.getString("id_guru"),
+                            rs.getString("nip"),
+                            rs.getString("nama_guru"),
+                            rs.getString("jenis_kelamin"),
+                            rs.getString("mata_pelajaran"),
+                            rs.getString("no_telepon")));
+                }
+                rs.close();
+            } catch (SQLException e) {
+                views.dialog.info.ModalGagal.showGagal(
+                        this, "Gagal", "Gagal mencari guru: " + e.getMessage());
+            }
         }
-    }
 
-    lblJumlahGuru.setText(
-            "Daftar Guru (" + model.getRowCount() + ")"
-    );
-
-    // Reset pilihan tanpa menghapus teks pencarian
-    idGuruTerpilih = "";
-    tIdGuru.setText("");
-    tblGuru.clearSelection();
-    setButtonsEnabled(false);
-
-    lblInfoGuru.setText(
-            "Pilih baris pada tabel untuk mengaktifkan aksi."
-    );
+        tampilkanDaftarGuru(hasilCari);
+        tIdGuru.setText("");
+        tblGuru.clearSelection();
+        setButtonsEnabled(false);
+        lblInfoGuru.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
 
     }//GEN-LAST:event_tCariGuruKeyReleased
 
     private void btnTambahGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahGuruActionPerformed
-        // TODO add your handling code here:
-       java.awt.Frame parentFrame =
-            (java.awt.Frame) javax.swing.SwingUtilities
-                    .getWindowAncestor(this);
+        java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+        ModelAddGuru dialog = new ModelAddGuru(parentFrame, true);
+        dialog.setVisible(true);
 
-    ModelAddGuru dialog = new ModelAddGuru(parentFrame, true);
-    dialog.setLocationRelativeTo(parentFrame);
-    dialog.setVisible(true);
-
-    if (dialog.getReturnStatus() == ModelAddGuru.RET_OK) {
-
-        String jenisKelamin = dialog.getJenisKelamin();
-
-        String jk = jenisKelamin.equalsIgnoreCase("Laki-Laki")
-                ? "L" : "P";
-
-        modelGuru guru = new modelGuru(
-                java.util.UUID.randomUUID().toString(),
-                dialog.getNIP(),
-                dialog.getNamaGuru(),
-                jk,
-                dialog.getMataPelajaran(),
-                dialog.getTelepon(),
-                "Aktif"
-        );
-
-        if (guru.tambah()) {
-            loadTable();
-            reset();
-
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Data guru berhasil ditambahkan!"
-            );
+        if (dialog.getReturnStatus() != ModelAddGuru.RET_OK) {
+            return;
         }
-    }
+
+        String nip = dialog.getNIP();
+        String nama = dialog.getNamaGuru();
+        String mataPelajaran = dialog.getMataPelajaran();
+        if (nip.isEmpty() || nama.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "NIP dan nama guru wajib diisi.");
+            return;
+        }
+
+        String jenisKelamin;
+        if (dialog.getJenisKelamin().equalsIgnoreCase("Laki-Laki")) {
+            jenisKelamin = "L";
+        } else {
+            jenisKelamin = "P";
+        }
+
+        modelGuru baru = new modelGuru();
+        baru.setIdGuru();
+        modelGuru guruBaru = new modelGuru(
+                baru.getIdGuru(),
+                nip,
+                nama,
+                jenisKelamin,
+                mataPelajaran,
+                dialog.getTelepon());
+
+        if (!guruBaru.tambah()) {
+            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal menambahkan guru. NIP mungkin sudah digunakan.");
+            return;
+        }
+
+        views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Data guru berhasil ditambahkan\nNIP: " + nip);
+        loadTable();
+        reset();
     }//GEN-LAST:event_btnTambahGuruActionPerformed
 
     private void btnEditGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditGuruActionPerformed
         // TODO add your handling code here:
-         int baris = tblGuru.getSelectedRow();
-
-    if (baris == -1) {
-        views.dialog.info.ModalWarning.showWarning(
-                this, "Peringatan",
-                "Pilih data guru terlebih dahulu."
-        );
-        return;
-    }
-
-    // Ambil data berdasarkan baris yang dipilih
-    String nipDipilih = tblGuru.getValueAt(baris, 0).toString();
-
-    modelGuru guruDipilih = null;
-
-    for (modelGuru guru : daftarGuru) {
-        if (guru.getNip().equals(nipDipilih)) {
-            guruDipilih = guru;
-            break;
+        if (tIdGuru.getText().isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Pilih data guru terlebih dahulu.");
+            return;
         }
-    }
 
-    if (guruDipilih == null) {
-        return;
-    }
+        modelGuru guruDipilih = null;
+        for (modelGuru guru : daftarGuru) {
+            if (guru.getIdGuru().equals(tIdGuru.getText())) {
+                guruDipilih = guru;
+                break;
+            }
+        }
+        if (guruDipilih == null) {
+            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Data guru tidak ditemukan.");
+            return;
+        }
 
-    java.awt.Frame parentFrame =
-            (java.awt.Frame) javax.swing.SwingUtilities
-                    .getWindowAncestor(this);
+        java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+        views.dialog.ModelEditDataGuru dialog = new views.dialog.ModelEditDataGuru(parentFrame, true);
+        dialog.setNIP(guruDipilih.getNip());
+        dialog.setNamaGuru(guruDipilih.getNamaGuru());
+        if (guruDipilih.getJenisKelamin().equalsIgnoreCase("L")) {
+            dialog.setJenisKelamin("Laki-Laki");
+        } else {
+            dialog.setJenisKelamin("Perempuan");
+        }
+        dialog.setMataPelajaran(guruDipilih.getMataPelajaran());
+        dialog.setWaliKelas("-");
+        dialog.setTelepon(guruDipilih.getNoTelepon());
+        dialog.setVisible(true);
 
-    String jk = guruDipilih.getJenisKelamin().equalsIgnoreCase("L")
-            ? "Laki-Laki" : "Perempuan";
+        if (dialog.getReturnStatus() != views.dialog.ModelEditDataGuru.RET_OK) {
+            return;
+        }
 
-    views.dialog.ModelEditDataGuru dialog =
-            new views.dialog.ModelEditDataGuru(
-                    parentFrame,
-                    true,
-                    guruDipilih.getNip(),
-                    guruDipilih.getNamaGuru(),
-                    jk,
-                    guruDipilih.getMataPelajaran(),
-                    "-",
-                    guruDipilih.getNoTelepon()
-            );
+        String nip = dialog.getNIP();
+        String nama = dialog.getNamaGuru();
+        String mataPelajaran = dialog.getMataPelajaran();
+        if (nip.isEmpty() || nama.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "NIP dan nama guru wajib diisi.");
+            return;
+        }
 
-    dialog.setLocationRelativeTo(parentFrame);
-    dialog.setVisible(true);
-
-    if (dialog.getReturnStatus()
-            == views.dialog.ModelEditDataGuru.RET_OK) {
-
-        String jenisKelamin =
-                dialog.getJenisKelamin().equalsIgnoreCase("Laki-Laki")
-                        ? "L" : "P";
+        String jenisKelamin;
+        if (dialog.getJenisKelamin().equalsIgnoreCase("Laki-Laki")) {
+            jenisKelamin = "L";
+        } else {
+            jenisKelamin = "P";
+        }
 
         modelGuru guruUpdate = new modelGuru(
                 guruDipilih.getIdGuru(),
-                dialog.getNIP(),
-                dialog.getNamaGuru(),
+                nip,
+                nama,
                 jenisKelamin,
-                dialog.getMataPelajaran(),
-                dialog.getTelepon(),
-                guruDipilih.getAktif()
-        );
+                mataPelajaran,
+                dialog.getTelepon());
 
-        if (guruUpdate.ubah()) {
-            loadTable();
-            reset();
-
-            javax.swing.JOptionPane.showMessageDialog(
-                    this, "Data guru berhasil diperbarui!"
-            );
+        if (!guruUpdate.ubah()) {
+            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal mengubah data guru. NIP mungkin sudah digunakan.");
+            return;
         }
-    }
-    
+
+        views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Data guru berhasil diperbarui\nNIP: " + nip);
+        loadTable();
+        reset();
+
     }//GEN-LAST:event_btnEditGuruActionPerformed
 
     private void btnHapusGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusGuruActionPerformed
         // TODO add your handling code here:
-        if (idGuruTerpilih == null || idGuruTerpilih.isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Pilih data guru terlebih dahulu!",
-                    "Peringatan",
-                    javax.swing.JOptionPane.WARNING_MESSAGE
-            );
+        if (tIdGuru.getText().isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Pilih data guru terlebih dahulu.");
             return;
         }
 
-        int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(
+        int baris = tblGuru.getSelectedRow();
+        String namaGuru = tblGuru.getValueAt(baris, 1).toString();
+        boolean konfirmasi = views.dialog.info.ModalDeletee.showConfirmation(
                 this,
-                "Apakah yakin ingin menghapus data guru ini?",
                 "Konfirmasi Hapus",
-                javax.swing.JOptionPane.YES_NO_OPTION
-        );
-
-        if (konfirmasi != javax.swing.JOptionPane.YES_OPTION) {
+                "Yakin ingin menghapus data guru " + namaGuru + "?\nTindakan ini tidak dapat dibatalkan.");
+        if (!konfirmasi) {
             return;
         }
 
-        for (modelGuru guru : daftarGuru) {
-            if (guru.getIdGuru().equals(idGuruTerpilih)) {
-                guru.hapus();
-            break;
+        modelGuru guruHapus = new modelGuru(
+                tIdGuru.getText(),
+                null,
+                null,
+                null,
+                null,
+                null);
+        if (!guruHapus.hapus()) {
+            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal menghapus data guru.");
+            return;
         }
-    }
 
-    loadTable();
-    reset();
+        views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Data guru berhasil dihapus.");
+        loadTable();
+        reset();
 
-    javax.swing.JOptionPane.showMessageDialog(
-        this,
-        "Data guru berhasil dihapus!"
-    ); 
-       
     }//GEN-LAST:event_btnHapusGuruActionPerformed
 
 

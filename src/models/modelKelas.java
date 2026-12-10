@@ -19,19 +19,19 @@ import java.util.UUID;
  */
 public class modelKelas {
 
-    private String idKelas, namaKelas, tingkat, ruang, idTahun, idWaliGuru;
+    private String idKelas, namaKelas, tingkat, ruang, idWaliGuru;
+    
     private String namaWali = "-";
     private int jumlahSiswa = 0;
 
     public modelKelas() {
     }
 
-    public modelKelas(String idKelas, String namaKelas, String tingkat, String ruang, String idTahun, String idWaliGuru) {
+    public modelKelas(String idKelas, String namaKelas, String tingkat, String ruang, String idWaliGuru) {
         this.idKelas = idKelas;
         this.namaKelas = namaKelas;
         this.tingkat = tingkat;
         this.ruang = ruang;
-        this.idTahun = idTahun;
         this.idWaliGuru = idWaliGuru;
     }
 
@@ -67,14 +67,6 @@ public class modelKelas {
         this.ruang = ruang;
     }
 
-    public String getIdTahun() {
-        return idTahun;
-    }
-
-    public void setIdTahun(String idTahun) {
-        this.idTahun = idTahun;
-    }
-
     public String getIdWaliGuru() {
         return idWaliGuru;
     }
@@ -82,6 +74,8 @@ public class modelKelas {
     public void setIdWaliGuru(String idWaliGuru) {
         this.idWaliGuru = idWaliGuru;
     }
+    
+    
 
     public String getNamaWali() {
         return namaWali;
@@ -101,8 +95,8 @@ public class modelKelas {
 
     public boolean tambah() {
         String sql = "INSERT INTO kelas "
-                + "(id_kelas, nama_kelas, tingkat, ruang, id_tahun, id_wali_guru) "
-                + "VALUES (?, ?,?, ?, ?, ?)";
+                + "(id_kelas, nama_kelas, tingkat, ruang, id_wali_guru) "
+                + "VALUES (?, ?, ?, ?, ?)";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -112,8 +106,7 @@ public class modelKelas {
             ps.setString(2, namaKelas);
             ps.setString(3, tingkat);
             ps.setString(4, ruang);
-            ps.setString(5, idTahun);
-            ps.setString(6, idWaliGuru);
+            ps.setString(5, idWaliGuru);
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -124,56 +117,51 @@ public class modelKelas {
 
     public boolean ubah() {
         String sql = "UPDATE kelas SET "
-                + "(id_kelas, nama_kelas, tingkat, ruang, id_tahun, id_wali_guru) "
-                + "VALUES (?, ?,?, ?, ?, ?)";
+                + "nama_kelas = ?, tingkat = ?, ruang = ?, id_wali_guru = ? "
+                + "WHERE id_kelas = ?";
 
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
 
-            ps.setString(1, idKelas);
-            ps.setString(2, namaKelas);
-            ps.setString(3, tingkat);
-            ps.setString(4, ruang);
-            ps.setString(5, idTahun);
-            ps.setString(6, idWaliGuru);
+            ps.setString(1, namaKelas);
+            ps.setString(2, tingkat);
+            ps.setString(3, ruang);
+            ps.setString(4, idWaliGuru);
+            ps.setString(5, idKelas);
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah kelas: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah kelas: " + e.getMessage());
             return false;
         }
     }
 
     public List<modelKelas> tampilSemua() {
+        
         List<modelKelas> daftar = new ArrayList<>();
 
         String sql = "SELECT k.id_kelas, k.nama_kelas, k.tingkat, k.ruang, "
-                + "k.id_tahun, k.id_wali_guru, g.nama_guru, "
-                + "(SELECT COUNT(*) FROM riwayat_kelas rk "
-                + "JOIN siswa s ON s.id_siswa = rk.id_siswa "
-                + "WHERE rk.id_kelas = k.id_kelas "
-                + "AND rk.selesai IS NULL "
-                + "AND s.status_siswa = 'Aktif') AS jumlah_siswa "
+                + "k.id_wali_guru, g.nama_guru, COUNT(s.id_siswa) AS jumlah_siswa "
                 + "FROM kelas k "
                 + "LEFT JOIN guru g ON g.id_guru = k.id_wali_guru "
+                + "LEFT JOIN riwayat_kelas rk ON rk.id_kelas = k.id_kelas "
+                + "LEFT JOIN siswa s ON s.id_siswa = rk.id_siswa "
+                + "AND s.status_siswa = 'Aktif' "
+                + "GROUP BY k.id_kelas, k.nama_kelas, k.tingkat, k.ruang, "
+                + "k.id_wali_guru, g.nama_guru "
                 + "ORDER BY k.tingkat ASC, k.nama_kelas ASC";
 
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-
-        try {
-            Connection conn = koneksi.getConnection();
-            ps = conn.prepareStatement(sql);
-            rs = ps.executeQuery();
-
+        try (
+                Connection conn = koneksi.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 modelKelas k = new modelKelas(
                         rs.getString("id_kelas"),
                         rs.getString("nama_kelas"),
                         rs.getString("tingkat"),
                         rs.getString("ruang"),
-                        rs.getString("id_tahun"),
                         rs.getString("id_wali_guru")
                 );
 
@@ -187,17 +175,6 @@ public class modelKelas {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan kelas: " + e.getMessage());
-        } finally {
-            try {
-                if (rs != null) {
-                    rs.close();
-                }
-                if (ps != null) {
-                    ps.close();
-                }
-            } catch (SQLException e) {
-                e.printStackTrace();
-            }
         }
 
         return daftar;

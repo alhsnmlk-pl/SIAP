@@ -134,7 +134,6 @@ public class modelPengguna {
             return false;
         }
     }
-
     // Ubah
     public boolean ubah() {
         String sql;
@@ -246,41 +245,13 @@ public class modelPengguna {
         return daftar;
     }
     
-    //diguanakn di modal edit pengguna
-    public modelPengguna tampilBerdasarkanID(String idPengguna) {
-        modelPengguna pengguna = null;
+   
 
-        String sql = "SELECT * FROM pengguna WHERE id_pengguna = ?";
-
-        try {
-            Connection conn = koneksi.getConnection();
-
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, idPengguna);
-
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        pengguna = new modelPengguna(
-                                rs.getString("id_pengguna"),
-                                rs.getString("username"),
-                                rs.getString("password"),
-                                rs.getString("nama_lengkap"),
-                                rs.getString("email"),
-                                rs.getString("no_telepon"),
-                                rs.getString("role"),
-                                rs.getString("status"),
-                                rs.getString("dibuat_pada")
-                        );
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan pengguna: " + e.getMessage());
-        }
-
-        return pengguna;
-    }
-
+    /*
+     * Index untuk pencarian nama:
+     * CREATE INDEX idx_pengguna_nama_lengkap ON pengguna (nama_lengkap);
+     * Kolom username sudah memiliki UNIQUE INDEX uq_pengguna_username.
+     */
     // Method cari pengguna
     public ResultSet cariPengguna(String keyword) {
         String sql = "SELECT * FROM pengguna "
@@ -290,7 +261,7 @@ public class modelPengguna {
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            String pola = "%" + keyword.trim() + "%";
+            String pola = keyword.trim() + "%";
             ps.setString(1, pola);
             ps.setString(2, pola);
 

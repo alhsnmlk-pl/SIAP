@@ -26,15 +26,14 @@ import javax.swing.JToggleButton; // tombol pilihan aktif atau nonaktif
  */
 public final class UiStyles {
 
-    // cegah pembuatan objek karena semua helper dipakai langsung dari class
     private UiStyles() {
     }
 
-    // Pasang ikon SVG pada label/tombol, dengan ikon alternatif untuk status terpilih.
     public static void setSvgIcon(JComponent component, String iconPath) {
         setSvgIcon(component, iconPath, null);
     }
-
+    
+        // Pasang ikon SVG pada label/tombol, dengan ikon alternatif untuk status terpilih.
     public static void setSvgIcon(JComponent component, String iconPath, String selectedIconPath) {
         
         FlatSVGIcon icon = new FlatSVGIcon("iconsvg/" + iconPath);

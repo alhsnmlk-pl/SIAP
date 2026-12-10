@@ -6,20 +6,15 @@ package views.dialog;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
-import java.util.UUID;
 import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
-import models.modelPengguna;
 import views.util.UiStyles;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.util.UUID;
-import models.modelSiswa;
-import config.koneksi;
+import java.util.ArrayList;
+import java.util.List;
+import models.modelKelas;
 
 /**
  *
@@ -28,6 +23,7 @@ import config.koneksi;
 public class ModalAddSiswa extends javax.swing.JDialog {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ModalAddSiswa.class.getName());
+    private final List<modelKelas> daftarKelas = new ArrayList<>();
 
     /**
      * A return status code - returned if Cancel button has been pressed
@@ -44,6 +40,7 @@ public class ModalAddSiswa extends javax.swing.JDialog {
     public ModalAddSiswa(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        loadDaftarKelas();
 
         UiStyles.setComboBoxStyle(cJenisKelamin);
         UiStyles.setComboBoxStyle(cKelas);
@@ -63,7 +60,7 @@ public class ModalAddSiswa extends javax.swing.JDialog {
             }
         });
 
-        this.setSize(512, 324);
+        this.setSize(512, 565);
 
         this.setResizable(false);
 
@@ -80,31 +77,68 @@ public class ModalAddSiswa extends javax.swing.JDialog {
         cJenisKelamin.setSelectedIndex(0);
         cKelas.setSelectedIndex(0);
 
-        tNis.requestFocus();
     }
 
-    private String getJenisKelamin() {
+    private void loadDaftarKelas() {
+        cKelas.removeAllItems();
+        cKelas.addItem("-");
+        daftarKelas.clear();
 
-        String jk = cJenisKelamin.getSelectedItem().toString();
+        List<modelKelas> dataKelas = new modelKelas().tampilSemua();
+        for (modelKelas kelas : dataKelas) {
+            daftarKelas.add(kelas);
+            cKelas.addItem(kelas.getNamaKelas());
+        }
+    }
 
-        if (jk.equals("Laki-laki")) {
+    public String getNis() {
+        return tNis.getText().trim();
+    }
+
+    public String getNamaLengkap() {
+        return tNamaLengkap.getText().trim();
+    }
+
+    public String getJenisKelamin() {
+        Object jenisKelamin = cJenisKelamin.getSelectedItem();
+        if (jenisKelamin == null) {
+            return null;
+        }
+        if ("Laki-laki".equals(jenisKelamin.toString())) {
             return "L";
-        } else if (jk.equals("Perempuan")) {
+        } else if ("Perempuan".equals(jenisKelamin.toString())) {
             return "P";
         }
-
         return null;
     }
 
-    private String getKelas() {
+    public String getNamaWali() {
+        return tNamaWali.getText().trim();
+    }
 
-        Object kelas = cKelas.getSelectedItem();
+    public String getAlamat() {
+        return tAlamat.getText().trim();
+    }
 
-        if (kelas == null) {
+    public String getIdKelas() {
+        int indexKelas = cKelas.getSelectedIndex();
+        if (indexKelas <= 0) {
             return null;
         }
+        return daftarKelas.get(indexKelas - 1).getIdKelas();
+    }
 
-        return kelas.toString().trim();
+    public void setIdKelas(String idKelas) {
+        cKelas.setSelectedIndex(0);
+        if (idKelas == null) {
+            return;
+        }
+        for (int i = 0; i < daftarKelas.size(); i++) {
+            if (idKelas.equals(daftarKelas.get(i).getIdKelas())) {
+                cKelas.setSelectedIndex(i + 1);
+                return;
+            }
+        }
     }
 
     /**
@@ -152,7 +186,6 @@ public class ModalAddSiswa extends javax.swing.JDialog {
         jLabel12 = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        btnClose = new javax.swing.JLabel();
 
         setMinimumSize(new java.awt.Dimension(512, 540));
         setPreferredSize(new java.awt.Dimension(512, 540));
@@ -214,6 +247,7 @@ public class ModalAddSiswa extends javax.swing.JDialog {
 
         tNis.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         tNis.setText("cth. 202557201044");
+        tNis.setMargin(new java.awt.Insets(2, 16, 2, 16));
         tNis.addActionListener(this::tNisActionPerformed);
         jPanel11.add(tNis, java.awt.BorderLayout.CENTER);
 
@@ -249,6 +283,7 @@ public class ModalAddSiswa extends javax.swing.JDialog {
 
         tNamaLengkap.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         tNamaLengkap.setText("Nama siswa");
+        tNamaLengkap.setMargin(new java.awt.Insets(2, 16, 2, 16));
         jPanel8.add(tNamaLengkap, java.awt.BorderLayout.CENTER);
 
         jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
@@ -289,6 +324,7 @@ public class ModalAddSiswa extends javax.swing.JDialog {
         jPanel16.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
         tNamaWali.setText("jTextField1");
+        tNamaWali.setMargin(new java.awt.Insets(2, 16, 2, 16));
         jPanel16.add(tNamaWali, java.awt.BorderLayout.CENTER);
 
         jPanel9.add(jPanel16);
@@ -300,6 +336,7 @@ public class ModalAddSiswa extends javax.swing.JDialog {
 
         tAlamat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         tAlamat.setText("Alamat Siswa");
+        tAlamat.setMargin(new java.awt.Insets(2, 16, 2, 16));
         jPanel10.add(tAlamat, java.awt.BorderLayout.CENTER);
 
         jLabel12.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
@@ -325,17 +362,9 @@ public class ModalAddSiswa extends javax.swing.JDialog {
         jLabel1.setText("Tambah Data siswa");
         jPanel6.add(jLabel1, java.awt.BorderLayout.LINE_START);
 
-        btnClose.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Button - Tutup.png"))); // NOI18N
-        btnClose.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                btnCloseMouseClicked(evt);
-            }
-        });
-        jPanel6.add(btnClose, java.awt.BorderLayout.LINE_END);
-
         getContentPane().add(jPanel6, java.awt.BorderLayout.PAGE_START);
 
-        setSize(new java.awt.Dimension(511, 539));
+        pack();
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
@@ -352,110 +381,8 @@ public class ModalAddSiswa extends javax.swing.JDialog {
     }//GEN-LAST:event_btnBatalActionPerformed
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
-        // TODO add your handling code here:
         doClose(RET_OK);
-
-        String nis = tNis.getText().trim();
-        String nama = tNamaLengkap.getText().trim();
-        String jk = getJenisKelamin();
-        String namaWali = tNamaWali.getText().trim();
-        String alamat = tAlamat.getText().trim();
-
-// Ambil kelas dan tanggal masuk
-        String kelas = cKelas.getSelectedItem() == null
-                ? ""
-                : cKelas.getSelectedItem().toString();
-
-        String tanggalMasuk = "2026-08-08";
-
-// Validasi NIS
-        if (nis.isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(
-                    this, "Validasi", "NIS wajib diisi"
-            );
-            tNis.requestFocus();
-            return;
-        }
-
-// Validasi nama
-        if (nama.isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(
-                    this, "Validasi", "Nama lengkap wajib diisi"
-            );
-            tNamaLengkap.requestFocus();
-            return;
-        }
-
-// Validasi jenis kelamin
-        if (jk == null) {
-            views.dialog.info.ModalWarning.showWarning(
-                    this, "Validasi", "Jenis kelamin wajib dipilih"
-            );
-            cJenisKelamin.requestFocus();
-            return;
-        }
-
-// Validasi kelas
-        if (kelas.isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(
-                    this, "Validasi", "Kelas wajib dipilih"
-            );
-            cKelas.requestFocus();
-            return;
-        }
-
-//// Validasi tanggal masuk
-//        if (tanggalMasuk.isEmpty()) {
-//            views.dialog.info.ModalWarning.showWarning(
-//                    this, "Validasi", "Tanggal masuk wajib diisi"
-//            );
-//            tTanggalMasuk.requestFocus();
-//            return;
-//        }
-
-// Buat objek siswa
-        modelSiswa siswaBaru = new modelSiswa();
-
-        siswaBaru.setIdSiswa();
-        siswaBaru.setNis(nis);
-        siswaBaru.setNamaLengkap(nama);
-        siswaBaru.setJenisKelamin(jk);
-        siswaBaru.setNamaWali(namaWali.isEmpty() ? null : namaWali);
-        siswaBaru.setAlamat(alamat.isEmpty() ? null : alamat);
-        siswaBaru.setStatusSiswa("Aktif");
-        siswaBaru.setIdPendaftar(null);
-
-// Isi kelas dan tanggal masuk
-        siswaBaru.setKelas(kelas);
-        siswaBaru.setTanggalMasuk(tanggalMasuk);
-
-// Simpan data
-        if (siswaBaru.tambah()) {
-
-            java.awt.Window owner = getOwner();
-
-            doClose(RET_OK);
-
-            views.dialog.info.ModalInformasi.showMessage(
-                    owner,
-                    "Sukses",
-                    "Data siswa berhasil ditambahkan"
-            );
-
-        } else {
-
-            views.dialog.info.ModalGagal.showGagal(
-                    this,
-                    "Gagal",
-                    "Data siswa gagal ditambahkan"
-            );
-        }
     }//GEN-LAST:event_btnSimpanActionPerformed
-
-    private void btnCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCloseMouseClicked
-        // TODO add your handling code here:
-        doClose(RET_CANCEL);
-    }//GEN-LAST:event_btnCloseMouseClicked
 
     private void tNisActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tNisActionPerformed
         // TODO add your handling code here:
@@ -506,7 +433,6 @@ public class ModalAddSiswa extends javax.swing.JDialog {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatal;
-    private javax.swing.JLabel btnClose;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JComboBox<String> cJenisKelamin;
     private javax.swing.JComboBox<String> cKelas;

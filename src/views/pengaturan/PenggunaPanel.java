@@ -329,6 +329,7 @@ public class PenggunaPanel extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
+        tblPengguna.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
         tblPengguna.setFocusable(false);
         tblPengguna.setGridColor(new java.awt.Color(236, 237, 235));
         tblPengguna.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
@@ -423,12 +424,17 @@ public class PenggunaPanel extends javax.swing.JPanel {
         
         String id = tIdPengguna.getText();
         
-        modelPengguna lama = new modelPengguna().tampilBerdasarkanID(id);
-        
-        if (lama == null) {
+        int barisTerpilih = tblPengguna.getSelectedRow();
+        if (barisTerpilih == -1) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Pilih pengguna terlebih dahulu dari tabel");
+            return;
+        }
+        int barisModel = tblPengguna.convertRowIndexToModel(barisTerpilih);
+        if (barisModel < 0 || barisModel >= daftarPengguna.size()) {
             views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Data pengguna tidak ditemukan.");
             return;
         }
+        modelPengguna lama = daftarPengguna.get(barisModel);
         
         views.dialog.ModalEditPengguna dialog = new views.dialog.ModalEditPengguna(parentFrame, true);
         

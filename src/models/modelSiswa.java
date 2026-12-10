@@ -4,7 +4,6 @@
  */
 package models;
 
-import java.util.UUID;
 import config.koneksi;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -12,37 +11,33 @@ import java.sql.SQLException;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
-
-public class modelSiswa {
-
+import java.util.UUID;
 
 /**
  *
  * @author Al
  */
-private String idSiswa;
+public class modelSiswa {
+    private String idSiswa;
     private String nis;
     private String namaLengkap;
     private String jenisKelamin;
     private String namaWali;
     private String alamat;
     private String statusSiswa;
-    private String tanggalMasuk;
-    private String tanggalKeluar;
     private String idPendaftar;
     private String kelas;
+    private String namaKelas;
 
     // Constructor kosong
     public modelSiswa() {
     }
 
     // Constructor lengkap
-    public modelSiswa(String idSiswa, String nis,
-            String namaLengkap, String jenisKelamin,
-            String namaWali, String alamat,
-            String statusSiswa, String tanggalMasuk,
-            String tanggalKeluar, String idPendaftar) {
-
+    public modelSiswa(String idSiswa, String nis, String namaLengkap,
+            String jenisKelamin, String namaWali, String alamat,
+            String statusSiswa, String idPendaftar, String kelas,
+            String namaKelas) {
         this.idSiswa = idSiswa;
         this.nis = nis;
         this.namaLengkap = namaLengkap;
@@ -50,14 +45,10 @@ private String idSiswa;
         this.namaWali = namaWali;
         this.alamat = alamat;
         this.statusSiswa = statusSiswa;
-        this.tanggalMasuk = tanggalMasuk;
-        this.tanggalKeluar = tanggalKeluar;
         this.idPendaftar = idPendaftar;
+        this.kelas = kelas;
+        this.namaKelas = namaKelas;
     }
-
-    // ==============================
-    // GETTER DAN SETTER
-    // ==============================
 
     public String getIdSiswa() {
         return idSiswa;
@@ -119,22 +110,6 @@ private String idSiswa;
         this.statusSiswa = statusSiswa;
     }
 
-    public String getTanggalMasuk() {
-        return tanggalMasuk;
-    }
-
-    public void setTanggalMasuk(String tanggalMasuk) {
-        this.tanggalMasuk = tanggalMasuk;
-    }
-
-    public String getTanggalKeluar() {
-        return tanggalKeluar;
-    }
-
-    public void setTanggalKeluar(String tanggalKeluar) {
-        this.tanggalKeluar = tanggalKeluar;
-    }
-
     public String getIdPendaftar() {
         return idPendaftar;
     }
@@ -151,295 +126,219 @@ private String idSiswa;
         this.kelas = kelas;
     }
 
-    // ==============================
-    // TAMBAH SISWA
-    // ==============================
-    
+    public String getNamaKelas() {
+        return namaKelas;
+    }
+
+    public void setNamaKelas(String namaKelas) {
+        this.namaKelas = namaKelas;
+    }
+
+    // CRUD
+    // Tambah Siswa
     public boolean tambah() {
-
         String sqlSiswa = "INSERT INTO siswa "
-                + "(id_siswa, nis, nama_lengkap, jenis_kelamin, "
-                + "nama_wali, alamat) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
-
-        String sqlRiwayat = "INSERT INTO riwayat_kelas "
-                + "(id_riwayat, mulai, id_siswa, id_kelas) "
-                + "VALUES (?, ?, ?, ?)";
-
-        if (idSiswa == null || idSiswa.isEmpty()) {
-            setIdSiswa();
-        }
-
-        if (kelas == null || kelas.isEmpty()
-                || tanggalMasuk == null || tanggalMasuk.isEmpty()) {
-
-            views.dialog.info.ModalGagal.showGagal(
-                    null, "Validasi",
-                    "Kelas dan tanggal masuk wajib diisi."
-            );
-
-            return false;
-        }
-
-        Connection conn = null;
+                + "(id_siswa, nis, nama_lengkap, jenis_kelamin, nama_wali, alamat, "
+                + "status_siswa, id_pendaftar) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String sqlKelas = "INSERT INTO riwayat_kelas (id_riwayat, id_siswa, id_kelas) "
+                + "VALUES (?, ?, ?)";
 
         try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement psSiswa = conn.prepareStatement(sqlSiswa);
+            psSiswa.setString(1, idSiswa);
+            psSiswa.setString(2, nis);
+            psSiswa.setString(3, namaLengkap);
+            psSiswa.setString(4, jenisKelamin);
+            psSiswa.setString(5, namaWali);
+            psSiswa.setString(6, alamat);
+            psSiswa.setString(7, statusSiswa == null ? "Aktif" : statusSiswa);
+            psSiswa.setString(8, idPendaftar);
+            boolean siswaTersimpan = psSiswa.executeUpdate() > 0;
 
-            conn = koneksi.getConnection();
-
-            if (conn == null) {
-                return false;
-            }
-
-            conn.setAutoCommit(false);
-
-            // Simpan data siswa
-            try (PreparedStatement ps =
-                    conn.prepareStatement(sqlSiswa)) {
-
-                ps.setString(1, idSiswa);
-                ps.setString(2, nis);
-                ps.setString(3, namaLengkap);
-                ps.setString(4, jenisKelamin);
-                ps.setString(5, namaWali);
-                ps.setString(6, alamat);
-
-                ps.executeUpdate();
-            }
-
-            // Simpan riwayat kelas
-            try (PreparedStatement ps =
-                    conn.prepareStatement(sqlRiwayat)) {
-
-                ps.setString(1, UUID.randomUUID().toString());
-                ps.setDate(2,
-                        java.sql.Date.valueOf(tanggalMasuk));
-                ps.setString(3, idSiswa);
-                ps.setString(4, kelas);
-
-                ps.executeUpdate();
-            }
-
-            conn.commit();
-
-            return true;
-
+            PreparedStatement psKelas = conn.prepareStatement(sqlKelas);
+            psKelas.setString(1, UUID.randomUUID().toString());
+            psKelas.setString(2, idSiswa);
+            psKelas.setString(3, kelas);
+            boolean kelasTersimpan = psKelas.executeUpdate() > 0;
+            return siswaTersimpan && kelasTersimpan;
         } catch (SQLException e) {
-
-            try {
-                if (conn != null) {
-                    conn.rollback();
-                }
-            } catch (SQLException ex) {
-                ex.printStackTrace();
-            }
-
-            views.dialog.info.ModalGagal.showGagal(
-                    null, "Gagal",
-                    "Gagal menambah siswa: " + e.getMessage()
-            );
-
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah siswa: " + e.getMessage());
             return false;
-
-        } finally {
-
-            try {
-                if (conn != null) {
-                    conn.setAutoCommit(true);
-                    conn.close();
-                }
-            } catch (SQLException e) {
-                e.printStackTrace();
-            }
         }
     }
 
-    // ==============================
-    // UBAH SISWA
-    // ==============================
-
+    // Ubah Siswa
     public boolean ubah() {
-
-        String sql = "UPDATE siswa SET "
+        String sqlSiswa = "UPDATE siswa SET "
                 + "nis = ?, "
                 + "nama_lengkap = ?, "
                 + "jenis_kelamin = ?, "
                 + "nama_wali = ?, "
-                + "alamat = ?, "
-                + "status_siswa = ? "
+                + "alamat = ? "
                 + "WHERE id_siswa = ?";
 
-        try (Connection conn = koneksi.getConnection()) {
-
-            if (conn == null) {
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement psSiswa = conn.prepareStatement(sqlSiswa);
+            psSiswa.setString(1, nis);
+            psSiswa.setString(2, namaLengkap);
+            psSiswa.setString(3, jenisKelamin);
+            psSiswa.setString(4, namaWali);
+            psSiswa.setString(5, alamat);
+            psSiswa.setString(6, idSiswa);
+            if (psSiswa.executeUpdate() == 0) {
                 return false;
             }
 
-            try (PreparedStatement ps =
-                    conn.prepareStatement(sql)) {
-
-                ps.setString(1, nis);
-                ps.setString(2, namaLengkap);
-                ps.setString(3, jenisKelamin);
-                ps.setString(4, namaWali);
-                ps.setString(5, alamat);
-                ps.setString(6, statusSiswa);
-                ps.setString(7, idSiswa);
-
-                return ps.executeUpdate() > 0;
+            String idRiwayat = null;
+            String sqlCariRiwayat = "SELECT id_riwayat FROM riwayat_kelas "
+                    + "WHERE id_siswa = ? LIMIT 1";
+            PreparedStatement psCariRiwayat = conn.prepareStatement(sqlCariRiwayat);
+            psCariRiwayat.setString(1, idSiswa);
+            ResultSet rs = psCariRiwayat.executeQuery();
+            if (rs.next()) {
+                idRiwayat = rs.getString("id_riwayat");
             }
 
+            if (idRiwayat == null) {
+                String sqlTambahRiwayat = "INSERT INTO riwayat_kelas "
+                        + "(id_riwayat, id_siswa, id_kelas) VALUES (?, ?, ?)";
+                PreparedStatement psTambahRiwayat = conn.prepareStatement(sqlTambahRiwayat);
+                psTambahRiwayat.setString(1, UUID.randomUUID().toString());
+                psTambahRiwayat.setString(2, idSiswa);
+                psTambahRiwayat.setString(3, kelas);
+                return psTambahRiwayat.executeUpdate() > 0;
+            } else {
+                String sqlUbahRiwayat = "UPDATE riwayat_kelas SET id_kelas = ? "
+                        + "WHERE id_riwayat = ?";
+                PreparedStatement psUbahRiwayat = conn.prepareStatement(sqlUbahRiwayat);
+                psUbahRiwayat.setString(1, kelas);
+                psUbahRiwayat.setString(2, idRiwayat);
+                return psUbahRiwayat.executeUpdate() > 0;
+            }
         } catch (SQLException e) {
-
-            views.dialog.info.ModalGagal.showGagal(
-                    null, "Gagal",
-                    "Gagal mengubah siswa: " + e.getMessage()
-            );
-
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah siswa: " + e.getMessage());
             return false;
         }
     }
 
-    // ==============================
-    // HAPUS SISWA
-    // ==============================
-
+    // Hapus Siswa
     public boolean hapus() {
+        String sql = "DELETE FROM siswa WHERE id_siswa = ?";
 
-        String sql = "DELETE FROM siswa "
-                + "WHERE id_siswa = ?";
-
-        try (Connection conn = koneksi.getConnection()) {
-
-            if (conn == null) {
-                return false;
-            }
-
-            try (PreparedStatement ps =
-                    conn.prepareStatement(sql)) {
-
-                ps.setString(1, idSiswa);
-
-                return ps.executeUpdate() > 0;
-            }
-
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idSiswa);
+            return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-
-            views.dialog.info.ModalGagal.showGagal(
-                    null, "Gagal",
-                    "Gagal menghapus siswa: " + e.getMessage()
-            );
-
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menghapus siswa: " + e.getMessage());
             return false;
         }
     }
 
-    // ==============================
-    // TAMPILKAN SEMUA SISWA
-    // ==============================
-
+    // Tampil Semua Siswa
     public List<modelSiswa> tampilsemua() {
-
         List<modelSiswa> daftar = new ArrayList<>();
-
-        String sql = "SELECT "
-                + "s.id_siswa, "
-                + "s.nis, "
-                + "s.nama_lengkap, "
-                + "s.jenis_kelamin, "
-                + "s.nama_wali, "
-                + "s.alamat, "
-                + "s.status_siswa, "
-                + "s.id_pendaftar, "
-                + "rk.mulai, "
-                + "rk.selesai, "
-                + "k.id_kelas "
+        String sql = "SELECT s.*, rk.id_kelas, k.nama_kelas "
                 + "FROM siswa s "
-                + "LEFT JOIN riwayat_kelas rk "
-                + "ON s.id_siswa = rk.id_siswa "
-                + "AND rk.selesai IS NULL "
-                + "LEFT JOIN kelas k "
-                + "ON rk.id_kelas = k.id_kelas "
+                + "LEFT JOIN riwayat_kelas rk ON rk.id_siswa = s.id_siswa "
+                + "LEFT JOIN kelas k ON k.id_kelas = rk.id_kelas "
                 + "ORDER BY s.nama_lengkap ASC";
 
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
-
-                modelSiswa siswa = new modelSiswa();
-
-                siswa.setIdSiswa(rs.getString("id_siswa"));
-                siswa.setNis(rs.getString("nis"));
-                siswa.setNamaLengkap(
-                        rs.getString("nama_lengkap"));
-                siswa.setJenisKelamin(
-                        rs.getString("jenis_kelamin"));
-                siswa.setNamaWali(rs.getString("nama_wali"));
-                siswa.setAlamat(rs.getString("alamat"));
-                siswa.setStatusSiswa(
-                        rs.getString("status_siswa"));
-                siswa.setIdPendaftar(
-                        rs.getString("id_pendaftar"));
-
-                siswa.setTanggalMasuk(
-                        rs.getString("mulai"));
-
-                siswa.setTanggalKeluar(
-                        rs.getString("selesai"));
-
-                siswa.setKelas(rs.getString("id_kelas"));
-
-                daftar.add(siswa);
+                daftar.add(new modelSiswa(
+                        rs.getString("id_siswa"),
+                        rs.getString("nis"),
+                        rs.getString("nama_lengkap"),
+                        rs.getString("jenis_kelamin"),
+                        rs.getString("nama_wali"),
+                        rs.getString("alamat"),
+                        rs.getString("status_siswa"),
+                        rs.getString("id_pendaftar"),
+                        rs.getString("id_kelas"),
+                        rs.getString("nama_kelas")));
             }
-
         } catch (SQLException e) {
-
-            views.dialog.info.ModalGagal.showGagal(
-                    null, "Gagal",
-                    "Gagal menampilkan siswa: " + e.getMessage()
-            );
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                    "Gagal menampilkan siswa: " + e.getMessage());
         }
-
         return daftar;
     }
 
-
-    // ==============================
-    // CARI SISWA
-    // ==============================
-
-    public ResultSet cariSiswa(String keyword) {
-
-        String sql = "SELECT * FROM siswa "
-                + "WHERE nama_lengkap LIKE ? "
-                + "OR nis LIKE ?";
+    public List<modelSiswa> tampilBerdasarkanKelas(String idKelas) {
+        List<modelSiswa> daftar = new ArrayList<>();
+        String sql = "SELECT s.*, rk.id_kelas, k.nama_kelas "
+                + "FROM siswa s "
+                + "JOIN riwayat_kelas rk ON rk.id_siswa = s.id_siswa "
+                + "JOIN kelas k ON k.id_kelas = rk.id_kelas "
+                + "WHERE rk.id_kelas = ? AND s.status_siswa = 'Aktif' "
+                + "ORDER BY s.nama_lengkap ASC";
 
         try {
-
             Connection conn = koneksi.getConnection();
-
-            if (conn == null) {
-                return null;
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idKelas);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                daftar.add(new modelSiswa(
+                        rs.getString("id_siswa"),
+                        rs.getString("nis"),
+                        rs.getString("nama_lengkap"),
+                        rs.getString("jenis_kelamin"),
+                        rs.getString("nama_wali"),
+                        rs.getString("alamat"),
+                        rs.getString("status_siswa"),
+                        rs.getString("id_pendaftar"),
+                        rs.getString("id_kelas"),
+                        rs.getString("nama_kelas")));
             }
-
-            PreparedStatement ps =
-                    conn.prepareStatement(sql);
-
-            ps.setString(1, "%" + keyword.trim() + "%");
-            ps.setString(2, "%" + keyword.trim() + "%");
-
-            return ps.executeQuery();
-
         } catch (SQLException e) {
-
-            views.dialog.info.ModalGagal.showGagal(
-                    null, "Gagal",
-                    "Gagal mencari siswa: " + e.getMessage()
-            );
-
-            return null;
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                    "Gagal menampilkan siswa berdasarkan kelas: " + e.getMessage());
         }
+        return daftar;
     }
+
+    public List<modelSiswa> cariSiswa(String keyword) {
+        List<modelSiswa> daftar = new ArrayList<>();
+        String sql = "SELECT s.*, rk.id_kelas, k.nama_kelas "
+                + "FROM siswa s "
+                + "LEFT JOIN riwayat_kelas rk ON rk.id_siswa = s.id_siswa "
+                + "LEFT JOIN kelas k ON k.id_kelas = rk.id_kelas "
+                + "WHERE s.nis LIKE ? OR s.nama_lengkap LIKE ? "
+                + "ORDER BY s.nama_lengkap ASC";
+        String pola = "%" + (keyword == null ? "" : keyword.trim()) + "%";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, pola);
+            ps.setString(2, pola);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                daftar.add(new modelSiswa(
+                        rs.getString("id_siswa"),
+                        rs.getString("nis"),
+                        rs.getString("nama_lengkap"),
+                        rs.getString("jenis_kelamin"),
+                        rs.getString("nama_wali"),
+                        rs.getString("alamat"),
+                        rs.getString("status_siswa"),
+                        rs.getString("id_pendaftar"),
+                        rs.getString("id_kelas"),
+                        rs.getString("nama_kelas")));
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                    "Gagal mencari siswa: " + e.getMessage());
+        }
+        return daftar;
+    }
+
 }

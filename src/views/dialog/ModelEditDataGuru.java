@@ -11,6 +11,7 @@ import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
+import models.modelKelas;
 import views.util.UiStyles;
 
 /**
@@ -36,6 +37,7 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
     public ModelEditDataGuru(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        loadDaftarKelas();
         UiStyles.setComboBoxStyle(cJenisKelamin);
         UiStyles.setComboBoxStyle(cWaliKelas);
         UiStyles.setPrimaryButton(btnBatal);
@@ -53,48 +55,78 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
             }
         });
 
-        this.setSize(512, 324);
+        this.setSize(512, 500);
 
         this.setResizable(false);
     }
-    public ModelEditDataGuru(
-            java.awt.Frame parent,
-            boolean modal,
-            String nip,
-            String nama,
-            String jenisKelamin,
-            String mataPelajaran,
-            String waliKelas,
-            String telepon) {
 
-        this(parent, modal);
+    private void loadDaftarKelas() {
+        cWaliKelas.removeAllItems();
+        cWaliKelas.addItem("-");
 
-        tNIP.setText(nip);
-        tNamaGuru.setText(nama);
-        cJenisKelamin.setSelectedItem(jenisKelamin);
-        tMataPelajaran.setText(mataPelajaran);
-        cWaliKelas.setSelectedItem(waliKelas);
-        tTelepon.setText(telepon);
+        java.util.List<modelKelas> daftarKelas = new modelKelas().tampilSemua();
+        for (modelKelas kelas : daftarKelas) {
+            cWaliKelas.addItem(kelas.getNamaKelas());
+        }
+    }
+    public void setNIP(String value) {
+        if (value == null) {
+            tNIP.setText("");
+        } else {
+            tNIP.setText(value);
+        }
     }
 
     public String getNIP() {
         return tNIP.getText().trim();
     }
 
+    public void setNamaGuru(String value) {
+        if (value == null) {
+            tNamaGuru.setText("");
+        } else {
+            tNamaGuru.setText(value);
+        }
+    }
+
     public String getNamaGuru() {
         return tNamaGuru.getText().trim();
+    }
+
+    public void setJenisKelamin(String value) {
+        cJenisKelamin.setSelectedItem(value);
     }
 
     public String getJenisKelamin() {
         return cJenisKelamin.getSelectedItem().toString();
     }
 
+    public void setMataPelajaran(String value) {
+        if (value == null) {
+            tMataPelajaran.setText("");
+        } else {
+            tMataPelajaran.setText(value);
+        }
+    }
+
     public String getMataPelajaran() {
         return tMataPelajaran.getText().trim();
     }
 
+    public void setWaliKelas(String value) {
+        cWaliKelas.setSelectedItem(value);
+    }
+
     public String getWaliKelas() {
         return cWaliKelas.getSelectedItem().toString();
+    }
+
+    public void setTelepon(String value) {
+        if (value == null) {
+            tTelepon.setText("");
+        } else {
+            tTelepon.setText(value);
+        }
     }
 
     public String getTelepon() {
@@ -334,50 +366,11 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         // TODO add your handling code here:
-        if (getNIP().isEmpty()) {
-        views.dialog.info.ModalWarning.showWarning(
-                this, "Validasi", "NIP wajib diisi."
-        );
-        tNIP.requestFocus();
-        return;
-    }
-
-    if (getNamaGuru().isEmpty()) {
-        views.dialog.info.ModalWarning.showWarning(
-                this, "Validasi", "Nama guru wajib diisi."
-        );
-        tNamaGuru.requestFocus();
-        return;
-    }
-
-    if (getMataPelajaran().isEmpty()) {
-        views.dialog.info.ModalWarning.showWarning(
-                this, "Validasi", "Mata pelajaran wajib diisi."
-        );
-        tMataPelajaran.requestFocus();
-        return;
-    }
-
         doClose(RET_OK);
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void btnCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCloseMouseClicked
         // TODO add your handling code here:
-         if (getNIP().isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(
-                    this, "Validasi", "NIP wajib diisi."
-            );
-            tNIP.requestFocus();
-            return;
-        }
-
-        if (getNamaGuru().isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(
-                    this, "Validasi", "Nama guru wajib diisi."
-            );
-            tNamaGuru.requestFocus();
-            return;
-        }
         doClose(RET_CANCEL);
     }//GEN-LAST:event_btnCloseMouseClicked
     
