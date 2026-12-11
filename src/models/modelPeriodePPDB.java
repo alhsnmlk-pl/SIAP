@@ -23,18 +23,18 @@ public class modelPeriodePPDB {
     private int kuota;
     private String status;
     private String linkSpreadsheet;
-    private String sinkronTerakhir;
     private String idTahun;
 
     public modelPeriodePPDB() {
     }
 
-    public modelPeriodePPDB(String idPeriode, int kuota, String status, String linkSpreadsheet, String sinkronTerakhir, String idTahun) {
+    // isi data periode tanpa menyimpan waktu sinkronisasi yang tidak lagi digunakan
+    public modelPeriodePPDB(
+            String idPeriode, int kuota, String status, String linkSpreadsheet, String idTahun) {
         this.idPeriode = idPeriode;
         this.kuota = kuota;
         this.status = status;
         this.linkSpreadsheet = linkSpreadsheet;
-        this.sinkronTerakhir = sinkronTerakhir;
         this.idTahun = idTahun;
     }
 
@@ -70,15 +70,6 @@ public class modelPeriodePPDB {
         this.linkSpreadsheet = linkSpreadsheet;
     }
 
-
-    public String getSinkronTerakhir() {
-        return sinkronTerakhir;
-    }
-
-    public void setSinkronTerakhir(String sinkronTerakhir) {
-        this.sinkronTerakhir = sinkronTerakhir;
-    }
-
     public String getIdTahun() {
         return idTahun;
     }
@@ -87,22 +78,18 @@ public class modelPeriodePPDB {
         this.idTahun = idTahun;
     }
 
-    // query pembuatan view
-    // CREATE VIEW view_periode_ppdb AS
-    // SELECT periode_ppdb.id_periode, periode_ppdb.kuota,
-    //        periode_ppdb.status, periode_ppdb.link_spreadsheet,
-    //        periode_ppdb.sinkron_terakhir, periode_ppdb.id_tahun,
-    //        tahun_pelajaran.nama_tahun
-    // FROM periode_ppdb
-    // JOIN tahun_pelajaran
-    //   ON periode_ppdb.id_tahun = tahun_pelajaran.id_tahun
-    // ORDER BY periode_ppdb.sinkron_terakhir DESC
+    // Query pembuatan view:
+    // CREATE OR REPLACE VIEW view_periode_ppdb AS
+    // SELECT p.id_periode, p.kuota, p.status, p.link_spreadsheet,
+    //        p.id_tahun, t.nama_tahun
+    // FROM periode_ppdb p
+    // JOIN tahun_pelajaran t ON p.id_tahun = t.id_tahun
+    // ORDER BY t.tanggal_mulai DESC;
     
     // menampilkan semua periode ppdb
     public List<modelPeriodePPDB> tampilsemua() {
         List<modelPeriodePPDB> daftarPeriode = new ArrayList<>();
-        String sql
-                = "SELECT * FROM view_periode_ppdb";
+        String sql = "SELECT * FROM view_periode_ppdb";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -115,7 +102,6 @@ public class modelPeriodePPDB {
                         rs.getInt("kuota"),
                         rs.getString("status"),
                         rs.getString("link_spreadsheet"),
-                        rs.getString("sinkron_terakhir"),
                         rs.getString("nama_tahun"));
                 daftarPeriode.add(periode);
             }

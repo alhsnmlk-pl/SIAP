@@ -79,16 +79,17 @@ public class SiswaPanel extends javax.swing.JPanel {
     // METHOD LOAD TABLE
     private void loadTable() {
         modelSiswa siswa = new modelSiswa();
-        if (kelasFilter == null) {
+        String kataKunci = tCariSiswa.getText().trim();
+        if (kataKunci.isEmpty() && kelasFilter == null) {
             daftarSiswa = siswa.tampilsemua();
-        } else {
+        } else if (kataKunci.isEmpty()) {
             daftarSiswa = siswa.tampilBerdasarkanKelas(kelasFilter.getIdKelas());
+        } else if (kelasFilter == null) {
+            daftarSiswa = siswa.cariSiswa(kataKunci);
+        } else {
+            daftarSiswa = siswa.cariSiswa(kataKunci, kelasFilter.getIdKelas());
         }
 
-        tampilkanDaftarSiswa(daftarSiswa);
-    }
-
-    private void tampilkanDaftarSiswa(List<modelSiswa> daftar) {
         DefaultTableModel tabel = new DefaultTableModel();
         tabel.addColumn("Id Siswa");
         tabel.addColumn("NIS");
@@ -98,15 +99,15 @@ public class SiswaPanel extends javax.swing.JPanel {
         tabel.addColumn("Alamat");
         tabel.addColumn("Nama Wali");
 
-        for (modelSiswa siswa : daftar) {
+        for (modelSiswa dataSiswa : daftarSiswa) {
             Object[] baris = {
-                siswa.getIdSiswa(),
-                siswa.getNis(),
-                siswa.getNamaLengkap(),
-                siswa.getJenisKelamin(),
-                siswa.getNamaKelas(),
-                siswa.getAlamat(),
-                siswa.getNamaWali()
+                dataSiswa.getIdSiswa(),
+                dataSiswa.getNis(),
+                dataSiswa.getNamaLengkap(),
+                dataSiswa.getJenisKelamin(),
+                dataSiswa.getNamaKelas(),
+                dataSiswa.getAlamat(),
+                dataSiswa.getNamaWali()
             };
             tabel.addRow(baris);
         }
@@ -115,26 +116,25 @@ public class SiswaPanel extends javax.swing.JPanel {
         tblSiswa.removeColumn(tblSiswa.getColumnModel().getColumn(0));
 
         if (kelasFilter == null) {
-            lblInfoJumlahSiswa.setText("Daftar Siswa (" + daftar.size() + ")");
+            lblInfoJumlahSiswa.setText("Daftar Siswa (" + daftarSiswa.size() + ")");
         } else {
             lblInfoJumlahSiswa.setText(
                     "Daftar Siswa Kelas " + kelasFilter.getNamaKelas()
-                    + " (" + daftar.size() + ")");
+                    + " (" + daftarSiswa.size() + ")");
         }
+        resetPilihan();
     }
 
     public void tampilkanSiswaKelas(String idKelas, String namaKelas) {
         kelasFilter = new modelKelas(idKelas, namaKelas, null, null, null);
         tCariSiswa.setText("");
         loadTable();
-        resetPilihan();
     }
 
     public void tampilkanSemuaSiswa() {
         kelasFilter = null;
         tCariSiswa.setText("");
         loadTable();
-        resetPilihan();
     }
 
     /**
@@ -430,9 +430,9 @@ public class SiswaPanel extends javax.swing.JPanel {
 
         views.dialog.info.ModalInformasi.showMessage(
                 this, "Sukses", "Data siswa berhasil ditambahkan.");
+        reset();
         loadFilterKelas();
         loadTable();
-        reset();
     }//GEN-LAST:event_btnTambahSiswaActionPerformed
 
     private void cSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cSiswaActionPerformed
@@ -528,9 +528,9 @@ public class SiswaPanel extends javax.swing.JPanel {
 
         views.dialog.info.ModalInformasi.showMessage(
                 this, "Sukses", "Data siswa berhasil diperbarui.");
+        reset();
         loadFilterKelas();
         loadTable();
-        reset();
     }//GEN-LAST:event_btnEditSiswaActionPerformed
 
     private void btnHapusSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusSiswaActionPerformed
@@ -577,19 +577,7 @@ public class SiswaPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_tCariSiswaActionPerformed
 
     private void tCariSiswaKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariSiswaKeyReleased
-        String keyword = tCariSiswa.getText().trim().toLowerCase();
-        List<modelSiswa> hasilCari = new ArrayList<>();
-        for (modelSiswa siswa : daftarSiswa) {
-            String nama = siswa.getNamaLengkap() == null ? "" : siswa.getNamaLengkap();
-            String nis = siswa.getNis() == null ? "" : siswa.getNis();
-            if (nama.toLowerCase().contains(keyword) || nis.toLowerCase().contains(keyword)) {
-                hasilCari.add(siswa);
-            }
-        }
-
-        tampilkanDaftarSiswa(hasilCari);
-        resetPilihan();
-
+        loadTable();
     }//GEN-LAST:event_tCariSiswaKeyReleased
 
 

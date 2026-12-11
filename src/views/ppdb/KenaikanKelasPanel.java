@@ -3,29 +3,240 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package views.ppdb;
+
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.DefaultListSelectionModel;
+import javax.swing.table.DefaultTableModel;
+import models.modelKelas;
+import models.modelSiswa;
 import views.util.UiStyles;
+
 /**
  *
  * @author Al
  */
 public class KenaikanKelasPanel extends javax.swing.JPanel {
 
+    private final List<modelKelas> daftarKelas = new ArrayList<>();
+    private final List<modelKelas> daftarKelasTujuan = new ArrayList<>();
+    private List<modelSiswa> daftarSiswa = new ArrayList<>();
+    private boolean memuatKelas;
+
     /**
      * Creates new form PenempatanKelaspanel
      */
     public KenaikanKelasPanel() {
-        // siapin tampilan panel penempatan kelas
         initComponents();
         UiStyles.setSvgIcon(jLabel3, "search.svg");
-        
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel7, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
-        
         UiStyles.setSecondaryButton(btnPilihSemua);
         UiStyles.setPrimaryButton(btnNaikkanKeKelas);
-        
         UiStyles.setComboBoxStyle(cKelasAsal);
         UiStyles.setComboBoxStyle(cKelasTujuan);
+        UiStyles.setRoundedPanel(jPanel14, 8, 0, 8, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setSearchField(tCariSiswa, "Cari nama siswa baru…");
+
+        // Izinkan pemilihan beberapa siswa sekaligus sebelum memuat data kelas.
+        tblSiswa.setSelectionMode(DefaultListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        btnNaikkanKeKelas.setEnabled(false);
+        loadKelas();
+    }
+
+    // Memuat kelas asal yang tersedia lalu menyiapkan ulang daftar siswa.
+    private void loadKelas() {
+        // Kosongkan cache lama agar pilihan kelas selalu menggunakan data terbaru.
+        daftarKelas.clear();
+        daftarKelas.addAll(new modelKelas().tampilSemua());
+
+        // Tandai pengisian combo box agar perubahan item tidak memicu aksi berulang.
+        memuatKelas = true;
+        cKelasAsal.removeAllItems();
+        cKelasAsal.addItem("-");
+        for (modelKelas kelas : daftarKelas) {
+            if ("VII".equals(kelas.getTingkat())
+                    || "VIII".equals(kelas.getTingkat())
+                    || "IX".equals(kelas.getTingkat())) {
+                cKelasAsal.addItem(kelas.getNamaKelas());
+            }
+        }
+        cKelasAsal.setSelectedIndex(0);
+        perbaruiKelasTujuan();
+        memuatKelas = false;
+        tampilkanDaftarSiswa(new ArrayList<>());
+        perbaruiInfoPilihan();
+    }
+
+    // Mengubah pilihan kelas asal pada tampilan menjadi objek data kelas.
+    private modelKelas ambilKelasAsal() {
+        int indexKelas = cKelasAsal.getSelectedIndex();
+        if (indexKelas <= 0) {
+            return null;
+        }
+
+        String namaKelas = cKelasAsal.getSelectedItem().toString();
+        for (modelKelas kelas : daftarKelas) {
+            if (kelas.getNamaKelas().equals(namaKelas)) {
+                return kelas;
+            }
+        }
+        return null;
+    }
+
+    // Mengambil objek kelas tujuan berdasarkan posisi pilihan pada daftar.
+    private modelKelas ambilKelasTujuan() {
+        int indexKelas = cKelasTujuan.getSelectedIndex();
+        if (indexKelas <= 0 || indexKelas > daftarKelasTujuan.size()) {
+            return null;
+        }
+        return daftarKelasTujuan.get(indexKelas - 1);
+    }
+
+    // Mengenali pilihan lulus khusus untuk siswa kelas sembilan.
+    private boolean tujuanKelulusanDipilih() {
+        modelKelas kelasAsal = ambilKelasAsal();
+        return kelasAsal != null && "IX".equals(kelasAsal.getTingkat())
+                && "Lulus".equals(cKelasTujuan.getSelectedItem());
+    }
+
+    // Memastikan tujuan berupa kelas berikutnya atau pilihan kelulusan.
+    private boolean tujuanValidDipilih() {
+        return ambilKelasTujuan() != null || tujuanKelulusanDipilih();
+    }
+
+    // Menyesuaikan tujuan berdasarkan tingkat kelas asal yang dipilih.
+    private void perbaruiKelasTujuan() {
+        // Ambil kelas asal lalu bersihkan tujuan lama sebelum membuat pilihan baru.
+        modelKelas kelasAsal = ambilKelasAsal();
+        daftarKelasTujuan.clear();
+        memuatKelas = true;
+        cKelasTujuan.removeAllItems();
+        cKelasTujuan.addItem("-");
+
+        if (kelasAsal != null) {
+            if ("IX".equals(kelasAsal.getTingkat())) {
+                // Siswa kelas sembilan diarahkan ke proses kelulusan.
+                cKelasTujuan.addItem("Lulus");
+                cKelasTujuan.setSelectedIndex(1);
+            } else {
+                // Tentukan tingkat berikutnya lalu tampilkan hanya kelas pada tingkat itu.
+                String tingkatTujuan = "IX";
+                if ("VII".equals(kelasAsal.getTingkat())) {
+                    tingkatTujuan = "VIII";
+                }
+                for (modelKelas kelas : daftarKelas) {
+                    if (tingkatTujuan.equals(kelas.getTingkat())) {
+                        daftarKelasTujuan.add(kelas);
+                        cKelasTujuan.addItem(kelas.getNamaKelas());
+                    }
+                }
+                cKelasTujuan.setSelectedIndex(0);
+            }
+        }
+
+        memuatKelas = false;
+        muatSiswaKelasAsal();
+        perbaruiInfoKelas();
+    }
+
+    // Mengambil siswa dari kelas asal lalu menerapkan kata pencarian saat ini.
+    private void muatSiswaKelasAsal() {
+        modelKelas kelasAsal = ambilKelasAsal();
+        if (kelasAsal == null) {
+            daftarSiswa = new ArrayList<>();
+        } else {
+            daftarSiswa = new modelSiswa().tampilBerdasarkanKelas(kelasAsal.getIdKelas());
+        }
+
+        cariSiswa(tCariSiswa.getText());
+    }
+
+    // Menyusun kolom tabel dan menampilkan seluruh siswa yang cocok.
+    private void tampilkanDaftarSiswa(List<modelSiswa> daftar) {
+        // Buat ulang model tabel agar kolom dan isi selalu sesuai data terbaru.
+        DefaultTableModel model = new DefaultTableModel();
+        model.addColumn("Id Siswa");
+        model.addColumn("NIS");
+        model.addColumn("Nama Siswa");
+        model.addColumn("L/P");
+        model.addColumn("Kelas");
+        model.addColumn("Alamat");
+
+        for (modelSiswa siswa : daftar) {
+            model.addRow(new Object[]{
+                siswa.getIdSiswa(),
+                siswa.getNis(),
+                siswa.getNamaLengkap(),
+                siswa.getJenisKelamin(),
+                siswa.getNamaKelas(),
+                siswa.getAlamat()
+            });
+        }
+
+        tblSiswa.setModel(model);
+        tblSiswa.removeColumn(tblSiswa.getColumnModel().getColumn(0));
+        tblSiswa.setSelectionMode(DefaultListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        String namaKelasAsal = "-";
+        if (cKelasAsal.getSelectedItem() != null
+                && !"-".equals(cKelasAsal.getSelectedItem())) {
+            namaKelasAsal = cKelasAsal.getSelectedItem().toString();
+        }
+        lblInfoJumlahSiswaPerKelas.setText(
+                "Siswa Kelas " + namaKelasAsal + " (" + daftar.size() + ")");
+        perbaruiInfoPilihan();
+    }
+
+    // Menyaring siswa berdasarkan kecocokan nis atau nama.
+    private void cariSiswa(String keyword) {
+        // Normalisasi kata kunci agar pencarian tidak membedakan huruf besar dan kecil.
+        String kataKunci = "";
+        if (keyword != null) {
+            kataKunci = keyword.trim().toLowerCase();
+        }
+        List<modelSiswa> hasilCari = new ArrayList<>();
+        for (modelSiswa siswa : daftarSiswa) {
+            String nis = "";
+            if (siswa.getNis() != null) {
+                nis = siswa.getNis().toLowerCase();
+            }
+            String nama = "";
+            if (siswa.getNamaLengkap() != null) {
+                nama = siswa.getNamaLengkap().toLowerCase();
+            }
+            if (nis.contains(kataKunci) || nama.contains(kataKunci)) {
+                hasilCari.add(siswa);
+            }
+        }
+        tampilkanDaftarSiswa(hasilCari);
+    }
+
+    // Memperbarui teks tombol sesuai tujuan kenaikan atau kelulusan.
+    private void perbaruiInfoKelas() {
+        modelKelas kelasTujuan = ambilKelasTujuan();
+        modelKelas kelasAsal = ambilKelasAsal();
+        if (kelasTujuan == null || kelasAsal == null) {
+            if (tujuanKelulusanDipilih()) {
+                btnNaikkanKeKelas.setText("Luluskan Siswa");
+            } else {
+                btnNaikkanKeKelas.setText("Naikkan ke Kelas");
+            }
+        } else {
+            btnNaikkanKeKelas.setText("Naikkan ke " + kelasTujuan.getNamaKelas());
+        }
+        perbaruiInfoPilihan();
+    }
+
+    // Menampilkan jumlah pilihan dan mengaktifkan tombol hanya saat data lengkap.
+    private void perbaruiInfoPilihan() {
+        int jumlahDipilih = tblSiswa.getSelectedRowCount();
+        if (jumlahDipilih == 0) {
+            lblInfoTbl.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
+        } else {
+            lblInfoTbl.setText(jumlahDipilih + " siswa dipilih.");
+        }
+        btnNaikkanKeKelas.setEnabled(
+                jumlahDipilih > 0 && ambilKelasAsal() != null && tujuanValidDipilih());
     }
 
     /**
@@ -50,7 +261,7 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         cKelasTujuan = new javax.swing.JComboBox<>();
         jPanel3 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblInfoJumlahSiswaPerKelas = new javax.swing.JLabel();
         jPanel9 = new javax.swing.JPanel();
         btnPilihSemua = new javax.swing.JButton();
         jPanel14 = new javax.swing.JPanel();
@@ -125,6 +336,7 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         cKelasAsal.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         cKelasAsal.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cKelasAsal.setPreferredSize(new java.awt.Dimension(400, 22));
+        cKelasAsal.addActionListener(this::cKelasAsalActionPerformed);
         jPanel5.add(cKelasAsal, java.awt.BorderLayout.CENTER);
 
         jPanel2.add(jPanel5);
@@ -155,10 +367,10 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         jPanel8.setPreferredSize(new java.awt.Dimension(954, 56));
         jPanel8.setLayout(new java.awt.BorderLayout());
 
-        jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel1.setText("Siswa Kelas 7A (28)");
-        jPanel8.add(jLabel1, java.awt.BorderLayout.LINE_START);
+        lblInfoJumlahSiswaPerKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
+        lblInfoJumlahSiswaPerKelas.setForeground(new java.awt.Color(22, 32, 27));
+        lblInfoJumlahSiswaPerKelas.setText("Siswa Kelas 7A (28)");
+        jPanel8.add(lblInfoJumlahSiswaPerKelas, java.awt.BorderLayout.LINE_START);
 
         jPanel9.setOpaque(false);
         jPanel9.setPreferredSize(new java.awt.Dimension(408, 38));
@@ -185,6 +397,11 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         tCariSiswa.setForeground(new java.awt.Color(102, 112, 107));
         tCariSiswa.setHorizontalAlignment(javax.swing.JTextField.LEFT);
         tCariSiswa.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        tCariSiswa.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tCariSiswaKeyReleased(evt);
+            }
+        });
         jPanel14.add(tCariSiswa, java.awt.BorderLayout.CENTER);
 
         jPanel9.add(jPanel14, java.awt.BorderLayout.CENTER);
@@ -265,6 +482,11 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         tblSiswa.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         tblSiswa.setShowGrid(false);
         tblSiswa.setShowHorizontalLines(true);
+        tblSiswa.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblSiswaMouseClicked(evt);
+            }
+        });
         jScrollPane1.setViewportView(tblSiswa);
 
         jPanel11.add(jScrollPane1, java.awt.BorderLayout.CENTER);
@@ -279,17 +501,147 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnNaikkanKeKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNaikkanKeKelasActionPerformed
-        // pindah ke panel detail & verifikasi lewat CardLayout milik MainFrame
+        modelKelas kelasAsal = null;
+        modelKelas kelasTujuan = null;
+        String namaKelasAsal = "";
+        if (cKelasAsal.getSelectedItem() != null) {
+            namaKelasAsal = cKelasAsal.getSelectedItem().toString();
+        }
+        for (modelKelas kelas : daftarKelas) {
+            if (kelas.getNamaKelas().equals(namaKelasAsal)) {
+                kelasAsal = kelas;
+                break;
+            }
+        }
 
+        boolean prosesKelulusan = false;
+        if (kelasAsal != null && "IX".equals(kelasAsal.getTingkat())
+                && "Lulus".equals(cKelasTujuan.getSelectedItem())) {
+            prosesKelulusan = true;
+        }
+
+        int indexKelasTujuan = cKelasTujuan.getSelectedIndex();
+        if (!prosesKelulusan && indexKelasTujuan > 0
+                && indexKelasTujuan <= daftarKelasTujuan.size()) {
+            kelasTujuan = daftarKelasTujuan.get(indexKelasTujuan - 1);
+        }
+        int[] barisDipilih = tblSiswa.getSelectedRows();
+
+        if (kelasAsal == null || (kelasTujuan == null && !prosesKelulusan)
+                || barisDipilih.length == 0) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Validasi", "Pilih kelas asal, tujuan, dan siswa terlebih dahulu.");
+            return;
+        }
+
+        List<String> daftarIdSiswa = new ArrayList<>();
+        for (int baris : barisDipilih) {
+            int barisModel = tblSiswa.convertRowIndexToModel(baris);
+            daftarIdSiswa.add(tblSiswa.getModel().getValueAt(barisModel, 0).toString());
+        }
+
+        String namaTujuan = "Lulus";
+        if (!prosesKelulusan && kelasTujuan != null) {
+            namaTujuan = kelasTujuan.getNamaKelas();
+        }
+
+        String judulKonfirmasi = "Konfirmasi Kenaikan Kelas";
+        String isiKonfirmasi = "Naikkan " + daftarIdSiswa.size() + " siswa dari "
+                + kelasAsal.getNamaKelas() + " ke " + namaTujuan + "?";
+        if (prosesKelulusan) {
+            judulKonfirmasi = "Konfirmasi Kelulusan";
+            isiKonfirmasi = "Luluskan " + daftarIdSiswa.size() + " siswa dari "
+                    + kelasAsal.getNamaKelas() + "? Status siswa menjadi Tidak Aktif.";
+        }
+
+        boolean konfirmasi = views.dialog.info.ModalDeletee.showConfirmation(
+                this, judulKonfirmasi, isiKonfirmasi);
+        if (!konfirmasi) {
+            return;
+        }
+
+        boolean berhasil;
+        if (prosesKelulusan) {
+            berhasil = new modelSiswa().luluskanSiswa(
+                    daftarIdSiswa, kelasAsal.getIdKelas());
+        } else {
+            berhasil = new modelSiswa().naikkanKelas(
+                    daftarIdSiswa, kelasAsal.getIdKelas(), kelasTujuan.getIdKelas());
+        }
+
+        if (!berhasil) {
+            if (prosesKelulusan) {
+                views.dialog.info.ModalGagal.showGagal(
+                        this, "Gagal", "Kelulusan siswa tidak berhasil diproses.");
+            } else {
+                views.dialog.info.ModalGagal.showGagal(
+                        this, "Gagal", "Kenaikan kelas tidak berhasil diproses.");
+            }
+            return;
+        }
+
+        if (prosesKelulusan) {
+            views.dialog.info.ModalInformasi.showMessage(
+                    this, "Sukses", daftarIdSiswa.size() + " siswa berhasil diluluskan.");
+        } else {
+            views.dialog.info.ModalInformasi.showMessage(
+                    this, "Sukses", daftarIdSiswa.size()
+                    + " siswa berhasil dinaikkan ke " + namaTujuan + ".");
+        }
+        loadKelas();
     }//GEN-LAST:event_btnNaikkanKeKelasActionPerformed
 
     private void cKelasTujuanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasTujuanActionPerformed
-        // TODO add your handling code here:
+        if (!memuatKelas) {
+            perbaruiInfoKelas();
+        }
     }//GEN-LAST:event_cKelasTujuanActionPerformed
 
     private void btnPilihSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPilihSemuaActionPerformed
-        // TODO add your handling code here:
+        int jumlahBaris = tblSiswa.getRowCount();
+        if (jumlahBaris > 0) {
+            tblSiswa.setRowSelectionInterval(0, jumlahBaris - 1);
+        }
     }//GEN-LAST:event_btnPilihSemuaActionPerformed
+
+    private void cKelasAsalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasAsalActionPerformed
+        // Abaikan perubahan otomatis saat daftar kelas sedang diisi.
+        if (!memuatKelas) {
+            perbaruiKelasTujuan();
+        }
+    }//GEN-LAST:event_cKelasAsalActionPerformed
+
+    private void tCariSiswaKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariSiswaKeyReleased
+        String kataKunci = tCariSiswa.getText().trim().toLowerCase();
+        List<modelSiswa> hasilCari = new ArrayList<>();
+        for (modelSiswa siswa : daftarSiswa) {
+            String nis = "";
+            if (siswa.getNis() != null) {
+                nis = siswa.getNis().toLowerCase();
+            }
+
+            String nama = "";
+            if (siswa.getNamaLengkap() != null) {
+                nama = siswa.getNamaLengkap().toLowerCase();
+            }
+
+            if (nis.contains(kataKunci) || nama.contains(kataKunci)) {
+                hasilCari.add(siswa);
+            }
+        }
+        tampilkanDaftarSiswa(hasilCari);
+    }//GEN-LAST:event_tCariSiswaKeyReleased
+
+    private void tblSiswaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblSiswaMouseClicked
+        int jumlahDipilih = tblSiswa.getSelectedRowCount();
+        if (jumlahDipilih == 0) {
+            lblInfoTbl.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
+        } else {
+            lblInfoTbl.setText(jumlahDipilih + " siswa dipilih.");
+        }
+        btnNaikkanKeKelas.setEnabled(
+                jumlahDipilih > 0 && ambilKelasAsal() != null && tujuanValidDipilih());
+    }//GEN-LAST:event_tblSiswaMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -297,7 +649,6 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
     private javax.swing.JButton btnPilihSemua;
     private javax.swing.JComboBox<String> cKelasAsal;
     private javax.swing.JComboBox<String> cKelasTujuan;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
@@ -316,6 +667,7 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
+    private javax.swing.JLabel lblInfoJumlahSiswaPerKelas;
     private javax.swing.JLabel lblInfoTbl;
     private javax.swing.JPanel pnlHeader;
     private javax.swing.JTextField tCariSiswa;

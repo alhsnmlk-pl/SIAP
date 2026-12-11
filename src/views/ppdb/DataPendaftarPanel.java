@@ -27,7 +27,7 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         initComponents();
         UiStyles.setSvgIcon(btnSinkronGoogleForms, "iconDownload.svg");
         UiStyles.setSvgIcon(btnDetailVerifikasi, "iconVerifyNonaktif.svg", "iconVerifyAktif.svg");
-        
+
         UiStyles.setSecondaryButton(btnSinkronGoogleForms);
         UiStyles.setPrimaryButton(btnDetailVerifikasi);
         UiStyles.setComboBoxStyle(cStatus);
@@ -70,6 +70,37 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         }
 
         tampilkanDataPendaftar();
+    }
+
+    // Menjalankan sinkronisasi di latar belakang agar tampilan tetap responsif.
+    void mulaiSInkron() {
+        btnSinkronGoogleForms.setEnabled(false); // menonaktifkan tombol selama proses berjalan
+        btnSinkronGoogleForms.setText("Menyinkronkan..."); // menampilkan status proses kepada pengguna
+        // Ambil data tanpa menghentikan interaksi pengguna dengan aplikasi.
+        new SwingWorker<List<String[]>, Void>() { // menjalankan proses di luar tampilan utama
+            @Override
+            protected List<String[]> doInBackground() { // menjalankan pengambilan data di latar belakang
+                return new GoogleFormsServices().ambilDataPendaftar(); // mengambil data dari spreadsheet
+            }
+
+            @Override // menandai bahwa metode hasil sedang ditimpa
+            protected void done() { // menampilkan hasil setelah proses selesai
+                btnSinkronGoogleForms.setEnabled(true); // mengaktifkan kembali tombol
+                btnSinkronGoogleForms.setText("Sinkron google forms"); // mengembalikan teks tombol
+                try { // mencoba mengambil dan menampilkan hasil sinkronisasi
+                    List<String[]> daftarPendaftar = get(); // mengambil hasil sinkronisasi
+                    if (daftarPendaftar == null) { // memeriksa apakah data gagal diambil
+                        views.dialog.info.ModalGagal.showGagal(DataPendaftarPanel.this, "Gagal", "Data tidak berhasil diambil. Periksa koneksi database dan akses spreadsheet.");
+                        return; // menghentikan proses karena data tidak tersedia
+                    }
+                    dataPendaftarGoogleForms = daftarPendaftar;
+                    tampilkanDataPendaftar();
+                    views.dialog.info.ModalInformasi.showMessage(DataPendaftarPanel.this, "Berhasil", daftarPendaftar.size() + " data pendaftar berhasil disinkronkan."); // menampilkan jumlah data yang masuk
+                } catch (Exception kesalahan) {
+                    views.dialog.info.ModalGagal.showGagal(DataPendaftarPanel.this, "Gagal", "Gagal menyinkronkan data: " + kesalahan.getMessage()); // menampilkan penyebab kesalahan
+                }
+            }
+        }.execute(); // memulai proses sinkronisas
     }
 
     /**
@@ -284,32 +315,7 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSinkronGoogleFormsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSinkronGoogleFormsActionPerformed
-        btnSinkronGoogleForms.setEnabled(false); // menonaktifkan tombol selama proses berjalan
-        btnSinkronGoogleForms.setText("Menyinkronkan..."); // menampilkan status proses kepada pengguna
-        new SwingWorker<List<String[]>, Void>() { // menjalankan proses di luar tampilan utama
-            @Override
-            protected List<String[]> doInBackground() { // menjalankan pengambilan data di latar belakang
-                return new GoogleFormsServices().ambilDataPendaftar(); // mengambil data dari spreadsheet
-            } 
-
-            @Override // menandai bahwa metode hasil sedang ditimpa
-            protected void done() { // menampilkan hasil setelah proses selesai
-                btnSinkronGoogleForms.setEnabled(true); // mengaktifkan kembali tombol
-                btnSinkronGoogleForms.setText("Sinkron google forms"); // mengembalikan teks tombol
-                try { // mencoba mengambil dan menampilkan hasil sinkronisasi
-                    List<String[]> daftarPendaftar = get(); // mengambil hasil sinkronisasi
-                    if (daftarPendaftar == null) { // memeriksa apakah data gagal diambil
-                        views.dialog.info.ModalGagal.showGagal(DataPendaftarPanel.this,"Gagal",  "Data tidak berhasil diambil. Periksa koneksi database dan akses spreadsheet.");
-                        return; // menghentikan proses karena data tidak tersedia
-                    } 
-                    dataPendaftarGoogleForms = daftarPendaftar;
-                    tampilkanDataPendaftar();
-                    views.dialog.info.ModalInformasi.showMessage(DataPendaftarPanel.this,"Berhasil", daftarPendaftar.size() + " data pendaftar berhasil disinkronkan."); // menampilkan jumlah data yang masuk
-                } catch (Exception kesalahan) {
-                    views.dialog.info.ModalGagal.showGagal( DataPendaftarPanel.this, "Gagal","Gagal menyinkronkan data: " + kesalahan.getMessage()); // menampilkan penyebab kesalahan
-                }
-            }
-        }.execute(); // memulai proses sinkronisas
+        mulaiSInkron();
     }//GEN-LAST:event_btnSinkronGoogleFormsActionPerformed
 
     private void cStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusActionPerformed

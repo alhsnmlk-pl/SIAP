@@ -224,6 +224,74 @@ public class modelSiswa {
         }
     }
 
+    // Memindahkan siswa terpilih ke kelas tujuan.
+    public boolean naikkanKelas(List<String> daftarIdSiswa, String idKelasAsal, String idKelasTujuan) {
+        // Tolak proses jika daftar siswa atau salah satu id kelas belum tersedia.
+        if (daftarIdSiswa == null || daftarIdSiswa.isEmpty()
+                || idKelasAsal == null || idKelasTujuan == null) {
+            return false;
+        }
+
+        // Siapkan perintah untuk memindahkan relasi siswa dari kelas asal ke tujuan.
+        String sql = "UPDATE riwayat_kelas SET id_kelas = ? "
+                + "WHERE id_siswa = ? AND id_kelas = ?";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            for (String idSiswa : daftarIdSiswa) {
+                ps.setString(1, idKelasTujuan);
+                ps.setString(2, idSiswa);
+                ps.setString(3, idKelasAsal);
+                if (ps.executeUpdate() != 1) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(
+                    null, "Gagal", "Gagal menaikkan kelas siswa: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Meluluskan siswa kelas IX dan menghapus relasi kelasnya.
+    public boolean luluskanSiswa(List<String> daftarIdSiswa, String idKelasAsal) {
+        // Tolak kelulusan jika daftar siswa atau kelas asal tidak tersedia.
+        if (daftarIdSiswa == null || daftarIdSiswa.isEmpty() || idKelasAsal == null) {
+            return false;
+        }
+
+        // Siapkan perintah untuk menonaktifkan siswa dan menghapus relasi kelasnya.
+        String sqlNonaktifkan = "UPDATE siswa SET status_siswa = 'Tidak Aktif' "
+                + "WHERE id_siswa = ? AND status_siswa = 'Aktif'";
+        String sqlHapusKelas = "DELETE FROM riwayat_kelas "
+                + "WHERE id_siswa = ? AND id_kelas = ?";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement psNonaktifkan = conn.prepareStatement(sqlNonaktifkan);
+            PreparedStatement psHapusKelas = conn.prepareStatement(sqlHapusKelas);
+
+            for (String idSiswa : daftarIdSiswa) {
+                psNonaktifkan.setString(1, idSiswa);
+                if (psNonaktifkan.executeUpdate() != 1) {
+                    return false;
+                }
+
+                psHapusKelas.setString(1, idSiswa);
+                psHapusKelas.setString(2, idKelasAsal);
+                if (psHapusKelas.executeUpdate() != 1) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(
+                    null, "Gagal", "Gagal memproses kelulusan siswa: " + e.getMessage());
+            return false;
+        }
+    }
+
     // Hapus Siswa
     public boolean hapus() {
         String sql = "DELETE FROM siswa WHERE id_siswa = ?";
@@ -308,16 +376,31 @@ public class modelSiswa {
     }
 
     public List<modelSiswa> cariSiswa(String keyword) {
+        return cariSiswa(keyword, null);
+    }
+
+    public List<modelSiswa> cariSiswa(String keyword, String idKelas) {
         List<modelSiswa> daftar = new ArrayList<>();
         String sql = "SELECT * FROM view_data_siswa "
-                + "WHERE nis LIKE ? OR nama_lengkap LIKE ? "
-                + "ORDER BY nama_lengkap ASC";
-        String pola = "%" + (keyword == null ? "" : keyword.trim()) + "%";
+                + "WHERE (nis LIKE ? OR nama_lengkap LIKE ?) ";
+        if (idKelas != null) {
+            sql += "AND id_kelas = ? AND status_siswa = 'Aktif' ";
+        }
+        sql += "ORDER BY nama_lengkap ASC";
+
+        String kataKunci = "";
+        if (keyword != null) {
+            kataKunci = keyword.trim();
+        }
+        String pola = "%" + kataKunci + "%";
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, pola);
             ps.setString(2, pola);
+            if (idKelas != null) {
+                ps.setString(3, idKelas);
+            }
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 daftar.add(new modelSiswa(

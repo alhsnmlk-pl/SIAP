@@ -4,8 +4,6 @@
  */
 package views.master;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
@@ -32,7 +30,7 @@ public class GuruPanel extends javax.swing.JPanel {
         StyleTabel.pasang(jPanel3, tblGuru, 160, 270, 63, 150, 100, 150);
 
         UiStyles.setPrimaryButton(btnTambahGuru);
-        UiStyles.setRoundedPanel(jPanel6, 8, 0, 8, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel6, 4, 0, 4, 16, 32, "#ECEDEB", 1f);
         UiStyles.setSearchField(tCariGuru, "Cari nama guru…");
         UiStyles.setSecondaryButton(btnEditGuru);
         UiStyles.setDangerButton(btnHapusGuru);
@@ -52,21 +50,25 @@ public class GuruPanel extends javax.swing.JPanel {
     }
 
     private void loadTable() {
-        daftarGuru = new modelGuru().tampilSemua();
-        tampilkanDaftarGuru(daftarGuru);
-    }
+        modelGuru dataGuruModel = new modelGuru();
+        String kataKunci = tCariGuru.getText().trim();
+        if (kataKunci.isEmpty()) {
+            daftarGuru = dataGuruModel.tampilSemua();
+        } else {
+            daftarGuru = dataGuruModel.cariGuru(kataKunci);
+        }
 
-    private void tampilkanDaftarGuru(List<modelGuru> daftar) {
-        DefaultTableModel model = new DefaultTableModel();
-        model.addColumn("Id Guru");
-        model.addColumn("NIP");
-        model.addColumn("Nama Guru");
-        model.addColumn("L/P");
-        model.addColumn("Mata Pelajaran");
-        model.addColumn("Wali Kelas");
-        model.addColumn("No. Telepon");
+        DefaultTableModel tabel = new DefaultTableModel();
+        tabel.addColumn("Id Guru");
+        tabel.addColumn("NIP");
+        tabel.addColumn("Nama Guru");
+        tabel.addColumn("L/P");
+        tabel.addColumn("Mata Pelajaran");
+        tabel.addColumn("Wali Kelas");
+        tabel.addColumn("No. Telepon");
 
-        for (modelGuru guru : daftar) {
+        for (int i = 0; i < daftarGuru.size(); i++) {
+            modelGuru guru = daftarGuru.get(i);
             Object[] data = {
                 guru.getIdGuru(),
                 guru.getNip(),
@@ -77,12 +79,16 @@ public class GuruPanel extends javax.swing.JPanel {
                 guru.getNoTelepon()
             };
 
-            model.addRow(data);
+            tabel.addRow(data);
         }
 
-        tblGuru.setModel(model);
+        tblGuru.setModel(tabel);
         tblGuru.removeColumn(tblGuru.getColumnModel().getColumn(0));
-        lblJumlahGuru.setText("Daftar Guru (" + daftar.size() + ")");
+        lblJumlahGuru.setText("Daftar Guru (" + daftarGuru.size() + ")");
+        tblGuru.clearSelection();
+        tIdGuru.setText("");
+        lblInfoGuru.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
+        setButtonsEnabled(false);
     }
 
     private void reset() {
@@ -377,33 +383,7 @@ public class GuruPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_tblGuruMouseClicked
 
     private void tCariGuruKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariGuruKeyReleased
-        String keyword = tCariGuru.getText().trim();
-        List<modelGuru> hasilCari = new ArrayList<>();
-        ResultSet rs = new modelGuru().cariGuru(keyword);
-        if (rs != null) {
-            try {
-                while (rs.next()) {
-                    hasilCari.add(new modelGuru(
-                            rs.getString("id_guru"),
-                            rs.getString("nip"),
-                            rs.getString("nama_guru"),
-                            rs.getString("jenis_kelamin"),
-                            rs.getString("mata_pelajaran"),
-                            rs.getString("no_telepon")));
-                }
-                rs.close();
-            } catch (SQLException e) {
-                views.dialog.info.ModalGagal.showGagal(
-                        this, "Gagal", "Gagal mencari guru: " + e.getMessage());
-            }
-        }
-
-        tampilkanDaftarGuru(hasilCari);
-        tIdGuru.setText("");
-        tblGuru.clearSelection();
-        setButtonsEnabled(false);
-        lblInfoGuru.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
-
+        loadTable();
     }//GEN-LAST:event_tCariGuruKeyReleased
 
     private void btnTambahGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahGuruActionPerformed
@@ -446,8 +426,8 @@ public class GuruPanel extends javax.swing.JPanel {
         }
 
         views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Data guru berhasil ditambahkan\nNIP: " + nip);
-        loadTable();
         reset();
+        loadTable();
     }//GEN-LAST:event_btnTambahGuruActionPerformed
 
     private void btnEditGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditGuruActionPerformed
@@ -516,8 +496,9 @@ public class GuruPanel extends javax.swing.JPanel {
         }
 
         views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Data guru berhasil diperbarui\nNIP: " + nip);
-        loadTable();
         reset();
+        loadTable();
+        
 
     }//GEN-LAST:event_btnEditGuruActionPerformed
 
@@ -551,8 +532,9 @@ public class GuruPanel extends javax.swing.JPanel {
         }
 
         views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Data guru berhasil dihapus.");
-        loadTable();
         reset();
+        loadTable();
+        
 
     }//GEN-LAST:event_btnHapusGuruActionPerformed
 

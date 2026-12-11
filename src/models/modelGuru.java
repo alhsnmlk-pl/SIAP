@@ -198,7 +198,8 @@ public class modelGuru {
     //Index untuk pencarian nama:
     //CREATE INDEX idx_guru_nama_guru ON guru (nama_guru);
     // Method cari guru
-    public ResultSet cariGuru(String keyword) {
+    public List<modelGuru> cariGuru(String keyword) {
+        List<modelGuru> daftar = new ArrayList<>();
         String sql = "SELECT * FROM guru "
                 + "WHERE nama_guru LIKE ? OR nip LIKE ? "
                 + "ORDER BY nama_guru ASC";
@@ -210,11 +211,22 @@ public class modelGuru {
             ps.setString(1, pola);
             ps.setString(2, pola);
 
-            return ps.executeQuery();
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                modelGuru guru = new modelGuru(
+                        rs.getString("id_guru"),
+                        rs.getString("nip"),
+                        rs.getString("nama_guru"),
+                        rs.getString("jenis_kelamin"),
+                        rs.getString("mata_pelajaran"),
+                        rs.getString("no_telepon")
+                );
+                daftar.add(guru);
+            }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mencari guru: " + e.getMessage());
-            return null;
         }
+        return daftar;
     }
 
 }
