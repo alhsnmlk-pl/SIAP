@@ -137,20 +137,24 @@ public class modelKelas {
         }
     }
 
+    // Query pembuatan view di database:
+    // CREATE OR REPLACE VIEW view_data_kelas AS
+    // SELECT k.id_kelas, k.nama_kelas, k.tingkat, k.ruang,
+    //        k.id_wali_guru, g.nama_guru,
+    //        COUNT(s.id_siswa) AS jumlah_siswa
+    // FROM kelas k
+    // LEFT JOIN guru g ON g.id_guru = k.id_wali_guru
+    // LEFT JOIN riwayat_kelas rk ON rk.id_kelas = k.id_kelas
+    // LEFT JOIN siswa s ON s.id_siswa = rk.id_siswa
+    //                      AND s.status_siswa = 'Aktif'
+    // GROUP BY k.id_kelas, k.nama_kelas, k.tingkat, k.ruang,
+    //          k.id_wali_guru, g.nama_guru;
     public List<modelKelas> tampilSemua() {
         
         List<modelKelas> daftar = new ArrayList<>();
 
-        String sql = "SELECT k.id_kelas, k.nama_kelas, k.tingkat, k.ruang, "
-                + "k.id_wali_guru, g.nama_guru, COUNT(s.id_siswa) AS jumlah_siswa "
-                + "FROM kelas k "
-                + "LEFT JOIN guru g ON g.id_guru = k.id_wali_guru "
-                + "LEFT JOIN riwayat_kelas rk ON rk.id_kelas = k.id_kelas "
-                + "LEFT JOIN siswa s ON s.id_siswa = rk.id_siswa "
-                + "AND s.status_siswa = 'Aktif' "
-                + "GROUP BY k.id_kelas, k.nama_kelas, k.tingkat, k.ruang, "
-                + "k.id_wali_guru, g.nama_guru "
-                + "ORDER BY k.tingkat ASC, k.nama_kelas ASC";
+        String sql = "SELECT * FROM view_data_kelas "
+                + "ORDER BY tingkat ASC, nama_kelas ASC";
 
         try (
                 Connection conn = koneksi.getConnection();

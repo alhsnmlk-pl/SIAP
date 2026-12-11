@@ -239,14 +239,18 @@ public class modelSiswa {
         }
     }
 
+    // Query pembuatan view di database:
+    // CREATE OR REPLACE VIEW view_data_siswa AS
+    // SELECT s.id_siswa, s.nis, s.nama_lengkap, s.jenis_kelamin,
+    //        s.nama_wali, s.alamat, s.status_siswa, s.id_pendaftar,
+    //        rk.id_kelas, k.nama_kelas
+    // FROM siswa s
+    // LEFT JOIN riwayat_kelas rk ON rk.id_siswa = s.id_siswa
+    // LEFT JOIN kelas k ON k.id_kelas = rk.id_kelas;
     // Tampil Semua Siswa
     public List<modelSiswa> tampilsemua() {
         List<modelSiswa> daftar = new ArrayList<>();
-        String sql = "SELECT s.*, rk.id_kelas, k.nama_kelas "
-                + "FROM siswa s "
-                + "LEFT JOIN riwayat_kelas rk ON rk.id_siswa = s.id_siswa "
-                + "LEFT JOIN kelas k ON k.id_kelas = rk.id_kelas "
-                + "ORDER BY s.nama_lengkap ASC";
+        String sql = "SELECT * FROM view_data_siswa ORDER BY nama_lengkap ASC";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -274,12 +278,9 @@ public class modelSiswa {
 
     public List<modelSiswa> tampilBerdasarkanKelas(String idKelas) {
         List<modelSiswa> daftar = new ArrayList<>();
-        String sql = "SELECT s.*, rk.id_kelas, k.nama_kelas "
-                + "FROM siswa s "
-                + "JOIN riwayat_kelas rk ON rk.id_siswa = s.id_siswa "
-                + "JOIN kelas k ON k.id_kelas = rk.id_kelas "
-                + "WHERE rk.id_kelas = ? AND s.status_siswa = 'Aktif' "
-                + "ORDER BY s.nama_lengkap ASC";
+        String sql = "SELECT * FROM view_data_siswa "
+                + "WHERE id_kelas = ? AND status_siswa = 'Aktif' "
+                + "ORDER BY nama_lengkap ASC";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -308,12 +309,9 @@ public class modelSiswa {
 
     public List<modelSiswa> cariSiswa(String keyword) {
         List<modelSiswa> daftar = new ArrayList<>();
-        String sql = "SELECT s.*, rk.id_kelas, k.nama_kelas "
-                + "FROM siswa s "
-                + "LEFT JOIN riwayat_kelas rk ON rk.id_siswa = s.id_siswa "
-                + "LEFT JOIN kelas k ON k.id_kelas = rk.id_kelas "
-                + "WHERE s.nis LIKE ? OR s.nama_lengkap LIKE ? "
-                + "ORDER BY s.nama_lengkap ASC";
+        String sql = "SELECT * FROM view_data_siswa "
+                + "WHERE nis LIKE ? OR nama_lengkap LIKE ? "
+                + "ORDER BY nama_lengkap ASC";
         String pola = "%" + (keyword == null ? "" : keyword.trim()) + "%";
         try {
             Connection conn = koneksi.getConnection();

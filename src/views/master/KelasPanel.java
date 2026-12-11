@@ -5,13 +5,11 @@
 package views.master;
 
 import java.awt.FlowLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.List;
 import models.modelKelas;
+import views.component.cardKelas;
 import views.util.UiStyles;
 import views.util.WrapLayout;
-import views.component.cardKelas;
 
 /**
  *
@@ -27,39 +25,25 @@ public class KelasPanel extends javax.swing.JPanel {
         pnlContainer.setLayout(new WrapLayout(FlowLayout.LEFT, 8, 8));
         UiStyles.setPrimaryButton(btnTambahKelas);
         loadKelas();
-
     }
 
-    public void loadKelas() {
+    private void loadKelas() {
         pnlContainer.removeAll();
+        List<modelKelas> daftar = new modelKelas().tampilSemua();
 
-        modelKelas model = new modelKelas();
-        List<modelKelas> daftar = model.tampilSemua();
-
-        for (modelKelas k : daftar) {
-            final modelKelas kelasDipilih = k;
+        for (modelKelas kelas : daftar) {
             cardKelas card = new cardKelas();
-            card.setData(k);
+            card.setData(kelas);
 
-            card.getBtnLihatSiswa().addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(KelasPanel.this);
-                    if (window instanceof views.MainFrame) {
-                        ((views.MainFrame) window).tampilkanSiswaKelas(
-                                kelasDipilih.getIdKelas(),
-                                kelasDipilih.getNamaKelas());
-                    }
+            card.getBtnLihatSiswa().addActionListener(e -> {
+                java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(KelasPanel.this);
+                if (window instanceof views.MainFrame) {
+                    ((views.MainFrame) window).tampilkanSiswaKelas(
+                            kelas.getIdKelas(), kelas.getNamaKelas());
                 }
             });
 
-            card.getBtnEdit().addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    bukaEditKelas(kelasDipilih);
-                }
-            });
-
+            card.getBtnEdit().addActionListener(e -> bukaEditKelas(kelas));
             pnlContainer.add(card);
         }
 
@@ -177,7 +161,8 @@ public class KelasPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnTambahKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahKelasActionPerformed
-        java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+        java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities
+                .getWindowAncestor(this);
         views.dialog.ModalAddKelass dialog = new views.dialog.ModalAddKelass(parentFrame, true);
         dialog.setVisible(true);
 
@@ -195,10 +180,10 @@ public class KelasPanel extends javax.swing.JPanel {
 
         String idWaliGuru = dialog.getIdWaliGuru();
 
-        modelKelas model = new modelKelas();
-        model.setIdKelas();
+        modelKelas kelasId = new modelKelas();
+        kelasId.setIdKelas();
         modelKelas kelasBaru = new modelKelas(
-                model.getIdKelas(),
+                kelasId.getIdKelas(),
                 namaKelas,
                 tingkat,
                 ruang,
@@ -213,7 +198,8 @@ public class KelasPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnTambahKelasActionPerformed
 
     private void bukaEditKelas(modelKelas kelas) {
-        java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+        java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities
+                .getWindowAncestor(this);
         views.dialog.ModalEditKelass dialog = new views.dialog.ModalEditKelass(parentFrame, true);
         dialog.setNamaKelas(kelas.getNamaKelas());
         dialog.setTingkat(kelas.getTingkat());

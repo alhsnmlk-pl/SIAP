@@ -247,11 +247,8 @@ public class modelPengguna {
     
    
 
-    /*
-     * Index untuk pencarian nama:
-     * CREATE INDEX idx_pengguna_nama_lengkap ON pengguna (nama_lengkap);
-     * Kolom username sudah memiliki UNIQUE INDEX uq_pengguna_username.
-     */
+    //Index untuk pencarian nama:
+    //CREATE INDEX idx_pengguna_nama_lengkap ON pengguna (nama_lengkap);
     // Method cari pengguna
     public ResultSet cariPengguna(String keyword) {
         String sql = "SELECT * FROM pengguna "

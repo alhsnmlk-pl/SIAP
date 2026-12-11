@@ -195,11 +195,8 @@ public class modelGuru {
         return daftar;
     }
     
-    /*
-     * Index untuk pencarian nama:
-     * CREATE INDEX idx_guru_nama_guru ON guru (nama_guru);
-     * Kolom nip sudah memiliki UNIQUE INDEX uq_guru_nip.
-     */
+    //Index untuk pencarian nama:
+    //CREATE INDEX idx_guru_nama_guru ON guru (nama_guru);
     // Method cari guru
     public ResultSet cariGuru(String keyword) {
         String sql = "SELECT * FROM guru "
