@@ -250,7 +250,8 @@ public class modelPengguna {
     //Index untuk pencarian nama:
     //CREATE INDEX idx_pengguna_nama_lengkap ON pengguna (nama_lengkap);
     // Method cari pengguna
-    public ResultSet cariPengguna(String keyword) {
+    public List<modelPengguna> cariPengguna(String keyword) {
+        List<modelPengguna> daftar = new ArrayList<>();
         String sql = "SELECT * FROM pengguna "
                 + "WHERE nama_lengkap LIKE ? OR username LIKE ? "
                 + "ORDER BY nama_lengkap ASC";
@@ -262,11 +263,25 @@ public class modelPengguna {
             ps.setString(1, pola);
             ps.setString(2, pola);
 
-            return ps.executeQuery();
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                modelPengguna pengguna = new modelPengguna(
+                        rs.getString("id_pengguna"),
+                        rs.getString("username"),
+                        rs.getString("password"),
+                        rs.getString("nama_lengkap"),
+                        rs.getString("email"),
+                        rs.getString("no_telepon"),
+                        rs.getString("role"),
+                        rs.getString("status"),
+                        rs.getString("dibuat_pada")
+                );
+                daftar.add(pengguna);
+            }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mencari pengguna: " + e.getMessage());
-            return null;
         }
+        return daftar;
     }
 
     public boolean login() {

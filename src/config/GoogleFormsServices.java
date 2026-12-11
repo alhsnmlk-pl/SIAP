@@ -12,7 +12,6 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import models.modelPendaftar;
 import models.modelPeriodePPDB;
 
@@ -30,7 +29,8 @@ public class GoogleFormsServices {
             // 1. Cari periode yang sedang dibuka dan memiliki link spreadsheet.
             modelPeriodePPDB periodeAktif = null;
             for (modelPeriodePPDB periode : new modelPeriodePPDB().tampilsemua()) {
-                if ("BUKA".equals(periode.getStatus())
+                // lanjutkan sinkronisasi hanya jika periode sedang berstatus buka
+                if ("Buka".equalsIgnoreCase(periode.getStatus())
                         && periode.getLinkSpreadsheet() != null
                         && !periode.getLinkSpreadsheet().trim().isEmpty()) {
                     periodeAktif = periode;
@@ -88,7 +88,7 @@ public class GoogleFormsServices {
             }
 
             // 5. Ambil keputusan yang sudah tersimpan supaya status lama tetap digunakan.
-            Map<String, String[]> statusTersimpan
+            List<modelPendaftar> statusTersimpan
                     = new modelPendaftar().tampilStatusPendaftar(
                             periodeAktif.getIdPeriode());
             if (statusTersimpan == null) {
@@ -96,11 +96,13 @@ public class GoogleFormsServices {
             }
 
             for (String[] dataPendaftar : daftarPendaftar) {
-                String[] keputusan = statusTersimpan.get(dataPendaftar[0]);
-                if (keputusan != null) {
-                    dataPendaftar[1] = keputusan[0];
-                    dataPendaftar[24] = keputusan[1];
-                    dataPendaftar[25] = "TERSIMPAN";
+                for (modelPendaftar pendaftar : statusTersimpan) {
+                    if (pendaftar.getNoDaftar().equals(dataPendaftar[0])) {
+                        dataPendaftar[1] = pendaftar.getStatus();
+                        dataPendaftar[24] = pendaftar.getCatatanVerifikasi();
+                        dataPendaftar[25] = "TERSIMPAN";
+                        break;
+                    }
                 }
             }
 
