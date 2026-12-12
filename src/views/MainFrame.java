@@ -1447,7 +1447,7 @@ public class MainFrame extends javax.swing.JFrame {
                 new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
                 new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan})) {
             sidebarController.setActiveMenu(btnchildTahunAjaran);
-            cardLayout.show(panelContent, "pengaturanAbsensi");
+            cardLayout.show(panelContent, "pengaturanTahunAjaran");
         } else {
             sidebarController.setActiveMenu(btnSubPengaturan1);
         }
