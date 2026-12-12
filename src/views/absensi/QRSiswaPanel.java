@@ -4,6 +4,31 @@
  */
 package views.absensi;
 
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.EncodeHintType;
+import com.google.zxing.MultiFormatWriter;
+import com.google.zxing.WriterException;
+import com.google.zxing.client.j2se.MatrixToImageWriter;
+import com.google.zxing.common.BitMatrix;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
+import javax.swing.JFileChooser;
+import models.modelKelas;
+import models.modelQrSiswa;
+import models.modelSiswa;
 import views.util.UiStyles;
 
 
@@ -12,6 +37,25 @@ import views.util.UiStyles;
  * @author Al
  */
 public class QRSiswaPanel extends javax.swing.JPanel {
+    
+    // QR tetap dibuat dalam ukuran 136 x 136 piksel.
+    private static final int UKURAN_QR_PIXEL = 136;
+
+    // Ukuran PNG kartu untuk dicetak.
+    private static final int LEBAR_KARTU_PIXEL = 1011;
+    private static final int TINGGI_KARTU_PIXEL = 636;
+
+    // Folder ini menyimpan file QR permanen setiap siswa.
+    private static final File DIREKTORI_OUTPUT_QR = new File("output", "qr");
+
+    // Menyimpan QR yang sedang ditampilkan pada kartu pratinjau.
+    private BufferedImage gambarQrYangSedangDitampilkan;
+    private File fileQrYangTerakhirDisimpan;
+    private boolean sedangMemuatPilihan;
+
+    // Menyimpan objek model yang sesuai dengan isi combo box.
+    private final List<modelKelas> daftarKelas = new ArrayList<>();
+    private final List<modelSiswa> daftarSiswa = new ArrayList<>();
 
     /**
      * Creates new form FormDataQR
@@ -20,10 +64,10 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         initComponents();
         
         
-        tflberangkat.setSelected(true);
+        tglPerKelas.setSelected(true);
         UiStyles.setRoundedPanel(jPanel14, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
-        UiStyles.setGreenTextToggle(tflberangkat);
-        UiStyles.setGreenTextToggle(tglPulang);
+        UiStyles.setGreenTextToggle(tglPerKelas);
+        UiStyles.setGreenTextToggle(tglPerSiswa);
         
         UiStyles.setComboBoxStyle(cKelas);
         UiStyles.setComboBoxStyle(cSiswa);
@@ -32,10 +76,406 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         UiStyles.setSecondaryButton(btnUnduhPNG);
         UiStyles.setSecondaryButton(btnCetakPDF);
         
-        UiStyles.setRoundedPanel(jPanel16,  0, 0, 0, 0, 16, "#ECEDEB", 2f);
-        UiStyles.setRoundedPanel(jPanel24,  0, 0, 0, 0, 16, "#ECEDEB", 2f);
+        UiStyles.setRoundedPanel(kartuDepan,  0, 0, 0, 0, 16, "#ECEDEB", 2f);
+        UiStyles.setRoundedPanel(kartuBelakang,  0, 0, 0, 0, 16, "#ECEDEB", 2f);
+        
+        tglPerKelas.setSelected(true);
+        
+        muatDaftarKelas();
+        aturModePerKelas();
 
 
+    }
+    
+    // Memuat daftar kelas dari model dan menampilkan nama kelas pada combo box.
+    private void muatDaftarKelas() {
+        sedangMemuatPilihan = true;
+        cKelas.removeAllItems();
+        daftarKelas.clear();
+        cKelas.addItem("-- Pilih Kelas --");
+
+        modelKelas modelKelas = new modelKelas();
+        List<modelKelas> hasilPencarianKelas = modelKelas.tampilSemua();
+
+        for (modelKelas dataKelas : hasilPencarianKelas) {
+            daftarKelas.add(dataKelas);
+            cKelas.addItem(dataKelas.getNamaKelas());
+        }
+
+        sedangMemuatPilihan = false;
+        muatDaftarSiswaBerdasarkanKelas();
+    }
+
+    // Memuat siswa aktif dari kelas yang dipilih dengan bantuan modelSiswa.
+    private void muatDaftarSiswaBerdasarkanKelas() {
+        sedangMemuatPilihan = true;
+        daftarSiswa.clear();
+        cSiswa.removeAllItems();
+        cSiswa.addItem("-- Pilih Siswa --");
+
+        int indeksPilihanComboKelas = cKelas.getSelectedIndex();
+        if (indeksPilihanComboKelas <= 0
+                || indeksPilihanComboKelas > daftarKelas.size()) {
+            sedangMemuatPilihan = false;
+            perbaruiPratinjauSiswa(null);
+            return;
+        }
+
+        int indeksDaftarKelas = indeksPilihanComboKelas - 1;
+        modelKelas kelasTerpilih = daftarKelas.get(indeksDaftarKelas);
+        modelSiswa modelSiswa = new modelSiswa();
+        List<modelSiswa> hasilPencarianSiswa
+                = modelSiswa.tampilBerdasarkanKelas(kelasTerpilih.getIdKelas());
+
+        for (modelSiswa dataSiswa : hasilPencarianSiswa) {
+            daftarSiswa.add(dataSiswa);
+            String teksSiswa = dataSiswa.getNamaLengkap()
+                    + " (" + dataSiswa.getNis() + ")";
+            cSiswa.addItem(teksSiswa);
+        }
+
+        sedangMemuatPilihan = false;
+        perbaruiPratinjauSiswa(null);
+    }
+
+    // Mengaktifkan combo siswa dan memberi label pratinjau untuk mode Per Kelas.
+    private void aturModePerKelas() {
+        if (!tglPerKelas.isSelected()) {
+            return;
+        }
+
+        cSiswa.setEnabled(true);
+        jLabel3.setText("Siswa Untuk Pratinjau");
+        perbaruiPratinjauSiswa(ambilSiswaTerpilih());
+    }
+
+    // Mengaktifkan pemilihan satu siswa untuk mode Per Siswa.
+    private void aturModePerSiswa() {
+        if (!tglPerSiswa.isSelected()) {
+            return;
+        }
+
+        cSiswa.setEnabled(true);
+        jLabel3.setText("Pilih Siswa yang Akan Dicetak");
+        perbaruiPratinjauSiswa(ambilSiswaTerpilih());
+    }
+
+    // Mengambil objek siswa berdasarkan pilihan combo box.
+    private modelSiswa ambilSiswaTerpilih() {
+        int indeksPilihanComboSiswa = cSiswa.getSelectedIndex();
+        if (indeksPilihanComboSiswa <= 0) {
+            return null;
+        }
+
+        int indeksDaftarSiswa = indeksPilihanComboSiswa - 1;
+        if (indeksDaftarSiswa >= daftarSiswa.size()) {
+            return null;
+        }
+
+        return daftarSiswa.get(indeksDaftarSiswa);
+    }
+
+    // Menampilkan identitas siswa pada kartu depan dan menghapus QR pratinjau sebelumnya.
+    private void perbaruiPratinjauSiswa(modelSiswa siswa) {
+        gambarQrYangSedangDitampilkan = null;
+        fileQrYangTerakhirDisimpan = null;
+        lblKartuQR.setIcon(null);
+
+        if (siswa == null) {
+            lblKartuNamaSiswa.setText("Nama Siswa");
+            lblKartuKelas.setText("-");
+            lblKartuNisSiswa.setText("-");
+            jLabel17.setText("-");
+            return;
+        }
+
+        lblKartuNamaSiswa.setText(siswa.getNamaLengkap());
+        String namaKelasSiswa = siswa.getNamaKelas();
+        if (namaKelasSiswa == null || namaKelasSiswa.trim().isEmpty()) {
+            namaKelasSiswa = "-";
+        }
+
+        lblKartuKelas.setText(namaKelasSiswa);
+        lblKartuNisSiswa.setText(siswa.getNis());
+        jLabel17.setText(siswa.getNis());
+    }
+
+    // Mengambil QR siswa dari database atau menyimpannya satu kali jika belum tersedia.
+    private BufferedImage buatGambarQrSiswa(modelSiswa siswa) throws WriterException {
+        modelQrSiswa qrSiswa = new modelQrSiswa();
+        qrSiswa.setIdSiswa(siswa.getIdSiswa());
+
+        boolean qrSudahTersimpan = qrSiswa.cariBerdasarkanIdSiswa();
+        if (!qrSudahTersimpan) {
+            boolean qrBerhasilDitambahkan = qrSiswa.tambah();
+            if (!qrBerhasilDitambahkan) {
+                return null;
+            }
+        }
+
+        File fileQrPermanen = ambilFileQrSiswa(siswa);
+        if (fileQrPermanen.isFile()) {
+            try {
+                BufferedImage gambarQrTersimpan = ImageIO.read(fileQrPermanen);
+                if (gambarQrTersimpan != null) {
+                    return gambarQrTersimpan;
+                }
+            } catch (IOException e) {
+                // Jika gambar lama rusak, gambar dibuat ulang dengan token database yang sama.
+            }
+        }
+
+        Map<EncodeHintType, Object> pengaturanQr = new HashMap<>();
+        pengaturanQr.put(EncodeHintType.MARGIN, 1);
+        BitMatrix matriksQr = new MultiFormatWriter().encode(
+                qrSiswa.getTokenQr(),
+                BarcodeFormat.QR_CODE,
+                UKURAN_QR_PIXEL,
+                UKURAN_QR_PIXEL,
+                pengaturanQr
+        );
+
+        return MatrixToImageWriter.toBufferedImage(matriksQr);
+    }
+
+    // Menyimpan file QR permanen di output/qr tanpa menimpa file yang sudah ada.
+    private File simpanQrPermanen(modelSiswa siswa, BufferedImage gambarQr)
+            throws IOException {
+        if (!DIREKTORI_OUTPUT_QR.exists() && !DIREKTORI_OUTPUT_QR.mkdirs()) {
+            throw new IOException("Folder output/qr tidak dapat dibuat.");
+        }
+
+        if (!DIREKTORI_OUTPUT_QR.isDirectory()) {
+            throw new IOException("Lokasi output/qr bukan folder.");
+        }
+
+        File fileQr = ambilFileQrSiswa(siswa);
+        boolean fileQrSudahValid = false;
+        if (fileQr.isFile()) {
+            try {
+                BufferedImage gambarQrTersimpan = ImageIO.read(fileQr);
+                fileQrSudahValid = gambarQrTersimpan != null;
+            } catch (IOException e) {
+                // File QR yang rusak akan diganti dengan gambar dari token database yang sama.
+            }
+        }
+
+        if (!fileQrSudahValid) {
+            boolean fileBerhasilDitulis = ImageIO.write(gambarQr, "png", fileQr);
+            if (!fileBerhasilDitulis) {
+                throw new IOException("File QR tidak berhasil disimpan.");
+            }
+        }
+
+        return fileQr;
+    }
+
+    // Menggunakan satu nama file tetap untuk QR setiap siswa.
+    private File ambilFileQrSiswa(modelSiswa siswa) {
+        String nisUntukNamaFile = bersihkanNamaFile(siswa.getNis());
+        return new File(DIREKTORI_OUTPUT_QR, nisUntukNamaFile + " - QR.png");
+    }
+
+    // Membuat dan menyimpan QR untuk satu siswa yang dipilih.
+    private void buatDanSimpanQrSatuSiswa(modelSiswa siswa) {
+        try {
+            BufferedImage gambarQr = buatGambarQrSiswa(siswa);
+            if (gambarQr == null) {
+                return;
+            }
+
+            fileQrYangTerakhirDisimpan = simpanQrPermanen(siswa, gambarQr);
+            gambarQrYangSedangDitampilkan = gambarQr;
+            perbaruiPratinjauSiswa(siswa);
+            lblKartuQR.setIcon(new ImageIcon(gambarQr));
+            lblKartuQR.setText(null);
+
+            views.dialog.info.ModalInformasi.showMessage(
+                    this,
+                    "QR Berhasil Dibuat",
+                    "QR siswa disimpan di:\n" + fileQrYangTerakhirDisimpan.getPath()
+            );
+        } catch (WriterException | IOException e) {
+            views.dialog.info.ModalGagal.showGagal(
+                    this, "Gagal Membuat QR", e.getMessage());
+        }
+    }
+
+    // Membuat QR untuk seluruh siswa di kelas; setiap siswa tetap memakai token permanennya.
+    private void buatDanSimpanQrSatuKelas() {
+        int jumlahQrBerhasilDibuat = 0;
+
+        try {
+            for (modelSiswa siswaDalamKelas : daftarSiswa) {
+                BufferedImage gambarQr = buatGambarQrSiswa(siswaDalamKelas);
+                if (gambarQr == null) {
+                    return;
+                }
+
+                simpanQrPermanen(siswaDalamKelas, gambarQr);
+                jumlahQrBerhasilDibuat++;
+            }
+
+            modelSiswa siswaPratinjau = ambilSiswaTerpilih();
+            if (siswaPratinjau == null) {
+                siswaPratinjau = daftarSiswa.get(0);
+            }
+
+            BufferedImage gambarQrPratinjau = buatGambarQrSiswa(siswaPratinjau);
+            if (gambarQrPratinjau == null) {
+                return;
+            }
+
+            fileQrYangTerakhirDisimpan = simpanQrPermanen(siswaPratinjau, gambarQrPratinjau);
+            gambarQrYangSedangDitampilkan = gambarQrPratinjau;
+            perbaruiPratinjauSiswa(siswaPratinjau);
+            lblKartuQR.setIcon(new ImageIcon(gambarQrPratinjau));
+            lblKartuQR.setText(null);
+
+            views.dialog.info.ModalInformasi.showMessage(
+                    this,
+                    "QR Kelas Berhasil Dibuat",
+                    jumlahQrBerhasilDibuat + " QR siswa tersedia di folder output/qr."
+            );
+        } catch (WriterException | IOException e) {
+            views.dialog.info.ModalGagal.showGagal(
+                    this, "Gagal Membuat QR Kelas", e.getMessage());
+        }
+    }
+
+    // Menghasilkan folder baru dengan nama kelas di dalam lokasi pilihan pengguna.
+    private File buatFolderKelas(File folderInduk, modelKelas kelas) throws IOException {
+        String namaFolderKelas = bersihkanNamaFile(kelas.getNamaKelas());
+        File folderKelas = new File(folderInduk, namaFolderKelas);
+
+        if (!folderKelas.exists() && !folderKelas.mkdirs()) {
+            throw new IOException("Folder kelas tidak dapat dibuat: " + folderKelas.getPath());
+        }
+        if (!folderKelas.isDirectory()) {
+            throw new IOException("Lokasi tujuan bukan folder: " + folderKelas.getPath());
+        }
+
+        return folderKelas;
+    }
+
+    // Mengisi kartu dengan data siswa, lalu menyimpan PNG sisi depan dan belakang.
+    private boolean simpanKartuDepanDanBelakang(modelSiswa siswa, File folderTujuan)
+            throws IOException, WriterException {
+        BufferedImage gambarQr = buatGambarQrSiswa(siswa);
+        if (gambarQr == null) {
+            return false;
+        }
+
+        perbaruiPratinjauSiswa(siswa);
+        gambarQrYangSedangDitampilkan = gambarQr;
+        lblKartuQR.setIcon(new ImageIcon(gambarQr));
+        lblKartuQR.setText(null);
+
+        BufferedImage gambarKartuDepan = ambilGambarPanel(kartuDepan);
+        BufferedImage gambarKartuBelakang = ambilGambarPanel(kartuBelakang);
+        String namaSiswaFile = bersihkanNamaFile(siswa.getNamaLengkap());
+        String waktuSimpan = new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date());
+
+        simpanGambarPng(
+                gambarKartuDepan,
+                folderTujuan,
+                namaSiswaFile + "_Depan_" + waktuSimpan + ".png"
+        );
+        simpanGambarPng(
+                gambarKartuBelakang,
+                folderTujuan,
+                namaSiswaFile + "_Belakang_" + waktuSimpan + ".png"
+        );
+        return true;
+    }
+
+    // Menggambar sebuah panel ke PNG sesuai ukuran kartu cetak.
+    private BufferedImage ambilGambarPanel(javax.swing.JPanel panelKartu) throws IOException {
+        int lebarPanel = panelKartu.getWidth();
+        int tinggiPanel = panelKartu.getHeight();
+
+        if (lebarPanel <= 0 || tinggiPanel <= 0) {
+            java.awt.Dimension ukuranPanel = panelKartu.getPreferredSize();
+            lebarPanel = ukuranPanel.width;
+            tinggiPanel = ukuranPanel.height;
+        }
+        if (lebarPanel <= 0 || tinggiPanel <= 0) {
+            throw new IOException("Ukuran panel kartu tidak tersedia.");
+        }
+
+        BufferedImage gambarKartu = new BufferedImage(
+                LEBAR_KARTU_PIXEL,
+                TINGGI_KARTU_PIXEL,
+                BufferedImage.TYPE_INT_RGB
+        );
+        Graphics2D konteksGambar = gambarKartu.createGraphics();
+
+        try {
+            konteksGambar.setColor(Color.WHITE);
+            konteksGambar.fillRect(0, 0, LEBAR_KARTU_PIXEL, TINGGI_KARTU_PIXEL);
+            konteksGambar.setRenderingHint(
+                    RenderingHints.KEY_INTERPOLATION,
+                    RenderingHints.VALUE_INTERPOLATION_BICUBIC
+            );
+            konteksGambar.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            double skalaLebar = (double) LEBAR_KARTU_PIXEL / lebarPanel;
+            double skalaTinggi = (double) TINGGI_KARTU_PIXEL / tinggiPanel;
+            double skala = Math.min(skalaLebar, skalaTinggi);
+            int posisiX = (int) ((LEBAR_KARTU_PIXEL - lebarPanel * skala) / 2);
+            int posisiY = (int) ((TINGGI_KARTU_PIXEL - tinggiPanel * skala) / 2);
+
+            java.awt.Dimension ukuranLama = panelKartu.getSize();
+            panelKartu.setSize(lebarPanel, tinggiPanel);
+            konteksGambar.translate(posisiX, posisiY);
+            konteksGambar.scale(skala, skala);
+            panelKartu.printAll(konteksGambar);
+            panelKartu.setSize(ukuranLama);
+        } finally {
+            konteksGambar.dispose();
+        }
+
+        return gambarKartu;
+    }
+
+    // Menulis PNG sementara dan menyalinnya ke folder tujuan dengan pola file referensi.
+    private void simpanGambarPng(
+            BufferedImage gambar, File folderTujuan, String namaFileTujuan) throws IOException {
+        File fileSumberSementara = File.createTempFile("kartu-siswa-", ".png");
+
+        try {
+            boolean gambarBerhasilDitulis = ImageIO.write(gambar, "png", fileSumberSementara);
+            if (!gambarBerhasilDitulis) {
+                throw new IOException("Gambar tidak dapat ditulis sebagai PNG.");
+            }
+
+            if (!folderTujuan.exists() && !folderTujuan.mkdirs()) {
+                throw new IOException("Folder tujuan tidak dapat dibuat: " + folderTujuan.getPath());
+            }
+
+            File fileTujuan = new File(folderTujuan, namaFileTujuan);
+            Files.copy(fileSumberSementara.toPath(), fileTujuan.toPath());
+        } finally {
+            if (fileSumberSementara.exists()) {
+                fileSumberSementara.delete();
+            }
+        }
+    }
+
+    // Mengembalikan true jika mode Per Kelas sedang dipilih.
+    private boolean tglBerangkatModeKelas() {
+        return tglPerKelas.isSelected();
+    }
+
+    // Mengganti karakter yang tidak aman untuk digunakan pada nama file atau folder.
+    private String bersihkanNamaFile(String nama) {
+        if (nama == null || nama.trim().isEmpty()) {
+            return "Siswa";
+        }
+        return nama.trim().replaceAll("[\\\\/:*?\"<>|]", "_");
     }
 
     /**
@@ -57,8 +497,8 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         jPanel7 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jPanel14 = new javax.swing.JPanel();
-        tflberangkat = new javax.swing.JToggleButton();
-        tglPulang = new javax.swing.JToggleButton();
+        tglPerKelas = new javax.swing.JToggleButton();
+        tglPerSiswa = new javax.swing.JToggleButton();
         jPanel8 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         cKelas = new javax.swing.JComboBox<>();
@@ -78,7 +518,7 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         jPanel12 = new javax.swing.JPanel();
         jPanel13 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
-        jPanel16 = new javax.swing.JPanel();
+        kartuDepan = new javax.swing.JPanel();
         jPanel17 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
@@ -95,7 +535,7 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         jLabel10 = new javax.swing.JLabel();
         jPanel23 = new javax.swing.JPanel();
         jLabel11 = new javax.swing.JLabel();
-        jPanel24 = new javax.swing.JPanel();
+        kartuBelakang = new javax.swing.JPanel();
         jPanel26 = new javax.swing.JPanel();
         jPanel27 = new javax.swing.JPanel();
         jLabel12 = new javax.swing.JLabel();
@@ -175,21 +615,23 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         jPanel14.setPreferredSize(new java.awt.Dimension(394, 71));
         jPanel14.setLayout(new java.awt.GridLayout(1, 2, 4, 4));
 
-        tflberangkat.setBackground(new java.awt.Color(241, 245, 249));
-        buttonGroup1.add(tflberangkat);
-        tflberangkat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tflberangkat.setText("Berangkat");
-        tflberangkat.setFocusPainted(false);
-        tflberangkat.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        jPanel14.add(tflberangkat);
+        tglPerKelas.setBackground(new java.awt.Color(241, 245, 249));
+        buttonGroup1.add(tglPerKelas);
+        tglPerKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tglPerKelas.setText("Per Kelas");
+        tglPerKelas.setFocusPainted(false);
+        tglPerKelas.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        tglPerKelas.addActionListener(this::tglPerKelasActionPerformed);
+        jPanel14.add(tglPerKelas);
 
-        tglPulang.setBackground(new java.awt.Color(241, 245, 249));
-        buttonGroup1.add(tglPulang);
-        tglPulang.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tglPulang.setText("Pulang");
-        tglPulang.setFocusPainted(false);
-        tglPulang.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        jPanel14.add(tglPulang);
+        tglPerSiswa.setBackground(new java.awt.Color(241, 245, 249));
+        buttonGroup1.add(tglPerSiswa);
+        tglPerSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tglPerSiswa.setText("Per Siswa");
+        tglPerSiswa.setFocusPainted(false);
+        tglPerSiswa.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        tglPerSiswa.addActionListener(this::tglPerSiswaActionPerformed);
+        jPanel14.add(tglPerSiswa);
 
         jPanel7.add(jPanel14, java.awt.BorderLayout.CENTER);
 
@@ -203,6 +645,7 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         jPanel8.add(jLabel2, java.awt.BorderLayout.PAGE_START);
 
         cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cKelas.addActionListener(this::cKelasActionPerformed);
         jPanel8.add(cKelas, java.awt.BorderLayout.CENTER);
 
         jPanel4.add(jPanel8, java.awt.BorderLayout.CENTER);
@@ -236,6 +679,7 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         jPanel10.add(jLabel3, java.awt.BorderLayout.PAGE_START);
 
         cSiswa.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cSiswa.addActionListener(this::cSiswaActionPerformed);
         jPanel10.add(cSiswa, java.awt.BorderLayout.CENTER);
 
         jPanel2.add(jPanel10, java.awt.BorderLayout.CENTER);
@@ -256,6 +700,7 @@ public class QRSiswaPanel extends javax.swing.JPanel {
 
         btnUnduhPNG.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         btnUnduhPNG.setText("Unduh PNG");
+        btnUnduhPNG.addActionListener(this::btnUnduhPNGActionPerformed);
         jPanel9.add(btnUnduhPNG);
 
         btnCetakPDF.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
@@ -295,8 +740,8 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         jLabel6.setText("DEPAN");
         jPanel13.add(jLabel6, java.awt.BorderLayout.PAGE_START);
 
-        jPanel16.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel16.setLayout(new java.awt.BorderLayout());
+        kartuDepan.setBackground(new java.awt.Color(255, 255, 255));
+        kartuDepan.setLayout(new java.awt.BorderLayout());
 
         jPanel17.setBackground(new java.awt.Color(15, 61, 46));
         jPanel17.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 24, 8, 24));
@@ -313,7 +758,7 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         jLabel8.setText("KARTU IDENTITAS SISWA");
         jPanel17.add(jLabel8);
 
-        jPanel16.add(jPanel17, java.awt.BorderLayout.PAGE_START);
+        kartuDepan.add(jPanel17, java.awt.BorderLayout.PAGE_START);
 
         jPanel18.setBackground(new java.awt.Color(15, 61, 46));
         jPanel18.setPreferredSize(new java.awt.Dimension(449, 16));
@@ -329,7 +774,7 @@ public class QRSiswaPanel extends javax.swing.JPanel {
             .addGap(0, 16, Short.MAX_VALUE)
         );
 
-        jPanel16.add(jPanel18, java.awt.BorderLayout.PAGE_END);
+        kartuDepan.add(jPanel18, java.awt.BorderLayout.PAGE_END);
 
         jPanel19.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 16, 24));
         jPanel19.setOpaque(false);
@@ -378,9 +823,9 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         jLabel10.setText("Identitas absensi siswa");
         jPanel19.add(jLabel10);
 
-        jPanel16.add(jPanel19, java.awt.BorderLayout.CENTER);
+        kartuDepan.add(jPanel19, java.awt.BorderLayout.CENTER);
 
-        jPanel13.add(jPanel16, java.awt.BorderLayout.CENTER);
+        jPanel13.add(kartuDepan, java.awt.BorderLayout.CENTER);
 
         jPanel12.add(jPanel13);
 
@@ -391,8 +836,8 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         jLabel11.setText("BELAKANG");
         jPanel23.add(jLabel11, java.awt.BorderLayout.PAGE_START);
 
-        jPanel24.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel24.setLayout(new java.awt.BorderLayout());
+        kartuBelakang.setBackground(new java.awt.Color(255, 255, 255));
+        kartuBelakang.setLayout(new java.awt.BorderLayout());
 
         jPanel26.setBackground(new java.awt.Color(15, 61, 46));
         jPanel26.setPreferredSize(new java.awt.Dimension(449, 16));
@@ -408,7 +853,7 @@ public class QRSiswaPanel extends javax.swing.JPanel {
             .addGap(0, 16, Short.MAX_VALUE)
         );
 
-        jPanel24.add(jPanel26, java.awt.BorderLayout.PAGE_START);
+        kartuBelakang.add(jPanel26, java.awt.BorderLayout.PAGE_START);
 
         jPanel27.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 16, 24));
         jPanel27.setOpaque(false);
@@ -448,9 +893,9 @@ public class QRSiswaPanel extends javax.swing.JPanel {
 
         jPanel27.add(jPanel25, java.awt.BorderLayout.CENTER);
 
-        jPanel24.add(jPanel27, java.awt.BorderLayout.CENTER);
+        kartuBelakang.add(jPanel27, java.awt.BorderLayout.CENTER);
 
-        jPanel23.add(jPanel24, java.awt.BorderLayout.CENTER);
+        jPanel23.add(kartuBelakang, java.awt.BorderLayout.CENTER);
 
         jPanel12.add(jPanel23);
 
@@ -463,11 +908,151 @@ public class QRSiswaPanel extends javax.swing.JPanel {
 
     private void btnGnerateQRActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGnerateQRActionPerformed
         // TODO add your handling code here:
+        if (cKelas.getSelectedIndex() <= 0) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Kelas Belum Dipilih", "Pilih kelas terlebih dahulu.");
+            return;
+        }
+
+        if (tglPerSiswa.isSelected()) {
+            modelSiswa siswaTerpilih = ambilSiswaTerpilih();
+            if (siswaTerpilih == null) {
+                views.dialog.info.ModalWarning.showWarning(
+                        this,
+                        "Siswa Belum Dipilih",
+                        "Pilih siswa yang akan dibuatkan QR."
+                );
+                return;
+            }
+            buatDanSimpanQrSatuSiswa(siswaTerpilih);
+            return;
+        }
+
+        if (daftarSiswa.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Tidak Ada Siswa", "Kelas yang dipilih belum memiliki siswa aktif.");
+            return;
+        }
+
+        buatDanSimpanQrSatuKelas();
     }//GEN-LAST:event_btnGnerateQRActionPerformed
 
     private void btnCetakPDFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCetakPDFActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_btnCetakPDFActionPerformed
+
+    private void tglPerKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglPerKelasActionPerformed
+        // TODO add your handling code here:
+        aturModePerKelas();
+    }//GEN-LAST:event_tglPerKelasActionPerformed
+
+    private void tglPerSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglPerSiswaActionPerformed
+        // TODO add your handling code here:
+        aturModePerSiswa();
+    }//GEN-LAST:event_tglPerSiswaActionPerformed
+
+    private void cKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasActionPerformed
+        // TODO add your handling code here:
+        if (!sedangMemuatPilihan) {
+            muatDaftarSiswaBerdasarkanKelas();
+        }
+    }//GEN-LAST:event_cKelasActionPerformed
+
+    private void cSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cSiswaActionPerformed
+        // TODO add your handling code here:
+        if (sedangMemuatPilihan) {
+            return;
+        }
+
+        modelSiswa siswaTerpilih = ambilSiswaTerpilih();
+        perbaruiPratinjauSiswa(siswaTerpilih);
+        if (siswaTerpilih == null) {
+            return;
+        }
+
+        try {
+            BufferedImage gambarQr = buatGambarQrSiswa(siswaTerpilih);
+            if (gambarQr != null) {
+                gambarQrYangSedangDitampilkan = gambarQr;
+                lblKartuQR.setIcon(new ImageIcon(gambarQr));
+                lblKartuQR.setText(null);
+            }
+        } catch (WriterException e) {
+            views.dialog.info.ModalGagal.showGagal(
+                    this, "Gagal Membuat Pratinjau QR", e.getMessage());
+        }
+    }//GEN-LAST:event_cSiswaActionPerformed
+
+    private void btnUnduhPNGActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUnduhPNGActionPerformed
+        // TODO add your handling code here:
+        if (cKelas.getSelectedIndex() <= 0) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Kelas Belum Dipilih", "Pilih kelas terlebih dahulu.");
+            return;
+        }
+
+        modelSiswa siswaTerpilih = ambilSiswaTerpilih();
+        if (tglPerSiswa.isSelected() && siswaTerpilih == null) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Siswa Belum Dipilih", "Pilih siswa yang akan diunduh kartunya.");
+            return;
+        }
+
+        if (tglBerangkatModeKelas() && daftarSiswa.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Tidak Ada Siswa", "Kelas yang dipilih belum memiliki siswa aktif.");
+            return;
+        }
+
+        // Buka pemilih folder agar pengguna dapat menentukan lokasi penyimpanan.
+        JFileChooser pemilihFolder = new JFileChooser();
+        pemilihFolder.setDialogTitle("Pilih Lokasi Penyimpanan Kartu");
+        pemilihFolder.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        pemilihFolder.setAcceptAllFileFilterUsed(false);
+        if (pemilihFolder.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File folderIndukTujuan = pemilihFolder.getSelectedFile();
+        File folderTujuan = folderIndukTujuan;
+
+        try {
+            if (tglBerangkatModeKelas()) {
+                int indeksKelasTerpilih = cKelas.getSelectedIndex() - 1;
+                modelKelas kelasTerpilih = daftarKelas.get(indeksKelasTerpilih);
+                folderTujuan = buatFolderKelas(folderIndukTujuan, kelasTerpilih);
+            }
+
+            int jumlahSiswaBerhasilDisimpan = 0;
+            if (tglBerangkatModeKelas()) {
+                for (modelSiswa siswaDalamKelas : daftarSiswa) {
+                    boolean kartuBerhasilDisimpan
+                            = simpanKartuDepanDanBelakang(siswaDalamKelas, folderTujuan);
+                    if (!kartuBerhasilDisimpan) {
+                        return;
+                    }
+                    jumlahSiswaBerhasilDisimpan++;
+                }
+            } else {
+                boolean kartuBerhasilDisimpan
+                        = simpanKartuDepanDanBelakang(siswaTerpilih, folderTujuan);
+                if (!kartuBerhasilDisimpan) {
+                    return;
+                }
+                jumlahSiswaBerhasilDisimpan = 1;
+            }
+
+            views.dialog.info.ModalInformasi.showMessage(
+                    this,
+                    "Unduhan Kartu Berhasil",
+                    "Kartu depan dan belakang untuk " + jumlahSiswaBerhasilDisimpan
+                    + " siswa disimpan di:\n" + folderTujuan.getPath()
+            );
+        } catch (IOException | WriterException e) {
+            views.dialog.info.ModalGagal.showGagal(
+                    this, "Gagal Menyimpan Kartu", e.getMessage());
+        }
+    }//GEN-LAST:event_btnUnduhPNGActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -499,7 +1084,6 @@ public class QRSiswaPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel13;
     private javax.swing.JPanel jPanel14;
     private javax.swing.JPanel jPanel15;
-    private javax.swing.JPanel jPanel16;
     private javax.swing.JPanel jPanel17;
     private javax.swing.JPanel jPanel18;
     private javax.swing.JPanel jPanel19;
@@ -508,7 +1092,6 @@ public class QRSiswaPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel21;
     private javax.swing.JPanel jPanel22;
     private javax.swing.JPanel jPanel23;
-    private javax.swing.JPanel jPanel24;
     private javax.swing.JPanel jPanel25;
     private javax.swing.JPanel jPanel26;
     private javax.swing.JPanel jPanel27;
@@ -519,6 +1102,8 @@ public class QRSiswaPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
+    private javax.swing.JPanel kartuBelakang;
+    private javax.swing.JPanel kartuDepan;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
     private javax.swing.JLabel lblKartuKelas;
@@ -526,7 +1111,7 @@ public class QRSiswaPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblKartuNisSiswa;
     private javax.swing.JLabel lblKartuQR;
     private javax.swing.JPanel pnlHeader;
-    private javax.swing.JToggleButton tflberangkat;
-    private javax.swing.JToggleButton tglPulang;
+    private javax.swing.JToggleButton tglPerKelas;
+    private javax.swing.JToggleButton tglPerSiswa;
     // End of variables declaration//GEN-END:variables
 }
