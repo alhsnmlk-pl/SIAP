@@ -41,7 +41,7 @@ public class LoginFrame extends javax.swing.JFrame {
         styleLoginField(txtUsername);
         styleLoginField(txtPassword);
         
-        UiStyles.setPrimaryButton(btnLogin);
+        UiStyles.setPrimaryButton(btnLogin);     
     }
 
     private void setDefaultInputStyle() {
@@ -99,7 +99,7 @@ public class LoginFrame extends javax.swing.JFrame {
         
 
         pengguna.setUsername(txtUsername.getText());
-        pengguna.setPassword(txtPassword.getText());
+        pengguna.setPassword(new String(txtPassword.getPassword()));
         String role;
         if (tglOp.isSelected()){
             role = "Operator";
@@ -117,6 +117,9 @@ public class LoginFrame extends javax.swing.JFrame {
                     null,
                     "Maaf username atau password salah",
                     "Login gagal", JOptionPane.WARNING_MESSAGE);
+            //NEW hamdan
+            txtPassword.setText("");
+            txtUsername.requestFocus();
         }
     }
 
