@@ -15,6 +15,7 @@ import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import views.util.UiStyles;
 import views.util.SidebarController;
+import models.session;
 
 /**
  *
@@ -41,6 +42,7 @@ public class MainFrame extends javax.swing.JFrame {
         pasangKlikMenuSidebar();
         pasangKlikSubmenu();
         sidebarController.setActiveMenu(btnDashboardAbsensi1);
+        tampilkanProfilLogin();
     }
     
     private void startClock() {
@@ -251,11 +253,50 @@ public class MainFrame extends javax.swing.JFrame {
         scrollBarr.revalidate();
         pnlNavigation.repaint();
     }
-
     
-
+    //NEW
     
+    private void tampilkanProfilLogin() {
 
+        // Mengambil nama pengguna dari session
+        String nama = models.session.namalengkap;
+
+        // Jika nama kosong, gunakan username
+        if (nama == null || nama.trim().isEmpty()) {
+            nama = models.session.username;
+        }
+
+        // Jika keduanya kosong
+        if (nama == null || nama.trim().isEmpty()) {
+            nama = "Pengguna";
+        }
+
+        // Menampilkan nama lengkap
+        lblUserName.setText(nama);
+
+        // Menampilkan inisial pada avatar
+        lblAvatar.setText(buatInisial(nama));
+    }
+
+// Membuat inisial nama untuk avatar
+    private String buatInisial(String nama) {
+
+        if (nama == null || nama.trim().isEmpty()) {
+            return "U";
+        }
+
+        String[] kata = nama.trim().split("\\s+");
+
+        if (kata.length == 1) {
+            return kata[0].substring(0, 1).toUpperCase();
+        }
+
+        String inisial
+                = kata[0].substring(0, 1)
+                + kata[kata.length - 1].substring(0, 1);
+
+        return inisial.toUpperCase();
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
