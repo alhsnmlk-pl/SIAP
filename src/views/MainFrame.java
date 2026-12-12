@@ -15,6 +15,9 @@ import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import views.util.UiStyles;
 import views.util.SidebarController;
+//NEW
+import models.modelPengguna;
+//import models.session;
 
 /**
  *
@@ -41,6 +44,8 @@ public class MainFrame extends javax.swing.JFrame {
         pasangKlikMenuSidebar();
         pasangKlikSubmenu();
         sidebarController.setActiveMenu(btnDashboardAbsensi1);
+        //tampilkanRolePengguna(); //hamdan
+        //tampilkanProfilLogin(); //athoil
     }
     
     private void startClock() {
@@ -251,11 +256,62 @@ public class MainFrame extends javax.swing.JFrame {
         scrollBarr.revalidate();
         pnlNavigation.repaint();
     }
-
     
-
     
+    //Hamdan
+    /*private void tampilkanRolePengguna() {
 
+        String role = models.session.role;
+
+        if (role == null || role.trim().isEmpty()) {
+            lblRole.setText("-");
+        } else {
+            lblRole.setText(role);
+        }
+    }
+    
+    //Atho'il
+    private void tampilkanProfilLogin() {
+
+        // Mengambil nama pengguna dari session
+        String nama = models.session.namalengkap;
+
+        // Jika nama kosong, gunakan username
+        if (nama == null || nama.trim().isEmpty()) {
+            nama = models.session.username;
+        }
+
+        // Jika keduanya kosong
+        if (nama == null || nama.trim().isEmpty()) {
+            nama = "Pengguna";
+        }
+
+        // Menampilkan nama lengkap
+        lblUserName.setText(nama);
+
+        // Menampilkan inisial pada avatar
+        lblAvatar.setText(buatInisial(nama));
+    }
+
+// Membuat inisial nama untuk avatar
+    private String buatInisial(String nama) {
+
+        if (nama == null || nama.trim().isEmpty()) {
+            return "U";
+        }
+
+        String[] kata = nama.trim().split("\\s+");
+
+        if (kata.length == 1) {
+            return kata[0].substring(0, 1).toUpperCase();
+        }
+
+        String inisial
+                = kata[0].substring(0, 1)
+                + kata[kata.length - 1].substring(0, 1);
+
+        return inisial.toUpperCase();
+    } */
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -1229,8 +1285,16 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         // tutup halaman utama lalu balik ke halaman login
+        // Hamdan
+        modelPengguna pengguna = new modelPengguna();
+        pengguna.logout();
+        
+        LoginFrame login = new LoginFrame();
+        login.setExtendedState(this.getExtendedState());
+        login.setVisible(true);
         dispose();
-        new LoginFrame().setVisible(true);
+//        dispose();
+//        new LoginFrame().setVisible(true); 
     }//GEN-LAST:event_btnLogoutActionPerformed
 
     private void btnDashboardAbsensi1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnDashboardAbsensi1MouseClicked
