@@ -84,7 +84,7 @@ public class modelPeriodePPDB {
     //        p.id_tahun, t.nama_tahun
     // FROM periode_ppdb p
     // JOIN tahun_pelajaran t ON p.id_tahun = t.id_tahun
-    // ORDER BY t.tanggal_mulai DESC;
+    // ORDER BY t.nama_tahun DESC;
     
     // menampilkan semua periode ppdb
     public List<modelPeriodePPDB> tampilsemua() {
