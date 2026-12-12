@@ -11,18 +11,16 @@ import java.util.UUID;
  * @author Al
  */
 public class modelTahunPelajaran {
-    private String idTahun, namaTahun, tanggalMulai, tanggalSelesai, aktif ;
+    private String idTahun, namaTahun, aktif;
 
     public modelTahunPelajaran() {
     }
     
     
 
-    public modelTahunPelajaran(String idTahun, String namaTahun, String tanggalMulai, String tanggalSelesai, String aktif) {
+    public modelTahunPelajaran(String idTahun, String namaTahun, String aktif) {
         this.idTahun = idTahun;
         this.namaTahun = namaTahun;
-        this.tanggalMulai = tanggalMulai;
-        this.tanggalSelesai = tanggalSelesai;
         this.aktif = aktif;
     }
     
@@ -42,22 +40,6 @@ public class modelTahunPelajaran {
 
     public void setNamaTahun(String namaTahun) {
         this.namaTahun = namaTahun;
-    }
-
-    public String getTanggalMulai() {
-        return tanggalMulai;
-    }
-
-    public void setTanggalMulai(String tanggalMulai) {
-        this.tanggalMulai = tanggalMulai;
-    }
-
-    public String getTanggalSelesai() {
-        return tanggalSelesai;
-    }
-
-    public void setTanggalSelesai(String tanggalSelesai) {
-        this.tanggalSelesai = tanggalSelesai;
     }
 
     public String getAktif() {
