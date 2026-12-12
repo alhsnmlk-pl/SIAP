@@ -36,7 +36,6 @@ public class ModalAddTahunPelajaran extends javax.swing.JDialog {
         super(parent, modal);
         initComponents();
         
-        UiStyles.setSvgIcon(tglTahunAktif, "ToggleNonaktif.svg", "ToggleAktif.svg");
         UiStyles.setPrimaryButton(btnSimpan);
         UiStyles.setSecondaryButton(btnBatal);
 
@@ -52,7 +51,7 @@ public class ModalAddTahunPelajaran extends javax.swing.JDialog {
             }
         });
 
-        this.setSize(512, 324);
+        this.setSize(512, 236);
 
         this.setResizable(false);
     }
@@ -76,26 +75,20 @@ public class ModalAddTahunPelajaran extends javax.swing.JDialog {
         jPanel3 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         jPanel7 = new javax.swing.JPanel();
-        tTahunPelajaran = new javax.swing.JTextField();
+        tNamaTahunPelajaran = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        tglTahunAktif = new javax.swing.JToggleButton();
-        jPanel9 = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
-        tanggalMulai = new com.toedter.calendar.JDateChooser();
-        jPanel10 = new javax.swing.JPanel();
-        jLabel4 = new javax.swing.JLabel();
-        tanggalSelesai = new com.toedter.calendar.JDateChooser();
+        cStatus = new javax.swing.JComboBox<>();
         jPanel4 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         btnBatal = new javax.swing.JButton();
         btnSimpan = new javax.swing.JButton();
         jPanel6 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        btnClose = new javax.swing.JLabel();
 
-        setMinimumSize(new java.awt.Dimension(512, 324));
+        setMinimumSize(new java.awt.Dimension(512, 236));
+        setPreferredSize(new java.awt.Dimension(512, 236));
         setResizable(false);
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosing(java.awt.event.WindowEvent evt) {
@@ -110,15 +103,15 @@ public class ModalAddTahunPelajaran extends javax.swing.JDialog {
         jPanel3.setLayout(new java.awt.CardLayout());
 
         jPanel5.setOpaque(false);
-        jPanel5.setLayout(new java.awt.GridLayout(2, 2, 16, 16));
+        jPanel5.setLayout(new java.awt.GridLayout(1, 2, 16, 16));
 
         jPanel7.setOpaque(false);
         jPanel7.setLayout(new java.awt.BorderLayout());
 
-        tTahunPelajaran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tTahunPelajaran.setText("2026/2027");
-        tTahunPelajaran.addActionListener(this::tTahunPelajaranActionPerformed);
-        jPanel7.add(tTahunPelajaran, java.awt.BorderLayout.CENTER);
+        tNamaTahunPelajaran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tNamaTahunPelajaran.setText("2026/2027");
+        tNamaTahunPelajaran.addActionListener(this::tNamaTahunPelajaranActionPerformed);
+        jPanel7.add(tNamaTahunPelajaran, java.awt.BorderLayout.CENTER);
 
         jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel5.setForeground(new java.awt.Color(102, 112, 107));
@@ -134,42 +127,16 @@ public class ModalAddTahunPelajaran extends javax.swing.JDialog {
 
         jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel3.setText("Jadikan Tahun Aktif");
+        jLabel3.setText("Status");
         jLabel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel3.setPreferredSize(new java.awt.Dimension(64, 32));
         jPanel8.add(jLabel3, java.awt.BorderLayout.PAGE_START);
 
-        tglTahunAktif.setPreferredSize(new java.awt.Dimension(48, 26));
-        jPanel8.add(tglTahunAktif, java.awt.BorderLayout.LINE_START);
+        cStatus.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Tidak Aktif" }));
+        jPanel8.add(cStatus, java.awt.BorderLayout.CENTER);
 
         jPanel5.add(jPanel8);
-
-        jPanel9.setOpaque(false);
-        jPanel9.setLayout(new java.awt.BorderLayout());
-
-        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel2.setText("Tanggal  Mulai");
-        jLabel2.setToolTipText("");
-        jLabel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
-        jLabel2.setPreferredSize(new java.awt.Dimension(65, 32));
-        jPanel9.add(jLabel2, java.awt.BorderLayout.PAGE_START);
-        jPanel9.add(tanggalMulai, java.awt.BorderLayout.CENTER);
-
-        jPanel5.add(jPanel9);
-
-        jPanel10.setOpaque(false);
-        jPanel10.setLayout(new java.awt.BorderLayout());
-
-        jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
-        jLabel4.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel4.setText("Tanggal Selesai");
-        jLabel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
-        jLabel4.setPreferredSize(new java.awt.Dimension(75, 32));
-        jPanel10.add(jLabel4, java.awt.BorderLayout.PAGE_START);
-        jPanel10.add(tanggalSelesai, java.awt.BorderLayout.CENTER);
-
-        jPanel5.add(jPanel10);
 
         jPanel3.add(jPanel5, "card2");
 
@@ -212,17 +179,9 @@ public class ModalAddTahunPelajaran extends javax.swing.JDialog {
         jLabel1.setText("Tambah Tahun Pelajaran");
         jPanel6.add(jLabel1, java.awt.BorderLayout.LINE_START);
 
-        btnClose.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Button - Tutup.png"))); // NOI18N
-        btnClose.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                btnCloseMouseClicked(evt);
-            }
-        });
-        jPanel6.add(btnClose, java.awt.BorderLayout.LINE_END);
-
         getContentPane().add(jPanel6, java.awt.BorderLayout.PAGE_START);
 
-        setSize(new java.awt.Dimension(512, 324));
+        setSize(new java.awt.Dimension(530, 246));
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
@@ -243,14 +202,9 @@ public class ModalAddTahunPelajaran extends javax.swing.JDialog {
         doClose(RET_OK);
     }//GEN-LAST:event_btnSimpanActionPerformed
 
-    private void btnCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCloseMouseClicked
+    private void tNamaTahunPelajaranActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tNamaTahunPelajaranActionPerformed
         // TODO add your handling code here:
-         doClose(RET_CANCEL);
-    }//GEN-LAST:event_btnCloseMouseClicked
-
-    private void tTahunPelajaranActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tTahunPelajaranActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_tTahunPelajaranActionPerformed
+    }//GEN-LAST:event_tNamaTahunPelajaranActionPerformed
     
     private void doClose(int retStatus) {
         returnStatus = retStatus;
@@ -297,14 +251,11 @@ public class ModalAddTahunPelajaran extends javax.swing.JDialog {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatal;
-    private javax.swing.JLabel btnClose;
     private javax.swing.JButton btnSimpan;
+    private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
@@ -312,11 +263,7 @@ public class ModalAddTahunPelajaran extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
-    private javax.swing.JPanel jPanel9;
-    private javax.swing.JTextField tTahunPelajaran;
-    private com.toedter.calendar.JDateChooser tanggalMulai;
-    private com.toedter.calendar.JDateChooser tanggalSelesai;
-    private javax.swing.JToggleButton tglTahunAktif;
+    private javax.swing.JTextField tNamaTahunPelajaran;
     // End of variables declaration//GEN-END:variables
 
     private int returnStatus = RET_CANCEL;
