@@ -3,13 +3,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package views.pengaturan;
-
-import java.util.List;
-import javax.swing.table.DefaultTableModel;
-import models.modelPengguna;
-import java.util.ArrayList;
-import java.util.UUID;
-import views.util.StyleTabel;
 import views.util.UiStyles;
 
 /**
@@ -18,7 +11,6 @@ import views.util.UiStyles;
  */
 public class PengaturanTahunAjaran extends javax.swing.JPanel {
 
-    private List<modelPengguna> daftarPengguna = new ArrayList<>();
 
     /**
      * Creates new form PenggunaPanel
@@ -27,70 +19,20 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         // siapin tampilan panel pengguna
         initComponents();
         UiStyles.setSvgIcon(jLabel3, "search.svg");
-        loadTable();
-        buttonAktif(false);
         UiStyles.setRoundedPanel(jPanel10, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
-        UiStyles.setPrimaryButton(btnTambahPengguna);
+        UiStyles.setPrimaryButton(btnTambahTahunPelajaran);
 
-        UiStyles.setSecondaryButton(btnEditPengguna);
-        UiStyles.setSecondaryButton(btnResetSandi);
-        UiStyles.setDangerButton(btnHapusPengguna);
+        UiStyles.setSecondaryButton(btnEdit);
+        UiStyles.setSecondaryButton(btnAktifkan);
+        UiStyles.setDangerButton(btnHapus);
         UiStyles.setRoundedPanel(jPanel6, 4, 0, 4, 16, 32, "#ECEDEB", 1f);
         UiStyles.setSearchField(tCariPengguna, "Cari nama pengguna…");
         UiStyles.setRoundedPanel(jPanel5, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
 
-        StyleTabel.pasang(jPanel3, tblPengguna, 160, 270, 63, 150, 100, 150);
 
     }
 
-    void reset() {
-        tIdPengguna.setText("");
-        tCariPengguna.setText("");
-        buttonAktif(false);
-        tblPengguna.clearSelection();
-    }
 
-    void buttonAktif(boolean enabled) {
-        btnEditPengguna.setEnabled(enabled);
-        btnHapusPengguna.setEnabled(enabled);
-        btnResetSandi.setEnabled(enabled);
-    }
-
-    void loadTable() {
-        modelPengguna pengguna = new modelPengguna();
-        String kataKunci = tCariPengguna.getText().trim();
-        if (kataKunci.isEmpty()) {
-            daftarPengguna = pengguna.tampilsemua();
-        } else {
-            daftarPengguna = pengguna.cariPengguna(kataKunci);
-        }
-
-        DefaultTableModel tabel = new DefaultTableModel();
-        tabel.addColumn("Id Pengguna");
-        tabel.addColumn("Nama Lengkap");
-        tabel.addColumn("Username");
-        tabel.addColumn("Role");
-        tabel.addColumn("Status");
-
-        for (int i = 0; i < daftarPengguna.size(); i++) {
-            String idPengguna = daftarPengguna.get(i).getIdPengguna();
-            String nama = daftarPengguna.get(i).getNamaLengkap();
-            String username = daftarPengguna.get(i).getUsername();
-            String role = daftarPengguna.get(i).getRole();
-            String status = daftarPengguna.get(i).getStatus();
-
-            Object[] baris = {idPengguna, nama, username, role, status};
-            tabel.addRow(baris);
-        }
-
-        tblPengguna.setModel(tabel);
-        tblPengguna.removeColumn(tblPengguna.getColumnModel().getColumn(0));
-        lblInfoJumlahPengguna.setText("Daftar Pengguna (" + daftarPengguna.size() + ")");
-        tblPengguna.clearSelection();
-        tIdPengguna.setText("");
-        lblInfo.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
-        buttonAktif(false);
-    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -105,7 +47,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
-        btnTambahPengguna = new javax.swing.JButton();
+        btnTambahTahunPelajaran = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jPanel10 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
@@ -117,20 +59,20 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         jPanel5 = new javax.swing.JPanel();
         lblInfo = new javax.swing.JLabel();
         jPanel11 = new javax.swing.JPanel();
-        btnHapusPengguna = new javax.swing.JButton();
-        btnEditPengguna = new javax.swing.JButton();
-        btnResetSandi = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
+        btnHapus = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
+        btnAktifkan = new javax.swing.JButton();
+        btnTambahSemester = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tblTahunPelajar = new javax.swing.JTable();
         jPanel7 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jPanel12 = new javax.swing.JPanel();
         jScrollPane3 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
+        tblSemester = new javax.swing.JTable();
 
         tIdPengguna.setText("jLabel1");
 
@@ -160,17 +102,17 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         lblHeader1.setMinimumSize(new java.awt.Dimension(627, 28));
         lblHeader1.setPreferredSize(new java.awt.Dimension(327, 28));
 
-        btnTambahPengguna.setBackground(new java.awt.Color(20, 77, 50));
-        btnTambahPengguna.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnTambahPengguna.setForeground(new java.awt.Color(255, 255, 255));
-        btnTambahPengguna.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Vector.png"))); // NOI18N
-        btnTambahPengguna.setText("Tambah Tahun Pelajaran");
-        btnTambahPengguna.setIconTextGap(8);
-        btnTambahPengguna.setMargin(new java.awt.Insets(0, 8, 0, 8));
-        btnTambahPengguna.setMaximumSize(new java.awt.Dimension(130, 40));
-        btnTambahPengguna.setMinimumSize(new java.awt.Dimension(130, 40));
-        btnTambahPengguna.setPreferredSize(new java.awt.Dimension(147, 40));
-        btnTambahPengguna.addActionListener(this::btnTambahPenggunaActionPerformed);
+        btnTambahTahunPelajaran.setBackground(new java.awt.Color(20, 77, 50));
+        btnTambahTahunPelajaran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnTambahTahunPelajaran.setForeground(new java.awt.Color(255, 255, 255));
+        btnTambahTahunPelajaran.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Vector.png"))); // NOI18N
+        btnTambahTahunPelajaran.setText("Tambah Tahun Pelajaran");
+        btnTambahTahunPelajaran.setIconTextGap(8);
+        btnTambahTahunPelajaran.setMargin(new java.awt.Insets(0, 8, 0, 8));
+        btnTambahTahunPelajaran.setMaximumSize(new java.awt.Dimension(130, 40));
+        btnTambahTahunPelajaran.setMinimumSize(new java.awt.Dimension(130, 40));
+        btnTambahTahunPelajaran.setPreferredSize(new java.awt.Dimension(147, 40));
+        btnTambahTahunPelajaran.addActionListener(this::btnTambahTahunPelajaranActionPerformed);
 
         javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
         pnlHeader.setLayout(pnlHeaderLayout);
@@ -181,7 +123,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
                     .addComponent(lblHeader, javax.swing.GroupLayout.DEFAULT_SIZE, 688, Short.MAX_VALUE)
                     .addComponent(lblHeader1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnTambahPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, 251, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnTambahTahunPelajaran, javax.swing.GroupLayout.PREFERRED_SIZE, 251, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(13, Short.MAX_VALUE))
         );
         pnlHeaderLayout.setVerticalGroup(
@@ -193,7 +135,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
                 .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlHeaderLayout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(btnTambahPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnTambahTahunPelajaran, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
 
@@ -276,64 +218,66 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         jPanel11.setOpaque(false);
         jPanel11.setPreferredSize(new java.awt.Dimension(543, 39));
 
-        btnHapusPengguna.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnHapusPengguna.setForeground(new java.awt.Color(231, 0, 11));
-        btnHapusPengguna.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Vectorbaru.png"))); // NOI18N
-        btnHapusPengguna.setText("Hapus");
-        btnHapusPengguna.setIconTextGap(8);
-        btnHapusPengguna.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnHapusPengguna.setPreferredSize(new java.awt.Dimension(103, 21));
-        btnHapusPengguna.addActionListener(this::btnHapusPenggunaActionPerformed);
+        btnHapus.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnHapus.setForeground(new java.awt.Color(231, 0, 11));
+        btnHapus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Vectorbaru.png"))); // NOI18N
+        btnHapus.setText("Hapus");
+        btnHapus.setIconTextGap(8);
+        btnHapus.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        btnHapus.setPreferredSize(new java.awt.Dimension(103, 21));
+        btnHapus.addActionListener(this::btnHapusActionPerformed);
 
-        btnEditPengguna.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnEditPengguna.setForeground(new java.awt.Color(13, 59, 38));
-        btnEditPengguna.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/imagedhea_IconEdit.png"))); // NOI18N
-        btnEditPengguna.setText("Edit");
-        btnEditPengguna.setIconTextGap(8);
-        btnEditPengguna.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnEditPengguna.setPreferredSize(new java.awt.Dimension(85, 39));
-        btnEditPengguna.addActionListener(this::btnEditPenggunaActionPerformed);
+        btnEdit.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnEdit.setForeground(new java.awt.Color(13, 59, 38));
+        btnEdit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/imagedhea_IconEdit.png"))); // NOI18N
+        btnEdit.setText("Edit");
+        btnEdit.setIconTextGap(8);
+        btnEdit.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        btnEdit.setPreferredSize(new java.awt.Dimension(85, 39));
+        btnEdit.addActionListener(this::btnEditActionPerformed);
 
-        btnResetSandi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnResetSandi.setForeground(new java.awt.Color(13, 59, 38));
-        btnResetSandi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Frame.png"))); // NOI18N
-        btnResetSandi.setText("Aktifkan");
-        btnResetSandi.setIconTextGap(8);
-        btnResetSandi.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnResetSandi.setPreferredSize(new java.awt.Dimension(114, 39));
-        btnResetSandi.addActionListener(this::btnResetSandiActionPerformed);
+        btnAktifkan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnAktifkan.setForeground(new java.awt.Color(13, 59, 38));
+        btnAktifkan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Frame.png"))); // NOI18N
+        btnAktifkan.setText("Aktifkan");
+        btnAktifkan.setIconTextGap(8);
+        btnAktifkan.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        btnAktifkan.setPreferredSize(new java.awt.Dimension(114, 39));
+        btnAktifkan.addActionListener(this::btnAktifkanActionPerformed);
 
-        jButton2.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(13, 59, 38));
-        jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconEdit.png"))); // NOI18N
-        jButton2.setText("Tambah Semester");
-        jButton2.setPreferredSize(new java.awt.Dimension(179, 39));
-        jButton2.addActionListener(this::jButton2ActionPerformed);
+        btnTambahSemester.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnTambahSemester.setForeground(new java.awt.Color(13, 59, 38));
+        btnTambahSemester.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/imagedhea_IconEdit.png"))); // NOI18N
+        btnTambahSemester.setText("Tambah Semester");
+        btnTambahSemester.setIconTextGap(8);
+        btnTambahSemester.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        btnTambahSemester.setPreferredSize(new java.awt.Dimension(85, 39));
+        btnTambahSemester.addActionListener(this::btnTambahSemesterActionPerformed);
 
         javax.swing.GroupLayout jPanel11Layout = new javax.swing.GroupLayout(jPanel11);
         jPanel11.setLayout(jPanel11Layout);
         jPanel11Layout.setHorizontalGroup(
             jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel11Layout.createSequentialGroup()
-                .addContainerGap(10, Short.MAX_VALUE)
-                .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(37, Short.MAX_VALUE)
+                .addComponent(btnTambahSemester, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnEditPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnEdit, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnResetSandi, javax.swing.GroupLayout.PREFERRED_SIZE, 142, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnAktifkan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnHapusPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnHapus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
         jPanel11Layout.setVerticalGroup(
             jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel11Layout.createSequentialGroup()
                 .addGroup(jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnHapusPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnResetSandi, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnEditPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(12, 12, 12))
+                    .addComponent(btnHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnAktifkan, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnEdit, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnTambahSemester, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(14, 14, 14))
         );
 
         jPanel5.add(jPanel11, java.awt.BorderLayout.LINE_END);
@@ -348,7 +292,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         jPanel8.setPreferredSize(new java.awt.Dimension(906, 167));
         jPanel8.setLayout(new java.awt.BorderLayout());
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tblTahunPelajar.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -359,42 +303,30 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane2.setViewportView(jTable1);
+        jScrollPane2.setViewportView(tblTahunPelajar);
 
         jPanel8.add(jScrollPane2, java.awt.BorderLayout.CENTER);
 
         jPanel3.add(jPanel8);
 
+        jPanel7.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 0, 0, 0));
+        jPanel7.setOpaque(false);
         jPanel7.setPreferredSize(new java.awt.Dimension(906, 167));
-        jPanel7.setLayout(new java.awt.BorderLayout());
+        jPanel7.setLayout(new java.awt.BorderLayout(16, 16));
 
         jPanel9.setBackground(new java.awt.Color(255, 255, 255));
         jPanel9.setPreferredSize(new java.awt.Dimension(906, 24));
+        jPanel9.setLayout(new java.awt.CardLayout());
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
         jLabel1.setText("Semester 2026/2027");
-
-        javax.swing.GroupLayout jPanel9Layout = new javax.swing.GroupLayout(jPanel9);
-        jPanel9.setLayout(jPanel9Layout);
-        jPanel9Layout.setHorizontalGroup(
-            jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel9Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel1)
-                .addContainerGap(786, Short.MAX_VALUE))
-        );
-        jPanel9Layout.setVerticalGroup(
-            jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel9Layout.createSequentialGroup()
-                .addGap(0, 8, Short.MAX_VALUE)
-                .addComponent(jLabel1))
-        );
+        jPanel9.add(jLabel1, "card2");
 
         jPanel7.add(jPanel9, java.awt.BorderLayout.PAGE_START);
 
         jPanel12.setLayout(new java.awt.BorderLayout());
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        tblSemester.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -405,7 +337,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane3.setViewportView(jTable2);
+        jScrollPane3.setViewportView(tblSemester);
 
         jPanel12.add(jScrollPane3, java.awt.BorderLayout.CENTER);
 
@@ -422,215 +354,43 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnTambahPenggunaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahPenggunaActionPerformed
+    private void btnTambahTahunPelajaranActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahTahunPelajaranActionPerformed
         // TODO add your handling code here:
-        java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
-        views.dialog.ModalAddPengguna dialog = new views.dialog.ModalAddPengguna(parentFrame, true);
-        dialog.setVisible(true);
-
-        if (dialog.getReturnStatus() != views.dialog.ModalAddPengguna.RET_OK) {
-            return;
-        }
-
-        String nama = dialog.getNamaLengkap();
-        String username = dialog.getUsername();
-        String password = dialog.getPassword();
-        String role = dialog.getRole();
-        String status = dialog.getStatus();
-
-        if (nama.isEmpty() || username.isEmpty() || password.isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Nama, username, dan kata sandi wajib diisi");
-            return;
-        }
-
-        modelPengguna baru = new modelPengguna(
-                UUID.randomUUID().toString(),
-                username,
-                password,
-                nama,
-                null,
-                null,
-                role,
-                status,
-                null);
-
-        if (!baru.tambah()) {
-            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal menambahkan pengguna. Username mungkin sudah digunakan.");
-            return;
-        }
-
-        views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Pengguna berhasil ditambahkan\nUsername: " + username);
-        reset();
-        loadTable();
 
 
-    }//GEN-LAST:event_btnTambahPenggunaActionPerformed
 
-    private void btnEditPenggunaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditPenggunaActionPerformed
+    }//GEN-LAST:event_btnTambahTahunPelajaranActionPerformed
+
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
         // TODO add your handling code here:
-        if (tIdPengguna.getText().isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Pilih pengguna terlebih dahulu dari tabel");
-            return;
-        }
+        
+    }//GEN-LAST:event_btnEditActionPerformed
 
-        java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
-
-        String id = tIdPengguna.getText();
-
-        int barisTerpilih = tblPengguna.getSelectedRow();
-        if (barisTerpilih == -1) {
-            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Pilih pengguna terlebih dahulu dari tabel");
-            return;
-        }
-        int barisModel = tblPengguna.convertRowIndexToModel(barisTerpilih);
-        if (barisModel < 0 || barisModel >= daftarPengguna.size()) {
-            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Data pengguna tidak ditemukan.");
-            return;
-        }
-        modelPengguna lama = daftarPengguna.get(barisModel);
-
-        views.dialog.ModalEditPengguna dialog = new views.dialog.ModalEditPengguna(parentFrame, true);
-
-        dialog.setNamaLengkap(lama.getNamaLengkap());
-        dialog.setUsername(lama.getUsername());
-        dialog.setRole(lama.getRole());
-        dialog.setStatus(lama.getStatus());
-        dialog.setVisible(true);
-
-        if (dialog.getReturnStatus() == views.dialog.ModalEditPengguna.RET_OK) {
-
-            String nama = dialog.getNamaLengkap();
-            String username = dialog.getUsername();
-            String role = dialog.getRole();
-            String status = dialog.getStatus();
-
-            if (nama.isEmpty() || username.isEmpty()) {
-                views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Nama lengkap dan username wajib diisi");
-                return;
-            }
-
-            modelPengguna ubah = new modelPengguna(
-                    id,
-                    username,
-                    null,
-                    nama,
-                    lama.getEmail(),
-                    lama.getNoTelepon(),
-                    role,
-                    status,
-                    null);
-
-            if (!ubah.ubah()) {
-                views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal mengubah pengguna. Username mungkin sudah digunakan.");
-                return;
-            }
-
-            views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Pengguna berhasil diubah\nUsername: " + username);
-            reset();
-            loadTable();
-        }
-    }//GEN-LAST:event_btnEditPenggunaActionPerformed
-
-    private void btnHapusPenggunaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusPenggunaActionPerformed
+    private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
         // TODO add your handling code here:
-        if (tIdPengguna.getText().isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Pilih pengguna terlebih dahulu dari tabel");
-            return;
-        }
 
-        int baris = tblPengguna.getSelectedRow();
-        String namaPengguna = tblPengguna.getValueAt(baris, 0).toString();
-        String username = tblPengguna.getValueAt(baris, 1).toString();
+    }//GEN-LAST:event_btnHapusActionPerformed
 
-        boolean konfirmasiHapus = views.dialog.info.ModalDeletee.showConfirmation(
-                this,
-                "Konfirmasi Hapus",
-                "Yakin ingin menghapus data " + namaPengguna + " (@" + username + ")?\nTindakan ini tidak dapat dibatalkan.");
-
-        if (konfirmasiHapus) {
-            modelPengguna penggunaHapus = new modelPengguna(
-                    tIdPengguna.getText(),
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    null);
-
-            if (!penggunaHapus.hapus()) {
-                views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal menghapus data pengguna");
-                return;
-            }
-            views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Data pengguna berhasil dihapus");
-            reset();
-            loadTable();
-        }
-    }//GEN-LAST:event_btnHapusPenggunaActionPerformed
-
-    private void btnResetSandiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetSandiActionPerformed
+    private void btnAktifkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAktifkanActionPerformed
         // TODO add your handling code here:
-        if (tIdPengguna.getText().isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Pilih pengguna terlebih dahulu dari tabel");
-            return;
-        }
 
-        int baris = tblPengguna.getSelectedRow();
-        String namaPengguna = tblPengguna.getValueAt(baris, 0).toString();
-
-        java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
-        views.dialog.ModalResetSandi dialog = new views.dialog.ModalResetSandi(parentFrame, true);
-        dialog.setLocationRelativeTo(parentFrame);
-        dialog.setVisible(true);
-
-        if (dialog.getReturnStatus() != views.dialog.ModalResetSandi.RET_OK) {
-            return;
-        }
-
-        String passwordBaru = dialog.getSandiBaru();
-        if (passwordBaru.isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Sandi baru wajib diisi");
-            return;
-        }
-
-        modelPengguna pengguna = new modelPengguna(
-                tIdPengguna.getText(),
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null);
-
-        if (!pengguna.resetPassword(passwordBaru)) {
-            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal mereset password");
-            return;
-        }
-
-        views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Password berhasil direset untuk " + namaPengguna);
-        reset();
-        loadTable();
-    }//GEN-LAST:event_btnResetSandiActionPerformed
+    }//GEN-LAST:event_btnAktifkanActionPerformed
 
     private void tCariPenggunaKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariPenggunaKeyReleased
         // TODO add your handling code here:
-        loadTable();
     }//GEN-LAST:event_tCariPenggunaKeyReleased
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    private void btnTambahSemesterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahSemesterActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
+    }//GEN-LAST:event_btnTambahSemesterActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnEditPengguna;
-    private javax.swing.JButton btnHapusPengguna;
-    private javax.swing.JButton btnResetSandi;
-    private javax.swing.JButton btnTambahPengguna;
-    private javax.swing.JButton jButton2;
+    private javax.swing.JButton btnAktifkan;
+    private javax.swing.JButton btnEdit;
+    private javax.swing.JButton btnHapus;
+    private javax.swing.JButton btnTambahSemester;
+    private javax.swing.JButton btnTambahTahunPelajaran;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
@@ -647,8 +407,6 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
-    private javax.swing.JTable jTable1;
-    private javax.swing.JTable jTable2;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
     private javax.swing.JLabel lblInfo;
@@ -656,5 +414,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
     private javax.swing.JPanel pnlHeader;
     private javax.swing.JTextField tCariPengguna;
     private javax.swing.JLabel tIdPengguna;
+    private javax.swing.JTable tblSemester;
+    private javax.swing.JTable tblTahunPelajar;
     // End of variables declaration//GEN-END:variables
 }
