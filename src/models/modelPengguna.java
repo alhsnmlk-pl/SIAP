@@ -107,12 +107,23 @@ public class modelPengguna {
     public void setDibuatPada(String dibuatPada) {
         this.dibuatPada = dibuatPada;
     }
+    
+    //NEW hamdan
+    // KONVERSI STATUS
+
+    private int nilaiAktif() {
+        return "Aktif".equalsIgnoreCase(status) ? 1 : 0;
+    }
+
+    private String labelAktif(int aktif) {
+        return aktif == 1 ? "Aktif" : "Tidak Aktif";
+    }
 
     // CRUD
     // Tambah
     public boolean tambah() {
         String sql = "INSERT INTO pengguna "
-                + "(id_pengguna, username, password, nama_lengkap, email, no_telepon, role, status) "
+                + "(id_pengguna, username, password, nama_lengkap, email, no_telepon, role, aktif) "
                 + "VALUES (?, ?, MD5(?), ?, ?, ?, ?, ?)";
 
         try {
@@ -126,7 +137,7 @@ public class modelPengguna {
             ps.setString(5, email);
             ps.setString(6, noTelepon);
             ps.setString(7, role);
-            ps.setString(8, status);
+            ps.setInt(8, "aktif".equalsIgnoreCase(status) ? 1 : 0);
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -139,7 +150,7 @@ public class modelPengguna {
         String sql;
         if (password == null || password.isEmpty()) {
             sql = "UPDATE pengguna SET "
-                    + "username = ?, nama_lengkap = ?, email = ?, no_telepon = ?, role = ?, status = ? "
+                    + "username = ?, nama_lengkap = ?, email = ?, no_telepon = ?, role = ?, aktif = ? "
                     + "WHERE id_pengguna = ?";
         } else {
             sql = "UPDATE pengguna SET "
@@ -157,7 +168,7 @@ public class modelPengguna {
                 ps.setString(3, email);
                 ps.setString(4, noTelepon);
                 ps.setString(5, role);
-                ps.setString(6, status);
+                ps.setInt(6, nilaiAktif());
                 ps.setString(7, idPengguna);
             } else {
                 ps.setString(1, username);
@@ -166,7 +177,7 @@ public class modelPengguna {
                 ps.setString(4, email);
                 ps.setString(5, noTelepon);
                 ps.setString(6, role);
-                ps.setString(7, status);
+                ps.setInt(7, nilaiAktif());
                 ps.setString(8, idPengguna);
             }
 
@@ -232,7 +243,8 @@ public class modelPengguna {
                         rs.getString("email"),
                         rs.getString("no_telepon"),
                         rs.getString("role"),
-                        rs.getString("status"),
+                        //rs.getString("status"),
+                        rs.getInt("aktif") == 1 ? "aktif" : "tidak aktif",
                         rs.getString("dibuat_pada")
                 );
 
@@ -273,7 +285,8 @@ public class modelPengguna {
                         rs.getString("email"),
                         rs.getString("no_telepon"),
                         rs.getString("role"),
-                        rs.getString("status"),
+                        //rs.getString("status"),
+                        labelAktif(rs.getInt("aktif")),
                         rs.getString("dibuat_pada")
                 );
                 daftar.add(pengguna);
@@ -285,13 +298,14 @@ public class modelPengguna {
     }
 
     public boolean login() {
-        String sql = "SELECT * FROM pengguna WHERE username = ? AND password = md5(?)";
+        String sql = "SELECT * FROM pengguna WHERE username = ? AND password = md5(?) AND role = ? AND aktif = 1";
 
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, username);
             ps.setString(2, password);
+            ps.setString(3, role); // tambahan by hamdan
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
@@ -302,7 +316,7 @@ public class modelPengguna {
                 session.email = (rs.getString("email"));
                 session.noTelepon = (rs.getString("no_telepon"));
                 session.role = (rs.getString("role"));
-                session.status = (rs.getString("status"));
+                session.status = rs.getInt("aktif") == 1 ? "aktif" : "tidak aktif";
                 session.dibuatPada = (rs.getString("dibuat_pada"));
 
                 return true;
@@ -313,5 +327,17 @@ public class modelPengguna {
             System.out.println("Username dan Password Salah: " + e.getMessage());
         }
         return false;
+    }
+    //hamdan
+    public void logout() {
+        session.idPengguna = null;
+        session.username = null;
+        session.password = null;
+        session.namalengkap = null;
+        session.email = null;
+        session.noTelepon = null;
+        session.role = null;
+        session.status = null;
+        session.dibuatPada = null;
     }
 }

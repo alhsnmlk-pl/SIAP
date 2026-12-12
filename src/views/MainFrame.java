@@ -18,6 +18,7 @@ import views.util.SidebarController;
 //NEW
 import models.modelPengguna;
 //import models.session;
+import models.session;
 
 /**
  *
@@ -46,6 +47,7 @@ public class MainFrame extends javax.swing.JFrame {
         sidebarController.setActiveMenu(btnDashboardAbsensi1);
         //tampilkanRolePengguna(); //hamdan
         //tampilkanProfilLogin(); //athoil
+        tampilkanProfilLogin();
     }
     
     private void startClock() {
@@ -257,18 +259,22 @@ public class MainFrame extends javax.swing.JFrame {
         pnlNavigation.repaint();
     }
     
-    
-    //Hamdan
-    /*private void tampilkanRolePengguna() {
 
-        String role = models.session.role;
+    //NEW
+
+    //Hamdan
+    private void tampilkanRolePengguna() {
+         String role = models.session.role;
 
         if (role == null || role.trim().isEmpty()) {
             lblRole.setText("-");
         } else {
             lblRole.setText(role);
         }
+        
     }
+
+
     
     //Atho'il
     private void tampilkanProfilLogin() {
@@ -311,7 +317,12 @@ public class MainFrame extends javax.swing.JFrame {
                 + kata[kata.length - 1].substring(0, 1);
 
         return inisial.toUpperCase();
-    } */
+    } 
+
+        
+
+
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -1293,8 +1304,7 @@ public class MainFrame extends javax.swing.JFrame {
         login.setExtendedState(this.getExtendedState());
         login.setVisible(true);
         dispose();
-//        dispose();
-//        new LoginFrame().setVisible(true); 
+        new LoginFrame().setVisible(true); 
     }//GEN-LAST:event_btnLogoutActionPerformed
 
     private void btnDashboardAbsensi1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnDashboardAbsensi1MouseClicked
