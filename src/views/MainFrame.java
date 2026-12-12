@@ -45,9 +45,8 @@ public class MainFrame extends javax.swing.JFrame {
         pasangKlikMenuSidebar();
         pasangKlikSubmenu();
         sidebarController.setActiveMenu(btnDashboardAbsensi1);
-        //tampilkanRolePengguna(); //hamdan
-        //tampilkanProfilLogin(); //athoil
-        tampilkanProfilLogin();
+        tampilkanRolePengguna(); //hamdan
+        tampilkanProfilLogin(); //athoil
     }
     
     private void startClock() {
@@ -1303,8 +1302,7 @@ public class MainFrame extends javax.swing.JFrame {
         LoginFrame login = new LoginFrame();
         login.setExtendedState(this.getExtendedState());
         login.setVisible(true);
-        dispose();
-        new LoginFrame().setVisible(true); 
+        dispose(); 
     }//GEN-LAST:event_btnLogoutActionPerformed
 
     private void btnDashboardAbsensi1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnDashboardAbsensi1MouseClicked
