@@ -26,7 +26,6 @@ public class SiswaPanel extends javax.swing.JPanel {
     public SiswaPanel() {
         initComponents();
         UiStyles.setSvgIcon(jLabel3, "search.svg");
-        StyleTabel.pasang(jPanel11, tblSiswa, 131, 273, 75, 101, 154, 170);
 
         UiStyles.setPrimaryButton(btnTambahSiswa);
         UiStyles.setRoundedPanel(jPanel9, 0, 0, 0, 16, 32, "#ECEDEB", 1f);
@@ -126,6 +125,7 @@ public class SiswaPanel extends javax.swing.JPanel {
             lblInfoJumlahSiswa.setText("Daftar Siswa Kelas " + kelasFilter.getNamaKelas() + " (" + daftarSiswa.size() + ")");
         }
         resetPilihan();
+        StyleTabel.pasang(jPanel11, tblSiswa, 132, 273, 75, 100, 153, 139);
     }
 
     public void tampilkanSiswaKelas(String idKelas, String namaKelas) {
