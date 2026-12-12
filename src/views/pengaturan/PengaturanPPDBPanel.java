@@ -3,10 +3,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package views.pengaturan;
-import com.formdev.flatlaf.ui.FlatLineBorder;
-import java.awt.Color;
-import java.awt.Insets;
-import views.component.CardSiswaManual;
 import views.util.UiStyles;
 /**
  *
@@ -51,7 +47,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jLabel1 = new javax.swing.JLabel();
         jPanel11 = new javax.swing.JPanel();
         jLabel17 = new javax.swing.JLabel();
-        jToggleButton1 = new javax.swing.JToggleButton();
+        tglBukaTutupPPDB = new javax.swing.JToggleButton();
         jPanel9 = new javax.swing.JPanel();
         jPanel12 = new javax.swing.JPanel();
         jPanel13 = new javax.swing.JPanel();
@@ -195,11 +191,11 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jLabel17.setText("Dibuka");
         jPanel11.add(jLabel17);
 
-        jToggleButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/ToggleIcon.png"))); // NOI18N
-        jToggleButton1.setBorder(null);
-        jToggleButton1.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jToggleButton1.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
-        jPanel11.add(jToggleButton1);
+        tglBukaTutupPPDB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/ToggleIcon.png"))); // NOI18N
+        tglBukaTutupPPDB.setBorder(null);
+        tglBukaTutupPPDB.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        tglBukaTutupPPDB.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        jPanel11.add(tglBukaTutupPPDB);
 
         jPanel10.add(jPanel11, java.awt.BorderLayout.LINE_END);
 
@@ -561,7 +557,6 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JToggleButton jToggleButton1;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
     private javax.swing.JPanel pnlHeader;
@@ -571,5 +566,6 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JTextField tKegiatan4;
     private javax.swing.JTextField tKuotaSiswa;
     private javax.swing.JTextField tLinkSpreadsheetJawaban;
+    private javax.swing.JToggleButton tglBukaTutupPPDB;
     // End of variables declaration//GEN-END:variables
 }

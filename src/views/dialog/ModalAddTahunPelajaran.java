@@ -11,10 +11,6 @@ import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
-import com.formdev.flatlaf.ui.FlatLineBorder;
-import java.awt.Color;
-import java.awt.Insets;
-import views.component.CardSiswaManual;
 import views.util.UiStyles;
 /**
  *
@@ -120,7 +116,7 @@ public class ModalAddTahunPelajaran extends javax.swing.JDialog {
         jPanel7.setLayout(new java.awt.BorderLayout());
 
         tTahunPelajaran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tTahunPelajaran.setText("Kelas 7A");
+        tTahunPelajaran.setText("2026/2027");
         tTahunPelajaran.addActionListener(this::tTahunPelajaranActionPerformed);
         jPanel7.add(tTahunPelajaran, java.awt.BorderLayout.CENTER);
 

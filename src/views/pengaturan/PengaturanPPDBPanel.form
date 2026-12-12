@@ -253,7 +253,7 @@
                             <Property name="text" type="java.lang.String" value="Dibuka"/>
                           </Properties>
                         </Component>
-                        <Component class="javax.swing.JToggleButton" name="jToggleButton1">
+                        <Component class="javax.swing.JToggleButton" name="tglBukaTutupPPDB">
                           <Properties>
                             <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
                               <Image iconType="3" name="/icon/ToggleIcon.png"/>

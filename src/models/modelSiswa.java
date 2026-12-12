@@ -153,7 +153,11 @@ public class modelSiswa {
             psSiswa.setString(4, jenisKelamin);
             psSiswa.setString(5, namaWali);
             psSiswa.setString(6, alamat);
-            psSiswa.setString(7, statusSiswa == null ? "Aktif" : statusSiswa);
+            if (statusSiswa == null) {
+                psSiswa.setString(7, "Aktif");
+            } else {
+                psSiswa.setString(7, statusSiswa);
+            }
             psSiswa.setString(8, idPendaftar);
             boolean siswaTersimpan = psSiswa.executeUpdate() > 0;
 
@@ -193,26 +197,24 @@ public class modelSiswa {
             }
 
             String idRiwayat = null;
-            String sqlCariRiwayat = "SELECT id_riwayat FROM riwayat_kelas "
-                    + "WHERE id_siswa = ? LIMIT 1";
+            String sqlCariRiwayat = "SELECT id_riwayat FROM riwayat_kelas WHERE id_siswa = ? LIMIT 1";
             PreparedStatement psCariRiwayat = conn.prepareStatement(sqlCariRiwayat);
             psCariRiwayat.setString(1, idSiswa);
             ResultSet rs = psCariRiwayat.executeQuery();
+            
             if (rs.next()) {
                 idRiwayat = rs.getString("id_riwayat");
             }
 
             if (idRiwayat == null) {
-                String sqlTambahRiwayat = "INSERT INTO riwayat_kelas "
-                        + "(id_riwayat, id_siswa, id_kelas) VALUES (?, ?, ?)";
+                String sqlTambahRiwayat = "INSERT INTO riwayat_kelas (id_riwayat, id_siswa, id_kelas) VALUES (?, ?, ?)";
                 PreparedStatement psTambahRiwayat = conn.prepareStatement(sqlTambahRiwayat);
                 psTambahRiwayat.setString(1, UUID.randomUUID().toString());
                 psTambahRiwayat.setString(2, idSiswa);
                 psTambahRiwayat.setString(3, kelas);
                 return psTambahRiwayat.executeUpdate() > 0;
             } else {
-                String sqlUbahRiwayat = "UPDATE riwayat_kelas SET id_kelas = ? "
-                        + "WHERE id_riwayat = ?";
+                String sqlUbahRiwayat = "UPDATE riwayat_kelas SET id_kelas = ? WHERE id_riwayat = ?";
                 PreparedStatement psUbahRiwayat = conn.prepareStatement(sqlUbahRiwayat);
                 psUbahRiwayat.setString(1, kelas);
                 psUbahRiwayat.setString(2, idRiwayat);
@@ -227,8 +229,7 @@ public class modelSiswa {
     // Memindahkan siswa terpilih ke kelas tujuan.
     public boolean naikkanKelas(List<String> daftarIdSiswa, String idKelasAsal, String idKelasTujuan) {
         // Tolak proses jika daftar siswa atau salah satu id kelas belum tersedia.
-        if (daftarIdSiswa == null || daftarIdSiswa.isEmpty()
-                || idKelasAsal == null || idKelasTujuan == null) {
+        if (daftarIdSiswa == null || daftarIdSiswa.isEmpty() || idKelasAsal == null || idKelasTujuan == null) {
             return false;
         }
 
@@ -249,8 +250,7 @@ public class modelSiswa {
             }
             return true;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(
-                    null, "Gagal", "Gagal menaikkan kelas siswa: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menaikkan kelas siswa: " + e.getMessage());
             return false;
         }
     }
@@ -286,8 +286,7 @@ public class modelSiswa {
             }
             return true;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(
-                    null, "Gagal", "Gagal memproses kelulusan siswa: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal memproses kelulusan siswa: " + e.getMessage());
             return false;
         }
     }
@@ -338,8 +337,7 @@ public class modelSiswa {
                         rs.getString("nama_kelas")));
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan siswa: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal","Gagal menampilkan siswa: " + e.getMessage());
         }
         return daftar;
     }
@@ -369,8 +367,7 @@ public class modelSiswa {
                         rs.getString("nama_kelas")));
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan siswa berdasarkan kelas: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan siswa berdasarkan kelas: " + e.getMessage());
         }
         return daftar;
     }
@@ -416,8 +413,7 @@ public class modelSiswa {
                         rs.getString("nama_kelas")));
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal mencari siswa: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal","Gagal mencari siswa: " + e.getMessage());
         }
         return daftar;
     }

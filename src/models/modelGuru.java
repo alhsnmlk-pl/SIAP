@@ -135,9 +135,7 @@ public class modelGuru {
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(
-                    null, "Gagal",
-                    "Gagal mengubah guru: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal( null, "Gagal", "Gagal mengubah guru: " + e.getMessage());
             return false;
         }
     }
@@ -157,9 +155,7 @@ public class modelGuru {
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(
-                    null, "Gagal",
-                    "Gagal menghapus guru: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menghapus guru: " + e.getMessage());
             return false;
         }
     }
@@ -189,7 +185,7 @@ public class modelGuru {
             }
 
         } catch (SQLException e) {
-            System.out.println("Gagal menampilkan data guru: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan data guru: " + e.getMessage());
         }
 
         return daftar;
