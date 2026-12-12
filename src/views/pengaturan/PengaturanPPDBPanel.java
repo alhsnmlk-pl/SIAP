@@ -18,12 +18,13 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         initComponents();
         
         UiStyles.setComboBoxStyle(cTahunPelajaran);
-        UiStyles.setPrimaryButton(btnMulaiScan);
+        UiStyles.setPrimaryButton(btnSimpanPengaturan);
        UiStyles.setSecondaryButton(btnUjiKoneksi);
         UiStyles.setSecondaryButton(btnTambahTahap);
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel4, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setSvgIcon(tglBukaTutupPPDB, "ToggleNonaktif.svg", "ToggleAktif.svg");
        
     }
 
@@ -39,7 +40,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
-        btnMulaiScan = new javax.swing.JButton();
+        btnSimpanPengaturan = new javax.swing.JButton();
         jPanel15 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
@@ -56,7 +57,6 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel14 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
         tKuotaSiswa = new javax.swing.JTextField();
-        jButton1 = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
         jPanel16 = new javax.swing.JPanel();
@@ -66,7 +66,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         tLinkSpreadsheetJawaban = new javax.swing.JTextField();
         jPanel21 = new javax.swing.JPanel();
         jPanel22 = new javax.swing.JPanel();
-        jLabel7 = new javax.swing.JLabel();
+        lblTerakhirSinkron = new javax.swing.JLabel();
         btnUjiKoneksi = new javax.swing.JButton();
         jPanel4 = new javax.swing.JPanel();
         jPanel23 = new javax.swing.JPanel();
@@ -128,17 +128,17 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         lblHeader1.setMinimumSize(new java.awt.Dimension(627, 28));
         lblHeader1.setPreferredSize(new java.awt.Dimension(627, 28));
 
-        btnMulaiScan.setBackground(new java.awt.Color(20, 77, 50));
-        btnMulaiScan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnMulaiScan.setForeground(new java.awt.Color(255, 255, 255));
-        btnMulaiScan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconCheckPutih.png"))); // NOI18N
-        btnMulaiScan.setText("Simpan Pengaturan");
-        btnMulaiScan.setIconTextGap(8);
-        btnMulaiScan.setMargin(new java.awt.Insets(0, 16, 0, 16));
-        btnMulaiScan.setMaximumSize(new java.awt.Dimension(130, 40));
-        btnMulaiScan.setMinimumSize(new java.awt.Dimension(130, 40));
-        btnMulaiScan.setPreferredSize(new java.awt.Dimension(130, 40));
-        btnMulaiScan.addActionListener(this::btnMulaiScanActionPerformed);
+        btnSimpanPengaturan.setBackground(new java.awt.Color(20, 77, 50));
+        btnSimpanPengaturan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnSimpanPengaturan.setForeground(new java.awt.Color(255, 255, 255));
+        btnSimpanPengaturan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconCheckPutih.png"))); // NOI18N
+        btnSimpanPengaturan.setText("Simpan Pengaturan");
+        btnSimpanPengaturan.setIconTextGap(8);
+        btnSimpanPengaturan.setMargin(new java.awt.Insets(0, 16, 0, 16));
+        btnSimpanPengaturan.setMaximumSize(new java.awt.Dimension(130, 40));
+        btnSimpanPengaturan.setMinimumSize(new java.awt.Dimension(130, 40));
+        btnSimpanPengaturan.setPreferredSize(new java.awt.Dimension(130, 40));
+        btnSimpanPengaturan.addActionListener(this::btnSimpanPengaturanActionPerformed);
 
         javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
         pnlHeader.setLayout(pnlHeaderLayout);
@@ -149,13 +149,13 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
                     .addComponent(lblHeader1, javax.swing.GroupLayout.PREFERRED_SIZE, 490, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 344, Short.MAX_VALUE)
-                .addComponent(btnMulaiScan, javax.swing.GroupLayout.PREFERRED_SIZE, 198, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(btnSimpanPengaturan, javax.swing.GroupLayout.PREFERRED_SIZE, 198, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         pnlHeaderLayout.setVerticalGroup(
             pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlHeaderLayout.createSequentialGroup()
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(btnMulaiScan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSimpanPengaturan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(pnlHeaderLayout.createSequentialGroup()
                         .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, 0)
@@ -171,7 +171,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel1.setLayout(new java.awt.BorderLayout(16, 16));
 
         jPanel2.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel2.setPreferredSize(new java.awt.Dimension(307, 196));
+        jPanel2.setPreferredSize(new java.awt.Dimension(307, 155));
         jPanel2.setLayout(new java.awt.BorderLayout());
 
         jPanel10.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 0, 24));
@@ -240,11 +240,6 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
 
         jPanel9.add(jPanel12, java.awt.BorderLayout.CENTER);
 
-        jButton1.setText("Tambah Tahun Pelajaran");
-        jButton1.setPreferredSize(new java.awt.Dimension(83, 40));
-        jButton1.addActionListener(this::jButton1ActionPerformed);
-        jPanel9.add(jButton1, java.awt.BorderLayout.PAGE_END);
-
         jPanel2.add(jPanel9, java.awt.BorderLayout.CENTER);
 
         jPanel1.add(jPanel2, java.awt.BorderLayout.PAGE_START);
@@ -292,9 +287,9 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel22.setPreferredSize(new java.awt.Dimension(259, 40));
         jPanel22.setLayout(new java.awt.BorderLayout());
 
-        jLabel7.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel7.setText("Sinkron 10:24");
-        jPanel22.add(jLabel7, java.awt.BorderLayout.CENTER);
+        lblTerakhirSinkron.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblTerakhirSinkron.setText("Sinkron 10:24");
+        jPanel22.add(lblTerakhirSinkron, java.awt.BorderLayout.CENTER);
 
         btnUjiKoneksi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         btnUjiKoneksi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/iconAudi_IconDownload.png"))); // NOI18N
@@ -486,24 +481,16 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         add(jPanel15, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnMulaiScanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMulaiScanActionPerformed
+    private void btnSimpanPengaturanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanPengaturanActionPerformed
         // aksi tombol mulai scan
-    }//GEN-LAST:event_btnMulaiScanActionPerformed
-
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-        java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
-        views.dialog.ModalAddTahunPelajaran dialog = new views.dialog.ModalAddTahunPelajaran(parentFrame, true);
-        dialog.setVisible(true);
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }//GEN-LAST:event_btnSimpanPengaturanActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnMulaiScan;
+    private javax.swing.JButton btnSimpanPengaturan;
     private javax.swing.JButton btnTambahTahap;
     private javax.swing.JButton btnUjiKoneksi;
     private javax.swing.JComboBox<String> cTahunPelajaran;
-    private javax.swing.JButton jButton1;
     private com.toedter.calendar.JDateChooser jDateChooser1;
     private com.toedter.calendar.JDateChooser jDateChooser2;
     private com.toedter.calendar.JDateChooser jDateChooser3;
@@ -525,7 +512,6 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
@@ -559,6 +545,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel9;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
+    private javax.swing.JLabel lblTerakhirSinkron;
     private javax.swing.JPanel pnlHeader;
     private javax.swing.JTextField tKegiatan1;
     private javax.swing.JTextField tKegiatan2;
