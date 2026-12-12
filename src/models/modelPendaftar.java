@@ -295,99 +295,7 @@ public class modelPendaftar {
     public void setDiverifikasiOleh(String diverifikasiOleh) {
         this.diverifikasiOleh = diverifikasiOleh;
     }
-
-    // Query view:
-    // CREATE OR REPLACE VIEW view_data_pendaftar AS
-    // SELECT id_pendaftar, no_daftar, tanggal_daftar, nisn, nama_lengkap,
-    //        jenis_kelamin, tempat_lahir, tanggal_lahir, agama, anak_ke,
-    //        jumlah_saudara, alamat, status, catatan_verifikasi, diverifikasi_pada,
-    //        id_periode, diverifikasi_oleh, nama_sekolah, alamat_sekolah,
-    //        nama_ibu, nama_bapak, pendidikan_ibu, pendidikan_bapak,
-    //        pekerjaan_ibu, pekerjaan_bapak, penghasilan, no_telepon_orang_tua,
-    //        alamat_orang_tua
-    // FROM pendaftar;
-    // Mengambil status dan catatan untuk semua pendaftar pada satu periode.
-    public List<modelPendaftar> tampilStatusPendaftar(String idPeriode) {
-        List<modelPendaftar> statusPendaftar = new ArrayList<>();
-        
-        String sql
-                = "SELECT no_daftar, status, catatan_verifikasi "
-                + "FROM view_data_pendaftar WHERE id_periode = ?";
-
-        try {
-            Connection conn = koneksi.getConnection();
-
-
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, idPeriode);
-            ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                modelPendaftar pendaftar = new modelPendaftar();
-                pendaftar.setNoDaftar(rs.getString("no_daftar"));
-                pendaftar.setStatus(rs.getString("status"));
-                String catatan = rs.getString("catatan_verifikasi");
-                if (catatan == null) {
-                    catatan = "";
-                }
-                pendaftar.setCatatanVerifikasi(catatan);
-                statusPendaftar.add(pendaftar);
-            }
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengambil status pendaftar: " + e.getMessage());
-            return null;
-        }
-
-        return statusPendaftar;
-    }
-
-    // Query view:
-    // CREATE OR REPLACE VIEW view_pendaftar_belum_ditempatkan AS
-    // SELECT p.id_pendaftar, p.no_daftar, p.nisn, p.nama_lengkap,
-    //        p.jenis_kelamin, p.alamat, p.nama_ibu, p.nama_bapak,
-    //        p.nama_sekolah, p.status
-    // FROM pendaftar p
-    // JOIN periode_ppdb pp ON pp.id_periode = p.id_periode
-    // LEFT JOIN siswa s ON s.id_pendaftar = p.id_pendaftar
-    // WHERE p.status = 'Diterima' AND pp.status = 'Buka'
-    //   AND s.id_siswa IS NULL;
-    // Mengambil pendaftar diterima pada periode yang masih dibuka dan belum menjadi siswa.
-    public List<modelPendaftar> tampilDiterimaBelumDitempatkan() {
-        
-        // siapkan daftar kosong untuk menampung pendaftar yang ditemukan
-        List<modelPendaftar> daftar = new ArrayList<>();
-        
-        String sql = "SELECT * FROM view_pendaftar_belum_ditempatkan "
-                + "ORDER BY nama_lengkap ASC";
-
-        // jalankan query view lalu ubah setiap baris hasil menjadi objek pendaftar
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                modelPendaftar pendaftar = new modelPendaftar();
-                pendaftar.setIdPendaftar(rs.getString("id_pendaftar"));
-                pendaftar.setNoDaftar(rs.getString("no_daftar"));
-                pendaftar.setNisn(rs.getString("nisn"));
-                pendaftar.setNamaLengkap(rs.getString("nama_lengkap"));
-                pendaftar.setJenisKelamin(rs.getString("jenis_kelamin"));
-                pendaftar.setAlamat(rs.getString("alamat"));
-                pendaftar.setNamaIbu(rs.getString("nama_ibu"));
-                pendaftar.setNamaBapak(rs.getString("nama_bapak"));
-                pendaftar.setNamaSekolah(rs.getString("nama_sekolah"));
-                pendaftar.setStatus(rs.getString("status"));
-                daftar.add(pendaftar);
-            }
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(
-                    null, "Gagal", "Gagal menampilkan pendaftar diterima: " + e.getMessage());
-        }
-
-        return daftar;
-    }
-
+    
     // Menyimpan seluruh data pendaftar baru ke database.
     public boolean tambah() {
         try {
@@ -494,6 +402,100 @@ public class modelPendaftar {
             return false;
         }
     }
+
+    // Query view:
+    // CREATE OR REPLACE VIEW view_data_pendaftar AS
+    // SELECT id_pendaftar, no_daftar, tanggal_daftar, nisn, nama_lengkap,
+    //        jenis_kelamin, tempat_lahir, tanggal_lahir, agama, anak_ke,
+    //        jumlah_saudara, alamat, status, catatan_verifikasi, diverifikasi_pada,
+    //        id_periode, diverifikasi_oleh, nama_sekolah, alamat_sekolah,
+    //        nama_ibu, nama_bapak, pendidikan_ibu, pendidikan_bapak,
+    //        pekerjaan_ibu, pekerjaan_bapak, penghasilan, no_telepon_orang_tua,
+    //        alamat_orang_tua
+    // FROM pendaftar;
+    // Mengambil status dan catatan untuk semua pendaftar pada satu periode.
+    public List<modelPendaftar> tampilStatusPendaftar(String idPeriode) {
+        List<modelPendaftar> statusPendaftar = new ArrayList<>();
+        
+        String sql
+                = "SELECT no_daftar, status, catatan_verifikasi "
+                + "FROM view_data_pendaftar WHERE id_periode = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+
+
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idPeriode);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                modelPendaftar pendaftar = new modelPendaftar();
+                pendaftar.setNoDaftar(rs.getString("no_daftar"));
+                pendaftar.setStatus(rs.getString("status"));
+                String catatan = rs.getString("catatan_verifikasi");
+                if (catatan == null) {
+                    catatan = "";
+                }
+                pendaftar.setCatatanVerifikasi(catatan);
+                statusPendaftar.add(pendaftar);
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengambil status pendaftar: " + e.getMessage());
+            return null;
+        }
+
+        return statusPendaftar;
+    }
+
+    // Query view:
+    // CREATE OR REPLACE VIEW view_pendaftar_belum_ditempatkan AS
+    // SELECT p.id_pendaftar, p.no_daftar, p.nisn, p.nama_lengkap,
+    //        p.jenis_kelamin, p.alamat, p.nama_ibu, p.nama_bapak,
+    //        p.nama_sekolah, p.status
+    // FROM pendaftar p
+    // JOIN periode_ppdb pp ON pp.id_periode = p.id_periode
+    // LEFT JOIN siswa s ON s.id_pendaftar = p.id_pendaftar
+    // WHERE p.status = 'Diterima' AND pp.status = 'Buka'
+    //   AND s.id_siswa IS NULL;
+    // Mengambil pendaftar diterima pada periode yang masih dibuka dan belum menjadi siswa.
+    public List<modelPendaftar> tampilDiterimaBelumDitempatkan() {
+        
+        // siapkan daftar kosong untuk menampung pendaftar yang ditemukan
+        List<modelPendaftar> daftar = new ArrayList<>();
+        
+        String sql = "SELECT * FROM view_pendaftar_belum_ditempatkan "
+                + "ORDER BY nama_lengkap ASC";
+
+        // jalankan query view lalu ubah setiap baris hasil menjadi objek pendaftar
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                modelPendaftar pendaftar = new modelPendaftar();
+                pendaftar.setIdPendaftar(rs.getString("id_pendaftar"));
+                pendaftar.setNoDaftar(rs.getString("no_daftar"));
+                pendaftar.setNisn(rs.getString("nisn"));
+                pendaftar.setNamaLengkap(rs.getString("nama_lengkap"));
+                pendaftar.setJenisKelamin(rs.getString("jenis_kelamin"));
+                pendaftar.setAlamat(rs.getString("alamat"));
+                pendaftar.setNamaIbu(rs.getString("nama_ibu"));
+                pendaftar.setNamaBapak(rs.getString("nama_bapak"));
+                pendaftar.setNamaSekolah(rs.getString("nama_sekolah"));
+                pendaftar.setStatus(rs.getString("status"));
+                daftar.add(pendaftar);
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(
+                    null, "Gagal", "Gagal menampilkan pendaftar diterima: " + e.getMessage());
+        }
+
+        return daftar;
+    }
+
+    
 
     
     
