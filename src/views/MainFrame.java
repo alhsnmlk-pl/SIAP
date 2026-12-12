@@ -130,7 +130,8 @@ public class MainFrame extends javax.swing.JFrame {
         panelContent.add(new views.ppdb.KenaikanKelasPanel(), "kenaikanKelas");
         panelContent.add(new views.ppdb.RekapPPDBPanel(), "rekapPPDB");
         panelContent.add(new views.ppdb.LaporanPPDBPanel(), "laporanPPDB");
-
+        
+        panelContent.add(new views.pengaturan.PengaturanTahunAjaran(), "pengaturanTahunAjaran");
         panelContent.add(new views.pengaturan.PengaturanAbsensiPanel(), "pengaturanAbsensi");
         panelContent.add(new views.pengaturan.PengaturanPPDBPanel(), "pengaturanPPDB");
         panelContent.add(new views.pengaturan.PenggunaPanel(), "pengguna");
@@ -188,6 +189,7 @@ public class MainFrame extends javax.swing.JFrame {
         pasangKlikMenu(btnchildRekapPPDB1, txtRekapPPDB, dotsRekapPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildLaporanLaporan1, txtLaporanPPDB, dotsLaporanPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnSubPengaturan1, txtPengaturan, iconPengaturan, "IconKey.svg", "pengaturanAktif.svg");
+        pasangKlikMenu(btnchildTahunAjaran, txtTahunAjaran, dotsTahunAjaran, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnchildJamAbsensi1, txtJamAbsensi, dotsJamAbsensi, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildPPDB1, txtPPDB, dotsPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildPengguna1, txtPengguna, dotsPengguna, "dotsNonaktif.svg", "dotsAktif.svg");
@@ -343,6 +345,9 @@ public class MainFrame extends javax.swing.JFrame {
         txtPengaturan = new javax.swing.JLabel();
         chevronPengaturan = new javax.swing.JLabel();
         pnlChildPengaturan = new javax.swing.JPanel();
+        btnchildTahunAjaran = new javax.swing.JPanel();
+        dotsTahunAjaran = new javax.swing.JLabel();
+        txtTahunAjaran = new javax.swing.JLabel();
         btnchildJamAbsensi1 = new javax.swing.JPanel();
         dotsJamAbsensi = new javax.swing.JLabel();
         txtJamAbsensi = new javax.swing.JLabel();
@@ -939,7 +944,29 @@ public class MainFrame extends javax.swing.JFrame {
         pnlNavigation.add(btnSubPengaturan1);
 
         pnlChildPengaturan.setOpaque(false);
-        pnlChildPengaturan.setLayout(new java.awt.GridLayout(3, 0));
+        pnlChildPengaturan.setLayout(new java.awt.GridLayout(4, 0));
+
+        btnchildTahunAjaran.setBackground(new java.awt.Color(20, 77, 50));
+        btnchildTahunAjaran.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnchildTahunAjaran.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnchildTahunAjaran.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnchildTahunAjaranMouseClicked(evt);
+            }
+        });
+        btnchildTahunAjaran.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsTahunAjaran.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsTahunAjaran.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsTahunAjaran.setIconTextGap(0);
+        btnchildTahunAjaran.add(dotsTahunAjaran, java.awt.BorderLayout.LINE_START);
+
+        txtTahunAjaran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtTahunAjaran.setForeground(new java.awt.Color(199, 219, 209));
+        txtTahunAjaran.setText("Tahun Ajaran");
+        btnchildTahunAjaran.add(txtTahunAjaran, java.awt.BorderLayout.CENTER);
+
+        pnlChildPengaturan.add(btnchildTahunAjaran);
 
         btnchildJamAbsensi1.setBackground(new java.awt.Color(20, 77, 50));
         btnchildJamAbsensi1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
@@ -1347,7 +1374,7 @@ public class MainFrame extends javax.swing.JFrame {
         if (sidebarController.toggleSatuSubmenu(pnlChildPengaturan, chevronPengaturan,
                 new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
                 new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan})) {
-            sidebarController.setActiveMenu(btnchildJamAbsensi1);
+            sidebarController.setActiveMenu(btnchildTahunAjaran);
             cardLayout.show(panelContent, "pengaturanAbsensi");
         } else {
             sidebarController.setActiveMenu(btnSubPengaturan1);
@@ -1384,6 +1411,12 @@ public class MainFrame extends javax.swing.JFrame {
         sidebarController.setActiveMenu(btnKenaikan);
          cardLayout.show(panelContent, "kenaikanKelas");
     }//GEN-LAST:event_btnKenaikanMouseClicked
+
+    private void btnchildTahunAjaranMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnchildTahunAjaranMouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnchildTahunAjaran);
+        cardLayout.show(panelContent, "pengaturanTahunAjaran");
+    }//GEN-LAST:event_btnchildTahunAjaranMouseClicked
 
     /**
      * @param args the command line arguments
@@ -1436,6 +1469,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPanel btnchildJamAbsensi1;
     private javax.swing.JPanel btnchildRekapAbsensi1;
     private javax.swing.JPanel btnchildRekapPPDB1;
+    private javax.swing.JPanel btnchildTahunAjaran;
     private javax.swing.JLabel chevronAbsensiQR;
     private javax.swing.JLabel chevronDataMaster;
     private javax.swing.JLabel chevronPengaturan;
@@ -1452,6 +1486,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JLabel dotsRekapPPDB;
     private javax.swing.JLabel dotsScanQR;
     private javax.swing.JLabel dotsSiswa;
+    private javax.swing.JLabel dotsTahunAjaran;
     private javax.swing.JLabel iconAbsensiQR;
     private javax.swing.JLabel iconDashboardAbsensi;
     private javax.swing.JLabel iconDashboarfPPDB;
@@ -1524,5 +1559,6 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JLabel txtRekapPPDB;
     private javax.swing.JLabel txtScanQR;
     private javax.swing.JLabel txtSiswa;
+    private javax.swing.JLabel txtTahunAjaran;
     // End of variables declaration//GEN-END:variables
 }
