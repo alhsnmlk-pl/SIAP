@@ -92,7 +92,14 @@ public class ModalAddPengguna extends javax.swing.JDialog {
     }
 
     public String getRole() {
-        return cRole.getSelectedItem().toString();
+        Object roleTerpilih = cRole.getSelectedItem();
+        if (roleTerpilih == null) {
+            return "Operator";
+        } else if ("Kepala Madrasah".equalsIgnoreCase(roleTerpilih.toString())) {
+            return "Kepala Madrasah";
+        } else {
+            return "Operator";
+        }
     }
 
     public String getStatus() {

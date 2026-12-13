@@ -63,6 +63,14 @@ public class ModalAddTahunPelajaran extends javax.swing.JDialog {
         return returnStatus;
     }
 
+    public String getNamaTahunPelajaran() {
+        return tNamaTahunPelajaran.getText().trim();
+    }
+
+    public String getStatusTahunPelajaran() {
+        return String.valueOf(cStatus.getSelectedItem());
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always

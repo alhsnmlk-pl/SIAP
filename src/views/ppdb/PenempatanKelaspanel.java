@@ -21,17 +21,16 @@ import views.util.UiStyles;
 public class PenempatanKelaspanel extends javax.swing.JPanel {
 
     private List<modelPendaftar> daftarPendaftar = new ArrayList<>();
-    private List<modelKelas> daftarKelasTujuan = new ArrayList<>();
-    private boolean memuatKelas;
 
     /**
      * Creates new form PenempatanKelaspanel
      */
     public PenempatanKelaspanel() {
         initComponents();
+        
+        // atur icon dan style ui komponen
         UiStyles.setSvgIcon(jLabel3, "search.svg");
         StyleTabel.pasang(jPanel11, tblSiswaBaru, 120, 145, 240, 75, 180, 100);
-
         UiStyles.setComboBoxStyle(cKelastujuan);
         UiStyles.setSecondaryButton(btnPilihSemua);
         UiStyles.setPrimaryButton(btnTempatkan);
@@ -40,105 +39,161 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel14, 8, 0, 8, 16, 32, "#ECEDEB", 1f);
         UiStyles.setSearchField(tCariSiswaBaru, "Cari nama siswa baru…");
 
-        // Izinkan pengguna memilih beberapa pendaftar untuk ditempatkan sekaligus.
+        // izinkan pilih banyak baris sekaligus
         tblSiswaBaru.setSelectionMode(DefaultListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-
-        loadKelasTujuan();
-        loadPendaftar();
+        
+        loadKelas();
+        loadTable();
+        buttonAktif();
     }
 
-    // Memuat pilihan kelas tingkat tujuh yang dapat menerima siswa baru.
-    private void loadKelasTujuan() {
-        // Tandai proses pengisian agar perubahan pilihan tidak menjalankan aksi pengguna.
-        memuatKelas = true;
+    void loadKelas() {
+        // ambil semua data kelas dari database
+        modelKelas model = new modelKelas();
+        List<modelKelas> daftarKelas = model.tampilSemua();
+
+        // reset dan isi combo box kelas tujuan
         cKelastujuan.removeAllItems();
         cKelastujuan.addItem("-");
-        daftarKelasTujuan.clear();
-
-        for (modelKelas kelas : new modelKelas().tampilSemua()) {
-            if ("VII".equals(kelas.getTingkat())) {
-                daftarKelasTujuan.add(kelas);
-                cKelastujuan.addItem(kelas.getNamaKelas());
+        
+        for (int i = 0; i < daftarKelas.size(); i++) {
+            String tingkat = daftarKelas.get(i).getTingkat();
+            // hanya tampilkan kelas vii
+            if ("VII".equals(tingkat)) {
+                cKelastujuan.addItem(daftarKelas.get(i).getNamaKelas());
+            }
+        }
+        
+        cKelastujuan.setSelectedIndex(0);
+    }
+    
+    void loadTable() {
+        modelPendaftar model = new modelPendaftar();
+        String kataKunci = tCariSiswaBaru.getText().trim();
+        
+        // ambil pendaftar diterima yang belum ditempatkan
+        List<modelPendaftar> semuaPendaftar = model.tampilDiterimaBelumDitempatkan();
+        
+        // filter berdasarkan pencarian jika ada
+        if (kataKunci.isEmpty()) {
+            daftarPendaftar = semuaPendaftar;
+        } else {
+            daftarPendaftar = new ArrayList<>();
+            String kataKunciLower = kataKunci.toLowerCase();
+            
+            for (int i = 0; i < semuaPendaftar.size(); i++) {
+                String nama = "";
+                if (semuaPendaftar.get(i).getNamaLengkap() != null) {
+                    nama = semuaPendaftar.get(i).getNamaLengkap().toLowerCase();
+                }
+                
+                String nomor = "";
+                if (semuaPendaftar.get(i).getNoDaftar() != null) {
+                    nomor = semuaPendaftar.get(i).getNoDaftar().toLowerCase();
+                }
+                
+                String nisn = "";
+                if (semuaPendaftar.get(i).getNisn() != null) {
+                    nisn = semuaPendaftar.get(i).getNisn().toLowerCase();
+                }
+                
+                // tambahkan ke hasil jika nama nomor atau nisn cocok
+                if (nama.contains(kataKunciLower) || nomor.contains(kataKunciLower) || nisn.contains(kataKunciLower)) {
+                    daftarPendaftar.add(semuaPendaftar.get(i));
+                }
             }
         }
 
-        cKelastujuan.setSelectedIndex(0);
-        memuatKelas = false;
-        perbaruiInfoKelas();
-    }
+        // buat model tabel baru
+        DefaultTableModel tabel = new DefaultTableModel();
+        tabel.addColumn("Id Pendaftar");
+        tabel.addColumn("No. Daftar");
+        tabel.addColumn("NISN");
+        tabel.addColumn("Nama Siswa");
+        tabel.addColumn("L/P");
+        tabel.addColumn("Asal Sekolah");
+        tabel.addColumn("Status");
 
-    // Mengambil pendaftar diterima yang belum memiliki data sebagai siswa.
-    private void loadPendaftar() {
-        daftarPendaftar = new modelPendaftar().tampilDiterimaBelumDitempatkan();
-        tampilkanDaftarPendaftar(daftarPendaftar);
-        perbaruiInfoPilihan();
-    }
-
-    // Menyusun tabel pendaftar dan memperbarui jumlah data yang ditampilkan.
-    private void tampilkanDaftarPendaftar(List<modelPendaftar> daftar) {
-        // Siapkan ulang kolom tabel sebelum mengisi baris pendaftar.
-        DefaultTableModel model = new DefaultTableModel();
-        model.addColumn("Id Pendaftar");
-        model.addColumn("No. Daftar");
-        model.addColumn("NISN");
-        model.addColumn("Nama Siswa");
-        model.addColumn("L/P");
-        model.addColumn("Asal Sekolah");
-        model.addColumn("Status");
-
-        for (modelPendaftar pendaftar : daftar) {
-            model.addRow(new Object[]{
-                pendaftar.getIdPendaftar(),
-                pendaftar.getNoDaftar(),
-                pendaftar.getNisn(),
-                pendaftar.getNamaLengkap(),
-                pendaftar.getJenisKelamin(),
-                pendaftar.getNamaSekolah(),
-                pendaftar.getStatus()
-            });
+        // isi tabel dengan data pendaftar
+        for (int i = 0; i < daftarPendaftar.size(); i++) {
+            String idPendaftar = daftarPendaftar.get(i).getIdPendaftar();
+            String noDaftar = daftarPendaftar.get(i).getNoDaftar();
+            String nisn = daftarPendaftar.get(i).getNisn();
+            String namaLengkap = daftarPendaftar.get(i).getNamaLengkap();
+            String jenisKelamin = daftarPendaftar.get(i).getJenisKelamin();
+            String namaSekolah = daftarPendaftar.get(i).getNamaSekolah();
+            String status = daftarPendaftar.get(i).getStatus();
+            
+            Object[] baris = {idPendaftar, noDaftar, nisn, namaLengkap, jenisKelamin, namaSekolah, status};
+            tabel.addRow(baris);
         }
 
-        tblSiswaBaru.setModel(model);
+        // set model tabel dan hapus kolom id
+        tblSiswaBaru.setModel(tabel);
         tblSiswaBaru.removeColumn(tblSiswaBaru.getColumnModel().getColumn(0));
         tblSiswaBaru.setSelectionMode(DefaultListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-        lblInfoJumlah.setText("Siswa diterima belum ditempatkan (" + daftar.size() + ")");
-        perbaruiInfoPilihan();
+        
+        // update label info jumlah pendaftar
+        lblInfoJumlah.setText("Siswa diterima belum ditempatkan (" + daftarPendaftar.size() + ")");
+        tblSiswaBaru.clearSelection();
+        lblInfoTbl.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
+        buttonAktif();
     }
 
-    // Menampilkan informasi kelas terpilih dan memperbarui label tombol.
-    private void perbaruiInfoKelas() {
-        int indexKelas = cKelastujuan.getSelectedIndex();
-        if (indexKelas <= 0) {
-            lblInfoKelas.setText("Pilih kelas tujuan");
-            btnTempatkan.setText("Tempatkan ke Kelas");
-            perbaruiInfoPilihan();
-            return;
+    private modelKelas ambilKelasTujuan() {
+        // validasi index combo box
+        if (cKelastujuan.getSelectedIndex() <= 0) {
+            return null;
         }
 
-        modelKelas kelas = daftarKelasTujuan.get(indexKelas - 1);
-        String ruang = kelas.getRuang();
-        if (ruang == null) {
-            ruang = "-";
+        // cari objek kelas berdasarkan nama kelas terpilih
+        String namaKelas = cKelastujuan.getSelectedItem().toString();
+        modelKelas model = new modelKelas();
+        List<modelKelas> daftarKelas = model.tampilSemua();
+        
+        for (int i = 0; i < daftarKelas.size(); i++) {
+            if (daftarKelas.get(i).getNamaKelas().equals(namaKelas)) {
+                return daftarKelas.get(i);
+            }
         }
-        String namaWali = kelas.getNamaWali();
-        if (namaWali == null) {
-            namaWali = "-";
-        }
-        lblInfoKelas.setText(
-                ruang + " · " + namaWali + " · " + kelas.getJumlahSiswa() + " siswa");
-        btnTempatkan.setText("Tempatkan ke " + kelas.getNamaKelas());
-        perbaruiInfoPilihan();
+        return null;
     }
 
-    // Menampilkan jumlah pendaftar terpilih dan mengatur kesiapan tombol aksi.
-    private void perbaruiInfoPilihan() {
+    void buttonAktif() {
+        modelKelas kelasTujuan = ambilKelasTujuan();
         int jumlahDipilih = tblSiswaBaru.getSelectedRowCount();
+        
+        // update text tombol sesuai kondisi
+        if (kelasTujuan == null) {
+            btnTempatkan.setText("Tempatkan ke Kelas");
+        } else {
+            btnTempatkan.setText("Tempatkan ke " + kelasTujuan.getNamaKelas());
+        }
+        
+        // update label info jumlah pendaftar dipilih
         if (jumlahDipilih == 0) {
             lblInfoTbl.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
         } else {
             lblInfoTbl.setText(jumlahDipilih + " siswa dipilih.");
         }
-        btnTempatkan.setEnabled(jumlahDipilih > 0 && cKelastujuan.getSelectedIndex() > 0);
+        
+        // update info kelas tujuan
+        if (kelasTujuan != null) {
+            String ruang = kelasTujuan.getRuang();
+            if (ruang == null) {
+                ruang = "-";
+            }
+            String namaWali = kelasTujuan.getNamaWali();
+            if (namaWali == null) {
+                namaWali = "-";
+            }
+            lblInfoKelas.setText(ruang + " · " + namaWali + " · " + kelasTujuan.getJumlahSiswa() + " siswa");
+        } else {
+            lblInfoKelas.setText("Pilih kelas tujuan");
+        }
+        
+        // aktifkan tombol hanya jika semua valid
+        btnTempatkan.setEnabled(jumlahDipilih > 0 && kelasTujuan != null);
     }
 
     /**
@@ -150,6 +205,13 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        tIdpendaftar = new javax.swing.JLabel();
+        tNoDaftar = new javax.swing.JLabel();
+        tNisn = new javax.swing.JLabel();
+        tNamaSiswa = new javax.swing.JLabel();
+        tJk = new javax.swing.JLabel();
+        tAsalSekolah = new javax.swing.JLabel();
+        tStatus = new javax.swing.JLabel();
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
@@ -175,6 +237,20 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         jPanel11 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblSiswaBaru = new javax.swing.JTable();
+
+        tIdpendaftar.setText("jLabel1");
+
+        tNoDaftar.setText("jLabel1");
+
+        tNisn.setText("jLabel1");
+
+        tNamaSiswa.setText("jLabel1");
+
+        tJk.setText("jLabel1");
+
+        tAsalSekolah.setText("jLabel1");
+
+        tStatus.setText("jLabel1");
 
         setLayout(new java.awt.BorderLayout());
 
@@ -395,31 +471,53 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnTempatkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTempatkanActionPerformed
-        int indexKelas = cKelastujuan.getSelectedIndex();
+        // ambil kelas tujuan
+        modelKelas kelasTujuan = ambilKelasTujuan();
+        
         int[] barisDipilih = tblSiswaBaru.getSelectedRows();
-        if (indexKelas <= 0 || barisDipilih.length == 0) {
-            views.dialog.info.ModalWarning.showWarning(
-                    this, "Validasi", "Pilih kelas tujuan dan siswa terlebih dahulu.");
+
+        // validasi kelas tujuan dan pendaftar dipilih
+        if (kelasTujuan == null || barisDipilih.length == 0) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Pilih kelas tujuan dan siswa terlebih dahulu.");
             return;
         }
 
-        modelKelas kelas = daftarKelasTujuan.get(indexKelas - 1);
+        // kumpulkan id pendaftar yang dipilih
+        List<String> daftarIdPendaftar = new ArrayList<>();
+        for (int i = 0; i < barisDipilih.length; i++) {
+            int barisModel = tblSiswaBaru.convertRowIndexToModel(barisDipilih[i]);
+            String idPendaftar = tblSiswaBaru.getModel().getValueAt(barisModel, 0).toString();
+            daftarIdPendaftar.add(idPendaftar);
+        }
+
+        // siapkan pesan konfirmasi
+        String judulKonfirmasi = "Konfirmasi Penempatan";
+        String isiKonfirmasi = "Tempatkan " + daftarIdPendaftar.size() + " siswa ke " + kelasTujuan.getNamaKelas() + "?";
+
+        // tampilkan dialog konfirmasi
+        boolean konfirmasi = views.dialog.info.ModalKonfirmasii.showConfirmation(this, judulKonfirmasi, isiKonfirmasi, "");
+        if (!konfirmasi) {
+            return;
+        }
+
+        // proses penempatan siswa
         int berhasil = 0;
-        for (int baris : barisDipilih) {
-            int barisModel = tblSiswaBaru.convertRowIndexToModel(baris);
-            String idPendaftar = tblSiswaBaru.getModel()
-                    .getValueAt(barisModel, 0).toString();
+        for (int i = 0; i < daftarIdPendaftar.size(); i++) {
+            String idPendaftar = daftarIdPendaftar.get(i);
             modelPendaftar pendaftar = null;
-            for (modelPendaftar dataPendaftar : daftarPendaftar) {
-                if (dataPendaftar.getIdPendaftar().equals(idPendaftar)) {
-                    pendaftar = dataPendaftar;
+            
+            for (int j = 0; j < daftarPendaftar.size(); j++) {
+                if (daftarPendaftar.get(j).getIdPendaftar().equals(idPendaftar)) {
+                    pendaftar = daftarPendaftar.get(j);
                     break;
                 }
             }
+            
             if (pendaftar == null) {
                 continue;
             }
 
+            // buat data siswa baru dari pendaftar
             modelSiswa siswa = new modelSiswa();
             siswa.setIdSiswa();
             siswa.setNis(pendaftar.getNisn());
@@ -429,77 +527,52 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
             siswa.setAlamat(pendaftar.getAlamat());
             siswa.setStatusSiswa("Aktif");
             siswa.setIdPendaftar(pendaftar.getIdPendaftar());
-            siswa.setKelas(kelas.getIdKelas());
+            siswa.setKelas(kelasTujuan.getIdKelas());
+            
             if (siswa.tambah()) {
                 berhasil++;
             }
         }
 
+        // tampilkan pesan error jika gagal
         if (berhasil == 0) {
-            views.dialog.info.ModalGagal.showGagal(
-                    this, "Gagal", "Tidak ada siswa yang berhasil ditempatkan.");
+            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Tidak ada siswa yang berhasil ditempatkan.");
             return;
         }
 
-        views.dialog.info.ModalInformasi.showMessage(
-                this, "Sukses", berhasil + " siswa berhasil ditempatkan ke "
-                + kelas.getNamaKelas() + ".");
-        loadKelasTujuan();
-        loadPendaftar();
+        // tampilkan pesan sukses
+        views.dialog.info.ModalInformasi.showMessage(this, "Sukses", berhasil + " siswa berhasil ditempatkan ke " + kelasTujuan.getNamaKelas() + ".");
+        
+        loadKelas();
+        loadTable();
     }//GEN-LAST:event_btnTempatkanActionPerformed
 
     private void btnPilihSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPilihSemuaActionPerformed
+        // ambil jumlah baris di tabel
         int jumlahBaris = tblSiswaBaru.getRowCount();
+        // pilih semua baris jika tabel tidak kosong
         if (jumlahBaris > 0) {
             tblSiswaBaru.setRowSelectionInterval(0, jumlahBaris - 1);
         }
     }//GEN-LAST:event_btnPilihSemuaActionPerformed
 
     private void tCariSiswaBaruKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariSiswaBaruKeyTyped
-        // TODO add your handling code here:
-        
+        // event tidak digunakan
     }//GEN-LAST:event_tCariSiswaBaruKeyTyped
 
     private void tCariSiswaBaruKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariSiswaBaruKeyReleased
-        String kataKunci = tCariSiswaBaru.getText().trim().toLowerCase();
-        List<modelPendaftar> hasilCari = new ArrayList<>();
-        for (modelPendaftar pendaftar : daftarPendaftar) {
-            String nama = "";
-            if (pendaftar.getNamaLengkap() != null) {
-                nama = pendaftar.getNamaLengkap().toLowerCase();
-            }
-            String nomor = "";
-            if (pendaftar.getNoDaftar() != null) {
-                nomor = pendaftar.getNoDaftar().toLowerCase();
-            }
-            String nisn = "";
-            if (pendaftar.getNisn() != null) {
-                nisn = pendaftar.getNisn().toLowerCase();
-            }
-            if (nama.contains(kataKunci)
-                    || nomor.contains(kataKunci)
-                    || nisn.contains(kataKunci)) {
-                hasilCari.add(pendaftar);
-            }
-        }
-        tampilkanDaftarPendaftar(hasilCari);
+        // muat ulang tabel dengan hasil filter pencarian
+        loadTable();
     }//GEN-LAST:event_tCariSiswaBaruKeyReleased
 
     private void cKelastujuanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelastujuanActionPerformed
-        // Perbarui informasi hanya setelah pengisian pilihan kelas selesai.
-        if (!memuatKelas) {
-            perbaruiInfoKelas();
-        }
+        // update status tombol saat kelas tujuan berubah
+        buttonAktif();
     }//GEN-LAST:event_cKelastujuanActionPerformed
 
     private void tblSiswaBaruMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblSiswaBaruMouseClicked
-        int jumlahDipilih = tblSiswaBaru.getSelectedRowCount();
-        if (jumlahDipilih == 0) {
-            lblInfoTbl.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
-        } else {
-            lblInfoTbl.setText(jumlahDipilih + " siswa dipilih.");
-        }
-        btnTempatkan.setEnabled(jumlahDipilih > 0 && cKelastujuan.getSelectedIndex() > 0);
+        // update status tombol saat baris dipilih
+        buttonAktif();
     }//GEN-LAST:event_tblSiswaBaruMouseClicked
 
 
@@ -527,7 +600,14 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblInfoKelas;
     private javax.swing.JLabel lblInfoTbl;
     private javax.swing.JPanel pnlHeader;
+    private javax.swing.JLabel tAsalSekolah;
     private javax.swing.JTextField tCariSiswaBaru;
+    private javax.swing.JLabel tIdpendaftar;
+    private javax.swing.JLabel tJk;
+    private javax.swing.JLabel tNamaSiswa;
+    private javax.swing.JLabel tNisn;
+    private javax.swing.JLabel tNoDaftar;
+    private javax.swing.JLabel tStatus;
     private javax.swing.JTable tblSiswaBaru;
     // End of variables declaration//GEN-END:variables
 }

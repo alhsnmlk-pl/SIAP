@@ -6,6 +6,7 @@ package views.master;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import javax.swing.table.DefaultTableModel;
 import models.modelKelas;
 import models.modelSiswa;
@@ -50,32 +51,26 @@ public class SiswaPanel extends javax.swing.JPanel {
     }
 
     // METHOD RESET
-    private void reset() {
+    void reset() {
         tIdSiswa.setText("");
         tCariSiswa.setText("");
         tblSiswa.clearSelection();
-        setButtonsEnabled(false);
-    }
-
-    private void resetPilihan() {
-        tblSiswa.clearSelection();
-        tIdSiswa.setText("");
-        setButtonsEnabled(false);
-        lblInfo.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
+        buttonAktif(false);
     }
 
     // METHOD SET BUTTON
-    private void setButtonsEnabled(boolean enabled) {
+    void buttonAktif(boolean enabled) {
         btnEditSiswa.setEnabled(enabled);
         btnHapusSiswa.setEnabled(enabled);
     }
 
     // METHOD LOAD TABLE
-    private void loadTable() {
+    void loadTable() {
         modelSiswa siswa = new modelSiswa();
         String kataKunci = tCariSiswa.getText().trim();
         Object pilihanKelas = cSiswa.getSelectedItem();
         modelKelas kelasFilter = null;
+        
         if (pilihanKelas != null && !"Semua Siswa".equals(pilihanKelas.toString())) {
             for (modelKelas kelas : new modelKelas().tampilSemua()) {
                 if (kelas.getNamaKelas().equals(pilihanKelas.toString())) {
@@ -84,6 +79,7 @@ public class SiswaPanel extends javax.swing.JPanel {
                 }
             }
         }
+        
         if (kataKunci.isEmpty() && kelasFilter == null) {
             daftarSiswa = siswa.tampilsemua();
         } else if (kataKunci.isEmpty()) {
@@ -103,29 +99,33 @@ public class SiswaPanel extends javax.swing.JPanel {
         tabel.addColumn("Alamat");
         tabel.addColumn("Nama Wali");
 
-        for (modelSiswa dataSiswa : daftarSiswa) {
-            Object[] baris = {
-                dataSiswa.getIdSiswa(),
-                dataSiswa.getNis(),
-                dataSiswa.getNamaLengkap(),
-                dataSiswa.getJenisKelamin(),
-                dataSiswa.getNamaKelas(),
-                dataSiswa.getAlamat(),
-                dataSiswa.getNamaWali()
-            };
+        for (int i = 0; i < daftarSiswa.size(); i++) {
+            String idSiswa = daftarSiswa.get(i).getIdSiswa();
+            String nis = daftarSiswa.get(i).getNis();
+            String namaSiswa = daftarSiswa.get(i).getNamaLengkap();
+            String jenisKelamin = daftarSiswa.get(i).getJenisKelamin();
+            String namaKelas = daftarSiswa.get(i).getNamaKelas();
+            String alamat = daftarSiswa.get(i).getAlamat();
+            String namaWali = daftarSiswa.get(i).getNamaWali();
+
+            Object[] baris = {idSiswa, nis, namaSiswa, jenisKelamin, namaKelas, alamat, namaWali};
             tabel.addRow(baris);
         }
 
         tblSiswa.setModel(tabel);
         tblSiswa.removeColumn(tblSiswa.getColumnModel().getColumn(0));
-
+        StyleTabel.pasang(jPanel11, tblSiswa, 132, 273, 75, 100, 153, 139);
+        
         if (kelasFilter == null) {
             lblInfoJumlahSiswa.setText("Daftar Siswa (" + daftarSiswa.size() + ")");
         } else {
             lblInfoJumlahSiswa.setText("Daftar Siswa Kelas " + kelasFilter.getNamaKelas() + " (" + daftarSiswa.size() + ")");
         }
-        resetPilihan();
-        StyleTabel.pasang(jPanel11, tblSiswa, 132, 273, 75, 100, 153, 139);
+        
+        tblSiswa.clearSelection();
+        tIdSiswa.setText("");
+        lblInfo.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
+        buttonAktif(false);
     }
 
     public void tampilkanSiswaKelas(String idKelas, String namaKelas) {
@@ -150,6 +150,12 @@ public class SiswaPanel extends javax.swing.JPanel {
     private void initComponents() {
 
         tIdSiswa = new javax.swing.JLabel();
+        tNis = new javax.swing.JLabel();
+        tNamaSiswa = new javax.swing.JLabel();
+        tJk = new javax.swing.JLabel();
+        tKelas = new javax.swing.JLabel();
+        tAlamat = new javax.swing.JLabel();
+        tNamaWali = new javax.swing.JLabel();
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
@@ -173,6 +179,18 @@ public class SiswaPanel extends javax.swing.JPanel {
         tblSiswa = new javax.swing.JTable();
 
         tIdSiswa.setText("jLabel1");
+
+        tNis.setText("jLabel1");
+
+        tNamaSiswa.setText("jLabel1");
+
+        tJk.setText("jLabel1");
+
+        tKelas.setText("jLabel1");
+
+        tAlamat.setText("jLabel1");
+
+        tNamaWali.setText("jLabel1");
 
         setLayout(new java.awt.BorderLayout());
 
@@ -409,35 +427,41 @@ public class SiswaPanel extends javax.swing.JPanel {
         String nama = dialog.getNamaLengkap();
         String jenisKelamin = dialog.getJenisKelamin();
         String idKelas = dialog.getIdKelas();
+        String namaWali = dialog.getNamaWali();
+        String alamat = dialog.getAlamat();
+        
         if (nis.isEmpty() || nama.isEmpty() || jenisKelamin == null || idKelas == null) {
-            views.dialog.info.ModalWarning.showWarning( this, "Validasi", "NIS, nama, jenis kelamin, dan kelas wajib diisi.");
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "NIS, nama, jenis kelamin, dan kelas wajib diisi.");
             return;
         }
 
-        modelSiswa siswa = new modelSiswa();
-        siswa.setIdSiswa();
-        siswa.setNis(nis);
-        siswa.setNamaLengkap(nama);
-        siswa.setJenisKelamin(jenisKelamin);
-        if (dialog.getNamaWali().isEmpty()) {
-            siswa.setNamaWali(null);
-        } else {
-            siswa.setNamaWali(dialog.getNamaWali());
+        // Set namaWali dan alamat jadi null jika kosong
+        if (namaWali.isEmpty()) {
+            namaWali = null;
         }
-        if (dialog.getAlamat().isEmpty()) {
-            siswa.setAlamat(null);
-        } else {
-            siswa.setAlamat(dialog.getAlamat());
+        if (alamat.isEmpty()) {
+            alamat = null;
         }
-        siswa.setStatusSiswa("Aktif");
-        siswa.setKelas(idKelas);
 
-        if (!siswa.tambah()) {
-            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal menambahkan data siswa.");
+        modelSiswa baru = new modelSiswa(
+                UUID.randomUUID().toString(),
+                nis,
+                nama,
+                jenisKelamin,
+                namaWali,
+                alamat,
+                "Aktif",
+                null,
+                idKelas,
+                null
+        );
+
+        if (!baru.tambah()) {
+            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal menambahkan siswa. NIS mungkin sudah digunakan.");
             return;
         }
 
-        views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Data siswa berhasil ditambahkan.");
+        views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Data siswa berhasil ditambahkan\nNIS: " + nis);
         reset();
         loadFilterKelas();
         loadTable();
@@ -459,17 +483,30 @@ public class SiswaPanel extends javax.swing.JPanel {
 
     private void tblSiswaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblSiswaMouseClicked
         int baris = tblSiswa.getSelectedRow();
-        if (baris == -1 || baris >= daftarSiswa.size()) {
+        if (baris < 0) {
             return;
         }
 
-        int modelRow = tblSiswa.convertRowIndexToModel(baris);
-        String idSiswa = tblSiswa.getModel().getValueAt(modelRow, 0).toString();
-        String namaSiswa = tblSiswa.getValueAt(baris, 1).toString();
+        int barisModel = tblSiswa.convertRowIndexToModel(baris);
+        javax.swing.table.TableModel model = tblSiswa.getModel();
+        String id = model.getValueAt(barisModel, 0).toString();
+        String nis = model.getValueAt(barisModel, 1).toString();
+        String nama = model.getValueAt(barisModel, 2).toString();
+        String jenisKelamin = model.getValueAt(barisModel, 3).toString();
+        String namaKelas = model.getValueAt(barisModel, 4).toString();
+        String alamat = model.getValueAt(barisModel, 5).toString();
+        String namaWali = model.getValueAt(barisModel, 6).toString();
 
-        tIdSiswa.setText(idSiswa);
-        lblInfo.setText("Terpilih: " + namaSiswa);
-        setButtonsEnabled(true);
+        tIdSiswa.setText(id);
+        tNis.setText(nis);
+        tNamaSiswa.setText(nama);
+        tJk.setText(jenisKelamin);
+        tKelas.setText(namaKelas);
+        tAlamat.setText(alamat);
+        tNamaWali.setText(namaWali);
+        
+        lblInfo.setText("Terpilih: " + nama);
+        buttonAktif(true);
     }//GEN-LAST:event_tblSiswaMouseClicked
 
     private void btnEditSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditSiswaActionPerformed
@@ -478,25 +515,17 @@ public class SiswaPanel extends javax.swing.JPanel {
             return;
         }
 
-        modelSiswa siswaDipilih = null;
-        for (modelSiswa siswa : daftarSiswa) {
-            if (siswa.getIdSiswa().equals(tIdSiswa.getText())) {
-                siswaDipilih = siswa;
-                break;
-            }
-        }
-        if (siswaDipilih == null) {
-            return;
-        }
-
         java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+        
+        modelSiswa lama = daftarSiswa.get(tblSiswa.convertRowIndexToModel(tblSiswa.getSelectedRow()));
+        
         views.dialog.ModalEditSiswa dialog = new views.dialog.ModalEditSiswa(parentFrame, true);
-        dialog.setNis(siswaDipilih.getNis());
-        dialog.setNamaLengkap(siswaDipilih.getNamaLengkap());
-        dialog.setJenisKelamin(siswaDipilih.getJenisKelamin());
-        dialog.setNamaWali(siswaDipilih.getNamaWali());
-        dialog.setAlamat(siswaDipilih.getAlamat());
-        dialog.setIdKelas(siswaDipilih.getKelas());
+        dialog.setNis(tNis.getText());
+        dialog.setNamaLengkap(tNamaSiswa.getText());
+        dialog.setJenisKelamin(tJk.getText());
+        dialog.setNamaWali(tNamaWali.getText());
+        dialog.setAlamat(tAlamat.getText());
+        dialog.setIdKelas(lama.getKelas());
         dialog.setVisible(true);
 
         if (dialog.getReturnStatus() != views.dialog.ModalEditSiswa.RET_OK) {
@@ -507,27 +536,42 @@ public class SiswaPanel extends javax.swing.JPanel {
         String nama = dialog.getNamaLengkap();
         String jenisKelamin = dialog.getJenisKelamin();
         String idKelas = dialog.getIdKelas();
+        
         if (nis.isEmpty() || nama.isEmpty() || jenisKelamin == null || idKelas == null) {
             views.dialog.info.ModalWarning.showWarning(this, "Validasi", "NIS, nama, jenis kelamin, dan kelas wajib diisi.");
             return;
         }
 
-        modelSiswa terpilih = null;
-        terpilih = new modelSiswa();
-        terpilih.setIdSiswa(tIdSiswa.getText());
-        terpilih.setNis(nis);
-        terpilih.setNamaLengkap(nama);
-        terpilih.setJenisKelamin(jenisKelamin);
-        terpilih.setNamaWali(dialog.getNamaWali().isEmpty() ? null : dialog.getNamaWali());
-        terpilih.setAlamat(dialog.getAlamat().isEmpty() ? null : dialog.getAlamat());
-        terpilih.setKelas(idKelas);
+        String namaWali = dialog.getNamaWali();
+        String alamat = dialog.getAlamat();
+        
+        // Set namaWali dan alamat jadi null jika kosong
+        if (namaWali.isEmpty()) {
+            namaWali = null;
+        }
+        if (alamat.isEmpty()) {
+            alamat = null;
+        }
+        
+        modelSiswa ubah = new modelSiswa(
+                tIdSiswa.getText(),
+                nis,
+                nama,
+                jenisKelamin,
+                namaWali,
+                alamat,
+                lama.getStatusSiswa(),
+                lama.getIdPendaftar(),
+                idKelas,
+                null
+        );
 
-        if (!terpilih.ubah()) {
-            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal mengubah data siswa.");
+        if (!ubah.ubah()) {
+            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal mengubah data siswa. NIS mungkin sudah digunakan.");
             return;
         }
 
-        views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Data siswa berhasil diperbarui.");
+        views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Data siswa berhasil diperbarui\nNIS: " + nis);
         reset();
         loadFilterKelas();
         loadTable();
@@ -539,24 +583,27 @@ public class SiswaPanel extends javax.swing.JPanel {
             return;
         }
 
-        int baris = tblSiswa.getSelectedRow();
-        if (baris < 0) {
-            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Pilih siswa terlebih dahulu dari tabel.");
-            return;
-        }
-
-        String namaSiswa = tblSiswa.getValueAt(baris, 1).toString();
-        String nis = tblSiswa.getValueAt(baris, 0).toString();
-
-        boolean konfirmasi = views.dialog.info.ModalDeletee.showConfirmation(this,"Konfirmasi Hapus","Yakin ingin menghapus data siswa " 
-                + namaSiswa + " (NIS: " + nis + ")?\nTindakan ini tidak dapat dibatalkan.");
+        boolean konfirmasi = views.dialog.info.ModalDeletee.showConfirmation(
+                this,
+                "Konfirmasi Hapus",
+                "Yakin ingin menghapus data siswa " + tNamaSiswa.getText() + " (NIS: " + tNis.getText() + ")?\nTindakan ini tidak dapat dibatalkan.");
         
         if (!konfirmasi) {
             return;
         }
 
-        modelSiswa siswaHapus = new modelSiswa();
-        siswaHapus.setIdSiswa(tIdSiswa.getText());
+        modelSiswa siswaHapus = new modelSiswa(
+                tIdSiswa.getText(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
+        
         if (!siswaHapus.hapus()) {
             views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal menghapus data siswa.");
             return;
@@ -592,8 +639,14 @@ public class SiswaPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblInfo;
     private javax.swing.JLabel lblInfoJumlahSiswa;
     private javax.swing.JPanel pnlHeader;
+    private javax.swing.JLabel tAlamat;
     private javax.swing.JTextField tCariSiswa;
     private javax.swing.JLabel tIdSiswa;
+    private javax.swing.JLabel tJk;
+    private javax.swing.JLabel tKelas;
+    private javax.swing.JLabel tNamaSiswa;
+    private javax.swing.JLabel tNamaWali;
+    private javax.swing.JLabel tNis;
     private javax.swing.JTable tblSiswa;
     // End of variables declaration//GEN-END:variables
 }

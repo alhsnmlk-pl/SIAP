@@ -33,19 +33,16 @@ public class cardKelas extends javax.swing.JPanel {
 
     }
 
-    private modelKelas kelas;
-
     public void setData(modelKelas k) {
-        this.kelas = k;
-
+        tIdKelas.setText(k.getIdKelas());
         lblWaliKelas.setText(k.getNamaWali());
         lblNamaKelas.setText("Kelas " + k.getNamaKelas());
         lblTingkatanDanRuang.setText("Tingkat " + k.getTingkat() + " · " + k.getRuang());
         lblJumlahSiswa.setText(k.getJumlahSiswa() + " Siswa");
     }
 
-    public modelKelas getKelas() {
-        return kelas;
+    public String getIdKelas() {
+        return tIdKelas.getText();
     }
 
     public javax.swing.JButton getBtnLihatSiswa() {
@@ -65,6 +62,7 @@ public class cardKelas extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        tIdKelas = new javax.swing.JLabel();
         jPanel11 = new javax.swing.JPanel();
         jPanel19 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
@@ -80,6 +78,8 @@ public class cardKelas extends javax.swing.JPanel {
         jPanel12 = new javax.swing.JPanel();
         btnLihatSiswa = new javax.swing.JButton();
         btnEdit = new javax.swing.JButton();
+
+        tIdKelas.setText("jLabel1");
 
         setBackground(new java.awt.Color(255, 255, 255));
         setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 24, 24));
@@ -185,5 +185,6 @@ public class cardKelas extends javax.swing.JPanel {
     private javax.swing.JLabel lblNamaKelas;
     private javax.swing.JLabel lblTingkatanDanRuang;
     private javax.swing.JLabel lblWaliKelas;
+    private javax.swing.JLabel tIdKelas;
     // End of variables declaration//GEN-END:variables
 }

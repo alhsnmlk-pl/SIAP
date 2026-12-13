@@ -41,9 +41,9 @@ public class QRSiswaPanel extends javax.swing.JPanel {
     // QR tetap dibuat dalam ukuran 136 x 136 piksel.
     private static final int UKURAN_QR_PIXEL = 136;
 
-    // Ukuran PNG kartu untuk dicetak.
+    // Perkiraan ukuran cetak 85,6 x 53,98 mm pada 300 DPI.
     private static final int LEBAR_KARTU_PIXEL = 1011;
-    private static final int TINGGI_KARTU_PIXEL = 636;
+    private static final int TINGGI_KARTU_PIXEL = 638;
 
     // Folder ini menyimpan file QR permanen setiap siswa.
     private static final File DIREKTORI_OUTPUT_QR = new File("output", "qr");

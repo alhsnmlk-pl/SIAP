@@ -6,6 +6,7 @@ package views.master;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import javax.swing.table.DefaultTableModel;
 import models.modelGuru;
 import views.util.StyleTabel;
@@ -44,7 +45,7 @@ public class GuruPanel extends javax.swing.JPanel {
     }
 
     // METHOD SET BUTTON
-    private void setButtonsEnabled(boolean status) {
+    private void buttonAktif(boolean status) {
         btnEditGuru.setEnabled(status);
         btnHapusGuru.setEnabled(status);
     }
@@ -64,22 +65,24 @@ public class GuruPanel extends javax.swing.JPanel {
         tabel.addColumn("Nama Guru");
         tabel.addColumn("L/P");
         tabel.addColumn("Mata Pelajaran");
-        tabel.addColumn("Wali Kelas");
         tabel.addColumn("No. Telepon");
 
-        for (int i = 0; i < daftarGuru.size(); i++) {
-            modelGuru guru = daftarGuru.get(i);
-            Object[] data = {
-                guru.getIdGuru(),
-                guru.getNip(),
-                guru.getNamaGuru(),
-                guru.getJenisKelamin(),
-                guru.getMataPelajaran(),
-                "-",
-                guru.getNoTelepon()
-            };
 
-            tabel.addRow(data);
+          
+            for (int i = 0; i < daftarGuru.size(); i++) {
+            String idGuru = daftarGuru.get(i).getIdGuru();
+            String nip = daftarGuru.get(i).getNip();
+            String namaGuru = daftarGuru.get(i).getNamaGuru();
+            String jk = daftarGuru.get(i).getJenisKelamin();
+            String mapel = daftarGuru.get(i).getMataPelajaran();
+            String noTelp = daftarGuru.get(i).getNoTelepon();
+            
+            if(mapel.isEmpty()){
+                mapel = "-";
+            }
+
+            Object[] baris = {idGuru, nip, namaGuru, jk, mapel, noTelp};
+            tabel.addRow(baris);
         }
 
         tblGuru.setModel(tabel);
@@ -88,7 +91,7 @@ public class GuruPanel extends javax.swing.JPanel {
         tblGuru.clearSelection();
         tIdGuru.setText("");
         lblInfoGuru.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
-        setButtonsEnabled(false);
+        buttonAktif(false);
     }
 
     private void reset() {
@@ -96,7 +99,7 @@ public class GuruPanel extends javax.swing.JPanel {
         tCariGuru.setText("");
 
         tblGuru.clearSelection();
-        setButtonsEnabled(false);
+        buttonAktif(false);
 
         lblInfoGuru.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
     }
@@ -111,6 +114,11 @@ public class GuruPanel extends javax.swing.JPanel {
     private void initComponents() {
 
         tIdGuru = new javax.swing.JLabel();
+        tNip = new javax.swing.JLabel();
+        tNamaGuru = new javax.swing.JLabel();
+        tJk = new javax.swing.JLabel();
+        tMapel = new javax.swing.JLabel();
+        tNoTelp = new javax.swing.JLabel();
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
@@ -133,6 +141,16 @@ public class GuruPanel extends javax.swing.JPanel {
         tblGuru = new javax.swing.JTable();
 
         tIdGuru.setText("jLabel1");
+
+        tNip.setText("jLabel1");
+
+        tNamaGuru.setText("jLabel1");
+
+        tJk.setText("jLabel1");
+
+        tMapel.setText("jLabel1");
+
+        tNoTelp.setText("jLabel1");
 
         setMinimumSize(new java.awt.Dimension(958, 582));
         setOpaque(false);
@@ -324,19 +342,19 @@ public class GuruPanel extends javax.swing.JPanel {
         tblGuru.setForeground(new java.awt.Color(22, 32, 27));
         tblGuru.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {"197805102005011", "Nur Hidayati, S.Pd", "P", "Bahasa Indonesia", "&A", "0812-3456-1101"},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null}
+                {"197805102005011", "Nur Hidayati, S.Pd", "P", "Bahasa Indonesia", "0812-3456-1101"},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
             },
             new String [] {
-                "NIP", "Nama Guru", "L/P", "Mata Pelajaran", "Wali Kelas", "No. Telepon"
+                "NIP", "Nama Guru", "L/P", "Mata Pelajaran", "No. Telepon"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false
+                false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -368,18 +386,30 @@ public class GuruPanel extends javax.swing.JPanel {
 
     private void tblGuruMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblGuruMouseClicked
         // TODO add your handling code here:
-        int baris = tblGuru.getSelectedRow();
 
-        if (baris == -1) {
+             int baris = tblGuru.getSelectedRow();
+        if (baris < 0) {
             return;
         }
 
         int barisModel = tblGuru.convertRowIndexToModel(baris);
-        String idGuru = tblGuru.getModel().getValueAt(barisModel, 0).toString();
-        String nama = tblGuru.getModel().getValueAt(barisModel, 2).toString();
-        tIdGuru.setText(idGuru);
-        lblInfoGuru.setText("Guru terpilih: " + nama);
-        setButtonsEnabled(true);
+        javax.swing.table.TableModel model = tblGuru.getModel();
+        String id = model.getValueAt(barisModel, 0).toString();
+        String nip = model.getValueAt(barisModel, 1).toString();
+        String nama = model.getValueAt(barisModel, 2).toString();
+        String jk = model.getValueAt(barisModel, 3).toString();
+        String mapel = model.getValueAt(barisModel, 4).toString();
+        String noTelp = model.getValueAt(barisModel, 5).toString();
+
+        tIdGuru.setText(id);
+        tNip.setText(nip);
+        tNamaGuru.setText(nama);
+        tJk.setText(jk);
+        tMapel.setText(mapel);
+        tNoTelp.setText(noTelp);
+        
+        lblInfoGuru.setText("Terpilih: " + nama);
+        buttonAktif(true);
     }//GEN-LAST:event_tblGuruMouseClicked
 
     private void tCariGuruKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariGuruKeyReleased
@@ -397,30 +427,32 @@ public class GuruPanel extends javax.swing.JPanel {
 
         String nip = dialog.getNIP();
         String nama = dialog.getNamaGuru();
+        String jenisKelamin;
         String mataPelajaran = dialog.getMataPelajaran();
+        String notelp = dialog.getTelepon();
+
+        
         if (nip.isEmpty() || nama.isEmpty()) {
             views.dialog.info.ModalWarning.showWarning(this, "Validasi", "NIP dan nama guru wajib diisi.");
             return;
         }
 
-        String jenisKelamin;
         if (dialog.getJenisKelamin().equalsIgnoreCase("Laki-Laki")) {
             jenisKelamin = "L";
         } else {
             jenisKelamin = "P";
         }
 
-        modelGuru baru = new modelGuru();
-        baru.setIdGuru();
-        modelGuru guruBaru = new modelGuru(
-                baru.getIdGuru(),
+        modelGuru baru = new modelGuru(
+                UUID.randomUUID().toString(),
                 nip,
                 nama,
                 jenisKelamin,
                 mataPelajaran,
-                dialog.getTelepon());
+                notelp
+        );
 
-        if (!guruBaru.tambah()) {
+        if (!baru.tambah()) {
             views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal menambahkan guru. NIP mungkin sudah digunakan.");
             return;
         }
@@ -437,30 +469,20 @@ public class GuruPanel extends javax.swing.JPanel {
             return;
         }
 
-        modelGuru guruDipilih = null;
-        for (modelGuru guru : daftarGuru) {
-            if (guru.getIdGuru().equals(tIdGuru.getText())) {
-                guruDipilih = guru;
-                break;
-            }
-        }
-        if (guruDipilih == null) {
-            views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Data guru tidak ditemukan.");
-            return;
-        }
 
         java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+        
         views.dialog.ModelEditDataGuru dialog = new views.dialog.ModelEditDataGuru(parentFrame, true);
-        dialog.setNIP(guruDipilih.getNip());
-        dialog.setNamaGuru(guruDipilih.getNamaGuru());
-        if (guruDipilih.getJenisKelamin().equalsIgnoreCase("L")) {
+        
+        dialog.setNIP(tNip.getText());
+        dialog.setNamaGuru(tNamaGuru.getText());
+        if (tJk.getText().equalsIgnoreCase("L")) {
             dialog.setJenisKelamin("Laki-Laki");
         } else {
             dialog.setJenisKelamin("Perempuan");
         }
-        dialog.setMataPelajaran(guruDipilih.getMataPelajaran());
-        dialog.setWaliKelas("-");
-        dialog.setTelepon(guruDipilih.getNoTelepon());
+        dialog.setMataPelajaran(tMapel.getText());
+        dialog.setTelepon(tNoTelp.getText());
         dialog.setVisible(true);
 
         if (dialog.getReturnStatus() != views.dialog.ModelEditDataGuru.RET_OK) {
@@ -481,16 +503,17 @@ public class GuruPanel extends javax.swing.JPanel {
         } else {
             jenisKelamin = "P";
         }
-
-        modelGuru guruUpdate = new modelGuru(
-                guruDipilih.getIdGuru(),
+        String NoTelp = dialog.getTelepon();
+        modelGuru ubah = new modelGuru(
+                tIdGuru.getText(),
                 nip,
                 nama,
                 jenisKelamin,
                 mataPelajaran,
-                dialog.getTelepon());
+                NoTelp
+        );
 
-        if (!guruUpdate.ubah()) {
+        if (!ubah.ubah()) {
             views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Gagal mengubah data guru. NIP mungkin sudah digunakan.");
             return;
         }
@@ -504,17 +527,11 @@ public class GuruPanel extends javax.swing.JPanel {
 
     private void btnHapusGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusGuruActionPerformed
         // TODO add your handling code here:
-        if (tIdGuru.getText().isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Pilih data guru terlebih dahulu.");
-            return;
-        }
-
-        int baris = tblGuru.getSelectedRow();
-        String namaGuru = tblGuru.getValueAt(baris, 1).toString();
+       
         boolean konfirmasi = views.dialog.info.ModalDeletee.showConfirmation(
                 this,
                 "Konfirmasi Hapus",
-                "Yakin ingin menghapus data guru " + namaGuru + "?\nTindakan ini tidak dapat dibatalkan.");
+                "Yakin ingin menghapus data guru " + tNamaGuru.getText() + "?\nTindakan ini tidak dapat dibatalkan.");
         if (!konfirmasi) {
             return;
         }
@@ -560,6 +577,11 @@ public class GuruPanel extends javax.swing.JPanel {
     private javax.swing.JPanel pnlHeader;
     private javax.swing.JTextField tCariGuru;
     private javax.swing.JLabel tIdGuru;
+    private javax.swing.JLabel tJk;
+    private javax.swing.JLabel tMapel;
+    private javax.swing.JLabel tNamaGuru;
+    private javax.swing.JLabel tNip;
+    private javax.swing.JLabel tNoTelp;
     private javax.swing.JTable tblGuru;
     // End of variables declaration//GEN-END:variables
 }

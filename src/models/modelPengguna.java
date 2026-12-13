@@ -127,7 +127,7 @@ public class modelPengguna {
             ps.setString(5, email);
             ps.setString(6, noTelepon);
             ps.setString(7, role);
-            ps.setInt(8, "aktif".equalsIgnoreCase(status) ? 1 : 0);
+            ps.setString(8, status);
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -178,23 +178,7 @@ public class modelPengguna {
         }
     }
 
-    // Reset Password
-    public boolean resetPassword(String passwordBaru) {
-        String sql = "UPDATE pengguna SET password = MD5(?) WHERE id_pengguna = ?";
 
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-
-            ps.setString(1, passwordBaru);
-            ps.setString(2, idPengguna);
-
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal reset password: " + e.getMessage());
-            return false;
-        }
-    }
 
     // Hapus
     public boolean hapus() {

@@ -55,13 +55,22 @@ public class ModalEditPengguna extends javax.swing.JDialog {
             }
         });
 
-        this.setSize(512, 364);
+        this.setSize(512, 374);
         this.setResizable(false);
 
 
     }
 
 
+
+    
+
+    /**
+     * @return the return status of this dialog - one of RET_OK or RET_CANCEL
+     */
+    public int getReturnStatus() {
+        return returnStatus;
+    }
 
     public void setNamaLengkap(String value) {
         if (value == null) {
@@ -88,7 +97,13 @@ public class ModalEditPengguna extends javax.swing.JDialog {
     }
 
     public void setRole(String value) {
-        cRole.setSelectedItem(value);
+        if ("Operator".equalsIgnoreCase(value)) {
+            cRole.setSelectedItem("Operator");
+        } else if ("Kepala Madrasah".equalsIgnoreCase(value)) {
+            cRole.setSelectedItem("Kepala Madrasah");
+        } else {
+            cRole.setSelectedIndex(0);
+        }
     }
 
     public String getRole() {
@@ -96,7 +111,7 @@ public class ModalEditPengguna extends javax.swing.JDialog {
     }
 
     public void setStatus(String value) {
-        if ("Aktif".equalsIgnoreCase(value)) {
+        if ("Aktif".equalsIgnoreCase(value) || "active".equalsIgnoreCase(value) || "1".equals(value)) {
             tglStatus.setSelected(true);
         } else {
             tglStatus.setSelected(false);
@@ -109,13 +124,6 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         } else {
             return "Tidak Aktif";
         }
-    }
-
-    /**
-     * @return the return status of this dialog - one of RET_OK or RET_CANCEL
-     */
-    public int getReturnStatus() {
-        return returnStatus;
     }
 
     /**

@@ -11,7 +11,6 @@ import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
-import models.modelKelas;
 import views.util.UiStyles;
 
 /**
@@ -37,9 +36,7 @@ public class ModelAddGuru extends javax.swing.JDialog {
     public ModelAddGuru(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        loadDaftarKelas();
         UiStyles.setComboBoxStyle(cJenisKelamin);
-        UiStyles.setComboBoxStyle(cWaliKelas);
         UiStyles.setSecondaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
 
@@ -69,18 +66,9 @@ public class ModelAddGuru extends javax.swing.JDialog {
         tMataPelajaran.setText("");
         tTelepon.setText("");
         cJenisKelamin.setSelectedIndex(0);
-        cWaliKelas.setSelectedIndex(0);
     }
 
-    private void loadDaftarKelas() {
-        cWaliKelas.removeAllItems();
-        cWaliKelas.addItem("-");
 
-        java.util.List<modelKelas> daftarKelas = new modelKelas().tampilSemua();
-        for (modelKelas kelas : daftarKelas) {
-            cWaliKelas.addItem(kelas.getNamaKelas());
-        }
-    }
 
     public String getNIP() {
         return tNIP.getText().trim();
@@ -98,9 +86,6 @@ public class ModelAddGuru extends javax.swing.JDialog {
         return tMataPelajaran.getText().trim();
     }
 
-    public String getWaliKelas() {
-        return cWaliKelas.getSelectedItem().toString();
-    }
 
     public String getTelepon() {
         return tTelepon.getText().trim();
@@ -144,9 +129,6 @@ public class ModelAddGuru extends javax.swing.JDialog {
         jPanel15 = new javax.swing.JPanel();
         tMataPelajaran = new javax.swing.JTextField();
         jLabel10 = new javax.swing.JLabel();
-        jPanel16 = new javax.swing.JPanel();
-        cWaliKelas = new javax.swing.JComboBox<>();
-        jLabel4 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         tTelepon = new javax.swing.JTextField();
         jLabel12 = new javax.swing.JLabel();
@@ -262,22 +244,6 @@ public class ModelAddGuru extends javax.swing.JDialog {
         jPanel15.add(jLabel10, java.awt.BorderLayout.PAGE_START);
 
         jPanel9.add(jPanel15);
-
-        jPanel16.setOpaque(false);
-        jPanel16.setLayout(new java.awt.BorderLayout());
-
-        cWaliKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cWaliKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "-", " " }));
-        jPanel16.add(cWaliKelas, java.awt.BorderLayout.CENTER);
-
-        jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
-        jLabel4.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel4.setText("Wali Kelas ");
-        jLabel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
-        jLabel4.setPreferredSize(new java.awt.Dimension(64, 32));
-        jPanel16.add(jLabel4, java.awt.BorderLayout.PAGE_START);
-
-        jPanel9.add(jPanel16);
 
         jPanel1.add(jPanel9);
 
@@ -428,7 +394,6 @@ public class ModelAddGuru extends javax.swing.JDialog {
     private javax.swing.JLabel btnClose;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JComboBox<String> cJenisKelamin;
-    private javax.swing.JComboBox<String> cWaliKelas;
     private javax.swing.JComboBox<String> jComboBox2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
@@ -436,7 +401,6 @@ public class ModelAddGuru extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
@@ -447,7 +411,6 @@ public class ModelAddGuru extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel11;
     private javax.swing.JPanel jPanel12;
     private javax.swing.JPanel jPanel15;
-    private javax.swing.JPanel jPanel16;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;

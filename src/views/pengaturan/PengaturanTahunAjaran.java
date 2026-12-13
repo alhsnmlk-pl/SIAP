@@ -3,6 +3,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package views.pengaturan;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
+import models.modelSemester;
+import models.modelTahunPelajaran;
+import views.util.StyleTabel;
 import views.util.UiStyles;
 
 /**
@@ -11,6 +17,8 @@ import views.util.UiStyles;
  */
 public class PengaturanTahunAjaran extends javax.swing.JPanel {
 
+    private List<modelTahunPelajaran> daftarTahunPelajaran = new ArrayList<>();
+    private List<modelSemester> daftarSemester = new ArrayList<>();
 
     /**
      * Creates new form PenggunaPanel
@@ -18,21 +26,84 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
     public PengaturanTahunAjaran() {
         // siapin tampilan panel pengguna
         initComponents();
-        UiStyles.setSvgIcon(jLabel3, "search.svg");
         UiStyles.setRoundedPanel(jPanel10, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setPrimaryButton(btnTambahTahunPelajaran);
 
         UiStyles.setSecondaryButton(btnEdit);
         UiStyles.setSecondaryButton(btnAktifkan);
+        UiStyles.setSecondaryButton(btnTambahSemester);
         UiStyles.setDangerButton(btnHapus);
-        UiStyles.setRoundedPanel(jPanel6, 4, 0, 4, 16, 32, "#ECEDEB", 1f);
-        UiStyles.setSearchField(tCariPengguna, "Cari nama pengguna…");
         UiStyles.setRoundedPanel(jPanel5, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
 
+        
+        buttonAktif(false);
+        loadTable();
+        StyleTabel.pasang(jPanel8, tblTahunPelajar, 180, 240, 140);
+        StyleTabel.pasang(jPanel12, tblSemester, 180, 150, 150, 150, 120);
 
     }
 
+    void buttonAktif(boolean aktif) {
+        btnEdit.setEnabled(false);
+        btnHapus.setEnabled(aktif);
+        btnAktifkan.setEnabled(aktif);
+        btnTambahSemester.setEnabled(false);
+    }
 
+    void loadTable() {
+        daftarTahunPelajaran = new modelTahunPelajaran().tampilSemua();
+
+        DefaultTableModel tabel = new DefaultTableModel();
+        tabel.addColumn("ID Tahun");
+        tabel.addColumn("Nama Tahun Pelajaran");
+        tabel.addColumn("Status");
+
+        for (int i = 0; i < daftarTahunPelajaran.size(); i++) {
+            String idTahun = daftarTahunPelajaran.get(i).getIdTahun();
+            String namaTahun = daftarTahunPelajaran.get(i).getNamaTahun();
+            String status = daftarTahunPelajaran.get(i).getAktif();
+
+            Object[] baris = {idTahun, namaTahun, status};
+            tabel.addRow(baris);
+        }
+
+        tblTahunPelajar.setModel(tabel);
+        tblTahunPelajar.removeColumn(tblTahunPelajar.getColumnModel().getColumn(0));
+        lblInfoJumlahTahunPelajaran.setText("Daftar Tahun Pelajaran (" + daftarTahunPelajaran.size() + ")");
+
+        tIdTahunPelajaran.setText("");
+        tIdSemester.setText("");
+        daftarSemester.clear();
+        loadTableSemester();
+        lblInfo.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
+        lblSemester.setText("Semester Tahun Pelajaran");
+        buttonAktif(false);
+    }
+
+    void loadTableSemester() {
+        DefaultTableModel tabel = new DefaultTableModel();
+        tabel.addColumn("ID Semester");
+        tabel.addColumn("Semester");
+        tabel.addColumn("Tanggal Mulai");
+        tabel.addColumn("Tanggal Selesai");
+        tabel.addColumn("Status");
+
+        for (int i = 0; i < daftarSemester.size(); i++) {
+            String idSemester = daftarSemester.get(i).getIdSemester();
+            String namaSemester = daftarSemester.get(i).getNamaSemester();
+            String tanggalMulai = daftarSemester.get(i).getTanggalMulai();
+            String tanggalSelesai = daftarSemester.get(i).getTanggalSelesai();
+            String status = daftarSemester.get(i).getStatus();
+
+            Object[] baris = {idSemester, namaSemester, tanggalMulai, tanggalSelesai, status};
+            tabel.addRow(baris);
+        }
+
+        tblSemester.setModel(tabel);
+        tblSemester.removeColumn(tblSemester.getColumnModel().getColumn(0));
+        tblSemester.clearSelection();
+        tIdSemester.setText("");
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -43,7 +114,8 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        tIdPengguna = new javax.swing.JLabel();
+        tIdTahunPelajaran = new javax.swing.JLabel();
+        tIdSemester = new javax.swing.JLabel();
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
@@ -51,10 +123,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         jPanel1 = new javax.swing.JPanel();
         jPanel10 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
-        lblInfoJumlahPengguna = new javax.swing.JLabel();
-        jPanel6 = new javax.swing.JPanel();
-        jLabel3 = new javax.swing.JLabel();
-        tCariPengguna = new javax.swing.JTextField();
+        lblInfoJumlahTahunPelajaran = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         lblInfo = new javax.swing.JLabel();
@@ -69,12 +138,14 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         tblTahunPelajar = new javax.swing.JTable();
         jPanel7 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblSemester = new javax.swing.JLabel();
         jPanel12 = new javax.swing.JPanel();
         jScrollPane3 = new javax.swing.JScrollPane();
         tblSemester = new javax.swing.JTable();
 
-        tIdPengguna.setText("jLabel1");
+        tIdTahunPelajaran.setText("jLabel1");
+
+        tIdSemester.setText("jLabel1");
 
         setMinimumSize(new java.awt.Dimension(954, 55));
         setPreferredSize(new java.awt.Dimension(958, 582));
@@ -122,8 +193,8 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(lblHeader, javax.swing.GroupLayout.DEFAULT_SIZE, 688, Short.MAX_VALUE)
                     .addComponent(lblHeader1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnTambahTahunPelajaran, javax.swing.GroupLayout.PREFERRED_SIZE, 251, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 37, Short.MAX_VALUE)
+                .addComponent(btnTambahTahunPelajaran, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(13, Short.MAX_VALUE))
         );
         pnlHeaderLayout.setVerticalGroup(
@@ -155,45 +226,21 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         jPanel2.setOpaque(false);
         jPanel2.setPreferredSize(new java.awt.Dimension(954, 56));
 
-        lblInfoJumlahPengguna.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        lblInfoJumlahPengguna.setForeground(new java.awt.Color(22, 32, 27));
-        lblInfoJumlahPengguna.setText("Daftar Tahun Pelajaran (3)");
-
-        jPanel6.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 4, 16));
-        jPanel6.setPreferredSize(new java.awt.Dimension(256, 32));
-        jPanel6.setLayout(new java.awt.BorderLayout());
-
-        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconSearchbaru.png"))); // NOI18N
-        jLabel3.setPreferredSize(new java.awt.Dimension(36, 16));
-        jPanel6.add(jLabel3, java.awt.BorderLayout.LINE_START);
-
-        tCariPengguna.setBackground(new java.awt.Color(246, 247, 245));
-        tCariPengguna.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tCariPengguna.setForeground(new java.awt.Color(102, 112, 107));
-        tCariPengguna.setHorizontalAlignment(javax.swing.JTextField.LEFT);
-        tCariPengguna.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        tCariPengguna.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyReleased(java.awt.event.KeyEvent evt) {
-                tCariPenggunaKeyReleased(evt);
-            }
-        });
-        jPanel6.add(tCariPengguna, java.awt.BorderLayout.CENTER);
+        lblInfoJumlahTahunPelajaran.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
+        lblInfoJumlahTahunPelajaran.setForeground(new java.awt.Color(22, 32, 27));
+        lblInfoJumlahTahunPelajaran.setText("Daftar Tahun Pelajaran (3)");
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
-                .addComponent(lblInfoJumlahPengguna)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 475, Short.MAX_VALUE)
-                .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(lblInfoJumlahTahunPelajaran)
+                .addContainerGap(739, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(lblInfoJumlahPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(lblInfoJumlahTahunPelajaran, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
         );
 
         jPanel10.add(jPanel2, java.awt.BorderLayout.PAGE_START);
@@ -303,6 +350,11 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tblTahunPelajar.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblTahunPelajarMouseClicked(evt);
+            }
+        });
         jScrollPane2.setViewportView(tblTahunPelajar);
 
         jPanel8.add(jScrollPane2, java.awt.BorderLayout.CENTER);
@@ -318,9 +370,9 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         jPanel9.setPreferredSize(new java.awt.Dimension(906, 24));
         jPanel9.setLayout(new java.awt.CardLayout());
 
-        jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel1.setText("Semester 2026/2027");
-        jPanel9.add(jLabel1, "card2");
+        lblSemester.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
+        lblSemester.setText("Semester 2026/2027");
+        jPanel9.add(lblSemester, "card2");
 
         jPanel7.add(jPanel9, java.awt.BorderLayout.PAGE_START);
 
@@ -337,6 +389,11 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tblSemester.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblSemesterMouseClicked(evt);
+            }
+        });
         jScrollPane3.setViewportView(tblSemester);
 
         jPanel12.add(jScrollPane3, java.awt.BorderLayout.CENTER);
@@ -354,34 +411,117 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void tblTahunPelajarMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblTahunPelajarMouseClicked
+        int baris = tblTahunPelajar.getSelectedRow();
+
+        if (baris == -1) {
+            return;
+        }
+
+        if (baris < 0 || baris >= daftarTahunPelajaran.size()) {
+            return;
+        }
+
+        String idTahun = tblTahunPelajar.getValueAt(baris, 0).toString();
+        modelTahunPelajaran tahunPelajaranTerpilih = daftarTahunPelajaran.get(baris);
+        tIdTahunPelajaran.setText(idTahun);
+        lblInfo.setText("Terpilih: " + tahunPelajaranTerpilih.getNamaTahun()
+                + " (" + tahunPelajaranTerpilih.getAktif() + ")");
+        lblSemester.setText("Semester " + tahunPelajaranTerpilih.getNamaTahun());
+        List<modelSemester> semuaSemester = new modelSemester().tampilSemua();
+        daftarSemester = new ArrayList<>();
+        for (int i = 0; i < semuaSemester.size(); i++) {
+            if (idTahun.equals(semuaSemester.get(i).getIdTahun())) {
+                daftarSemester.add(semuaSemester.get(i));
+            }
+        }
+        loadTableSemester();
+        buttonAktif(true);
+    }//GEN-LAST:event_tblTahunPelajarMouseClicked
+
+    private void tblSemesterMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblSemesterMouseClicked
+        int baris = tblSemester.getSelectedRow();
+
+        if (baris == -1) {
+            return;
+        }
+
+        if (baris < 0 || baris >= daftarSemester.size()) {
+            return;
+        }
+
+        String idSemester = tblSemester.getValueAt(baris, 0).toString();
+        modelSemester semesterTerpilih = daftarSemester.get(baris);
+        tIdSemester.setText(idSemester);
+        lblInfo.setText("Terpilih semester: " + semesterTerpilih.getNamaSemester());
+    }//GEN-LAST:event_tblSemesterMouseClicked
+
     private void btnTambahTahunPelajaranActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahTahunPelajaranActionPerformed
-        // TODO add your handling code here:
+        java.awt.Frame parent = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+        views.dialog.ModalAddTahunPelajaran dialog = new views.dialog.ModalAddTahunPelajaran(parent, true);
+        dialog.setLocationRelativeTo(parent);
+        dialog.setVisible(true);
+        if (dialog.getReturnStatus() != views.dialog.ModalAddTahunPelajaran.RET_OK) {
+            return;
+        }
 
-
-
+        String nama = dialog.getNamaTahunPelajaran();
+        if (nama.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Nama tahun pelajaran wajib diisi.");
+            return;
+        }
+        modelTahunPelajaran baru = new modelTahunPelajaran(null, nama, dialog.getStatusTahunPelajaran());
+        if (baru.tambah()) {
+            views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Tahun pelajaran berhasil ditambahkan.");
+            loadTable();
+        }
     }//GEN-LAST:event_btnTambahTahunPelajaranActionPerformed
 
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
-        // TODO add your handling code here:
-        
+        // Aksi edit ditambahkan setelah dialog edit tersedia.
     }//GEN-LAST:event_btnEditActionPerformed
 
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
-        // TODO add your handling code here:
+        if (tIdTahunPelajaran.getText().isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Pilih tahun pelajaran terlebih dahulu.");
+            return;
+        }
 
+        int baris = tblTahunPelajar.getSelectedRow();
+        String namaTahun = tblTahunPelajar.getValueAt(baris, 0).toString();
+        modelTahunPelajaran terpilih = new modelTahunPelajaran(
+                tIdTahunPelajaran.getText(), namaTahun, null);
+
+        boolean konfirmasi = views.dialog.info.ModalDeletee.showConfirmation(
+                this, "Konfirmasi Hapus",
+                "Yakin ingin menghapus tahun pelajaran " + terpilih.getNamaTahun() + "?\n"
+                + "Tahun yang memiliki semester atau relasi data lain tidak dapat dihapus.");
+        if (konfirmasi && terpilih.hapus()) {
+            views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Tahun pelajaran berhasil dihapus.");
+            loadTable();
+        }
     }//GEN-LAST:event_btnHapusActionPerformed
 
     private void btnAktifkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAktifkanActionPerformed
-        // TODO add your handling code here:
+        if (tIdTahunPelajaran.getText().isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Pilih tahun pelajaran terlebih dahulu.");
+            return;
+        }
 
+        int baris = tblTahunPelajar.getSelectedRow();
+        String namaTahun = tblTahunPelajar.getValueAt(baris, 0).toString();
+        modelTahunPelajaran terpilih = new modelTahunPelajaran(
+                tIdTahunPelajaran.getText(), namaTahun, "Aktif");
+        terpilih.setAktif("Aktif");
+        if (terpilih.ubah()) {
+            views.dialog.info.ModalInformasi.showMessage(this, "Sukses",
+                    "Tahun pelajaran " + terpilih.getNamaTahun() + " sekarang aktif.");
+            loadTable();
+        }
     }//GEN-LAST:event_btnAktifkanActionPerformed
 
-    private void tCariPenggunaKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariPenggunaKeyReleased
-        // TODO add your handling code here:
-    }//GEN-LAST:event_tCariPenggunaKeyReleased
-
     private void btnTambahSemesterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahSemesterActionPerformed
-        // TODO add your handling code here:
+        // Aksi tambah semester ditambahkan setelah dialog tambah tersedia.
     }//GEN-LAST:event_btnTambahSemesterActionPerformed
 
 
@@ -391,8 +531,6 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
     private javax.swing.JButton btnHapus;
     private javax.swing.JButton btnTambahSemester;
     private javax.swing.JButton btnTambahTahunPelajaran;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
@@ -401,7 +539,6 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
-    private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
@@ -410,10 +547,11 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
     private javax.swing.JLabel lblInfo;
-    private javax.swing.JLabel lblInfoJumlahPengguna;
+    private javax.swing.JLabel lblInfoJumlahTahunPelajaran;
+    private javax.swing.JLabel lblSemester;
     private javax.swing.JPanel pnlHeader;
-    private javax.swing.JTextField tCariPengguna;
-    private javax.swing.JLabel tIdPengguna;
+    private javax.swing.JLabel tIdSemester;
+    private javax.swing.JLabel tIdTahunPelajaran;
     private javax.swing.JTable tblSemester;
     private javax.swing.JTable tblTahunPelajar;
     // End of variables declaration//GEN-END:variables

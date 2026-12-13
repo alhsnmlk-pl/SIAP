@@ -6,6 +6,7 @@ package views.master;
 
 import java.awt.FlowLayout;
 import java.util.List;
+import java.util.UUID;
 import models.modelKelas;
 import views.component.cardKelas;
 import views.util.UiStyles;
@@ -29,6 +30,7 @@ public class KelasPanel extends javax.swing.JPanel {
 
     private void loadKelas() {
         pnlContainer.removeAll();
+        tIdKelas.setText("");
         List<modelKelas> daftar = new modelKelas().tampilSemua();
 
         for (modelKelas kelas : daftar) {
@@ -36,14 +38,18 @@ public class KelasPanel extends javax.swing.JPanel {
             card.setData(kelas);
 
             card.getBtnLihatSiswa().addActionListener(e -> {
+                tIdKelas.setText(card.getIdKelas());
                 java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(KelasPanel.this);
                 if (window instanceof views.MainFrame) {
                     ((views.MainFrame) window).tampilkanSiswaKelas(
-                            kelas.getIdKelas(), kelas.getNamaKelas());
+                            tIdKelas.getText(), kelas.getNamaKelas());
                 }
             });
 
-            card.getBtnEdit().addActionListener(e -> bukaEditKelas(kelas));
+            card.getBtnEdit().addActionListener(e -> {
+                tIdKelas.setText(card.getIdKelas());
+                bukaEditKelas(kelas);
+            });
             pnlContainer.add(card);
         }
 
@@ -60,6 +66,7 @@ public class KelasPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        tIdKelas = new javax.swing.JLabel();
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
@@ -67,6 +74,8 @@ public class KelasPanel extends javax.swing.JPanel {
         jPanel1 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         pnlContainer = new javax.swing.JPanel();
+
+        tIdKelas.setText("jLabel1");
 
         setBackground(new java.awt.Color(246, 247, 245));
         setMaximumSize(new java.awt.Dimension(957, 581));
@@ -180,10 +189,9 @@ public class KelasPanel extends javax.swing.JPanel {
 
         String idWaliGuru = dialog.getIdWaliGuru();
 
-        modelKelas kelasId = new modelKelas();
-        kelasId.setIdKelas();
+        tIdKelas.setText(UUID.randomUUID().toString());
         modelKelas kelasBaru = new modelKelas(
-                kelasId.getIdKelas(),
+                tIdKelas.getText(),
                 namaKelas,
                 tingkat,
                 ruang,
@@ -221,7 +229,7 @@ public class KelasPanel extends javax.swing.JPanel {
         String idWaliGuru = dialog.getIdWaliGuru();
 
         modelKelas kelasUpdate = new modelKelas(
-                kelas.getIdKelas(),
+                tIdKelas.getText(),
                 namaKelas,
                 dialog.getTingkat(),
                 ruang,
@@ -244,5 +252,6 @@ public class KelasPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblHeader1;
     private javax.swing.JPanel pnlContainer;
     private javax.swing.JPanel pnlHeader;
+    private javax.swing.JLabel tIdKelas;
     // End of variables declaration//GEN-END:variables
 }
