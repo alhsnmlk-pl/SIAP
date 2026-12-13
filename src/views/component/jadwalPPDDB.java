@@ -46,6 +46,10 @@ public class jadwalPPDDB extends javax.swing.JPanel {
         tKegiatan.setText(kegiatan);
     }
 
+    public void setIdJadwal(String idJadwal) {
+        tIdJadwal.setText(idJadwal == null ? "" : idJadwal);
+    }
+
 
 
 
@@ -68,7 +72,11 @@ public class jadwalPPDDB extends javax.swing.JPanel {
 
         tIdJadwal.setText("jLabel1");
 
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
+        setMaximumSize(new java.awt.Dimension(2147483647, 45));
+        setMinimumSize(new java.awt.Dimension(268, 45));
         setOpaque(false);
+        setPreferredSize(new java.awt.Dimension(496, 45));
         setLayout(new java.awt.BorderLayout(8, 8));
 
         jPanel28.setOpaque(false);
