@@ -41,7 +41,17 @@ public class LoginFrame extends javax.swing.JFrame {
         styleLoginField(txtUsername);
         styleLoginField(txtPassword);
         
-        UiStyles.setPrimaryButton(btnLogin);     
+        UiStyles.setPrimaryButton(btnLogin);
+        //NEW
+        // ENTER pada username -> pindah ke password
+        txtUsername.addActionListener(e -> {
+            txtPassword.requestFocusInWindow();
+        });
+
+        // ENTER pada password -> proses login
+        txtPassword.addActionListener(e -> {
+            prosesLogin();
+        });
     }
 
     private void setDefaultInputStyle() {
