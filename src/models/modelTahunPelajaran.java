@@ -60,8 +60,6 @@ public class modelTahunPelajaran {
 
     // Tambah
     public boolean tambah() {
-
-
         String sql = "INSERT INTO tahun_pelajaran (id_tahun, nama_tahun, status) VALUES (?, ?, ?)";
         try {
             Connection conn = koneksi.getConnection();

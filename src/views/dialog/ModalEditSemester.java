@@ -60,6 +60,9 @@ public class ModalEditSemester extends javax.swing.JDialog {
         this.setResizable(false);
         setLocationRelativeTo(parent);
     }
+    public void setJudul(String judul) {
+    jLabel1.setText(judul);
+    }
     public int getReturnStatus() {
         return returnStatus;
     }
