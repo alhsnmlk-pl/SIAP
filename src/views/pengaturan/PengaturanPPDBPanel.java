@@ -3,13 +3,21 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package views.pengaturan;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import models.modelJadwalPpdb;
+import models.modelPeriodePPDB;
 import views.util.UiStyles;
 /**
  *
  * @author Al
  */
 public class PengaturanPPDBPanel extends javax.swing.JPanel {
-
+    private final List<modelPeriodePPDB> daftarPeriode = new ArrayList<>();
+    private boolean sedangMemuat;
     /**
      * Creates new form PengaturanPPDBPanel
      */
@@ -25,7 +33,78 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel4, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setSvgIcon(tglBukaTutupPPDB, "ToggleNonaktif.svg", "ToggleAktif.svg");
-       
+        loadPengaturanPPDB();
+    }
+    
+    void loadPengaturanPPDB() {
+        sedangMemuat = true;
+        daftarPeriode.clear();
+        daftarPeriode.addAll(new modelPeriodePPDB().tampilsemua());
+        cTahunPelajaran.removeAllItems();
+        for (int i = 0; i < daftarPeriode.size(); i++) {
+            String namaTahun = daftarPeriode.get(i).getIdTahun();
+            cTahunPelajaran.addItem(namaTahun);
+        }
+        sedangMemuat = false;
+        if (!daftarPeriode.isEmpty()) {
+            tampilkanPengaturanPeriode(0);
+        } else {
+            tKuotaSiswa.setText("");
+            tLinkSpreadsheetJawaban.setText("");
+            tglBukaTutupPPDB.setSelected(false);
+            bersihkanJadwal();
+        }
+    }
+
+    private void tampilkanPengaturanPeriode(int index) {
+        if (index < 0 || index >= daftarPeriode.size()) {
+            return;
+        }
+        modelPeriodePPDB periode = daftarPeriode.get(index);
+        tKuotaSiswa.setText(String.valueOf(periode.getKuota()));
+        tLinkSpreadsheetJawaban.setText(periode.getLinkSpreadsheet() == null ? "" : periode.getLinkSpreadsheet());
+        tglBukaTutupPPDB.setSelected("dibuka".equalsIgnoreCase(periode.getStatus())
+                || "aktif".equalsIgnoreCase(periode.getStatus()));
+        muatJadwal(periode.getIdPeriode());
+    }
+
+    private void bersihkanJadwal() {
+        jPanel27.removeAll();
+        jPanel27.revalidate();
+        jPanel27.repaint();
+    }
+
+    private void muatJadwal(String idPeriode) {
+        bersihkanJadwal();
+        List<modelJadwalPpdb> daftarJadwal = new modelJadwalPpdb().tampilsemua();
+        for (int i = 0; i < daftarJadwal.size(); i++) {
+            modelJadwalPpdb jadwal = daftarJadwal.get(i);
+            if (idPeriode == null || !idPeriode.equals(jadwal.getIdPeriode())) {
+                continue;
+            }
+            views.component.jadwalPPDDB baris = new views.component.jadwalPPDDB();
+            baris.setIdJadwal(jadwal.getIdJadwal());
+            baris.setKegiatan(jadwal.getKegiatan());
+            baris.setTanggalMulai(parseTanggal(jadwal.getMulai()));
+            baris.setTanggalSelesai(parseTanggal(jadwal.getSelesai()));
+            jPanel27.add(baris);
+        }
+        jPanel27.revalidate();
+        jPanel27.repaint();
+    }
+
+    private Date parseTanggal(String tanggal) {
+        if (tanggal == null || tanggal.trim().isEmpty()) {
+            return null;
+        }
+        for (String pola : new String[]{"yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss", "dd-MM-yyyy"}) {
+            try {
+                return new SimpleDateFormat(pola).parse(tanggal);
+            } catch (ParseException ignored) {
+                // Coba format tanggal berikutnya.
+            }
+        }
+        return null;
     }
 
     /**
@@ -380,6 +459,9 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
 
     private void cTahunPelajaranActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cTahunPelajaranActionPerformed
         // TODO add your handling code here:
+        if (!sedangMemuat) {
+            tampilkanPengaturanPeriode(cTahunPelajaran.getSelectedIndex());
+        }
     }//GEN-LAST:event_cTahunPelajaranActionPerformed
 
     private void tKuotaSiswaKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tKuotaSiswaKeyTyped

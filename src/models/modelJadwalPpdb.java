@@ -84,8 +84,8 @@ public class modelJadwalPpdb {
     }
     
     
-    public List<modelPeriodePPDB> tampilsemua() {
-        List<modelPeriodePPDB> daftarPeriode = new ArrayList<>();
+    public List<modelJadwalPpdb> tampilsemua() {
+        List<modelJadwalPpdb> daftarJadwal = new ArrayList<>();
         String sql = "SELECT * FROM view_jadwal_ppdb";
         
         try {
@@ -94,21 +94,21 @@ public class modelJadwalPpdb {
             ResultSet rs = ps.executeQuery();
             
             while (rs.next()) {
-                modelPeriodePPDB periode = new modelPeriodePPDB(
+                modelJadwalPpdb jadwal = new modelJadwalPpdb(
                         rs.getString("id_jadwal"),
-                        rs.getInt("kegiatan"),
+                        rs.getString("kegiatan"),
                         rs.getString("muali"),
                         rs.getString("selesai"),
                         rs.getString("id_periode")
                 );
-                setNamaTahun(rs.getString("nama_Tahun"));
-                daftarPeriode.add(periode);
+                setNamaTahun(rs.getString("nama_tahun"));
+                daftarJadwal.add(jadwal);
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan jadwal PPDB : " + e.getMessage());
         }
         
-        return daftarPeriode;
+        return daftarJadwal;
     }
 
     
