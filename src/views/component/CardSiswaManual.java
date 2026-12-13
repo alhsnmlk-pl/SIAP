@@ -28,12 +28,12 @@ public class CardSiswaManual extends javax.swing.JPanel {
 
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblHurufdepan = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
-        jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
+        lblNama = new javax.swing.JLabel();
+        lblNis = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
-        jLabel5 = new javax.swing.JLabel();
+        lblCeklis = new javax.swing.JLabel();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 2, 0, new java.awt.Color(236, 237, 235)), javax.swing.BorderFactory.createEmptyBorder(8, 16, 8, 16)));
@@ -50,11 +50,11 @@ public class CardSiswaManual extends javax.swing.JPanel {
         jPanel2.setBackground(new java.awt.Color(27, 94, 61));
         jPanel2.setLayout(new java.awt.CardLayout());
 
-        jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 12)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setText("A");
-        jPanel2.add(jLabel1, "card2");
+        lblHurufdepan.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 12)); // NOI18N
+        lblHurufdepan.setForeground(new java.awt.Color(255, 255, 255));
+        lblHurufdepan.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblHurufdepan.setText("A");
+        jPanel2.add(lblHurufdepan, "card2");
 
         jPanel1.add(jPanel2, "card2");
 
@@ -63,17 +63,17 @@ public class CardSiswaManual extends javax.swing.JPanel {
         jPanel3.setOpaque(false);
         jPanel3.setLayout(new java.awt.BorderLayout());
 
-        jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel3.setText("Achmad Risyad");
-        jLabel3.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-        jLabel3.setPreferredSize(new java.awt.Dimension(37, 24));
-        jPanel3.add(jLabel3, java.awt.BorderLayout.PAGE_START);
+        lblNama.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        lblNama.setText("Achmad Risyad");
+        lblNama.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        lblNama.setPreferredSize(new java.awt.Dimension(37, 24));
+        jPanel3.add(lblNama, java.awt.BorderLayout.PAGE_START);
 
-        jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel4.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel4.setText("NIS 202557201002 · Kelas 7A");
-        jLabel4.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jPanel3.add(jLabel4, java.awt.BorderLayout.PAGE_END);
+        lblNis.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblNis.setForeground(new java.awt.Color(102, 112, 107));
+        lblNis.setText("NIS 202557201002 · Kelas 7A");
+        lblNis.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        jPanel3.add(lblNis, java.awt.BorderLayout.PAGE_END);
 
         add(jPanel3, java.awt.BorderLayout.CENTER);
 
@@ -81,21 +81,21 @@ public class CardSiswaManual extends javax.swing.JPanel {
         jPanel4.setPreferredSize(new java.awt.Dimension(16, 42));
         jPanel4.setLayout(new java.awt.CardLayout());
 
-        jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconCheck.png"))); // NOI18N
-        jPanel4.add(jLabel5, "card2");
+        lblCeklis.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconCheck.png"))); // NOI18N
+        jPanel4.add(lblCeklis, "card2");
 
         add(jPanel4, java.awt.BorderLayout.LINE_END);
     }// </editor-fold>//GEN-END:initComponents
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
+    private javax.swing.JLabel lblCeklis;
+    private javax.swing.JLabel lblHurufdepan;
+    private javax.swing.JLabel lblNama;
+    private javax.swing.JLabel lblNis;
     // End of variables declaration//GEN-END:variables
 }
