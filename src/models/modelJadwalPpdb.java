@@ -4,6 +4,13 @@
  */
 package models;
 
+import config.koneksi;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -12,7 +19,7 @@ import java.util.UUID;
  */
 public class modelJadwalPpdb {
     private String idJadwal, kegiatan, mulai, selesai, idPeriode ;
-
+    private String namaTahun;
     public modelJadwalPpdb() {
     }
     
@@ -66,6 +73,42 @@ public class modelJadwalPpdb {
 
     public void setIdPeriode(String idPeriode) {
         this.idPeriode = idPeriode;
+    }
+    
+    public String getNamaTahun(){
+        return namaTahun;
+    }
+    
+    public void setNamaTahun(String namaTahun){
+        this.namaTahun = namaTahun;
+    }
+    
+    
+    public List<modelPeriodePPDB> tampilsemua() {
+        List<modelPeriodePPDB> daftarPeriode = new ArrayList<>();
+        String sql = "SELECT * FROM view_jadwal_ppdb";
+        
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            
+            while (rs.next()) {
+                modelPeriodePPDB periode = new modelPeriodePPDB(
+                        rs.getString("id_jadwal"),
+                        rs.getInt("kegiatan"),
+                        rs.getString("muali"),
+                        rs.getString("selesai"),
+                        rs.getString("id_periode")
+                );
+                setNamaTahun(rs.getString("nama_Tahun"));
+                daftarPeriode.add(periode);
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan jadwal PPDB : " + e.getMessage());
+        }
+        
+        return daftarPeriode;
     }
 
     
