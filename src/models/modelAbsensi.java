@@ -1,32 +1,28 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
 package models;
 
 import config.koneksi;
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
+/**
+ *
+ * @author Al
+ */
 public class modelAbsensi {
-    private String idAbsensi;
-    private String tanggal;
-    private String status;
-    private String berangkatPada;
-    private String pulangPada;
-    private String metodeBerangkat;
-    private String metodePulang;
-    private String catatan;
-    private String idRiwayat;
-    private String idAturan;
-    private String dicatatOleh;
-    private String idSiswa;
-    
-    // field tambahan untuk join dengan tabel lain
-    private String nis;
-    private String namaSiswa;
-    private String namaKelas;
+
+    private String idAbsensi, tanggal, status, berangkatPada, pulangPada;
+    private String metodeBerangkat, metodePulang, catatan, idRiwayat;
+    private String idAturan, dicatatOleh, idSiswa;
+    private String nis, namaSiswa, namaKelas;
 
     public modelAbsensi() {
     }
@@ -48,10 +44,6 @@ public class modelAbsensi {
 
     public String getIdAbsensi() {
         return idAbsensi;
-    }
-
-    public void setIdAbsensi() {
-        this.idAbsensi = UUID.randomUUID().toString();
     }
 
     public String getTanggal() {
@@ -106,460 +98,368 @@ public class modelAbsensi {
         return catatan;
     }
 
-    public void setCatatan(String catatan) {
-        this.catatan = catatan;
-    }
-
     public String getIdRiwayat() {
         return idRiwayat;
-    }
-
-    public void setIdRiwayat(String idRiwayat) {
-        this.idRiwayat = idRiwayat;
     }
 
     public String getIdAturan() {
         return idAturan;
     }
 
-    public void setIdAturan(String idAturan) {
-        this.idAturan = idAturan;
-    }
-
     public String getDicatatOleh() {
         return dicatatOleh;
-    }
-
-    public void setDicatatOleh(String dicatatOleh) {
-        this.dicatatOleh = dicatatOleh;
     }
 
     public String getIdSiswa() {
         return idSiswa;
     }
 
-    public void setIdSiswa(String idSiswa) {
-        this.idSiswa = idSiswa;
-    }
-    
-    // getter dan setter untuk field tambahan
     public String getNis() {
         return nis;
     }
-    
+
     public void setNis(String nis) {
         this.nis = nis;
     }
-    
+
     public String getNamaSiswa() {
         return namaSiswa;
     }
-    
+
     public void setNamaSiswa(String namaSiswa) {
         this.namaSiswa = namaSiswa;
     }
-    
+
     public String getNamaKelas() {
         return namaKelas;
     }
-    
+
     public void setNamaKelas(String namaKelas) {
         this.namaKelas = namaKelas;
     }
 
-    // tambah absensi
-    public boolean tambah() {
-        // query untuk insert absensi
-        String sql = "INSERT INTO absensi "
-                + "(id_absensi, tanggal, status, berangkat_pada, pulang_pada, "
-                + "metode_berangkat, metode_pulang, catatan, id_riwayat, id_aturan, dicatat_oleh) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    // CREATE DEFINER=`root`@`localhost` PROCEDURE `simpan_absensi_berangkat`(
+    //     IN p_id_siswa VARCHAR(50),
+    //     IN p_tanggal DATE,
+    //     IN p_status VARCHAR(20),
+    //     IN p_waktu TIME,
+    //     IN p_metode VARCHAR(10),
+    //     IN p_catatan VARCHAR(255),
+    //     IN p_dicatat_oleh VARCHAR(50),
+    //     OUT p_hasil VARCHAR(10),
+    //     OUT p_pesan VARCHAR(255)
+    // )
+    // BEGIN
+    //     DECLARE v_id_absensi VARCHAR(50);
+    //     DECLARE v_id_riwayat VARCHAR(50);
+    //     DECLARE v_id_aturan VARCHAR(50);
+    //     DECLARE v_sudah_ada INT;
+    //
+    //     -- Cek sudah absen hari ini
+    //     SELECT COUNT(*) INTO v_sudah_ada
+    //     FROM absensi a
+    //     INNER JOIN riwayat_kelas rk ON rk.id_riwayat = a.id_riwayat
+    //     WHERE rk.id_siswa = p_id_siswa AND a.tanggal = p_tanggal;
+    //
+    //     IF v_sudah_ada > 0 THEN
+    //         SET p_hasil = 'GAGAL';
+    //         SET p_pesan = 'Siswa sudah absen berangkat hari ini';
+    //     ELSE
+    //         -- Ambil id_riwayat siswa aktif
+    //         SELECT id_riwayat INTO v_id_riwayat
+    //         FROM riwayat_kelas
+    //         WHERE id_siswa = p_id_siswa AND status = 'Aktif'
+    //         LIMIT 1;
+    //
+    //         IF v_id_riwayat IS NULL THEN
+    //             SET p_hasil = 'GAGAL';
+    //             SET p_pesan = 'Siswa tidak terdaftar di kelas aktif';
+    //         ELSE
+    //             -- Ambil id_aturan aktif
+    //             SELECT id_aturan INTO v_id_aturan
+    //             FROM aturan_absensi
+    //             WHERE status = 'Aktif'
+    //             LIMIT 1;
+    //
+    //             -- Generate ID baru
+    //             SET v_id_absensi = CONCAT('ABS', DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'), LPAD(FLOOR(RAND() * 1000), 3, '0'));
+    //
+    //             -- Insert absensi
+    //             INSERT INTO absensi (
+    //                 id_absensi,
+    //                 tanggal,
+    //                 status,
+    //                 berangkat_pada,
+    //                 metode_berangkat,
+    //                 catatan,
+    //                 id_riwayat,
+    //                 id_aturan,
+    //                 dicatat_oleh
+    //             ) VALUES (
+    //                 v_id_absensi,
+    //                 p_tanggal,
+    //                 p_status,
+    //                 CONCAT(p_tanggal, ' ', p_waktu),
+    //                 p_metode,
+    //                 p_catatan,
+    //                 v_id_riwayat,
+    //                 v_id_aturan,
+    //                 p_dicatat_oleh
+    //             );
+    //
+    //             SET p_hasil = 'BERHASIL';
+    //             SET p_pesan = 'Absensi berangkat berhasil dicatat';
+    //         END IF;
+    //     END IF;
+    // END
+    // Simpan Absensi Berangkat (dengan TRANSACTION)
+    public boolean simpanBerangkat(String idSiswa, String tanggal, String status, String waktu, String metode, String catatan, String dicatatOleh) {
+        Connection conn = null;
+        CallableStatement cs = null;
 
         try {
-            // ambil koneksi database
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            
-            // set parameter
-            ps.setString(1, idAbsensi);
-            ps.setString(2, tanggal);
-            ps.setString(3, status);
-            ps.setString(4, berangkatPada);
-            ps.setString(5, pulangPada);
-            ps.setString(6, metodeBerangkat);
-            ps.setString(7, metodePulang);
-            ps.setString(8, catatan);
-            ps.setString(9, idRiwayat);
-            ps.setString(10, idAturan);
-            ps.setString(11, dicatatOleh);
+            conn = koneksi.getConnection();
+            conn.setAutoCommit(false);
 
-            // eksekusi query
-            return ps.executeUpdate() > 0;
-            
+            String sql = "{CALL simpan_absensi_berangkat(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+            cs = conn.prepareCall(sql);
+
+            cs.setString(1, idSiswa);
+            cs.setString(2, tanggal);
+            cs.setString(3, status);
+            cs.setString(4, waktu);
+            cs.setString(5, metode);
+            cs.setString(6, catatan);
+            cs.setString(7, dicatatOleh);
+            cs.registerOutParameter(8, java.sql.Types.VARCHAR);
+            cs.registerOutParameter(9, java.sql.Types.VARCHAR);
+
+            cs.execute();
+
+            String hasil = cs.getString(8);
+            String pesan = cs.getString(9);
+
+            if (hasil.equals("GAGAL")) {
+                conn.rollback();
+                views.dialog.info.ModalWarning.showWarning(null, "Peringatan", pesan);
+                return false;
+            }
+
+            conn.commit();
+            return true;
+
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah absensi: " + e.getMessage());
+            try {
+                if (conn != null) {
+                    conn.rollback();
+                }
+            } catch (SQLException ex) {
+                System.out.println("Gagal rollback: " + ex.getMessage());
+            }
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Error database: " + e.getMessage());
             return false;
+        } finally {
+            try {
+                if (cs != null) {
+                    cs.close();
+                }
+                if (conn != null) {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                }
+            } catch (SQLException e) {
+                System.out.println("Gagal menutup koneksi: " + e.getMessage());
+            }
         }
     }
 
-    // ubah absensi
-    public boolean ubah() {
-        // query untuk update absensi
-        String sql = "UPDATE absensi SET "
-                + "tanggal = ?, status = ?, berangkat_pada = ?, pulang_pada = ?, "
-                + "metode_berangkat = ?, metode_pulang = ?, catatan = ? "
-                + "WHERE id_absensi = ?";
+    // CREATE DEFINER=`root`@`localhost` PROCEDURE `simpan_absensi_pulang`(
+    //     IN p_id_siswa VARCHAR(50),
+    //     IN p_tanggal DATE,
+    //     IN p_waktu TIME,
+    //     IN p_metode VARCHAR(10),
+    //     OUT p_hasil VARCHAR(10),
+    //     OUT p_pesan VARCHAR(255)
+    // )
+    // BEGIN
+    //     DECLARE v_id_absensi VARCHAR(50);
+    //
+    //     -- Cari absensi berangkat hari ini
+    //     SELECT a.id_absensi INTO v_id_absensi
+    //     FROM absensi a
+    //     INNER JOIN riwayat_kelas rk ON rk.id_riwayat = a.id_riwayat
+    //     WHERE rk.id_siswa = p_id_siswa AND a.tanggal = p_tanggal
+    //     LIMIT 1;
+    //
+    //     IF v_id_absensi IS NULL THEN
+    //         SET p_hasil = 'GAGAL';
+    //         SET p_pesan = 'Siswa belum absen berangkat hari ini';
+    //     ELSE
+    //         -- Update pulang
+    //         UPDATE absensi
+    //         SET pulang_pada = CONCAT(p_tanggal, ' ', p_waktu),
+    //             metode_pulang = p_metode
+    //         WHERE id_absensi = v_id_absensi;
+    //
+    //         SET p_hasil = 'BERHASIL';
+    //         SET p_pesan = 'Absensi pulang berhasil dicatat';
+    //     END IF;
+    // END
+    // Simpan Absensi Pulang (dengan TRANSACTION)
+    public boolean simpanPulang(String idSiswa, String tanggal, String waktu, String metode) {
+        Connection conn = null;
+        CallableStatement cs = null;
 
         try {
-            // ambil koneksi database
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            
-            // set parameter
-            ps.setString(1, tanggal);
-            ps.setString(2, status);
-            ps.setString(3, berangkatPada);
-            ps.setString(4, pulangPada);
-            ps.setString(5, metodeBerangkat);
-            ps.setString(6, metodePulang);
-            ps.setString(7, catatan);
-            ps.setString(8, idAbsensi);
+            conn = koneksi.getConnection();
+            conn.setAutoCommit(false);
 
-            // eksekusi query
-            return ps.executeUpdate() > 0;
-            
+            String sql = "{CALL simpan_absensi_pulang(?, ?, ?, ?, ?, ?)}";
+            cs = conn.prepareCall(sql);
+
+            cs.setString(1, idSiswa);
+            cs.setString(2, tanggal);
+            cs.setString(3, waktu);
+            cs.setString(4, metode);
+            cs.registerOutParameter(5, java.sql.Types.VARCHAR);
+            cs.registerOutParameter(6, java.sql.Types.VARCHAR);
+
+            cs.execute();
+
+            String hasil = cs.getString(5);
+            String pesan = cs.getString(6);
+
+            if (hasil.equals("GAGAL")) {
+                conn.rollback();
+                views.dialog.info.ModalWarning.showWarning(null, "Peringatan", pesan);
+                return false;
+            }
+
+            conn.commit();
+            return true;
+
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah absensi: " + e.getMessage());
+            try {
+                if (conn != null) {
+                    conn.rollback();
+                }
+            } catch (SQLException ex) {
+                System.out.println("Gagal rollback: " + ex.getMessage());
+            }
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Error database: " + e.getMessage());
             return false;
+        } finally {
+            try {
+                if (cs != null) {
+                    cs.close();
+                }
+                if (conn != null) {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                }
+            } catch (SQLException e) {
+                System.out.println("Gagal menutup koneksi: " + e.getMessage());
+            }
         }
     }
 
-    // hapus absensi
-    public boolean hapus() {
-        // query untuk delete absensi
-        String sql = "DELETE FROM absensi WHERE id_absensi = ?";
-
-        try {
-            // ambil koneksi database
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            
-            // set parameter
-            ps.setString(1, idAbsensi);
-
-            // eksekusi query
-            return ps.executeUpdate() > 0;
-            
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menghapus absensi: " + e.getMessage());
-            return false;
-        }
-    }
-
-    // tampil semua absensi
+    // Query pembuatan view di database:
+    // CREATE OR REPLACE VIEW view_data_absensi AS
+    // SELECT a.id_absensi, a.tanggal, a.status, a.berangkat_pada,
+    //        a.pulang_pada, a.metode_berangkat, a.metode_pulang,
+    //        a.catatan, a.id_riwayat, a.id_aturan, a.dicatat_oleh,
+    //        rk.id_siswa, s.nis, s.nama_lengkap, rk.id_kelas, k.nama_kelas
+    // FROM absensi a
+    // INNER JOIN riwayat_kelas rk ON rk.id_riwayat = a.id_riwayat
+    // INNER JOIN siswa s ON s.id_siswa = rk.id_siswa
+    // INNER JOIN kelas k ON k.id_kelas = rk.id_kelas;
+    //
+    // Tampil Semua Absensi
     public List<modelAbsensi> tampilsemua() {
-        // buat list untuk nyimpen hasil
         List<modelAbsensi> daftar = new ArrayList<>();
-        
-        // query untuk ambil semua absensi
-        String sql = "SELECT a.*, rk.id_siswa FROM absensi a "
-                + "INNER JOIN riwayat_kelas rk ON rk.id_riwayat = a.id_riwayat "
-                + "ORDER BY a.tanggal DESC, a.berangkat_pada DESC";
+
+        String sql = "SELECT * FROM view_data_absensi "
+                + "ORDER BY tanggal DESC, berangkat_pada DESC";
 
         try {
-            // ambil koneksi database
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            
-            // eksekusi query
             ResultSet rs = ps.executeQuery();
-            
-            // looping hasil query
+
             while (rs.next()) {
-                // buat object absensi dari result set
                 modelAbsensi absensi = new modelAbsensi(
-                    rs.getString("id_absensi"),
-                    rs.getString("tanggal"),
-                    rs.getString("status"),
-                    rs.getString("berangkat_pada"),
-                    rs.getString("pulang_pada"),
-                    rs.getString("metode_berangkat"),
-                    rs.getString("metode_pulang"),
-                    rs.getString("catatan"),
-                    rs.getString("id_riwayat"),
-                    rs.getString("id_aturan"),
-                    rs.getString("dicatat_oleh"),
-                    rs.getString("id_siswa")
+                        rs.getString("id_absensi"),
+                        rs.getString("tanggal"),
+                        rs.getString("status"),
+                        rs.getString("berangkat_pada"),
+                        rs.getString("pulang_pada"),
+                        rs.getString("metode_berangkat"),
+                        rs.getString("metode_pulang"),
+                        rs.getString("catatan"),
+                        rs.getString("id_riwayat"),
+                        rs.getString("id_aturan"),
+                        rs.getString("dicatat_oleh"),
+                        rs.getString("id_siswa")
                 );
-                
-                // tambahin ke list
                 daftar.add(absensi);
             }
-            
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan absensi: " + e.getMessage());
         }
 
-        // return list
         return daftar;
     }
-    
-    // tampil absensi berdasarkan tanggal saja
+
+    // Tampil Berdasarkan Tanggal
     public List<modelAbsensi> tampilBerdasarkanTanggal(String tanggalCari) {
-        // buat list untuk nyimpen hasil
+        return tampilBerdasarkanTanggalDanKelas(tanggalCari, "");
+    }
+
+    // Tampil Berdasarkan Tanggal dan Kelas
+    public List<modelAbsensi> tampilBerdasarkanTanggalDanKelas(String tanggalCari, String idKelas) {
         List<modelAbsensi> daftar = new ArrayList<>();
-        
-        // query untuk ambil absensi dengan join siswa dan kelas
-        String sql = "SELECT a.*, s.nis, s.nama_lengkap, k.nama_kelas, rk.id_siswa "
-                + "FROM absensi a "
-                + "INNER JOIN riwayat_kelas rk ON rk.id_riwayat = a.id_riwayat "
-                + "INNER JOIN siswa s ON s.id_siswa = rk.id_siswa "
-                + "INNER JOIN kelas k ON k.id_kelas = rk.id_kelas "
-                + "WHERE a.tanggal = ? "
-                + "ORDER BY a.berangkat_pada ASC";
+
+        String sql = "SELECT * FROM view_data_absensi "
+                + "WHERE tanggal = ? ";
+        if (idKelas.isEmpty() == false) {
+            sql = sql + "AND id_kelas = ? ";
+        }
+        sql = sql + "ORDER BY berangkat_pada ASC";
 
         try {
-            // ambil koneksi database
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            
-            // set parameter
             ps.setString(1, tanggalCari);
-            
-            // eksekusi query
+            if (idKelas.isEmpty() == false) {
+                ps.setString(2, idKelas);
+            }
             ResultSet rs = ps.executeQuery();
-            
-            // looping hasil query
+
             while (rs.next()) {
-                // buat object absensi dari result set
                 modelAbsensi absensi = new modelAbsensi(
-                    rs.getString("id_absensi"),
-                    rs.getString("tanggal"),
-                    rs.getString("status"),
-                    rs.getString("berangkat_pada"),
-                    rs.getString("pulang_pada"),
-                    rs.getString("metode_berangkat"),
-                    rs.getString("metode_pulang"),
-                    rs.getString("catatan"),
-                    rs.getString("id_riwayat"),
-                    rs.getString("id_aturan"),
-                    rs.getString("dicatat_oleh"),
-                    rs.getString("id_siswa")
+                        rs.getString("id_absensi"),
+                        rs.getString("tanggal"),
+                        rs.getString("status"),
+                        rs.getString("berangkat_pada"),
+                        rs.getString("pulang_pada"),
+                        rs.getString("metode_berangkat"),
+                        rs.getString("metode_pulang"),
+                        rs.getString("catatan"),
+                        rs.getString("id_riwayat"),
+                        rs.getString("id_aturan"),
+                        rs.getString("dicatat_oleh"),
+                        rs.getString("id_siswa")
                 );
-                
-                // set data tambahan dari join
                 absensi.setNis(rs.getString("nis"));
                 absensi.setNamaSiswa(rs.getString("nama_lengkap"));
                 absensi.setNamaKelas(rs.getString("nama_kelas"));
-                
-                // tambahin ke list
                 daftar.add(absensi);
             }
-            
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan absensi: " + e.getMessage());
         }
 
-        // return list
         return daftar;
     }
 
-    // tampil absensi berdasarkan tanggal dan kelas
-    public List<modelAbsensi> tampilBerdasarkanTanggalDanKelas(String tanggalCari, String idKelas) {
-        // buat list untuk nyimpen hasil
-        List<modelAbsensi> daftar = new ArrayList<>();
-        
-        // query untuk ambil absensi dengan filter tanggal dan kelas
-        String sql = "SELECT a.*, rk.id_siswa FROM absensi a "
-                + "INNER JOIN riwayat_kelas rk ON rk.id_riwayat = a.id_riwayat "
-                + "WHERE a.tanggal = ? AND rk.id_kelas = ? "
-                + "ORDER BY a.berangkat_pada ASC";
-
-        try {
-            // ambil koneksi database
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            
-            // set parameter
-            ps.setString(1, tanggalCari);
-            ps.setString(2, idKelas);
-            
-            // eksekusi query
-            ResultSet rs = ps.executeQuery();
-            
-            // looping hasil query
-            while (rs.next()) {
-                // buat object absensi dari result set
-                modelAbsensi absensi = new modelAbsensi(
-                    rs.getString("id_absensi"),
-                    rs.getString("tanggal"),
-                    rs.getString("status"),
-                    rs.getString("berangkat_pada"),
-                    rs.getString("pulang_pada"),
-                    rs.getString("metode_berangkat"),
-                    rs.getString("metode_pulang"),
-                    rs.getString("catatan"),
-                    rs.getString("id_riwayat"),
-                    rs.getString("id_aturan"),
-                    rs.getString("dicatat_oleh"),
-                    rs.getString("id_siswa")
-                );
-                
-                // tambahin ke list
-                daftar.add(absensi);
-            }
-            
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan absensi: " + e.getMessage());
-        }
-
-        // return list
-        return daftar;
-    }
-
-    // cek apakah siswa sudah absen hari ini
-    public boolean cekSudahAbsen(String idSiswaCari, String tanggalCari) {
-        // query untuk cari absensi berdasarkan siswa dan tanggal
-        String sql = "SELECT COUNT(*) as jumlah FROM absensi a "
-                + "INNER JOIN riwayat_kelas rk ON rk.id_riwayat = a.id_riwayat "
-                + "WHERE rk.id_siswa = ? AND a.tanggal = ?";
-
-        try {
-            // ambil koneksi database
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            
-            // set parameter
-            ps.setString(1, idSiswaCari);
-            ps.setString(2, tanggalCari);
-            
-            // eksekusi query
-            ResultSet rs = ps.executeQuery();
-            
-            // kalau ada hasil
-            if (rs.next()) {
-                // ambil jumlah
-                int jumlah = rs.getInt("jumlah");
-                
-                // kalau jumlah lebih dari 0 berarti sudah absen
-                return jumlah > 0;
-            }
-            
-            // return false karena tidak ada hasil
-            return false;
-            
-        } catch (SQLException e) {
-            // kalau ada error return false
-            return false;
-        }
-    }
-    
-    // ambil data absensi hari ini untuk siswa tertentu
-    public modelAbsensi ambilAbsensiHariIni(String idSiswaCari, String tanggalCari) {
-        // query untuk ambil absensi
-        String sql = "SELECT a.*, rk.id_siswa FROM absensi a "
-                + "INNER JOIN riwayat_kelas rk ON rk.id_riwayat = a.id_riwayat "
-                + "WHERE rk.id_siswa = ? AND a.tanggal = ? "
-                + "LIMIT 1";
-
-        try {
-            // ambil koneksi database
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            
-            // set parameter
-            ps.setString(1, idSiswaCari);
-            ps.setString(2, tanggalCari);
-            
-            // eksekusi query
-            ResultSet rs = ps.executeQuery();
-            
-            // kalau ada hasil
-            if (rs.next()) {
-                // buat object absensi dari result set
-                modelAbsensi absensi = new modelAbsensi(
-                    rs.getString("id_absensi"),
-                    rs.getString("tanggal"),
-                    rs.getString("status"),
-                    rs.getString("berangkat_pada"),
-                    rs.getString("pulang_pada"),
-                    rs.getString("metode_berangkat"),
-                    rs.getString("metode_pulang"),
-                    rs.getString("catatan"),
-                    rs.getString("id_riwayat"),
-                    rs.getString("id_aturan"),
-                    rs.getString("dicatat_oleh"),
-                    rs.getString("id_siswa")
-                );
-                
-                return absensi;
-            }
-            
-            // return null kalau tidak ada
-            return null;
-            
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengambil data absensi: " + e.getMessage());
-            return null;
-        }
-    }
-
-    // helper method untuk ambil id riwayat dari id siswa
-    public String ambilIdRiwayat(String idSiswaCari) {
-        // query untuk cari id riwayat
-        String sql = "SELECT id_riwayat FROM riwayat_kelas WHERE id_siswa = ? LIMIT 1";
-
-        try {
-            // ambil koneksi database
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            
-            // set parameter
-            ps.setString(1, idSiswaCari);
-            
-            // eksekusi query
-            ResultSet rs = ps.executeQuery();
-            
-            // kalau ada hasil
-            if (rs.next()) {
-                // return id riwayat
-                return rs.getString("id_riwayat");
-            }
-            
-            // return null kalau tidak ada
-            return null;
-            
-        } catch (SQLException e) {
-            // kalau ada error return null
-            return null;
-        }
-    }
-
-    // helper method untuk ambil id aturan absensi aktif
-    public String ambilIdAturan() {
-        // query untuk cari id aturan
-        String sql = "SELECT id_aturan FROM aturan_absensi LIMIT 1";
-
-        try {
-            // ambil koneksi database
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            
-            // eksekusi query
-            ResultSet rs = ps.executeQuery();
-            
-            // kalau ada hasil
-            if (rs.next()) {
-                // return id aturan
-                return rs.getString("id_aturan");
-            }
-            
-            // return null kalau tidak ada
-            return null;
-            
-        } catch (SQLException e) {
-            // kalau ada error return null
-            return null;
-        }
-    }
 }

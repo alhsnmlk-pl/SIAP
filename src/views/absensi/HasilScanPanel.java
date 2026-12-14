@@ -6,13 +6,13 @@ package views.absensi;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.ArrayList;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
 import models.modelAbsensi;
 import models.modelKelas;
 import views.util.StyleTabel;
 import views.util.UiStyles;
-import views.dialog.info.ModalWarning;
 
 /**
  *
@@ -20,94 +20,64 @@ import views.dialog.info.ModalWarning;
  */
 public class HasilScanPanel extends javax.swing.JPanel {
 
-    // mode tampilan berangkat atau pulang
-    private String modeTampilan = "BERANGKAT";
-    // filter kelas dipilih
-    private String kelasFilter = "SEMUA";
+    private String modeTampilan = "Berangkat";
+    private String kelasFilter = "";
+    private List<modelKelas> daftarKelas = new ArrayList<>();
+    private List<modelAbsensi> daftarAbsensi = new ArrayList<>();
     
     public HasilScanPanel() {
         initComponents();
-        setupStyle();
+        UiStyles.setSvgIcon(jLabel1, "IconStudents.svg");
+        UiStyles.setSvgIcon(jLabel4, "IconCheck.svg");
+        UiStyles.setSvgIcon(jLabel7, "IconClock.svg");
+        UiStyles.setSvgIcon(jLabel10, "IconCheckBlue.svg");
+        tglBerangkat.setSelected(true);
+        UiStyles.setRoundedPanel(jPanel14, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
+        UiStyles.setChoiceToggle(tglBerangkat);
+        UiStyles.setChoiceToggle(tglPulang);
+        UiStyles.setComboBoxStyle(cKelas);
+        UiStyles.setSecondaryButton(btnEkspor);
+        UiStyles.setPrimaryButton(btnCatatBerangkat);
+        UiStyles.setRoundedPanel(jPanel3, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel4, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel5, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel6, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel18, 8, 16, 8, 16, 48, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel8, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        StyleTabel.pasang(jPanel19, tblHasilScan, 160, 270, 63, 150, 100, 150);
+        
         loadKelas();
         loadTable();
         loadStatistik();
     }
     
-    // atur style dan konfigurasi komponen
-    void setupStyle() {
-        // atur icon
-        UiStyles.setSvgIcon(jLabel1, "IconStudents.svg");
-        UiStyles.setSvgIcon(jLabel4, "IconCheck.svg");
-        UiStyles.setSvgIcon(jLabel7, "IconClock.svg");
-        UiStyles.setSvgIcon(jLabel10, "IconCheckBlue.svg");
-        
-        // atur toggle berangkat pulang
-        tglBerangkat.setSelected(true);
-        UiStyles.setRoundedPanel(jPanel14, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
-        UiStyles.setChoiceToggle(tglBerangkat);
-        UiStyles.setChoiceToggle(tglPulang);
-        
-        // atur combo box dan button
-        UiStyles.setComboBoxStyle(cKelas);
-        UiStyles.setSecondaryButton(btnEkspor);
-        UiStyles.setPrimaryButton(btnCatatBerangkat);
-        
-        // atur panel
-        javax.swing.JPanel[] panels = {jPanel3, jPanel4, jPanel5, jPanel6};
-        for (int i = 0; i < panels.length; i++) {
-            UiStyles.setRoundedPanel(panels[i], 16, 16, 16, 16, 48, "#ECEDEB", 1f);
-        }
-        
-        UiStyles.setRoundedPanel(jPanel18, 8, 16, 8, 16, 48, "#ECEDEB", 1f);
-        UiStyles.setRoundedPanel(jPanel5, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
-        UiStyles.setRoundedPanel(jPanel8, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
-        
-        // atur tabel
-        StyleTabel.pasang(jPanel19, tblHasilScan, 160, 270, 63, 150, 100, 150);
-    }
-    
-    // muat daftar kelas ke combo box
-    void loadKelas() {
+    private void loadKelas() {
         cKelas.removeAllItems();
         cKelas.addItem("Semua Kelas");
-        
-        // ambil semua kelas dari database
-        List<modelKelas> daftarKelas = new modelKelas().tampilSemua();
-        
-        // looping semua kelas
+        daftarKelas = new modelKelas().tampilSemua();
         for (int i = 0; i < daftarKelas.size(); i++) {
-            modelKelas kelas = daftarKelas.get(i);
-            cKelas.addItem(kelas.getNamaKelas());
+            cKelas.addItem(daftarKelas.get(i).getNamaKelas());
         }
-        
         cKelas.setSelectedIndex(0);
     }
     
-    // muat data ke tabel
-    void loadTable() {
-        // ambil tanggal hari ini
+    private void loadTable() {
         SimpleDateFormat formatTanggal = new SimpleDateFormat("yyyy-MM-dd");
         String tanggalHariIni = formatTanggal.format(new Date());
-        
-        // ambil data absensi dari database
-        List<modelAbsensi> daftarAbsensi = new modelAbsensi().tampilBerdasarkanTanggal(tanggalHariIni);
-        
-        // kosongkan tabel
+        modelAbsensi dataModel = new modelAbsensi();
+        if (kelasFilter.isEmpty()) {
+            daftarAbsensi = dataModel.tampilBerdasarkanTanggal(tanggalHariIni);
+        } else {
+            daftarAbsensi = dataModel.tampilBerdasarkanTanggalDanKelas(tanggalHariIni, kelasFilter);
+        }
         DefaultTableModel model = (DefaultTableModel) tblHasilScan.getModel();
         model.setRowCount(0);
+        btnCatatBerangkat.setEnabled(false);
+        clearDetail();
         
-        // filter berdasarkan mode dan kelas
         for (int i = 0; i < daftarAbsensi.size(); i++) {
             modelAbsensi absensi = daftarAbsensi.get(i);
             
-            // filter kelas jika bukan semua kelas
-            if (kelasFilter.equals("SEMUA") == false) {
-                if (absensi.getNamaKelas().equals(kelasFilter) == false) {
-                    continue;
-                }
-            }
-            
-            // ambil data
             String nis = absensi.getNis();
             String nama = absensi.getNamaSiswa();
             String kelas = absensi.getNamaKelas();
@@ -116,33 +86,14 @@ public class HasilScanPanel extends javax.swing.JPanel {
             String status = absensi.getStatus();
             String keterangan = "";
             
-            // format waktu berangkat
             if (absensi.getBerangkatPada() != null && absensi.getBerangkatPada().isEmpty() == false) {
-                try {
-                    String[] parts = absensi.getBerangkatPada().split(" ");
-                    if (parts.length > 1) {
-                        String[] waktu = parts[1].split(":");
-                        berangkat = waktu[0] + ":" + waktu[1];
-                    }
-                } catch (Exception e) {
-                    berangkat = "-";
-                }
+                berangkat = tampilkanWaktu(absensi.getBerangkatPada());
             }
             
-            // format waktu pulang
             if (absensi.getPulangPada() != null && absensi.getPulangPada().isEmpty() == false) {
-                try {
-                    String[] parts = absensi.getPulangPada().split(" ");
-                    if (parts.length > 1) {
-                        String[] waktu = parts[1].split(":");
-                        pulang = waktu[0] + ":" + waktu[1];
-                    }
-                } catch (Exception e) {
-                    pulang = "-";
-                }
+                pulang = tampilkanWaktu(absensi.getPulangPada());
             }
             
-            // tentukan keterangan
             if (berangkat.equals("-") == false && pulang.equals("-") == false) {
                 keterangan = "Lengkap";
             } else if (berangkat.equals("-") == false && pulang.equals("-")) {
@@ -153,22 +104,12 @@ public class HasilScanPanel extends javax.swing.JPanel {
                 keterangan = "Belum Absen";
             }
             
-            // tambahkan ke tabel
             Object[] row = {nis, nama, kelas, berangkat, pulang, status, keterangan};
             model.addRow(row);
         }
     }
     
-    // muat statistik kehadiran
-    void loadStatistik() {
-        // ambil tanggal hari ini
-        SimpleDateFormat formatTanggal = new SimpleDateFormat("yyyy-MM-dd");
-        String tanggalHariIni = formatTanggal.format(new Date());
-        
-        // ambil data absensi dari database
-        List<modelAbsensi> daftarAbsensi = new modelAbsensi().tampilBerdasarkanTanggal(tanggalHariIni);
-        
-        // hitung statistik
+    private void loadStatistik() {
         int totalSiswa = 0;
         int jumlahHadir = 0;
         int jumlahTerlambat = 0;
@@ -177,27 +118,20 @@ public class HasilScanPanel extends javax.swing.JPanel {
         for (int i = 0; i < daftarAbsensi.size(); i++) {
             modelAbsensi absensi = daftarAbsensi.get(i);
             
-            // filter kelas jika bukan semua kelas
-            if (kelasFilter.equals("SEMUA") == false) {
-                if (absensi.getNamaKelas().equals(kelasFilter) == false) {
-                    continue;
-                }
-            }
-            
             totalSiswa = totalSiswa + 1;
             
-            // hitung hadir
-            if (absensi.getStatus().equals("Hadir")) {
+            if (absensi.getStatus() != null && absensi.getStatus().equals("Hadir")) {
                 jumlahHadir = jumlahHadir + 1;
             }
+            if (absensi.getStatus() != null && absensi.getStatus().equals("Terlambat")) {
+                jumlahTerlambat = jumlahTerlambat + 1;
+            }
             
-            // hitung sudah pulang
             if (absensi.getPulangPada() != null && absensi.getPulangPada().isEmpty() == false) {
                 jumlahSudahPulang = jumlahSudahPulang + 1;
             }
         }
         
-        // hitung persentase
         double persenHadir = 0.0;
         if (totalSiswa > 0) {
             persenHadir = (double) jumlahHadir / (double) totalSiswa * 100.0;
@@ -208,7 +142,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
             belumPulang = 0;
         }
         
-        // update label
         jLabel3.setText(String.valueOf(totalSiswa));
         jLabel5.setText(String.valueOf(jumlahHadir));
         jLabel6.setText(String.format("%.1f%% kehadiran", persenHadir));
@@ -216,10 +149,27 @@ public class HasilScanPanel extends javax.swing.JPanel {
         jLabel11.setText(String.valueOf(jumlahSudahPulang));
         jLabel12.setText(belumPulang + " belum scan pulang");
     }
-    
-    // ekspor data ke csv
-    void eksporData() {
-        ModalWarning.showWarning(this, "Belum Tersedia", "Fitur ekspor belum tersedia");
+
+    private String tampilkanWaktu(String tanggalWaktu) {
+        String[] bagian = tanggalWaktu.split(" ");
+        if (bagian.length > 1) {
+            String[] waktu = bagian[1].split(":");
+            if (waktu.length > 1) {
+                return waktu[0] + ":" + waktu[1];
+            }
+        }
+        return "-";
+    }
+
+    private void clearDetail() {
+        tIdAbsensi.setText("");
+        tNis.setText("-");
+        tNamaSiswa.setText("-");
+        tKelas.setText("-");
+        tBerangkat.setText("-");
+        tPulang.setText("-");
+        tStatus.setText("-");
+        tketerangan.setText("-");
     }
     
     /**
@@ -604,30 +554,31 @@ public class HasilScanPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnEksporActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEksporActionPerformed
-        eksporData();
+        views.dialog.info.ModalWarning.showWarning(this, "Belum Tersedia", "Fitur ekspor belum tersedia");
     }//GEN-LAST:event_btnEksporActionPerformed
 
     private void cKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasActionPerformed
-        // update filter kelas
         Object pilihanKelas = cKelas.getSelectedItem();
-        
         if (pilihanKelas == null) {
-            kelasFilter = "SEMUA";
+            kelasFilter = "";
         } else if (pilihanKelas.toString().equals("Semua Kelas")) {
-            kelasFilter = "SEMUA";
+            kelasFilter = "";
         } else {
-            kelasFilter = pilihanKelas.toString();
+            kelasFilter = "";
+            for (int i = 0; i < daftarKelas.size(); i++) {
+                if (daftarKelas.get(i).getNamaKelas().equals(pilihanKelas.toString())) {
+                    kelasFilter = daftarKelas.get(i).getIdKelas();
+                    break;
+                }
+            }
         }
-        
-        // refresh tabel dan statistik
         loadTable();
         loadStatistik();
     }//GEN-LAST:event_cKelasActionPerformed
 
     private void tglBerangkatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglBerangkatActionPerformed
-        // set mode berangkat
         if (tglBerangkat.isSelected()) {
-            modeTampilan = "BERANGKAT";
+            modeTampilan = "Berangkat";
             btnCatatBerangkat.setText("Catat Berangkat");
             loadTable();
             loadStatistik();
@@ -635,9 +586,8 @@ public class HasilScanPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_tglBerangkatActionPerformed
 
     private void tglPulangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglPulangActionPerformed
-        // set mode pulang
         if (tglPulang.isSelected()) {
-            modeTampilan = "PULANG";
+            modeTampilan = "Pulang";
             btnCatatBerangkat.setText("Catat Pulang");
             loadTable();
             loadStatistik();
@@ -645,36 +595,59 @@ public class HasilScanPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_tglPulangActionPerformed
 
     private void btnCatatBerangkatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCatatBerangkatActionPerformed
-        int barisTerpilih = tblHasilScan.getSelectedRow();
-        
-        if (barisTerpilih == -1) {
-            ModalWarning.showWarning(this, "Peringatan", "Pilih siswa di tabel terlebih dahulu");
+        int baris = tblHasilScan.getSelectedRow();
+        if (baris < 0) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Pilih siswa terlebih dahulu.");
             return;
         }
-        
-        // ambil data siswa dari baris terpilih
-        int barisModel = tblHasilScan.convertRowIndexToModel(barisTerpilih);
-        javax.swing.table.TableModel model = tblHasilScan.getModel();
-        
-        String nis = model.getValueAt(barisModel, 0).toString();
-        String nama = model.getValueAt(barisModel, 1).toString();
-        String kelas = model.getValueAt(barisModel, 2).toString();
-        
-        // cari mainframe lewat parent hierarchy
-        java.awt.Container parent = this.getParent();
-        
-        while (parent != null) {
-            if (parent instanceof views.MainFrame) {
-                views.MainFrame mainFrame = (views.MainFrame) parent;
-                mainFrame.bukaAbsensiManual(modeTampilan, nis, nama, kelas);
-                return;
+
+        int barisModel = tblHasilScan.convertRowIndexToModel(baris);
+        String nis = tblHasilScan.getModel().getValueAt(barisModel, 0).toString();
+        modelAbsensi absensiTerpilih = null;
+        for (int i = 0; i < daftarAbsensi.size(); i++) {
+            if (daftarAbsensi.get(i).getNis() != null && daftarAbsensi.get(i).getNis().equals(nis)) {
+                absensiTerpilih = daftarAbsensi.get(i);
+                break;
             }
-            parent = parent.getParent();
         }
-        
-        // jika tidak ketemu mainframe tampilkan pesan manual
-        String pesan = "Gunakan menu 'Absensi QR > Scan QR' lalu pilih tab 'Manual' untuk mencatat kehadiran";
-        ModalWarning.showWarning(this, "Info", pesan);
+
+        if (absensiTerpilih == null) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Data absensi siswa tidak ditemukan.");
+            return;
+        }
+
+        if (modeTampilan.equals("Berangkat")) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Absensi berangkat siswa ini sudah tercatat.");
+            return;
+        }
+
+        if (absensiTerpilih.getPulangPada() != null && absensiTerpilih.getPulangPada().isEmpty() == false) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Absensi pulang siswa ini sudah tercatat.");
+            return;
+        }
+
+        boolean konfirmasi = views.dialog.info.ModalKonfirmasii.showConfirmation(this,
+                "Konfirmasi Absensi Pulang",
+                "Catat absensi pulang untuk " + absensiTerpilih.getNamaSiswa() + "?",
+                "NIS " + absensiTerpilih.getNis());
+        if (konfirmasi == false) {
+            return;
+        }
+
+        SimpleDateFormat formatTanggal = new SimpleDateFormat("yyyy-MM-dd");
+        SimpleDateFormat formatWaktu = new SimpleDateFormat("HH:mm:ss");
+        Date sekarang = new Date();
+        String tanggal = formatTanggal.format(sekarang);
+        String waktu = formatWaktu.format(sekarang);
+        boolean berhasil = new modelAbsensi().simpanPulang(
+                absensiTerpilih.getIdSiswa(), tanggal, waktu, "Manual");
+
+        if (berhasil) {
+            views.dialog.info.ModalInformasi.showMessage(this, "Berhasil Disimpan",
+                    "Absensi pulang berhasil dicatat untuk " + absensiTerpilih.getNamaSiswa() + ".");
+            loadTable();
+            loadStatistik();
+        }
     }//GEN-LAST:event_btnCatatBerangkatActionPerformed
 
     private void tblHasilScanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblHasilScanMouseClicked
@@ -698,8 +671,13 @@ public class HasilScanPanel extends javax.swing.JPanel {
         tKelas.setText(kelas);
         tBerangkat.setText(berangkat);
         tPulang.setText(pulang);
-        
-        btnCatatBerangkat.setEnabled(true);
+        tStatus.setText(model.getValueAt(barisModel, 5).toString());
+        tketerangan.setText(model.getValueAt(barisModel, 6).toString());
+        if (modeTampilan.equals("Pulang")) {
+            btnCatatBerangkat.setEnabled(true);
+        } else {
+            btnCatatBerangkat.setEnabled(false);
+        }
     }//GEN-LAST:event_tblHasilScanMouseClicked
 
 

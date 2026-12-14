@@ -112,17 +112,15 @@ public class MainFrame extends javax.swing.JFrame {
     private void inisiasiPanel() {
         cardLayout = (java.awt.CardLayout) panelContent.getLayout();
         panelContent.add(new views.absensi.DashboarAbsensiPanel(), "dashboardAbsensi");
-        panelSiswa = new views.master.SiswaPanel();
-        panelKelas = new views.master.KelasPanel();
-        panelContent.add(panelSiswa, "siswa");
-        panelContent.add(panelKelas, "kelas");
+        panelContent.add(new views.master.SiswaPanel(), "siswa");
+        panelContent.add(new views.master.KelasPanel(), "kelas");
         panelContent.add(new views.master.GuruPanel(), "guru");
+        panelContent.add(new views.absensi.ScanQRPanel(), "scanQR");
+        panelContent.add(new views.absensi.ManualAbsensiPanel(), "manual");
+
 
         panelContent.add(new views.absensi.QRSiswaPanel(), "qrSiswa");
-        
-        // simpan reference scan qr panel untuk navigasi
-        panelScanQR = new views.absensi.ScanQRPanel();
-        panelContent.add(panelScanQR, "scanQR");
+
         
         panelContent.add(new views.absensi.HasilScanPanel(), "hasilScan");
 
@@ -152,29 +150,7 @@ public class MainFrame extends javax.swing.JFrame {
         cardLayout.show(panelContent, "siswa");
     }
     
-    // buka absensi manual dari panel lain
-    public void bukaAbsensiManual(String mode) {
-        // pindah ke scan qr panel
-        sidebarController.setActiveMenu(btnChildScanQR1);
-        cardLayout.show(panelContent, "scanQR");
-        
-        // pindah ke tab manual dengan mode tertentu
-        if (panelScanQR != null) {
-            panelScanQR.pindahKeManual(mode);
-        }
-    }
-    
-    // buka absensi manual dengan data siswa tertentu
-    public void bukaAbsensiManual(String mode, String nis, String nama, String kelas) {
-        // pindah ke scan qr panel
-        sidebarController.setActiveMenu(btnChildScanQR1);
-        cardLayout.show(panelContent, "scanQR");
-        
-        // pindah ke tab manual dengan mode dan data siswa
-        if (panelScanQR != null) {
-            panelScanQR.pindahKeManual(mode, nis, nama, kelas);
-        }
-    }
+
 
     
      //menampilkan panel detail & verifikasi pendaftar pada CardLayout
@@ -209,6 +185,7 @@ public class MainFrame extends javax.swing.JFrame {
         pasangKlikMenu(btnSubAbsensiQR1, txtAbsensiQR, iconAbsensiQR, "absensiQrNonaktif.svg", "absensiQrAktif.svg");
         pasangKlikMenu(btnChildQRSiswa1, txtQRSiswa, dotsQRSiswa, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildScanQR1, txtScanQR, dotsScanQR, "dotsNonaktif.svg", "dotsAktif.svg");
+        pasangKlikMenu(btnChildAbsensiManual, txtAbsensiManual, dotsManual, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildHasilScan1, txtHasilScan, dotsHasilScan, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnSubRekapLaporanAbsensi1, txtRekapLaporanAbs, iconRekapLaporanAbs, "IconReport.svg", "rekapLaporanAktif.svg");
         pasangKlikMenu(btnchildRekapAbsensi1, txtRekap, dotsRekap, "dotsNonaktif.svg", "dotsAktif.svg");
@@ -387,12 +364,15 @@ public class MainFrame extends javax.swing.JFrame {
         txtAbsensiQR = new javax.swing.JLabel();
         chevronAbsensiQR = new javax.swing.JLabel();
         pnlChildAbsensiQR = new javax.swing.JPanel();
-        btnChildQRSiswa1 = new javax.swing.JPanel();
-        dotsQRSiswa = new javax.swing.JLabel();
-        txtQRSiswa = new javax.swing.JLabel();
         btnChildScanQR1 = new javax.swing.JPanel();
         dotsScanQR = new javax.swing.JLabel();
         txtScanQR = new javax.swing.JLabel();
+        btnChildAbsensiManual = new javax.swing.JPanel();
+        dotsManual = new javax.swing.JLabel();
+        txtAbsensiManual = new javax.swing.JLabel();
+        btnChildQRSiswa1 = new javax.swing.JPanel();
+        dotsQRSiswa = new javax.swing.JLabel();
+        txtQRSiswa = new javax.swing.JLabel();
         btnChildHasilScan1 = new javax.swing.JPanel();
         dotsHasilScan = new javax.swing.JLabel();
         txtHasilScan = new javax.swing.JLabel();
@@ -675,29 +655,7 @@ public class MainFrame extends javax.swing.JFrame {
         pnlNavigation.add(btnSubAbsensiQR1);
 
         pnlChildAbsensiQR.setOpaque(false);
-        pnlChildAbsensiQR.setLayout(new java.awt.GridLayout(3, 0));
-
-        btnChildQRSiswa1.setBackground(new java.awt.Color(20, 77, 50));
-        btnChildQRSiswa1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
-        btnChildQRSiswa1.setPreferredSize(new java.awt.Dimension(240, 32));
-        btnChildQRSiswa1.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                btnChildQRSiswa1MouseClicked(evt);
-            }
-        });
-        btnChildQRSiswa1.setLayout(new java.awt.BorderLayout(16, 16));
-
-        dotsQRSiswa.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
-        dotsQRSiswa.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-        dotsQRSiswa.setIconTextGap(0);
-        btnChildQRSiswa1.add(dotsQRSiswa, java.awt.BorderLayout.LINE_START);
-
-        txtQRSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        txtQRSiswa.setForeground(new java.awt.Color(199, 219, 209));
-        txtQRSiswa.setText("QR Siswa");
-        btnChildQRSiswa1.add(txtQRSiswa, java.awt.BorderLayout.CENTER);
-
-        pnlChildAbsensiQR.add(btnChildQRSiswa1);
+        pnlChildAbsensiQR.setLayout(new java.awt.GridLayout(4, 0));
 
         btnChildScanQR1.setBackground(new java.awt.Color(20, 77, 50));
         btnChildScanQR1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
@@ -720,6 +678,50 @@ public class MainFrame extends javax.swing.JFrame {
         btnChildScanQR1.add(txtScanQR, java.awt.BorderLayout.CENTER);
 
         pnlChildAbsensiQR.add(btnChildScanQR1);
+
+        btnChildAbsensiManual.setBackground(new java.awt.Color(20, 77, 50));
+        btnChildAbsensiManual.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnChildAbsensiManual.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnChildAbsensiManual.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnChildAbsensiManualMouseClicked(evt);
+            }
+        });
+        btnChildAbsensiManual.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsManual.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsManual.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsManual.setIconTextGap(0);
+        btnChildAbsensiManual.add(dotsManual, java.awt.BorderLayout.LINE_START);
+
+        txtAbsensiManual.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtAbsensiManual.setForeground(new java.awt.Color(199, 219, 209));
+        txtAbsensiManual.setText("Manual");
+        btnChildAbsensiManual.add(txtAbsensiManual, java.awt.BorderLayout.CENTER);
+
+        pnlChildAbsensiQR.add(btnChildAbsensiManual);
+
+        btnChildQRSiswa1.setBackground(new java.awt.Color(20, 77, 50));
+        btnChildQRSiswa1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        btnChildQRSiswa1.setPreferredSize(new java.awt.Dimension(240, 32));
+        btnChildQRSiswa1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnChildQRSiswa1MouseClicked(evt);
+            }
+        });
+        btnChildQRSiswa1.setLayout(new java.awt.BorderLayout(16, 16));
+
+        dotsQRSiswa.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsNonaktif.png"))); // NOI18N
+        dotsQRSiswa.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        dotsQRSiswa.setIconTextGap(0);
+        btnChildQRSiswa1.add(dotsQRSiswa, java.awt.BorderLayout.LINE_START);
+
+        txtQRSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        txtQRSiswa.setForeground(new java.awt.Color(199, 219, 209));
+        txtQRSiswa.setText("QR Siswa");
+        btnChildQRSiswa1.add(txtQRSiswa, java.awt.BorderLayout.CENTER);
+
+        pnlChildAbsensiQR.add(btnChildQRSiswa1);
 
         btnChildHasilScan1.setBackground(new java.awt.Color(20, 77, 50));
         btnChildHasilScan1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 24, 0, 24));
@@ -1373,8 +1375,8 @@ public class MainFrame extends javax.swing.JFrame {
         if (sidebarController.toggleSatuSubmenu(pnlChildAbsensiQR, chevronAbsensiQR,
                 new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
                 new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan})) {
-            sidebarController.setActiveMenu(btnChildQRSiswa1);
-            cardLayout.show(panelContent, "qrSiswa");
+            sidebarController.setActiveMenu(btnChildScanQR1);
+            cardLayout.show(panelContent, "scanQR");
         } else {
             sidebarController.setActiveMenu(btnSubAbsensiQR1);
         }
@@ -1516,6 +1518,12 @@ public class MainFrame extends javax.swing.JFrame {
         cardLayout.show(panelContent, "pengaturanTahunAjaran");
     }//GEN-LAST:event_btnchildTahunAjaranMouseClicked
 
+    private void btnChildAbsensiManualMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildAbsensiManualMouseClicked
+        // TODO add your handling code here:
+        sidebarController.setActiveMenu(btnChildAbsensiManual);
+        cardLayout.show(panelContent, "manual");
+    }//GEN-LAST:event_btnChildAbsensiManualMouseClicked
+
     /**
      * @param args the command line arguments
      */
@@ -1585,6 +1593,7 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel btnChildAbsensiManual;
     private javax.swing.JPanel btnChildGuru1;
     private javax.swing.JPanel btnChildHasilScan1;
     private javax.swing.JPanel btnChildKelas1;
@@ -1620,6 +1629,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JLabel dotsJamAbsensi;
     private javax.swing.JLabel dotsKelas;
     private javax.swing.JLabel dotsLaporanPPDB;
+    private javax.swing.JLabel dotsManual;
     private javax.swing.JLabel dotsPPDB;
     private javax.swing.JLabel dotsPengguna;
     private javax.swing.JLabel dotsQRSiswa;
@@ -1677,6 +1687,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPanel pnlSearchBar;
     private javax.swing.JScrollPane scrollBarr;
     private javax.swing.JTextField tField;
+    private javax.swing.JLabel txtAbsensiManual;
     private javax.swing.JLabel txtAbsensiQR;
     private javax.swing.JLabel txtDashboardAbsensi;
     private javax.swing.JLabel txtDashboardPPDB;
