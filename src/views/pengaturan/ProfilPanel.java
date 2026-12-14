@@ -5,22 +5,13 @@
 package views.pengaturan;
 
 import views.util.UiStyles;
-import config.koneksi;
+import models.modelPengguna;
 import models.session;
-
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-import java.util.Arrays;
-
-import views.dialog.info.ModalInformasi;
-import views.dialog.info.ModalWarning;
-import views.dialog.info.ModalGagal;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -49,111 +40,67 @@ public class ProfilPanel extends javax.swing.JPanel {
         txtSandiBaru.setText("");
         txtKonfirmasi.setText("");
 
-        // Memuat data profil
         muatDataProfil();
-
-        // Tombol batal
-        btnBatal.addActionListener(e -> {
-            muatDataProfil();
-
-            txtSandiLama.setText("");
-            txtSandiBaru.setText("");
-            txtKonfirmasi.setText("");
-        });
-
-        // Tombol simpan
-        btnSimpanPerubahan.addActionListener(e -> simpanPerubahan());
     }
     
     private void muatDataProfil() {
 
-        if (session.idPengguna == null) {
-            ModalWarning.showWarning(this, "Peringatan", "Sesi pengguna tidak ditemukan. Silakan login kembali.");
+        modelPengguna model = new modelPengguna();
+
+        // Mengambil data berdasarkan ID pengguna yang login
+        modelPengguna pengguna = model.ambilProfil(session.idPengguna);
+
+        if (pengguna == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Data profil pengguna tidak ditemukan!",
+                    "Informasi",
+                    JOptionPane.WARNING_MESSAGE
+            );
             return;
         }
 
-        String sql = "SELECT * FROM pengguna WHERE id_pengguna = ?";
+        // Mengisi informasi akun
+        txtNamaLengkap.setText(pengguna.getNamaLengkap());
+        txtUsername.setText(pengguna.getUsername());
 
-        try (Connection conn = koneksi.getConnection()) {
+        txtEmail.setText(
+                pengguna.getEmail() == null ? "" : pengguna.getEmail()
+        );
 
-            if (conn == null) {
-                return;
-            }
+        txtTelepon.setText(
+                pengguna.getNoTelepon() == null ? "" : pengguna.getNoTelepon()
+        );
 
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        // Mengisi informasi profil
+        jLabel4.setText(getInisial(pengguna.getNamaLengkap()));
+        jLabel5.setText(pengguna.getNamaLengkap());
+        jLabel6.setText(pengguna.getRole());
+        jLabel7.setText("● " + pengguna.getStatus());
 
-                ps.setString(1, session.idPengguna);
+        jLabel9.setText(pengguna.getUsername());
 
-                try (ResultSet rs = ps.executeQuery()) {
+        // Mengisi tanggal bergabung
+        try {
+            Date tanggal = java.sql.Timestamp.valueOf(
+                    pengguna.getDibuatPada()
+            );
 
-                    if (rs.next()) {
+            SimpleDateFormat format = new SimpleDateFormat(
+                    "MMMM yyyy",
+                    new Locale("id", "ID")
+            );
 
-                        String nama = rs.getString("nama_lengkap");
-                        String username = rs.getString("username");
-                        String email = rs.getString("email");
-                        String telepon = rs.getString("no_telepon");
-                        String role = rs.getString("role");
-                        String status = rs.getString("status");
-                        String dibuatPada = rs.getString("dibuat_pada");
+            jLabel11.setText(format.format(tanggal));
 
-                        // Mengisi form informasi akun
-                        txtNamaLengkap.setText(nama);
-                        txtUsername.setText(username);
-                        txtEmail.setText(email == null ? "" : email);
-                        txtTelepon.setText(telepon == null ? "" : telepon);
-
-                        // Mengisi informasi profil
-                        jLabel4.setText(getInisial(nama));
-                        jLabel5.setText(nama);
-                        jLabel6.setText(role);
-
-                        // Status akun
-                        jLabel7.setText("● " + status);
-
-                        // Informasi username
-                        jLabel9.setText(username);
-
-                        // Tanggal bergabung
-                        if (dibuatPada != null) {
-                            try {
-                                Date tanggal = java.sql.Timestamp
-                                        .valueOf(dibuatPada);
-
-                                SimpleDateFormat format
-                                        = new SimpleDateFormat(
-                                                "MMMM yyyy",
-                                                new Locale("id", "ID")
-                                        );
-
-                                jLabel11.setText(format.format(tanggal));
-
-                            } catch (Exception e) {
-                                jLabel11.setText("-");
-                            }
-                        }
-
-                        // Database belum menyediakan kolom terakhir masuk
-                        jLabel13.setText("-");
-
-                        // Memperbarui session
-                        session.username = username;
-                        session.namalengkap = nama;
-                        session.email = email;
-                        session.noTelepon = telepon;
-                        session.role = role;
-                        session.status = status;
-                    }
-                }
-            }
-
-        } catch (SQLException e) {
-            ModalGagal.showGagal(this, 
-                "Kesalahan Database", 
-                "Gagal mengambil data profil: " + e.getMessage());
+        } catch (Exception e) {
+            jLabel11.setText("-");
         }
+
+        // Informasi terakhir masuk belum tersedia
+        jLabel13.setText("-");
     }
     
-    // Mengambil 2 huruf naam sebagail inisial pada profil
     private String getInisial(String nama) {
 
         if (nama == null || nama.trim().isEmpty()) {
@@ -172,6 +119,7 @@ public class ProfilPanel extends javax.swing.JPanel {
     
     private void simpanPerubahan() {
 
+        // Mengambil data dari form
         String nama = txtNamaLengkap.getText().trim();
         String username = txtUsername.getText().trim();
         String email = txtEmail.getText().trim();
@@ -181,117 +129,105 @@ public class ProfilPanel extends javax.swing.JPanel {
         String sandiBaru = new String(txtSandiBaru.getPassword());
         String konfirmasi = new String(txtKonfirmasi.getPassword());
 
-        // Validasi data
+        // Validasi nama dan username
         if (nama.isEmpty() || username.isEmpty()) {
-            ModalWarning.showWarning(this, "Peringatan", "Nama lengkap dan username wajib diisi!");
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Nama lengkap dan username wajib diisi!",
+                    "Peringatan",
+                    JOptionPane.WARNING_MESSAGE
+            );
             return;
         }
 
-        // Validasi perubahan password
+        // Memeriksa apakah pengguna ingin mengubah password
         boolean ubahPassword = !sandiLama.isEmpty()
                 || !sandiBaru.isEmpty()
                 || !konfirmasi.isEmpty();
 
+        // Validasi password
         if (ubahPassword) {
 
             if (sandiLama.isEmpty()
                     || sandiBaru.isEmpty()
                     || konfirmasi.isEmpty()) {
-                ModalWarning.showWarning(this, "Peringatan", "Lengkapi semua kolom kata sandi!");
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Lengkapi semua kolom kata sandi!",
+                        "Peringatan",
+                        JOptionPane.WARNING_MESSAGE
+                );
                 return;
             }
 
             if (!sandiBaru.equals(konfirmasi)) {
-                ModalWarning.showWarning(this, "Peringatan", "Konfirmasi kata sandi baru tidak sesuai!");
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Konfirmasi kata sandi baru tidak sesuai!",
+                        "Peringatan",
+                        JOptionPane.WARNING_MESSAGE
+                );
+
                 txtKonfirmasi.requestFocus();
                 return;
             }
 
             if (sandiBaru.length() < 6) {
-                ModalWarning.showWarning(this, "Peringatan", "Kata sandi baru minimal 6 karakter!");
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Kata sandi baru minimal 6 karakter!",
+                        "Peringatan",
+                        JOptionPane.WARNING_MESSAGE
+                );
                 return;
             }
         }
 
-        String sql;
+        // Menyiapkan data untuk model
+        modelPengguna model = new modelPengguna();
 
-        if (ubahPassword) {
+        model.setNamaLengkap(nama);
+        model.setUsername(username);
+        model.setEmail(email.isEmpty() ? null : email);
+        model.setNoTelepon(telepon.isEmpty() ? null : telepon);
 
-            sql = "UPDATE pengguna SET "
-                    + "nama_lengkap = ?, "
-                    + "username = ?, "
-                    + "email = ?, "
-                    + "no_telepon = ?, "
-                    + "password = MD5(?) "
-                    + "WHERE id_pengguna = ? "
-                    + "AND password = MD5(?)";
+        // Menjalankan proses update melalui model
+        boolean berhasil = model.ubahProfil(
+                session.idPengguna,
+                sandiLama,
+                sandiBaru
+        );
+
+        if (berhasil) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Profil berhasil diperbarui!",
+                    "Berhasil",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+            // Mengosongkan kolom password
+            txtSandiLama.setText("");
+            txtSandiBaru.setText("");
+            txtKonfirmasi.setText("");
+
+            // Memuat ulang data profil
+            muatDataProfil();
 
         } else {
 
-            sql = "UPDATE pengguna SET "
-                    + "nama_lengkap = ?, "
-                    + "username = ?, "
-                    + "email = ?, "
-                    + "no_telepon = ? "
-                    + "WHERE id_pengguna = ?";
-        }
-
-        try (Connection conn = koneksi.getConnection()) {
-
-            if (conn == null) {
-                return;
-            }
-
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-
-                ps.setString(1, nama);
-                ps.setString(2, username);
-                ps.setString(3, email.isEmpty() ? null : email);
-                ps.setString(4, telepon.isEmpty() ? null : telepon);
-
-                if (ubahPassword) {
-
-                    ps.setString(5, sandiBaru);
-                    ps.setString(6, session.idPengguna);
-                    ps.setString(7, sandiLama);
-
-                } else {
-
-                    ps.setString(5, session.idPengguna);
-                }
-
-                int hasil = ps.executeUpdate();
-
-                if (hasil > 0) {
-                    ModalInformasi.showMessage(this, "Berhasil", "Profil berhasil diperbarui!");
-
-                    // Perbarui data session
-                    session.namalengkap = nama;
-                    session.username = username;
-                    session.email = email;
-                    session.noTelepon = telepon;
-
-                    // Kosongkan kolom password
-                    txtSandiLama.setText("");
-                    txtSandiBaru.setText("");
-                    txtKonfirmasi.setText("");
-
-                    // Muat ulang profil
-                    muatDataProfil();
-
-                } else {
-                    if (ubahPassword) {
-                        ModalGagal.showGagal(this, "Gagal", "Kata sandi lama salah atau data akun tidak ditemukan!");
-                    } else {
-                        ModalGagal.showGagal(this, "Gagal", "Data profil gagal diperbarui!");
-                    }
-                }
-            }
-
-        } catch (SQLException e) {
-            ModalGagal.showGagal(this, 
-                "Kesalahan Database", 
-                "Gagal menyimpan perubahan: " + e.getMessage());
+            JOptionPane.showMessageDialog(
+                    this,
+                    ubahPassword
+                            ? "Kata sandi lama salah atau perubahan gagal!"
+                            : "Profil gagal diperbarui!",
+                    "Gagal",
+                    JOptionPane.WARNING_MESSAGE
+            );
         }
     }
     /**
@@ -723,12 +659,14 @@ public class ProfilPanel extends javax.swing.JPanel {
 
         btnBatal.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         btnBatal.setText("Batal");
+        btnBatal.addActionListener(this::btnBatalActionPerformed);
         jPanel32.add(btnBatal, java.awt.BorderLayout.LINE_START);
 
         btnSimpanPerubahan.setBackground(new java.awt.Color(27, 94, 61));
         btnSimpanPerubahan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         btnSimpanPerubahan.setForeground(new java.awt.Color(255, 255, 255));
         btnSimpanPerubahan.setText("Simpan Perubahan");
+        btnSimpanPerubahan.addActionListener(this::btnSimpanPerubahanActionPerformed);
         jPanel32.add(btnSimpanPerubahan, java.awt.BorderLayout.CENTER);
 
         jPanel31.add(jPanel32, java.awt.BorderLayout.LINE_END);
@@ -743,6 +681,20 @@ public class ProfilPanel extends javax.swing.JPanel {
 
         add(jPanel3, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
+        // TODO add your handling code here:
+        muatDataProfil();
+
+        txtSandiLama.setText("");
+        txtSandiBaru.setText("");
+        txtKonfirmasi.setText("");
+    }//GEN-LAST:event_btnBatalActionPerformed
+
+    private void btnSimpanPerubahanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanPerubahanActionPerformed
+        // TODO add your handling code here:
+        simpanPerubahan();
+    }//GEN-LAST:event_btnSimpanPerubahanActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

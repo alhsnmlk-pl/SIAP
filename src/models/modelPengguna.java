@@ -312,4 +312,110 @@ public class modelPengguna {
         session.status = null;
         session.dibuatPada = null;
     }
+    
+    // Mengambil data profil pengguna
+    public modelPengguna ambilProfil(String idPengguna) {
+
+        String sql = "SELECT * FROM pengguna WHERE id_pengguna = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idPengguna);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return new modelPengguna(
+                        rs.getString("id_pengguna"),
+                        rs.getString("username"),
+                        null,
+                        rs.getString("nama_lengkap"),
+                        rs.getString("email"),
+                        rs.getString("no_telepon"),
+                        rs.getString("role"),
+                        rs.getString("status"),
+                        rs.getString("dibuat_pada")
+                );
+            }
+
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(
+                    null,
+                    "Gagal",
+                    "Gagal mengambil profil: " + e.getMessage()
+            );
+        }
+
+        return null;
+    }
+    
+    // Mengubah data profil pengguna
+    public boolean ubahProfil(
+            String idPengguna,
+            String sandiLama,
+            String sandiBaru) {
+
+        boolean ubahPassword = sandiLama != null
+                && !sandiLama.isEmpty();
+
+        String sql;
+
+        if (ubahPassword) {
+            sql = "UPDATE pengguna SET "
+                    + "nama_lengkap = ?, "
+                    + "username = ?, "
+                    + "email = ?, "
+                    + "no_telepon = ?, "
+                    + "password = MD5(?) "
+                    + "WHERE id_pengguna = ? "
+                    + "AND password = MD5(?)";
+        } else {
+            sql = "UPDATE pengguna SET "
+                    + "nama_lengkap = ?, "
+                    + "username = ?, "
+                    + "email = ?, "
+                    + "no_telepon = ? "
+                    + "WHERE id_pengguna = ?";
+        }
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, namaLengkap);
+            ps.setString(2, username);
+            ps.setString(3, email);
+            ps.setString(4, noTelepon);
+
+            if (ubahPassword) {
+                ps.setString(5, sandiBaru);
+                ps.setString(6, idPengguna);
+                ps.setString(7, sandiLama);
+            } else {
+                ps.setString(5, idPengguna);
+            }
+
+            int hasil = ps.executeUpdate();
+
+            if (hasil > 0) {
+                session.namalengkap = namaLengkap;
+                session.username = username;
+                session.email = email;
+                session.noTelepon = noTelepon;
+
+                return true;
+            }
+
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(
+                    null,
+                    "Gagal",
+                    "Gagal mengubah profil: " + e.getMessage()
+            );
+        }
+
+        return false;
+    }
 }
