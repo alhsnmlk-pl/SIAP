@@ -90,8 +90,9 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         for (String hari : hariAktif) {
             daftarHariAktif.add(hari.trim());
         }
-        for (javax.swing.JToggleButton tombol : tombolHari()) {
-            tombol.setSelected(daftarHariAktif.contains(tombol.getText()));
+        javax.swing.JToggleButton[] tombolHari = tombolHari();
+        for (int i = 0; i < tombolHari.length; i++) {
+            tombolHari[i].setSelected(daftarHariAktif.contains(String.valueOf(i + 1)));
         }
         perbaruiRingkasan();
     }
@@ -125,9 +126,10 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
 
     private List<String> ambilHariAktif() {
         List<String> daftarHari = new ArrayList<>();
-        for (javax.swing.JToggleButton tombol : tombolHari()) {
-            if (tombol.isSelected()) {
-                daftarHari.add(tombol.getText());
+        javax.swing.JToggleButton[] tombolHari = tombolHari();
+        for (int i = 0; i < tombolHari.length; i++) {
+            if (tombolHari[i].isSelected()) {
+                daftarHari.add(String.valueOf(i + 1));
             }
         }
         return daftarHari;

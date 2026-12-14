@@ -116,8 +116,8 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         return new SimpleDateFormat("yyyy-MM-dd").format(tanggal);
     }
 
-    private boolean simpanJadwal(modelPeriodePPDB periode) {
-        List<String> idJadwalTersimpan = new ArrayList<>();
+    private List<modelJadwalPpdb> kumpulkanJadwal() {
+        List<modelJadwalPpdb> jadwalBaru = new ArrayList<>();
         for (int i = 0; i < jPanel27.getComponentCount(); i++) {
             if (!(jPanel27.getComponent(i) instanceof views.component.jadwalPPDDB)) {
                 continue;
@@ -125,36 +125,27 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
             views.component.jadwalPPDDB baris
                     = (views.component.jadwalPPDDB) jPanel27.getComponent(i);
             if (baris.getKegiatan().trim().isEmpty()
+                    || baris.getKegiatan().trim().length() > 150
                     || baris.getTanggalMulai() == null
                     || baris.getTanggalSelesai() == null) {
                 views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
-                        "Lengkapi kegiatan, tanggal mulai, dan tanggal selesai pada setiap tahap.");
-                return false;
+                        "Lengkapi kegiatan (maksimal 150 karakter), tanggal mulai, dan tanggal selesai pada setiap tahap.");
+                return null;
+            }
+            if (baris.getTanggalSelesai().before(baris.getTanggalMulai())) {
+                views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
+                        "Tanggal selesai tahap tidak boleh mendahului tanggal mulai.");
+                return null;
             }
 
             modelJadwalPpdb jadwal = new modelJadwalPpdb();
             jadwal.setIdJadwal(baris.getIdJadwal());
-            jadwal.setIdPeriode(periode.getIdPeriode());
             jadwal.setKegiatan(baris.getKegiatan().trim());
             jadwal.setMulai(formatTanggal(baris.getTanggalMulai()));
             jadwal.setSelesai(formatTanggal(baris.getTanggalSelesai()));
-            boolean berhasil = jadwal.getIdJadwal().isEmpty()
-                    ? jadwal.tambah() : jadwal.ubah();
-            if (!berhasil) {
-                return false;
-            }
-            idJadwalTersimpan.add(jadwal.getIdJadwal());
+            jadwalBaru.add(jadwal);
         }
-
-        for (int i = 0; i < daftarJadwalPeriode.size(); i++) {
-            modelJadwalPpdb jadwalLama = daftarJadwalPeriode.get(i);
-            if (!idJadwalTersimpan.contains(jadwalLama.getIdJadwal())) {
-                if (!jadwalLama.hapus()) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return jadwalBaru;
     }
 
     /**
@@ -498,13 +489,27 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
             return;
         }
 
-        int kuota = Integer.parseInt(tKuotaSiswa.getText().trim());
+        int kuota;
+        try {
+            kuota = Integer.parseInt(tKuotaSiswa.getText().trim());
+            if (kuota <= 0) {
+                throw new NumberFormatException();
+            }
+        } catch (NumberFormatException e) {
+            views.dialog.info.ModalWarning.showWarning(this, "Kuota Tidak Valid",
+                    "Kuota harus berupa bilangan bulat lebih dari nol.");
+            return;
+        }
+        List<modelJadwalPpdb> jadwalBaru = kumpulkanJadwal();
+        if (jadwalBaru == null) {
+            return;
+        }
         modelPeriodePPDB periode = daftarPeriode.get(indexPeriode);
         periode.setKuota(kuota);
         periode.setStatus(tglBukaTutupPPDB.isSelected() ? "Buka" : "Tutup");
         periode.setLinkSpreadsheet(tLinkSpreadsheetJawaban.getText().trim());
 
-        if (!periode.ubah() || !simpanJadwal(periode)) {
+        if (!periode.simpanDenganJadwal(jadwalBaru, daftarJadwalPeriode)) {
             return;
         }
         views.dialog.info.ModalInformasi.showMessage(this, "Berhasil",

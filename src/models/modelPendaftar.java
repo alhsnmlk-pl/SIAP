@@ -9,6 +9,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -298,16 +300,21 @@ public class modelPendaftar {
     
     // Menyimpan seluruh data pendaftar baru ke database.
     public boolean tambah() {
+        Connection conn = null;
         try {
-            // Ubah format tanggal dari Google Forms ke format tanggal database.
-            SimpleDateFormat formatGoogle = new SimpleDateFormat("M/d/yyyy h:mm:ss", Locale.US);
-            Date tanggal = formatGoogle.parse(tanggalDaftar);
-            String tanggalDatabase = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(tanggal);
+            if (nisn == null || !nisn.trim().matches("\\d{10}")) {
+                views.dialog.info.ModalWarning.showWarning(null, "Peringatan",
+                        "NISN harus berisi tepat 10 digit.");
+                return false;
+            }
+            String tanggalDatabase = parseTanggal(
+                    tanggalDaftar, new String[]{"M/d/yyyy H:mm:ss", "M/d/yyyy h:mm:ss a",
+                        "yyyy-MM-dd HH:mm:ss"}, "yyyy-MM-dd HH:mm:ss");
 
             String tanggalLahirDatabase = null;
             if (tanggalLahir != null && !tanggalLahir.trim().isEmpty()) {
-                Date tanggalLahirGoogle= new SimpleDateFormat("M/d/yyyy", Locale.US).parse(tanggalLahir);
-                tanggalLahirDatabase = new SimpleDateFormat("yyyy-MM-dd").format(tanggalLahirGoogle);
+                tanggalLahirDatabase = parseTanggal(
+                        tanggalLahir, new String[]{"M/d/yyyy", "yyyy-MM-dd"}, "yyyy-MM-dd");
             }
 
             // Ubah jenis kelamin menjadi nilai enum yang digunakan database.
@@ -331,71 +338,181 @@ public class modelPendaftar {
                     + "no_telepon_orang_tua, alamat_orang_tua) "
                     + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "
                     + "CURRENT_TIMESTAMP, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-
-            // Isi parameter sesuai urutan kolom pada query INSERT.
-            ps.setString(1, idPendaftar);
-            ps.setString(2, noDaftar);
-            ps.setString(3, tanggalDatabase);
-            ps.setString(4, nisn);
-            ps.setString(5, namaLengkap);
-            ps.setString(6, jenisKelamin);
-            ps.setString(7, tempatLahir);
-            ps.setString(8, tanggalLahirDatabase);
-            ps.setString(9, agama);
-            if (anakKe == null || anakKe.trim().isEmpty()) {
-                ps.setString(10, null);
-            } else {
-                ps.setString(10, anakKe);
+            conn = koneksi.getConnection();
+            if (conn == null) {
+                return false;
             }
-            if (jumlahSaudara == null || jumlahSaudara.trim().isEmpty()) {
-                ps.setString(11, null);
-            } else {
-                ps.setString(11, jumlahSaudara);
+            conn.setAutoCommit(false);
+            if ("Diterima".equals(status) && !kuotaMasihTersedia(conn)) {
+                conn.rollback();
+                views.dialog.info.ModalWarning.showWarning(null, "Kuota Penuh",
+                        "Kuota periode PPDB sudah terpenuhi.");
+                return false;
             }
-            ps.setString(12, alamat);
-            ps.setString(13, status);
-            ps.setString(14, catatanVerifikasi);
-            ps.setString(15, idPeriode);
-            ps.setString(16, namaSekolah);
-            ps.setString(17, alamatSekolah);
-            ps.setString(18, namaIbu);
-            ps.setString(19, namaBapak);
-            ps.setString(20, pendidikanIbu);
-            ps.setString(21, pendidikanBapak);
-            ps.setString(22, pekerjaanIbu);
-            ps.setString(23, pekerjaanBapak);
-            ps.setString(24, penghasilan);
-            ps.setString(25, noTeleponOrangTua);
-            ps.setString(26, alamatOrangTua);
-            return ps.executeUpdate() > 0;
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, idPendaftar);
+                ps.setString(2, noDaftar);
+                ps.setTimestamp(3, Timestamp.valueOf(tanggalDatabase));
+                ps.setString(4, nisn.trim());
+                ps.setString(5, namaLengkap);
+                ps.setString(6, jenisKelamin);
+                ps.setString(7, tempatLahir);
+                if (tanggalLahirDatabase == null) {
+                    ps.setNull(8, java.sql.Types.DATE);
+                } else {
+                    ps.setDate(8, java.sql.Date.valueOf(tanggalLahirDatabase));
+                }
+                ps.setString(9, agama);
+                setIntegerOrNull(ps, 10, anakKe);
+                setIntegerOrNull(ps, 11, jumlahSaudara);
+                ps.setString(12, alamat);
+                ps.setString(13, status);
+                ps.setString(14, catatanVerifikasi);
+                ps.setString(15, idPeriode);
+                ps.setString(16, namaSekolah);
+                ps.setString(17, alamatSekolah);
+                ps.setString(18, namaIbu);
+                ps.setString(19, namaBapak);
+                ps.setString(20, pendidikanIbu);
+                ps.setString(21, pendidikanBapak);
+                ps.setString(22, pekerjaanIbu);
+                ps.setString(23, pekerjaanBapak);
+                ps.setString(24, penghasilan);
+                ps.setString(25, noTeleponOrangTua);
+                ps.setString(26, alamatOrangTua);
+                if (ps.executeUpdate() == 0) {
+                    conn.rollback();
+                    return false;
+                }
+            }
+            conn.commit();
+            return true;
         } catch (Exception e) {
+            try {
+                if (conn != null) conn.rollback();
+            } catch (SQLException ex) {
+                System.out.println("Gagal rollback pendaftar: " + ex.getMessage());
+            }
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah data pendaftar: " + e.getMessage());
             return false;
+        } finally {
+            try {
+                if (conn != null) {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                }
+            } catch (SQLException e) {
+                System.out.println("Gagal menutup koneksi pendaftar: " + e.getMessage());
+            }
         }
+    }
+
+    private boolean kuotaMasihTersedia(Connection conn) throws SQLException {
+        int kuota;
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT kuota FROM periode_ppdb WHERE id_periode = ? FOR UPDATE")) {
+            ps.setString(1, idPeriode);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return false;
+                kuota = rs.getInt("kuota");
+            }
+        }
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT COUNT(*) FROM pendaftar WHERE id_periode = ? AND status = 'Diterima'")) {
+            ps.setString(1, idPeriode);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) < kuota;
+            }
+        }
+    }
+
+    private String parseTanggal(String nilai, String[] pola, String polaHasil) throws java.text.ParseException {
+        for (String format : pola) {
+            SimpleDateFormat parser = new SimpleDateFormat(format, Locale.US);
+            parser.setLenient(false);
+            ParsePosition posisi = new ParsePosition(0);
+            Date parsed = parser.parse(nilai.trim(), posisi);
+            if (parsed != null && posisi.getIndex() == nilai.trim().length()) {
+                return new SimpleDateFormat(polaHasil, Locale.US).format(parsed);
+            }
+        }
+        throw new java.text.ParseException("Format tanggal Google Forms tidak valid.", 0);
+    }
+
+    private void setIntegerOrNull(PreparedStatement ps, int index, String nilai) throws SQLException {
+        if (nilai == null || nilai.trim().isEmpty()) {
+            ps.setNull(index, java.sql.Types.INTEGER);
+            return;
+        }
+        ps.setInt(index, Integer.parseInt(nilai.trim()));
     }
 
     // Memperbarui hanya status dan catatan verifikasi pendaftar.
     public boolean ubah() {
+        if (!List.of("Menunggu", "Terverifikasi", "Diterima", "Ditolak").contains(status)) {
+            views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Status verifikasi tidak valid.");
+            return false;
+        }
         String sql = "UPDATE pendaftar SET status = ?, catatan_verifikasi = ?, "
-                + "diverifikasi_pada = CURRENT_TIMESTAMP "
-                + "WHERE no_daftar = ? AND id_periode = ?";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-
-            // Data formulir lainnya tidak diubah setelah pendaftar disimpan.
-            // Cocokkan data menggunakan nomor pendaftaran dan periode.
-            ps.setString(1, status);
-            ps.setString(2, catatanVerifikasi);
-            ps.setString(3, noDaftar);
-            ps.setString(4, idPeriode);
-            if (ps.executeUpdate() == 0) {
-                views.dialog.info.ModalWarning.showWarning(
-                        null, "Peringatan", "Data pendaftar belum tersimpan");
-                return false;
+                + "diverifikasi_pada = CURRENT_TIMESTAMP WHERE no_daftar = ? AND id_periode = ?";
+        try (Connection conn = koneksi.getConnection()) {
+            conn.setAutoCommit(false);
+            int kuota;
+            String statusLama;
+            try (PreparedStatement psPeriode = conn.prepareStatement(
+                    "SELECT kuota FROM periode_ppdb WHERE id_periode = ? FOR UPDATE")) {
+                psPeriode.setString(1, idPeriode);
+                try (ResultSet rs = psPeriode.executeQuery()) {
+                    if (!rs.next()) {
+                        conn.rollback();
+                        views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Periode PPDB tidak ditemukan.");
+                        return false;
+                    }
+                    kuota = rs.getInt("kuota");
+                }
             }
+            try (PreparedStatement psStatus = conn.prepareStatement(
+                    "SELECT status FROM pendaftar WHERE no_daftar = ? AND id_periode = ? FOR UPDATE")) {
+                psStatus.setString(1, noDaftar);
+                psStatus.setString(2, idPeriode);
+                try (ResultSet rs = psStatus.executeQuery()) {
+                    if (!rs.next()) {
+                        conn.rollback();
+                        views.dialog.info.ModalWarning.showWarning(
+                                null, "Peringatan", "Data pendaftar belum tersimpan.");
+                        return false;
+                    }
+                    statusLama = rs.getString("status");
+                }
+            }
+            if ("Diterima".equals(status) && !"Diterima".equals(statusLama)) {
+                try (PreparedStatement psJumlah = conn.prepareStatement(
+                        "SELECT COUNT(*) FROM pendaftar WHERE id_periode = ? AND status = 'Diterima'")) {
+                    psJumlah.setString(1, idPeriode);
+                    try (ResultSet rs = psJumlah.executeQuery()) {
+                        rs.next();
+                        if (rs.getInt(1) >= kuota) {
+                            conn.rollback();
+                            views.dialog.info.ModalWarning.showWarning(
+                                    null, "Kuota Penuh", "Kuota periode PPDB sudah terpenuhi.");
+                            return false;
+                        }
+                    }
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, status);
+                ps.setString(2, catatanVerifikasi);
+                ps.setString(3, noDaftar);
+                ps.setString(4, idPeriode);
+                if (ps.executeUpdate() == 0) {
+                    conn.rollback();
+                    views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Data pendaftar tidak berubah.");
+                    return false;
+                }
+            }
+            conn.commit();
             return true;
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah data pendaftar: " + e.getMessage());
@@ -418,27 +535,22 @@ public class modelPendaftar {
         List<modelPendaftar> statusPendaftar = new ArrayList<>();
         
         String sql
-                = "SELECT no_daftar, status, catatan_verifikasi "
+                = "SELECT no_daftar, nisn, status, catatan_verifikasi "
                 + "FROM view_data_pendaftar WHERE id_periode = ?";
 
-        try {
-            Connection conn = koneksi.getConnection();
-
-
-            PreparedStatement ps = conn.prepareStatement(sql);
+        try (Connection conn = koneksi.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, idPeriode);
-            ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                modelPendaftar pendaftar = new modelPendaftar();
-                pendaftar.setNoDaftar(rs.getString("no_daftar"));
-                pendaftar.setStatus(rs.getString("status"));
-                String catatan = rs.getString("catatan_verifikasi");
-                if (catatan == null) {
-                    catatan = "";
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    modelPendaftar pendaftar = new modelPendaftar();
+                    pendaftar.setNoDaftar(rs.getString("no_daftar"));
+                    pendaftar.setNisn(rs.getString("nisn"));
+                    pendaftar.setStatus(rs.getString("status"));
+                    String catatan = rs.getString("catatan_verifikasi");
+                    pendaftar.setCatatanVerifikasi(catatan == null ? "" : catatan);
+                    statusPendaftar.add(pendaftar);
                 }
-                pendaftar.setCatatanVerifikasi(catatan);
-                statusPendaftar.add(pendaftar);
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengambil status pendaftar: " + e.getMessage());
@@ -456,7 +568,7 @@ public class modelPendaftar {
     // FROM pendaftar p
     // JOIN periode_ppdb pp ON pp.id_periode = p.id_periode
     // LEFT JOIN siswa s ON s.id_pendaftar = p.id_pendaftar
-    // WHERE p.status = 'Diterima' AND pp.status = 'Buka'
+    // WHERE p.status = 'Diterima'
     //   AND s.id_siswa IS NULL;
     // Mengambil pendaftar diterima pada periode yang masih dibuka dan belum menjadi siswa.
     public List<modelPendaftar> tampilDiterimaBelumDitempatkan() {
@@ -468,11 +580,9 @@ public class modelPendaftar {
                 + "ORDER BY nama_lengkap ASC";
 
         // jalankan query view lalu ubah setiap baris hasil menjadi objek pendaftar
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
-
+        try (Connection conn = koneksi.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 modelPendaftar pendaftar = new modelPendaftar();
                 pendaftar.setIdPendaftar(rs.getString("id_pendaftar"));

@@ -5,13 +5,15 @@
 package models;
 
 import config.koneksi;
-import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  *
@@ -214,40 +216,84 @@ public class modelAbsensi {
     // END
     // Simpan Absensi Berangkat (dengan TRANSACTION)
     public boolean simpanBerangkat(String idSiswa, String tanggal, String status, String waktu, String metode, String catatan, String dicatatOleh) {
+        modelAturanAbsensi aturan = aturanAktif();
+        LocalDate tanggalAbsen;
+        try {
+            tanggalAbsen = LocalDate.parse(tanggal);
+        } catch (RuntimeException e) {
+            views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Format tanggal absensi tidak valid.");
+            return false;
+        }
+        if (aturan == null || !hariAktif(aturan, tanggalAbsen)) {
+            views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Absensi tidak tersedia pada hari ini.");
+            return false;
+        }
+        LocalTime jam;
+        try {
+            jam = LocalTime.parse(waktu);
+            if (jam.isBefore(LocalTime.parse(aturan.getMulaiBerangkat()))
+                    || jam.isAfter(LocalTime.parse(aturan.getTutupBerangkat()))) {
+                views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Waktu absensi berangkat di luar rentang yang diizinkan.");
+                return false;
+            }
+            if ("Hadir".equalsIgnoreCase(status) && jam.isAfter(LocalTime.parse(aturan.getBatasMasuk()))) {
+                status = "Terlambat";
+            }
+        } catch (RuntimeException e) {
+            views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Format waktu absensi tidak valid.");
+            return false;
+        }
         Connection conn = null;
-        CallableStatement cs = null;
+        PreparedStatement ps = null;
 
         try {
             conn = koneksi.getConnection();
-            conn.setAutoCommit(false);
-
-            String sql = "{CALL simpan_absensi_berangkat(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
-            cs = conn.prepareCall(sql);
-
-            cs.setString(1, idSiswa);
-            cs.setString(2, tanggal);
-            cs.setString(3, status);
-            cs.setString(4, waktu);
-            cs.setString(5, metode);
-            cs.setString(6, catatan);
-            cs.setString(7, dicatatOleh);
-            cs.registerOutParameter(8, java.sql.Types.VARCHAR);
-            cs.registerOutParameter(9, java.sql.Types.VARCHAR);
-
-            cs.execute();
-
-            String hasil = cs.getString(8);
-            String pesan = cs.getString(9);
-
-            if (hasil.equals("GAGAL")) {
-                conn.rollback();
-                views.dialog.info.ModalWarning.showWarning(null, "Peringatan", pesan);
+            if (conn == null) {
                 return false;
             }
-
+            conn.setAutoCommit(false);
+            String idRiwayat;
+            String sqlRiwayat = "SELECT id_riwayat FROM riwayat_kelas WHERE id_siswa = ? LIMIT 1";
+            try (PreparedStatement psRiwayat = conn.prepareStatement(sqlRiwayat)) {
+                psRiwayat.setString(1, idSiswa);
+                try (ResultSet rs = psRiwayat.executeQuery()) {
+                    if (!rs.next()) {
+                        conn.rollback();
+                        views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Siswa belum ditempatkan di kelas.");
+                        return false;
+                    }
+                    idRiwayat = rs.getString("id_riwayat");
+                }
+            }
+            if ("Alpha".equalsIgnoreCase(status)) {
+                status = "Alpa";
+            }
+            String sql = "INSERT INTO absensi (id_absensi, tanggal, status, berangkat_pada, "
+                    + "metode_berangkat, catatan, id_riwayat, id_aturan, dicatat_oleh) "
+                    + "VALUES (?, ?, ?, CONCAT(?, ' ', ?), ?, ?, ?, ?, ?)";
+            try (PreparedStatement psAturan = conn.prepareStatement(
+                    "SELECT id_aturan FROM aturan_absensi ORDER BY id_aturan LIMIT 1");
+                    ResultSet rsAturan = psAturan.executeQuery()) {
+                if (!rsAturan.next()) {
+                    conn.rollback();
+                    views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Aturan absensi belum tersedia.");
+                    return false;
+                }
+                ps = conn.prepareStatement(sql);
+                ps.setString(1, UUID.randomUUID().toString());
+                ps.setString(2, tanggal);
+                ps.setString(3, status);
+                ps.setString(4, tanggal);
+                ps.setString(5, waktu);
+                ps.setString(6, metode);
+                ps.setString(7, catatan);
+                ps.setString(8, idRiwayat);
+                ps.setString(9, rsAturan.getString("id_aturan"));
+                ps.setString(10, dicatatOleh);
+                ps.executeUpdate();
+            }
             conn.commit();
             return true;
-
         } catch (SQLException e) {
             try {
                 if (conn != null) {
@@ -256,12 +302,16 @@ public class modelAbsensi {
             } catch (SQLException ex) {
                 System.out.println("Gagal rollback: " + ex.getMessage());
             }
+            if ("23000".equals(e.getSQLState())) {
+                views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Absensi berangkat siswa ini sudah tercatat.");
+                return false;
+            }
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Error database: " + e.getMessage());
             return false;
         } finally {
             try {
-                if (cs != null) {
-                    cs.close();
+                if (ps != null) {
+                    ps.close();
                 }
                 if (conn != null) {
                     conn.setAutoCommit(true);
@@ -308,33 +358,57 @@ public class modelAbsensi {
     // Simpan Absensi Pulang (dengan TRANSACTION)
     public boolean simpanPulang(String idSiswa, String tanggal, String waktu, String metode) {
         Connection conn = null;
-        CallableStatement cs = null;
+        PreparedStatement ps = null;
 
         try {
             conn = koneksi.getConnection();
-            conn.setAutoCommit(false);
-
-            String sql = "{CALL simpan_absensi_pulang(?, ?, ?, ?, ?, ?)}";
-            cs = conn.prepareCall(sql);
-
-            cs.setString(1, idSiswa);
-            cs.setString(2, tanggal);
-            cs.setString(3, waktu);
-            cs.setString(4, metode);
-            cs.registerOutParameter(5, java.sql.Types.VARCHAR);
-            cs.registerOutParameter(6, java.sql.Types.VARCHAR);
-
-            cs.execute();
-
-            String hasil = cs.getString(5);
-            String pesan = cs.getString(6);
-
-            if (hasil.equals("GAGAL")) {
-                conn.rollback();
-                views.dialog.info.ModalWarning.showWarning(null, "Peringatan", pesan);
+            if (conn == null) {
                 return false;
             }
-
+            conn.setAutoCommit(false);
+            LocalDate tanggalAbsen;
+            try {
+                tanggalAbsen = LocalDate.parse(tanggal);
+            } catch (RuntimeException e) {
+                conn.rollback();
+                views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Format tanggal absensi tidak valid.");
+                return false;
+            }
+            modelAturanAbsensi aturan = aturanAktif();
+            if (aturan == null || !hariAktif(aturan, tanggalAbsen)) {
+                conn.rollback();
+                views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Absensi tidak tersedia pada hari ini.");
+                return false;
+            }
+            LocalTime jam;
+            try {
+                jam = LocalTime.parse(waktu);
+                if (jam.isBefore(LocalTime.parse(aturan.getJamPulang()))
+                        || jam.isAfter(LocalTime.parse(aturan.getTutupPulang()))) {
+                    conn.rollback();
+                    views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Waktu absensi pulang di luar rentang yang diizinkan.");
+                    return false;
+                }
+            } catch (RuntimeException e) {
+                conn.rollback();
+                views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Format waktu absensi tidak valid.");
+                return false;
+            }
+            String sql = "UPDATE absensi a JOIN riwayat_kelas rk ON rk.id_riwayat = a.id_riwayat "
+                    + "SET a.pulang_pada = CONCAT(?, ' ', ?), a.metode_pulang = ? "
+                    + "WHERE rk.id_siswa = ? AND a.tanggal = ? "
+                    + "AND a.berangkat_pada IS NOT NULL AND a.pulang_pada IS NULL";
+            ps = conn.prepareStatement(sql);
+            ps.setString(1, tanggal);
+            ps.setString(2, waktu);
+            ps.setString(3, metode);
+            ps.setString(4, idSiswa);
+            ps.setString(5, tanggal);
+            if (ps.executeUpdate() == 0) {
+                conn.rollback();
+                views.dialog.info.ModalWarning.showWarning(null, "Peringatan", "Absensi belum berangkat atau absensi pulang sudah tercatat.");
+                return false;
+            }
             conn.commit();
             return true;
 
@@ -350,8 +424,8 @@ public class modelAbsensi {
             return false;
         } finally {
             try {
-                if (cs != null) {
-                    cs.close();
+                if (ps != null) {
+                    ps.close();
                 }
                 if (conn != null) {
                     conn.setAutoCommit(true);
@@ -361,6 +435,16 @@ public class modelAbsensi {
                 System.out.println("Gagal menutup koneksi: " + e.getMessage());
             }
         }
+    }
+
+    private modelAturanAbsensi aturanAktif() {
+        List<modelAturanAbsensi> daftar = new modelAturanAbsensi().tampilSemua();
+        return daftar.isEmpty() ? null : daftar.get(0);
+    }
+
+    private boolean hariAktif(modelAturanAbsensi aturan, LocalDate tanggal) {
+        return aturan.getHariAktif() != null && java.util.Arrays.stream(aturan.getHariAktif().split(","))
+                .map(String::trim).anyMatch(h -> h.equals(String.valueOf(tanggal.getDayOfWeek().getValue())));
     }
 
     // Query pembuatan view di database:

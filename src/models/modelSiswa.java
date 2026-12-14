@@ -128,30 +128,62 @@ public class modelSiswa {
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         String sqlKelas = "INSERT INTO riwayat_kelas (id_riwayat, id_siswa, id_kelas) "
                 + "VALUES (?, ?, ?)";
-
+        Connection conn = null;
         try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement psSiswa = conn.prepareStatement(sqlSiswa);
-            psSiswa.setString(1, idSiswa);
-            psSiswa.setString(2, nis);
-            psSiswa.setString(3, namaLengkap);
-            psSiswa.setString(4, jenisKelamin);
-            psSiswa.setString(5, namaWali);
-            psSiswa.setString(6, alamat);
-            psSiswa.setString(7, statusSiswa);
-            psSiswa.setString(8, idPendaftar);
-            boolean siswaTersimpan = psSiswa.executeUpdate() > 0;
-
-            PreparedStatement psKelas = conn.prepareStatement(sqlKelas);
-            psKelas.setString(1, UUID.randomUUID().toString());
-            psKelas.setString(2, idSiswa);
-            psKelas.setString(3, kelas);
-            boolean kelasTersimpan = psKelas.executeUpdate() > 0;
-            
-            return siswaTersimpan && kelasTersimpan;
+            conn = koneksi.getConnection();
+            if (conn == null) return false;
+            conn.setAutoCommit(false);
+            if (idPendaftar != null) {
+                try (PreparedStatement psPendaftar = conn.prepareStatement(
+                        "SELECT status FROM pendaftar WHERE id_pendaftar = ? FOR UPDATE")) {
+                    psPendaftar.setString(1, idPendaftar);
+                    try (ResultSet rs = psPendaftar.executeQuery()) {
+                        if (!rs.next() || !"Diterima".equals(rs.getString("status"))) {
+                            conn.rollback();
+                            views.dialog.info.ModalWarning.showWarning(null, "Peringatan",
+                                    "Hanya pendaftar berstatus Diterima yang dapat ditempatkan.");
+                            return false;
+                        }
+                    }
+                }
+            }
+            try (PreparedStatement psSiswa = conn.prepareStatement(sqlSiswa);
+                    PreparedStatement psKelas = conn.prepareStatement(sqlKelas)) {
+                psSiswa.setString(1, idSiswa);
+                psSiswa.setString(2, nis);
+                psSiswa.setString(3, namaLengkap);
+                psSiswa.setString(4, jenisKelamin);
+                psSiswa.setString(5, namaWali);
+                psSiswa.setString(6, alamat);
+                psSiswa.setString(7, statusSiswa);
+                psSiswa.setString(8, idPendaftar);
+                psKelas.setString(1, UUID.randomUUID().toString());
+                psKelas.setString(2, idSiswa);
+                psKelas.setString(3, kelas);
+                if (psSiswa.executeUpdate() == 0 || psKelas.executeUpdate() == 0) {
+                    conn.rollback();
+                    return false;
+                }
+            }
+            conn.commit();
+            return true;
         } catch (SQLException e) {
+            try {
+                if (conn != null) conn.rollback();
+            } catch (SQLException ex) {
+                System.out.println("Gagal rollback penambahan siswa: " + ex.getMessage());
+            }
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah siswa: " + e.getMessage());
             return false;
+        } finally {
+            try {
+                if (conn != null) {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                }
+            } catch (SQLException e) {
+                System.out.println("Gagal menutup koneksi siswa: " + e.getMessage());
+            }
         }
     }
 

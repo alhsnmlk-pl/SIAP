@@ -7,7 +7,11 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import models.modelPendaftar;
 import models.modelPeriodePPDB;
 
@@ -127,41 +131,13 @@ public class GoogleFormsServices {
 
     // method untuk cari periode ppdb yang statusnya buka
     private modelPeriodePPDB cariPeriodeAktif() {
-        // ambil semua periode dari database
-        List<modelPeriodePPDB> semuaPeriode = new modelPeriodePPDB().tampilsemua();
-        
-        // looping semua periode
-        for (int i = 0; i < semuaPeriode.size(); i++) {
-            modelPeriodePPDB periode = semuaPeriode.get(i);
-            
-            // cek apakah status periode buka
-            String status = periode.getStatus();
-            if (status.equalsIgnoreCase("Buka") == false) {
-                continue;
-            }
-            
-            // cek apakah link spreadsheet ada
-            String link = periode.getLinkSpreadsheet();
-            if (link == null) {
-                continue;
-            }
-            
-            // cek apakah link spreadsheet tidak kosong
-            if (link.trim().isEmpty() == true) {
-                continue;
-            }
-            
-            // cek apakah nama tahun ada
-            if (periode.getNamaTahun() == null) {
-                continue;
-            }
-            
-            // kalau semua validasi lolos return periode ini
-            return periode;
+        List<modelPeriodePPDB> periodeTerbuka = new modelPeriodePPDB().tampilPeriodeAktif();
+        if (periodeTerbuka.size() != 1) {
+            return null;
         }
-        
-        // kalau tidak ada periode yang buka return null
-        return null;
+        modelPeriodePPDB periode = periodeTerbuka.get(0);
+        String link = periode.getLinkSpreadsheet();
+        return link == null || link.trim().isEmpty() ? null : periode;
     }
 
     // method untuk validasi format link spreadsheet
@@ -259,8 +235,7 @@ public class GoogleFormsServices {
             // skip baris pertama karena itu header
             csvReader.readNext();
             
-            // variable untuk hitung nomor urut pendaftar
-            int nomorUrut = 0;
+            Set<String> nisnSudahDiproses = new HashSet<>();
             
             // baca csv baris per baris
             String[] baris = csvReader.readNext();
@@ -271,18 +246,14 @@ public class GoogleFormsServices {
                     continue;
                 }
                 
-                // cek apakah kolom ke 2 tidak kosong
-                String kolom2 = baris[1].trim();
-                if (kolom2.isEmpty() == true) {
+                String nama = baris[1].trim();
+                String nisn = baris[2].trim();
+                if (nama.isEmpty() || !nisn.matches("\\d{10}") || !nisnSudahDiproses.add(nisn)) {
                     baris = csvReader.readNext();
                     continue;
                 }
-                
-                // tambah nomor urut
-                nomorUrut = nomorUrut + 1;
-                
                 // ubah baris csv jadi array data pendaftar
-                String[] dataPendaftar = buatDataPendaftar(baris, nomorUrut, periodeAktif);
+                String[] dataPendaftar = buatDataPendaftar(baris, periodeAktif);
                 
                 // tambahin ke list
                 daftarPendaftar.add(dataPendaftar);
@@ -304,13 +275,13 @@ public class GoogleFormsServices {
     }
 
     // method untuk buat array data pendaftar dari baris csv
-    private String[] buatDataPendaftar(String[] barisCsv, int nomorUrut, modelPeriodePPDB periodeAktif) {
+    private String[] buatDataPendaftar(String[] barisCsv, modelPeriodePPDB periodeAktif) {
         // buat array dengan 26 elemen
         String[] dataPendaftar = new String[26];
         
         // index 0 untuk nomor pendaftaran
         String tahun = periodeAktif.getNamaTahun();
-        String nomorDaftar = String.format("PPDB-%s-%03d", tahun, nomorUrut);
+        String nomorDaftar = String.format("PPDB-%s-%s", tahun, barisCsv[2].trim());
         dataPendaftar[0] = nomorDaftar;
         
         // index 1 untuk status awal
@@ -336,31 +307,21 @@ public class GoogleFormsServices {
 
     // method untuk update status dari database ke data pendaftar baru
     private void updateStatusDariDatabase(List<String[]> daftarPendaftar, List<modelPendaftar> statusTersimpan) {
-        // looping semua data pendaftar baru
-        for (int i = 0; i < daftarPendaftar.size(); i++) {
-            String[] pendaftar = daftarPendaftar.get(i);
-            
-            // ambil nomor daftar dari array
-            String nomorDaftar = pendaftar[0];
-            
-            // looping status yang tersimpan di database
-            for (int j = 0; j < statusTersimpan.size(); j++) {
-                modelPendaftar tersimpan = statusTersimpan.get(j);
-                
-                // bandingkan nomor daftar
-                if (tersimpan.getNoDaftar().equals(nomorDaftar) == true) {
-                    // update status dari database
-                    pendaftar[1] = tersimpan.getStatus();
-                    
-                    // update catatan verifikasi dari database
-                    pendaftar[24] = tersimpan.getCatatanVerifikasi();
-                    
-                    // ubah penanda jadi tersimpan
-                    pendaftar[25] = "TERSIMPAN";
-                    
-                    // keluar dari loop karena sudah ketemu
-                    break;
-                }
+        Map<String, modelPendaftar> statusPerNisn = new HashMap<>();
+        for (modelPendaftar tersimpan : statusTersimpan) {
+            if (tersimpan.getNisn() != null) {
+                statusPerNisn.put(tersimpan.getNisn().trim(), tersimpan);
+            }
+        }
+        for (String[] pendaftar : daftarPendaftar) {
+            modelPendaftar tersimpan = statusPerNisn.get(pendaftar[5].trim());
+            if (tersimpan != null) {
+                // Pertahankan nomor lama untuk pendaftar yang sudah tercatat.
+                pendaftar[0] = tersimpan.getNoDaftar();
+                pendaftar[1] = tersimpan.getStatus();
+                pendaftar[24] = tersimpan.getCatatanVerifikasi() == null
+                        ? "" : tersimpan.getCatatanVerifikasi();
+                pendaftar[25] = "TERSIMPAN";
             }
         }
     }
