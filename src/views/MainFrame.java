@@ -29,6 +29,7 @@ public class MainFrame extends javax.swing.JFrame {
     private views.ppdb.DetailVerifikasiPanel panelDetailVerifikasi;
     private views.master.SiswaPanel panelSiswa;
     private views.master.KelasPanel panelKelas;
+    private views.absensi.ScanQRPanel panelScanQR;
     
 
     /**
@@ -118,7 +119,11 @@ public class MainFrame extends javax.swing.JFrame {
         panelContent.add(new views.master.GuruPanel(), "guru");
 
         panelContent.add(new views.absensi.QRSiswaPanel(), "qrSiswa");
-        panelContent.add(new views.absensi.ScanQRPanel(), "scanQR");
+        
+        // simpan reference scan qr panel untuk navigasi
+        panelScanQR = new views.absensi.ScanQRPanel();
+        panelContent.add(panelScanQR, "scanQR");
+        
         panelContent.add(new views.absensi.HasilScanPanel(), "hasilScan");
 
         panelContent.add(new views.absensi.RekapAbsensiPanel(), "rekapAbsensi");
@@ -145,6 +150,30 @@ public class MainFrame extends javax.swing.JFrame {
         panelSiswa.tampilkanSiswaKelas(idKelas, namaKelas);
         sidebarController.setActiveMenu(btnChildSiswa1);
         cardLayout.show(panelContent, "siswa");
+    }
+    
+    // buka absensi manual dari panel lain
+    public void bukaAbsensiManual(String mode) {
+        // pindah ke scan qr panel
+        sidebarController.setActiveMenu(btnChildScanQR1);
+        cardLayout.show(panelContent, "scanQR");
+        
+        // pindah ke tab manual dengan mode tertentu
+        if (panelScanQR != null) {
+            panelScanQR.pindahKeManual(mode);
+        }
+    }
+    
+    // buka absensi manual dengan data siswa tertentu
+    public void bukaAbsensiManual(String mode, String nis, String nama, String kelas) {
+        // pindah ke scan qr panel
+        sidebarController.setActiveMenu(btnChildScanQR1);
+        cardLayout.show(panelContent, "scanQR");
+        
+        // pindah ke tab manual dengan mode dan data siswa
+        if (panelScanQR != null) {
+            panelScanQR.pindahKeManual(mode, nis, nama, kelas);
+        }
     }
 
     

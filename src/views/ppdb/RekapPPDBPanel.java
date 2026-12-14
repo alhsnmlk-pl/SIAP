@@ -4,6 +4,7 @@
  */
 package views.ppdb;
 
+import views.util.StyleTabel;
 import views.util.UiStyles;
 
 /**
@@ -25,6 +26,7 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel17, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel4, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setSecondaryButton(btnEksporExcel);
+        StyleTabel.pasang(jPanel1, tblRekapPPDB, 50,20,20,20,20);
     }
 
     /**
@@ -49,26 +51,27 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         jPanel10 = new javax.swing.JPanel();
         jPanel11 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
-        jLabel6 = new javax.swing.JLabel();
+        lblKuota = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jPanel15 = new javax.swing.JPanel();
         jLabel14 = new javax.swing.JLabel();
-        jLabel15 = new javax.swing.JLabel();
-        jLabel16 = new javax.swing.JLabel();
+        lblDIterima = new javax.swing.JLabel();
+        lblPersenDiisi = new javax.swing.JLabel();
         jPanel16 = new javax.swing.JPanel();
         jLabel17 = new javax.swing.JLabel();
-        jLabel18 = new javax.swing.JLabel();
+        lblLakiLaki = new javax.swing.JLabel();
         jLabel19 = new javax.swing.JLabel();
         jPanel17 = new javax.swing.JPanel();
         jLabel20 = new javax.swing.JLabel();
-        jLabel21 = new javax.swing.JLabel();
+        lblPerempuan = new javax.swing.JLabel();
         jLabel22 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jPanel7 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         jPanel13 = new javax.swing.JPanel();
+        jPanel1 = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
+        tblRekapPPDB = new javax.swing.JTable();
 
         javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
         jPanel8.setLayout(jPanel8Layout);
@@ -181,10 +184,10 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         jLabel8.setPreferredSize(new java.awt.Dimension(60, 24));
         jPanel11.add(jLabel8, java.awt.BorderLayout.PAGE_START);
 
-        jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
-        jLabel6.setText("120");
-        jLabel6.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jPanel11.add(jLabel6, java.awt.BorderLayout.CENTER);
+        lblKuota.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
+        lblKuota.setText("120");
+        lblKuota.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        jPanel11.add(lblKuota, java.awt.BorderLayout.CENTER);
 
         jLabel7.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel7.setForeground(new java.awt.Color(34, 118, 75));
@@ -206,17 +209,17 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         jLabel14.setPreferredSize(new java.awt.Dimension(60, 24));
         jPanel15.add(jLabel14, java.awt.BorderLayout.PAGE_START);
 
-        jLabel15.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
-        jLabel15.setText("120");
-        jLabel15.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jPanel15.add(jLabel15, java.awt.BorderLayout.CENTER);
+        lblDIterima.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
+        lblDIterima.setText("120");
+        lblDIterima.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        jPanel15.add(lblDIterima, java.awt.BorderLayout.CENTER);
 
-        jLabel16.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel16.setForeground(new java.awt.Color(34, 118, 75));
-        jLabel16.setText("22,5% terisi");
-        jLabel16.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jLabel16.setPreferredSize(new java.awt.Dimension(109, 24));
-        jPanel15.add(jLabel16, java.awt.BorderLayout.PAGE_END);
+        lblPersenDiisi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblPersenDiisi.setForeground(new java.awt.Color(34, 118, 75));
+        lblPersenDiisi.setText("22,5% terisi");
+        lblPersenDiisi.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        lblPersenDiisi.setPreferredSize(new java.awt.Dimension(109, 24));
+        jPanel15.add(lblPersenDiisi, java.awt.BorderLayout.PAGE_END);
 
         jPanel10.add(jPanel15);
 
@@ -231,10 +234,10 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         jLabel17.setPreferredSize(new java.awt.Dimension(60, 24));
         jPanel16.add(jLabel17, java.awt.BorderLayout.PAGE_START);
 
-        jLabel18.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
-        jLabel18.setText("120");
-        jLabel18.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jPanel16.add(jLabel18, java.awt.BorderLayout.CENTER);
+        lblLakiLaki.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
+        lblLakiLaki.setText("120");
+        lblLakiLaki.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        jPanel16.add(lblLakiLaki, java.awt.BorderLayout.CENTER);
 
         jLabel19.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel19.setForeground(new java.awt.Color(34, 118, 75));
@@ -256,10 +259,10 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         jLabel20.setPreferredSize(new java.awt.Dimension(60, 24));
         jPanel17.add(jLabel20, java.awt.BorderLayout.PAGE_START);
 
-        jLabel21.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
-        jLabel21.setText("120");
-        jLabel21.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jPanel17.add(jLabel21, java.awt.BorderLayout.CENTER);
+        lblPerempuan.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
+        lblPerempuan.setText("120");
+        lblPerempuan.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        jPanel17.add(lblPerempuan, java.awt.BorderLayout.CENTER);
 
         jLabel22.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel22.setForeground(new java.awt.Color(34, 118, 75));
@@ -291,21 +294,25 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         jPanel13.setOpaque(false);
         jPanel13.setLayout(new java.awt.BorderLayout());
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        jPanel1.setLayout(new java.awt.CardLayout());
+
+        tblRekapPPDB.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
             },
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "Asal Sekolah", "Pendaftar", "Menunggu", "Terverifikasi", "Diterima", "Ditolak"
             }
         ));
-        jTable2.setPreferredSize(new java.awt.Dimension(954, 335));
-        jScrollPane2.setViewportView(jTable2);
+        tblRekapPPDB.setPreferredSize(new java.awt.Dimension(954, 335));
+        jScrollPane2.setViewportView(tblRekapPPDB);
 
-        jPanel13.add(jScrollPane2, java.awt.BorderLayout.CENTER);
+        jPanel1.add(jScrollPane2, "card2");
+
+        jPanel13.add(jPanel1, java.awt.BorderLayout.CENTER);
 
         jPanel4.add(jPanel13, java.awt.BorderLayout.CENTER);
 
@@ -322,19 +329,15 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnEksporExcel;
     private javax.swing.JLabel jLabel14;
-    private javax.swing.JLabel jLabel15;
-    private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel17;
-    private javax.swing.JLabel jLabel18;
     private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
-    private javax.swing.JLabel jLabel21;
     private javax.swing.JLabel jLabel22;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private com.toedter.calendar.JMonthChooser jMonthChooser1;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
     private javax.swing.JPanel jPanel12;
@@ -349,9 +352,14 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTable jTable2;
+    private javax.swing.JLabel lblDIterima;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
+    private javax.swing.JLabel lblKuota;
+    private javax.swing.JLabel lblLakiLaki;
+    private javax.swing.JLabel lblPerempuan;
+    private javax.swing.JLabel lblPersenDiisi;
     private javax.swing.JPanel pnlHeader;
+    private javax.swing.JTable tblRekapPPDB;
     // End of variables declaration//GEN-END:variables
 }

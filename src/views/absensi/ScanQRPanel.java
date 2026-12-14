@@ -13,6 +13,8 @@ import views.util.UiStyles;
 public class ScanQRPanel extends javax.swing.JPanel {
 
     private java.awt.CardLayout cardLayoutContent;
+    // simpan reference ke absensi manual panel
+    private AbsensiManualPanel absensiManualPanel;
 
     /**
      * Creates new form ScanQRPanel
@@ -55,7 +57,11 @@ public class ScanQRPanel extends javax.swing.JPanel {
         cardLayoutContent = (java.awt.CardLayout) jPanel32.getLayout();
         jPanel32.removeAll();
         jPanel32.add(pnlScanQR, "scanQR");
-        jPanel32.add(new views.absensi.AbsensiManualPanel(), "absensiManual");
+        
+        // buat instance absensi manual panel dan simpan referencenya
+        absensiManualPanel = new views.absensi.AbsensiManualPanel();
+        jPanel32.add(absensiManualPanel, "absensiManual");
+        
         cardLayoutContent.show(jPanel32, "scanQR");
     }
     
@@ -67,6 +73,43 @@ public class ScanQRPanel extends javax.swing.JPanel {
     private void tampilkanManual() {
         cardLayoutContent.show(jPanel32, "absensiManual");
         tglManual.setSelected(true);
+    }
+    
+    // method public untuk pindah ke tab manual dari panel lain
+    public void pindahKeManual(String mode) {
+        // pindah ke tab manual
+        tampilkanManual();
+        
+        // set mode berangkat atau pulang di toggle button
+        if (mode.equalsIgnoreCase("BERANGKAT")) {
+            tflberangkat.setSelected(true);
+        } else if (mode.equalsIgnoreCase("PULANG")) {
+            tglPulang.setSelected(true);
+        }
+        
+        // set mode di absensi manual panel
+        if (absensiManualPanel != null) {
+            absensiManualPanel.setModeAbsensi(mode);
+        }
+    }
+    
+    // method public untuk pindah ke tab manual dengan data siswa
+    public void pindahKeManual(String mode, String nis, String nama, String kelas) {
+        // pindah ke tab manual
+        tampilkanManual();
+        
+        // set mode berangkat atau pulang di toggle button
+        if (mode.equalsIgnoreCase("BERANGKAT")) {
+            tflberangkat.setSelected(true);
+        } else if (mode.equalsIgnoreCase("PULANG")) {
+            tglPulang.setSelected(true);
+        }
+        
+        // set mode dan auto select siswa di absensi manual panel
+        if (absensiManualPanel != null) {
+            absensiManualPanel.setModeAbsensi(mode);
+            absensiManualPanel.pilihSiswaOtomatis(nis, kelas);
+        }
     }
     
 
@@ -186,6 +229,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
         tflberangkat.setText("Berangkat");
         tflberangkat.setFocusPainted(false);
         tflberangkat.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        tflberangkat.addChangeListener(this::tflberangkatStateChanged);
         jPanel14.add(tflberangkat);
 
         tglPulang.setBackground(new java.awt.Color(241, 245, 249));
@@ -194,6 +238,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
         tglPulang.setText("Pulang");
         tglPulang.setFocusPainted(false);
         tglPulang.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        tglPulang.addChangeListener(this::tglPulangStateChanged);
         jPanel14.add(tglPulang);
 
         jPanel9.add(jPanel14);
@@ -450,7 +495,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
 
         cStatusHadir.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         cStatusHadir.setForeground(new java.awt.Color(22, 32, 27));
-        cStatusHadir.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Hadir", "Sakit", "Izin", "Alpha", "Terlambat" }));
+        cStatusHadir.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih Status", "Hadir", "Sakit", "Izin", "Alpa" }));
         jPanel27.add(cStatusHadir, java.awt.BorderLayout.CENTER);
 
         jLabel14.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
@@ -581,6 +626,24 @@ public class ScanQRPanel extends javax.swing.JPanel {
             tampilkanScanQR();
         }
     }//GEN-LAST:event_tglScanQRStateChanged
+
+    private void tflberangkatStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_tflberangkatStateChanged
+        // set mode berangkat di absensi manual panel
+        if (tflberangkat.isSelected()) {
+            if (absensiManualPanel != null) {
+                absensiManualPanel.setModeAbsensi("BERANGKAT");
+            }
+        }
+    }//GEN-LAST:event_tflberangkatStateChanged
+
+    private void tglPulangStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_tglPulangStateChanged
+        // set mode pulang di absensi manual panel
+        if (tglPulang.isSelected()) {
+            if (absensiManualPanel != null) {
+                absensiManualPanel.setModeAbsensi("PULANG");
+            }
+        }
+    }//GEN-LAST:event_tglPulangStateChanged
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
