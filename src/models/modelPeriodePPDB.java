@@ -24,6 +24,7 @@ public class modelPeriodePPDB {
     private String status;
     private String linkSpreadsheet;
     private String idTahun;
+    private String namaTahun;
 
     public modelPeriodePPDB() {
     }
@@ -78,6 +79,14 @@ public class modelPeriodePPDB {
         this.idTahun = idTahun;
     }
 
+    public String getNamaTahun() {
+        return namaTahun;
+    }
+
+    public void setNamaTahun(String namaTahun) {
+        this.namaTahun = namaTahun;
+    }
+
     // Query pembuatan view:
     // CREATE OR REPLACE VIEW view_periode_ppdb AS
     // SELECT p.id_periode, p.kuota, p.status, p.link_spreadsheet,
@@ -102,7 +111,8 @@ public class modelPeriodePPDB {
                         rs.getInt("kuota"),
                         rs.getString("status"),
                         rs.getString("link_spreadsheet"),
-                        rs.getString("nama_tahun"));
+                        rs.getString("id_tahun"));
+                periode.setNamaTahun(rs.getString("nama_tahun"));
                 daftarPeriode.add(periode);
             }
         } catch (SQLException e) {
@@ -110,6 +120,26 @@ public class modelPeriodePPDB {
         }
 
         return daftarPeriode;
+    }
+
+    // Mengubah pengaturan periode PPDB.
+    public boolean ubah() {
+        String sql = "UPDATE periode_ppdb SET kuota = ?, status = ?, link_spreadsheet = ? "
+                + "WHERE id_periode = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, kuota);
+            ps.setString(2, status);
+            ps.setString(3, linkSpreadsheet);
+            ps.setString(4, idPeriode);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah pengaturan PPDB: " + e.getMessage());
+            return false;
+        }
     }
 
 }

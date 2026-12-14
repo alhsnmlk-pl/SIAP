@@ -9,6 +9,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -43,6 +44,10 @@ public class modelJadwalPpdb {
         this.idJadwal =  UUID.randomUUID().toString();
     }
 
+    public void setIdJadwal(String idJadwal) {
+        this.idJadwal = idJadwal;
+    }
+
     public String getKegiatan() {
         return kegiatan;
     }
@@ -74,6 +79,59 @@ public class modelJadwalPpdb {
     public void setIdPeriode(String idPeriode) {
         this.idPeriode = idPeriode;
     }
+
+    public boolean tambah() {
+        if (idJadwal == null || idJadwal.isEmpty()) {
+            setIdJadwal();
+        }
+        String sql = "INSERT INTO jadwal_ppdb "
+                + "(id_jadwal, kegiatan, mulai, selesai, id_periode) VALUES (?, ?, ?, ?, ?)";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idJadwal);
+            ps.setString(2, kegiatan);
+            ps.setDate(3, Date.valueOf(mulai));
+            ps.setDate(4, Date.valueOf(selesai));
+            ps.setString(5, idPeriode);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException | IllegalArgumentException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah jadwal PPDB: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean ubah() {
+        String sql = "UPDATE jadwal_ppdb SET kegiatan = ?, mulai = ?, selesai = ? "
+                + "WHERE id_jadwal = ?";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, kegiatan);
+            ps.setDate(2, Date.valueOf(mulai));
+            ps.setDate(3, Date.valueOf(selesai));
+            ps.setString(4, idJadwal);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException | IllegalArgumentException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah jadwal PPDB: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean hapus() {
+        String sql = "DELETE FROM jadwal_ppdb WHERE id_jadwal = ?";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idJadwal);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menghapus jadwal PPDB: " + e.getMessage());
+            return false;
+        }
+    }
     
     public String getNamaTahun(){
         return namaTahun;
@@ -101,7 +159,7 @@ public class modelJadwalPpdb {
                         rs.getString("selesai"),
                         rs.getString("id_periode")
                 );
-                setNamaTahun(rs.getString("nama_tahun"));
+                jadwal.setNamaTahun(rs.getString("nama_tahun"));
                 daftarJadwal.add(jadwal);
             }
         } catch (SQLException e) {

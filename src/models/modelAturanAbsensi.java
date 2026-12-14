@@ -4,6 +4,13 @@
  */
 package models;
 
+import config.koneksi;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -11,17 +18,15 @@ import java.util.UUID;
  * @author Al
  */
 public class modelAturanAbsensi {
-    private String idAturan, berlakuMulai, berlakuSelesai, hariAktif, mulaiBerangkat, batasMasuk, tutupBerangkat, jamPulang, tutupPulang ;
+    private String idAturan, hariAktif, mulaiBerangkat, batasMasuk, tutupBerangkat, jamPulang, tutupPulang ;
 
     public modelAturanAbsensi() {
     }
     
     
 
-    public modelAturanAbsensi(String idAturan, String berlakuMulai, String berlakuSelesai, String hariAktif, String mulaiBerangkat, String batasMasuk, String tutupBerangkat, String jamPulang, String tutupPulang) {
+    public modelAturanAbsensi(String idAturan, String hariAktif, String mulaiBerangkat, String batasMasuk, String tutupBerangkat, String jamPulang, String tutupPulang) {
         this.idAturan = idAturan;
-        this.berlakuMulai = berlakuMulai;
-        this.berlakuSelesai = berlakuSelesai;
         this.hariAktif = hariAktif;
         this.mulaiBerangkat = mulaiBerangkat;
         this.batasMasuk = batasMasuk;
@@ -38,22 +43,6 @@ public class modelAturanAbsensi {
 
     public void setIdAturan() {
         this.idAturan =  UUID.randomUUID().toString();
-    }
-
-    public String getBerlakuMulai() {
-        return berlakuMulai;
-    }
-
-    public void setBerlakuMulai(String berlakuMulai) {
-        this.berlakuMulai = berlakuMulai;
-    }
-
-    public String getBerlakuSelesai() {
-        return berlakuSelesai;
-    }
-
-    public void setBerlakuSelesai(String berlakuSelesai) {
-        this.berlakuSelesai = berlakuSelesai;
     }
 
     public String getHariAktif() {
@@ -104,7 +93,52 @@ public class modelAturanAbsensi {
         this.tutupPulang = tutupPulang;
     }
 
-    
-    
-    
+    public boolean ubah() {
+        String sql = "UPDATE aturan_absensi SET hari_aktif = ?, mulai_berangkat = ?, "
+                + "batas_masuk = ?, tutup_berangkat = ?, jam_pulang = ?, tutup_pulang = ? "
+                + "WHERE id_aturan = ?";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, hariAktif);
+            ps.setString(2, mulaiBerangkat);
+            ps.setString(3, batasMasuk);
+            ps.setString(4, tutupBerangkat);
+            ps.setString(5, jamPulang);
+            ps.setString(6, tutupPulang);
+            ps.setString(7, idAturan);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                    "Gagal mengubah pengaturan absensi: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public List<modelAturanAbsensi> tampilSemua() {
+        List<modelAturanAbsensi> daftarAturan = new ArrayList<>();
+        String sql = "SELECT id_aturan, hari_aktif, mulai_berangkat, batas_masuk, "
+                + "tutup_berangkat, jam_pulang, tutup_pulang FROM aturan_absensi";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                modelAturanAbsensi aturan = new modelAturanAbsensi(
+                        rs.getString("id_aturan"),
+                        rs.getString("hari_aktif"),
+                        rs.getString("mulai_berangkat"),
+                        rs.getString("batas_masuk"),
+                        rs.getString("tutup_berangkat"),
+                        rs.getString("jam_pulang"),
+                        rs.getString("tutup_pulang"));
+                daftarAturan.add(aturan);
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                    "Gagal menampilkan pengaturan absensi: " + e.getMessage());
+        }
+        return daftarAturan;
+    }
 }

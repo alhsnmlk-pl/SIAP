@@ -15,10 +15,7 @@ import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import views.util.UiStyles;
 import views.util.SidebarController;
-//NEW
 import models.modelPengguna;
-//import models.session;
-import models.session;
 
 /**
  *
@@ -1500,14 +1497,57 @@ public class MainFrame extends javax.swing.JFrame {
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
          * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
          */
-        System.setProperty("sun.java2d.uiScale", "1.25");
+               System.setProperty("sun.java2d.uiScale", "1.25");
+
         try {
+            UIManager.put("TextComponent.arc", 999);
+            UIManager.put("TextField.background", Color.WHITE);
+            UIManager.put("TextField.foreground", Color.decode("#16201B"));
+            UIManager.put("TextField.caretForeground", Color.decode("#66706B"));
+            UIManager.put("Component.borderColor", Color.decode("#ECEDEB"));
+            UIManager.put("Component.focusedBorderColor", Color.decode("#337253"));
+            UIManager.put("Component.focusWidth", 0);
+            UIManager.put("Component.innerFocusWidth", 1);
+        
             UIManager.put("Component.focusColor", Color.decode("#337253"));
             UIManager.put("Component.focusedBorderColor", Color.decode("#337253"));
             UIManager.put("Component.accentColor", Color.decode("#337253"));
+            UIManager.put("ComboBox.selectionBackground", Color.decode("#D9EEE1"));
+            UIManager.put("ComboBox.selectionForeground", Color.decode("#16201B"));
             UIManager.setLookAndFeel(new FlatLightLaf());
+
+            // Default style tabel dipakai bersama oleh seluruh frame.
+            UIManager.put("Table.intercellSpacing", new java.awt.Dimension(1, 1));
+            UIManager.put("Table.cellMargins", new java.awt.Insets(0, 16, 0, 16));
+            UIManager.put("Table.showCellFocusIndicator", false);
+            UIManager.put("Table.selectionBackground", Color.decode("#D9EEE1"));
+            UIManager.put("Table.selectionInactiveBackground", Color.decode("#D9EEE1"));
+            UIManager.put("Table.selectionForeground", Color.decode("#66706B"));
+            UIManager.put("Table.selectionInactiveForeground", Color.decode("#66706B"));
+            UIManager.put("Table.rowHeight", 41);
+            UIManager.put("Table.background", Color.WHITE);
+            UIManager.put("Table.foreground", Color.decode("#66706B"));
+            UIManager.put("Table.scrollPaneBorder",
+                    javax.swing.BorderFactory.createEmptyBorder());
+
+            UIManager.put("TableHeader.height", 32);
+            UIManager.put("TableHeader.background", Color.decode("#F6F7F5"));
+            UIManager.put("TableHeader.foreground", Color.decode("#66706B"));
+            UIManager.put("TableHeader.hoverBackground", Color.decode("#F6F7F5"));
+            UIManager.put("TableHeader.hoverForeground", Color.decode("#66706B"));
+            UIManager.put("TableHeader.pressedBackground", Color.decode("#F6F7F5"));
+            UIManager.put("TableHeader.pressedForeground", Color.decode("#66706B"));
+            UIManager.put("TableHeader.separatorColor", Color.decode("#F6F7F5"));
+            UIManager.put("TableHeader.bottomSeparatorColor", Color.decode("#ECEDEB"));
+            UIManager.put("TableHeader.cellMargins", new java.awt.Insets(0, 16, 0, 16));
+            String[] fonts = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
+                    .getAvailableFontFamilyNames();
+            boolean hasHeaderFont = java.util.Arrays.asList(fonts)
+                    .contains("Plus Jakarta Sans SemiBold");
+            UIManager.put("TableHeader.font", hasHeaderFont
+                    ? new java.awt.Font("Plus Jakarta Sans SemiBold", java.awt.Font.PLAIN, 12)
+                    : UIManager.getFont("TableHeader.font").deriveFont(java.awt.Font.BOLD, 12f));
         } catch (UnsupportedLookAndFeelException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal Memuat Tampilan", "Gagal memuat tampilan: " + e.getMessage());
         }
         //</editor-fold>
 

@@ -4,17 +4,178 @@
  */
 package views.component;
 
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import views.util.UiStyles;
+
 /**
  *
  * @author Al
  */
 public class CardSiswaManual extends javax.swing.JPanel {
 
-    /**
-     * Creates new form CardSiswaManual
-     */
+    // variable untuk status card dipilih atau tidak
+    private boolean terpilih = false;
+    
+    // warna untuk background card
+    private Color warnaNormal = Color.WHITE;
+    private Color warnaTerpilih = Color.decode("#EEF7F1");
+    private Color warnaHover = Color.decode("#F6F7F5");
+    
+    // data siswa
+    private String idSiswa = "";
+    private String nis = "";
+    private String namaSiswa = "";
+    private String kelas = "";
+    private String jenisKelamin = "";
+    private String alamat = "";
+    private String namaWali = "";
+
     public CardSiswaManual() {
         initComponents();
+        aturInteraksiCard();
+        aturStyle();
+    }
+    
+    // atur agar card bisa diklik dan hover
+    private void aturInteraksiCard() {
+        // ubah cursor jadi tangan
+        setCursor(new Cursor(Cursor.HAND_CURSOR));
+        
+        // tambah listener untuk mouse
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                // kalau card diklik
+                gantiStatusTerpilih();
+            }
+            
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                // kalau mouse masuk ke card
+                if (terpilih == false) {
+                    setBackground(warnaHover);
+                }
+            }
+            
+            @Override
+            public void mouseExited(MouseEvent e) {
+                // kalau mouse keluar dari card
+                if (terpilih == false) {
+                    setBackground(warnaNormal);
+                }
+            }
+        });
+    }
+    
+    // atur style awal card
+    private void aturStyle() {
+        // bikin avatar jadi bulat
+        UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 999, "#1B5E3D", 1f);
+        // sembunyiin icon ceklis dulu
+        lblCeklis.setVisible(false);
+    }
+    
+    // ganti status card dari terpilih ke tidak terpilih atau sebaliknya
+    private void gantiStatusTerpilih() {
+        if (terpilih == true) {
+            setTerpilih(false);
+        } else {
+            setTerpilih(true);
+        }
+    }
+    
+    // set card jadi terpilih atau tidak
+    public void setTerpilih(boolean terpilih) {
+        this.terpilih = terpilih;
+        
+        // kalau card terpilih
+        if (terpilih == true) {
+            setBackground(warnaTerpilih); // ubah background jadi hijau
+            lblCeklis.setVisible(true); // tampilin icon ceklis
+        } else {
+            setBackground(warnaNormal); // ubah background jadi putih
+            lblCeklis.setVisible(false); // sembunyiin icon ceklis
+        }
+    }
+    
+    // cek apakah card sedang terpilih
+    public boolean isTerpilih() {
+        return terpilih;
+    }
+    
+    // isi data siswa ke card
+    public void isiDataSiswa(String idSiswa, String nis, String namaSiswa, String kelas, String jenisKelamin, String alamat, String namaWali) {
+        this.idSiswa = idSiswa;
+        this.nis = nis;
+        this.namaSiswa = namaSiswa;
+        this.kelas = kelas;
+        this.jenisKelamin = jenisKelamin;
+        this.alamat = alamat;
+        this.namaWali = namaWali;
+        
+        // update tampilan card
+        perbaruiTampilan();
+    }
+    
+    // update tampilan label dengan data siswa
+    private void perbaruiTampilan() {
+        // set nama siswa
+        lblNama.setText(namaSiswa);
+        // set nis dan kelas
+        lblNis.setText("NIS " + nis + " · Kelas " + kelas);
+        
+        // bikin inisial dari nama
+        String inisial = buatInisial(namaSiswa);
+        lblHurufdepan.setText(inisial);
+    }
+    
+    // bikin inisial dari nama siswa
+    private String buatInisial(String nama) {
+        // kalau nama kosong
+        if (nama == null || nama.trim().isEmpty()) {
+            return "?";
+        }
+        
+        // ambil huruf pertama aja
+        return nama.trim().substring(0, 1).toUpperCase();
+    }
+    
+    // ambil id siswa
+    public String getIdSiswa() {
+        return idSiswa;
+    }
+    
+    // ambil nis
+    public String getNis() {
+        return nis;
+    }
+    
+    // ambil nama siswa
+    public String getNamaSiswa() {
+        return namaSiswa;
+    }
+    
+    // ambil kelas
+    public String getKelas() {
+        return kelas;
+    }
+    
+    // ambil jenis kelamin
+    public String getJenisKelamin() {
+        return jenisKelamin;
+    }
+    
+    // ambil alamat
+    public String getAlamat() {
+        return alamat;
+    }
+    
+    // ambil nama wali
+    public String getNamaWali() {
+        return namaWali;
     }
 
     /**

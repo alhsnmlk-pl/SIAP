@@ -41,7 +41,6 @@ public class ScanQRPanel extends javax.swing.JPanel {
         UiStyles.setPrimaryButton(btnSimulasiScan);
         UiStyles.setRoundedPanel(jPanel12, 4, 4, 4, 4, 32, "#ECEDEB", 1f);
         UiStyles.setComboBoxStyle(cPerangkatCam);
-        UiStyles.setComboBoxStyle(cAbsenQR);
 
         UiStyles.setRoundedPanel(jPanel15, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel24, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
@@ -109,7 +108,6 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jLabel7 = new javax.swing.JLabel();
         jPanel7 = new javax.swing.JPanel();
         btnSimulasiScan = new javax.swing.JButton();
-        cAbsenQR = new javax.swing.JComboBox<>();
         jPanel3 = new javax.swing.JPanel();
         jPanel16 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
@@ -329,12 +327,6 @@ public class ScanQRPanel extends javax.swing.JPanel {
         btnSimulasiScan.addActionListener(this::btnSimulasiScanActionPerformed);
         jPanel7.add(btnSimulasiScan, java.awt.BorderLayout.CENTER);
 
-        cAbsenQR.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cAbsenQR.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Hadir", "Item 2", "Item 3", "Item 4" }));
-        cAbsenQR.setPreferredSize(new java.awt.Dimension(144, 22));
-        cAbsenQR.addActionListener(this::cAbsenQRActionPerformed);
-        jPanel7.add(cAbsenQR, java.awt.BorderLayout.LINE_END);
-
         jPanel5.add(jPanel7, java.awt.BorderLayout.PAGE_END);
 
         jPanel2.add(jPanel5, java.awt.BorderLayout.CENTER);
@@ -458,7 +450,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
 
         cStatusHadir.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         cStatusHadir.setForeground(new java.awt.Color(22, 32, 27));
-        cStatusHadir.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cStatusHadir.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Hadir", "Sakit", "Izin", "Alpha", "Terlambat" }));
         jPanel27.add(cStatusHadir, java.awt.BorderLayout.CENTER);
 
         jLabel14.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
@@ -576,10 +568,6 @@ public class ScanQRPanel extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_btnSimulasiScanActionPerformed
 
-    private void cAbsenQRActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cAbsenQRActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_cAbsenQRActionPerformed
-
     private void tglManualStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_tglManualStateChanged
         // Pindah ke view Manual jika toggle Manual dipilih
         if (tglManual.isSelected()) {
@@ -599,7 +587,6 @@ public class ScanQRPanel extends javax.swing.JPanel {
     private javax.swing.JButton btnKonfirSimpan;
     private javax.swing.JButton btnSimulasiScan;
     private javax.swing.JButton btnbatal;
-    private javax.swing.JComboBox<String> cAbsenQR;
     private javax.swing.JComboBox<String> cPerangkatCam;
     private javax.swing.JComboBox<String> cStatusHadir;
     private javax.swing.ButtonGroup groupTglScanManual;

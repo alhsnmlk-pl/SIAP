@@ -51,7 +51,7 @@ public class ModalAddTahunPelajaran extends javax.swing.JDialog {
             }
         });
 
-        this.setSize(512, 236);
+        this.setSize(512, 296);
 
         this.setResizable(false);
     }

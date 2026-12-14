@@ -489,13 +489,13 @@ public class SiswaPanel extends javax.swing.JPanel {
 
         int barisModel = tblSiswa.convertRowIndexToModel(baris);
         javax.swing.table.TableModel model = tblSiswa.getModel();
-        String id = model.getValueAt(barisModel, 0).toString();
-        String nis = model.getValueAt(barisModel, 1).toString();
-        String nama = model.getValueAt(barisModel, 2).toString();
-        String jenisKelamin = model.getValueAt(barisModel, 3).toString();
-        String namaKelas = model.getValueAt(barisModel, 4).toString();
-        String alamat = model.getValueAt(barisModel, 5).toString();
-        String namaWali = model.getValueAt(barisModel, 6).toString();
+        String id = nilaiTabel(model, barisModel, 0);
+        String nis = nilaiTabel(model, barisModel, 1);
+        String nama = nilaiTabel(model, barisModel, 2);
+        String jenisKelamin = nilaiTabel(model, barisModel, 3);
+        String namaKelas = nilaiTabel(model, barisModel, 4);
+        String alamat = nilaiTabel(model, barisModel, 5);
+        String namaWali = nilaiTabel(model, barisModel, 6);
 
         tIdSiswa.setText(id);
         tNis.setText(nis);
@@ -508,6 +508,11 @@ public class SiswaPanel extends javax.swing.JPanel {
         lblInfo.setText("Terpilih: " + nama);
         buttonAktif(true);
     }//GEN-LAST:event_tblSiswaMouseClicked
+
+    private String nilaiTabel(javax.swing.table.TableModel model, int baris, int kolom) {
+        Object nilai = model.getValueAt(baris, kolom);
+        return nilai == null ? "" : nilai.toString();
+    }
 
     private void btnEditSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditSiswaActionPerformed
         if (tIdSiswa.getText().isEmpty()) {

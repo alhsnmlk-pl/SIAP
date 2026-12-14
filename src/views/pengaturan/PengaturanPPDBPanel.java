@@ -8,6 +8,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import javax.swing.SwingWorker;
 import models.modelJadwalPpdb;
 import models.modelPeriodePPDB;
 import views.util.UiStyles;
@@ -17,6 +18,7 @@ import views.util.UiStyles;
  */
 public class PengaturanPPDBPanel extends javax.swing.JPanel {
     private final List<modelPeriodePPDB> daftarPeriode = new ArrayList<>();
+    private final List<modelJadwalPpdb> daftarJadwalPeriode = new ArrayList<>();
     private boolean sedangMemuat;
     /**
      * Creates new form PengaturanPPDBPanel
@@ -42,7 +44,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         daftarPeriode.addAll(new modelPeriodePPDB().tampilsemua());
         cTahunPelajaran.removeAllItems();
         for (int i = 0; i < daftarPeriode.size(); i++) {
-            String namaTahun = daftarPeriode.get(i).getIdTahun();
+            String namaTahun = daftarPeriode.get(i).getNamaTahun();
             cTahunPelajaran.addItem(namaTahun);
         }
         sedangMemuat = false;
@@ -64,12 +66,14 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         tKuotaSiswa.setText(String.valueOf(periode.getKuota()));
         tLinkSpreadsheetJawaban.setText(periode.getLinkSpreadsheet() == null ? "" : periode.getLinkSpreadsheet());
         tglBukaTutupPPDB.setSelected("dibuka".equalsIgnoreCase(periode.getStatus())
-                || "aktif".equalsIgnoreCase(periode.getStatus()));
+                || "buka".equalsIgnoreCase(periode.getStatus()));
+        jLabel17.setText(tglBukaTutupPPDB.isSelected() ? "Dibuka" : "Ditutup");
         muatJadwal(periode.getIdPeriode());
     }
 
     private void bersihkanJadwal() {
         jPanel27.removeAll();
+        daftarJadwalPeriode.clear();
         jPanel27.revalidate();
         jPanel27.repaint();
     }
@@ -82,6 +86,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
             if (idPeriode == null || !idPeriode.equals(jadwal.getIdPeriode())) {
                 continue;
             }
+            daftarJadwalPeriode.add(jadwal);
             views.component.jadwalPPDDB baris = new views.component.jadwalPPDDB();
             baris.setIdJadwal(jadwal.getIdJadwal());
             baris.setKegiatan(jadwal.getKegiatan());
@@ -105,6 +110,51 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
             }
         }
         return null;
+    }
+
+    private String formatTanggal(Date tanggal) {
+        return new SimpleDateFormat("yyyy-MM-dd").format(tanggal);
+    }
+
+    private boolean simpanJadwal(modelPeriodePPDB periode) {
+        List<String> idJadwalTersimpan = new ArrayList<>();
+        for (int i = 0; i < jPanel27.getComponentCount(); i++) {
+            if (!(jPanel27.getComponent(i) instanceof views.component.jadwalPPDDB)) {
+                continue;
+            }
+            views.component.jadwalPPDDB baris
+                    = (views.component.jadwalPPDDB) jPanel27.getComponent(i);
+            if (baris.getKegiatan().trim().isEmpty()
+                    || baris.getTanggalMulai() == null
+                    || baris.getTanggalSelesai() == null) {
+                views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
+                        "Lengkapi kegiatan, tanggal mulai, dan tanggal selesai pada setiap tahap.");
+                return false;
+            }
+
+            modelJadwalPpdb jadwal = new modelJadwalPpdb();
+            jadwal.setIdJadwal(baris.getIdJadwal());
+            jadwal.setIdPeriode(periode.getIdPeriode());
+            jadwal.setKegiatan(baris.getKegiatan().trim());
+            jadwal.setMulai(formatTanggal(baris.getTanggalMulai()));
+            jadwal.setSelesai(formatTanggal(baris.getTanggalSelesai()));
+            boolean berhasil = jadwal.getIdJadwal().isEmpty()
+                    ? jadwal.tambah() : jadwal.ubah();
+            if (!berhasil) {
+                return false;
+            }
+            idJadwalTersimpan.add(jadwal.getIdJadwal());
+        }
+
+        for (int i = 0; i < daftarJadwalPeriode.size(); i++) {
+            modelJadwalPpdb jadwalLama = daftarJadwalPeriode.get(i);
+            if (!idJadwalTersimpan.contains(jadwalLama.getIdJadwal())) {
+                if (!jadwalLama.hapus()) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**
@@ -248,6 +298,8 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
 
         tglBukaTutupPPDB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/ToggleIcon.png"))); // NOI18N
         tglBukaTutupPPDB.setBorder(null);
+        tglBukaTutupPPDB.setContentAreaFilled(false);
+        tglBukaTutupPPDB.setFocusPainted(false);
         tglBukaTutupPPDB.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         tglBukaTutupPPDB.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
         tglBukaTutupPPDB.addActionListener(this::tglBukaTutupPPDBActionPerformed);
@@ -424,18 +476,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel24.add(jPanel25, java.awt.BorderLayout.PAGE_START);
 
         jPanel27.setOpaque(false);
-
-        javax.swing.GroupLayout jPanel27Layout = new javax.swing.GroupLayout(jPanel27);
-        jPanel27.setLayout(jPanel27Layout);
-        jPanel27Layout.setHorizontalGroup(
-            jPanel27Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 661, Short.MAX_VALUE)
-        );
-        jPanel27Layout.setVerticalGroup(
-            jPanel27Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 403, Short.MAX_VALUE)
-        );
-
+        jPanel27.setLayout(new javax.swing.BoxLayout(jPanel27, javax.swing.BoxLayout.Y_AXIS));
         jPanel24.add(jPanel27, java.awt.BorderLayout.CENTER);
 
         jLabel12.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
@@ -450,11 +491,29 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSimpanPengaturanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanPengaturanActionPerformed
-        // aksi tombol mulai scan
+        int indexPeriode = cTahunPelajaran.getSelectedIndex();
+        if (indexPeriode < 0 || indexPeriode >= daftarPeriode.size()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
+                    "Pilih tahun pelajaran yang akan disimpan.");
+            return;
+        }
+
+        int kuota = Integer.parseInt(tKuotaSiswa.getText().trim());
+        modelPeriodePPDB periode = daftarPeriode.get(indexPeriode);
+        periode.setKuota(kuota);
+        periode.setStatus(tglBukaTutupPPDB.isSelected() ? "Buka" : "Tutup");
+        periode.setLinkSpreadsheet(tLinkSpreadsheetJawaban.getText().trim());
+
+        if (!periode.ubah() || !simpanJadwal(periode)) {
+            return;
+        }
+        views.dialog.info.ModalInformasi.showMessage(this, "Berhasil",
+                "Pengaturan PPDB berhasil disimpan.");
+        loadPengaturanPPDB();
     }//GEN-LAST:event_btnSimpanPengaturanActionPerformed
 
     private void tglBukaTutupPPDBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglBukaTutupPPDBActionPerformed
-        // TODO add your handling code here:
+        jLabel17.setText(tglBukaTutupPPDB.isSelected() ? "Dibuka" : "Ditutup");
     }//GEN-LAST:event_tglBukaTutupPPDBActionPerformed
 
     private void cTahunPelajaranActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cTahunPelajaranActionPerformed
@@ -465,15 +524,50 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_cTahunPelajaranActionPerformed
 
     private void tKuotaSiswaKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tKuotaSiswaKeyTyped
-        // TODO add your handling code here:
+        if (!Character.isDigit(evt.getKeyChar()) && !Character.isISOControl(evt.getKeyChar())) {
+            evt.consume();
+        }
     }//GEN-LAST:event_tKuotaSiswaKeyTyped
 
     private void btnTambahTahapActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahTahapActionPerformed
-        // TODO add your handling code here:
+        views.component.jadwalPPDDB baris = new views.component.jadwalPPDDB();
+        baris.setKegiatan("");
+        jPanel27.add(baris);
+        jPanel27.revalidate();
+        jPanel27.repaint();
     }//GEN-LAST:event_btnTambahTahapActionPerformed
 
     private void btnUjiKoneksiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUjiKoneksiActionPerformed
-        // TODO add your handling code here:
+        String link = tLinkSpreadsheetJawaban.getText().trim();
+        btnUjiKoneksi.setEnabled(false);
+        btnUjiKoneksi.setText("Menguji...");
+        new SwingWorker<Boolean, Void>() {
+            @Override
+            protected Boolean doInBackground() {
+                return new config.GoogleFormsServices().ujiKoneksiSpreadsheet(link);
+            }
+
+            @Override
+            protected void done() {
+                btnUjiKoneksi.setEnabled(true);
+                btnUjiKoneksi.setText("Uji Koneksi");
+                try {
+                    if (get()) {
+                        lblTerakhirSinkron.setText("Koneksi berhasil");
+                        views.dialog.info.ModalInformasi.showMessage(PengaturanPPDBPanel.this,
+                                "Berhasil", "Spreadsheet dapat diakses.");
+                    } else {
+                        lblTerakhirSinkron.setText("Koneksi spreadsheet gagal");
+                        views.dialog.info.ModalGagal.showGagal(PengaturanPPDBPanel.this,
+                                "Gagal", "Spreadsheet tidak dapat diakses. Periksa tautan dan izin aksesnya.");
+                    }
+                } catch (Exception e) {
+                    lblTerakhirSinkron.setText("Koneksi gagal");
+                    views.dialog.info.ModalGagal.showGagal(PengaturanPPDBPanel.this,
+                            "Gagal", "Gagal menguji koneksi: " + e.getMessage());
+                }
+            }
+        }.execute();
     }//GEN-LAST:event_btnUjiKoneksiActionPerformed
 
 

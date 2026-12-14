@@ -18,7 +18,9 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.Arrays;
 
-import javax.swing.JOptionPane;
+import views.dialog.info.ModalInformasi;
+import views.dialog.info.ModalWarning;
+import views.dialog.info.ModalGagal;
 
 /**
  *
@@ -66,10 +68,7 @@ public class ProfilPanel extends javax.swing.JPanel {
     private void muatDataProfil() {
 
         if (session.idPengguna == null) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Sesi pengguna tidak ditemukan. Silakan login kembali."
-            );
+            ModalWarning.showWarning(this, "Peringatan", "Sesi pengguna tidak ditemukan. Silakan login kembali.");
             return;
         }
 
@@ -148,13 +147,9 @@ public class ProfilPanel extends javax.swing.JPanel {
             }
 
         } catch (SQLException e) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Gagal mengambil data profil: " + e.getMessage(),
-                    "Kesalahan Database",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            ModalGagal.showGagal(this, 
+                "Kesalahan Database", 
+                "Gagal mengambil data profil: " + e.getMessage());
         }
     }
     
@@ -188,14 +183,7 @@ public class ProfilPanel extends javax.swing.JPanel {
 
         // Validasi data
         if (nama.isEmpty() || username.isEmpty()) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Nama lengkap dan username wajib diisi!",
-                    "Peringatan",
-                    JOptionPane.WARNING_MESSAGE
-            );
-
+            ModalWarning.showWarning(this, "Peringatan", "Nama lengkap dan username wajib diisi!");
             return;
         }
 
@@ -209,39 +197,18 @@ public class ProfilPanel extends javax.swing.JPanel {
             if (sandiLama.isEmpty()
                     || sandiBaru.isEmpty()
                     || konfirmasi.isEmpty()) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Lengkapi semua kolom kata sandi!",
-                        "Peringatan",
-                        JOptionPane.WARNING_MESSAGE
-                );
-
+                ModalWarning.showWarning(this, "Peringatan", "Lengkapi semua kolom kata sandi!");
                 return;
             }
 
             if (!sandiBaru.equals(konfirmasi)) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Konfirmasi kata sandi baru tidak sesuai!",
-                        "Peringatan",
-                        JOptionPane.WARNING_MESSAGE
-                );
-
+                ModalWarning.showWarning(this, "Peringatan", "Konfirmasi kata sandi baru tidak sesuai!");
                 txtKonfirmasi.requestFocus();
                 return;
             }
 
             if (sandiBaru.length() < 6) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Kata sandi baru minimal 6 karakter!",
-                        "Peringatan",
-                        JOptionPane.WARNING_MESSAGE
-                );
-
+                ModalWarning.showWarning(this, "Peringatan", "Kata sandi baru minimal 6 karakter!");
                 return;
             }
         }
@@ -296,13 +263,7 @@ public class ProfilPanel extends javax.swing.JPanel {
                 int hasil = ps.executeUpdate();
 
                 if (hasil > 0) {
-
-                    JOptionPane.showMessageDialog(
-                            this,
-                            "Profil berhasil diperbarui!",
-                            "Berhasil",
-                            JOptionPane.INFORMATION_MESSAGE
-                    );
+                    ModalInformasi.showMessage(this, "Berhasil", "Profil berhasil diperbarui!");
 
                     // Perbarui data session
                     session.namalengkap = nama;
@@ -319,36 +280,18 @@ public class ProfilPanel extends javax.swing.JPanel {
                     muatDataProfil();
 
                 } else {
-
                     if (ubahPassword) {
-
-                        JOptionPane.showMessageDialog(
-                                this,
-                                "Kata sandi lama salah atau data akun tidak ditemukan!",
-                                "Gagal",
-                                JOptionPane.WARNING_MESSAGE
-                        );
-
+                        ModalGagal.showGagal(this, "Gagal", "Kata sandi lama salah atau data akun tidak ditemukan!");
                     } else {
-
-                        JOptionPane.showMessageDialog(
-                                this,
-                                "Data profil gagal diperbarui!",
-                                "Gagal",
-                                JOptionPane.WARNING_MESSAGE
-                        );
+                        ModalGagal.showGagal(this, "Gagal", "Data profil gagal diperbarui!");
                     }
                 }
             }
 
         } catch (SQLException e) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Gagal menyimpan perubahan: " + e.getMessage(),
-                    "Kesalahan Database",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            ModalGagal.showGagal(this, 
+                "Kesalahan Database", 
+                "Gagal menyimpan perubahan: " + e.getMessage());
         }
     }
     /**
@@ -870,3 +813,4 @@ public class ProfilPanel extends javax.swing.JPanel {
     private javax.swing.JTextField txtUsername;
     // End of variables declaration//GEN-END:variables
 }
+

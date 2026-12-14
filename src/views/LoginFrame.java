@@ -10,9 +10,9 @@ import java.awt.Color;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import views.util.UiStyles;
-
-import javax.swing.JOptionPane;
 import models.modelPengguna;
+import views.dialog.info.ModalWarning;
+import views.dialog.info.ModalGagal;
 
 /**
  *
@@ -78,22 +78,19 @@ public class LoginFrame extends javax.swing.JFrame {
         String password = new String(txtPassword.getPassword()).trim();
 
         if (username.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Username harus diisi!");
+            ModalWarning.showWarning(this, "Peringatan", "Username harus diisi!");
             txtUsername.requestFocus();
             return false;
         }
 
         if (password.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Password harus diisi!");
+            ModalWarning.showWarning(this, "Peringatan", "Password harus diisi!");
             txtPassword.requestFocus();
             return false;
         }
 
         if (!tglOp.isSelected() && !tglKeps.isSelected()) {
-            JOptionPane.showMessageDialog(this,
-                    "Silakan pilih peran terlebih dahulu!");
+            ModalWarning.showWarning(this, "Peringatan", "Silakan pilih peran terlebih dahulu!");
             return false;
         }
 
@@ -123,11 +120,7 @@ public class LoginFrame extends javax.swing.JFrame {
             new MainFrame().setVisible(true);
             dispose();
         } else {
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Maaf username atau password salah",
-                    "Login gagal", JOptionPane.WARNING_MESSAGE);
-            //NEW hamdan
+            ModalGagal.showGagal(this, "Login Gagal", "Username atau password salah. Periksa kembali data Anda, lalu coba lagi.");
             txtPassword.setText("");
             txtUsername.requestFocus();
         }

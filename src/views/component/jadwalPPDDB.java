@@ -50,6 +50,9 @@ public class jadwalPPDDB extends javax.swing.JPanel {
         tIdJadwal.setText(idJadwal == null ? "" : idJadwal);
     }
 
+    public String getIdJadwal() {
+        return tIdJadwal.getText();
+    }
 
 
 
@@ -70,7 +73,7 @@ public class jadwalPPDDB extends javax.swing.JPanel {
         lblHapusTahap = new javax.swing.JLabel();
         tKegiatan = new javax.swing.JTextField();
 
-        tIdJadwal.setText("jLabel1");
+        tIdJadwal.setText("");
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         setMaximumSize(new java.awt.Dimension(2147483647, 45));

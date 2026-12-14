@@ -11,7 +11,6 @@ import models.modelTahunPelajaran;
 import views.util.StyleTabel;
 import views.util.UiStyles;
 import java.text.SimpleDateFormat;
-import java.util.Date;
 
 /**
  *
@@ -26,9 +25,6 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
      * Creates new form PenggunaPanel
      */
     public PengaturanTahunAjaran() {
-        // siapin tampilan panel pengguna
-        System.out.println("Lokasi gambar: "
-            + getClass().getResource("/icon/Vector.png"));
         
         initComponents();
         UiStyles.setRoundedPanel(jPanel10, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
@@ -49,7 +45,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
     }
 
     void buttonAktif(boolean aktif) {
-        btnEdit.setEnabled(true);
+        btnEdit.setEnabled(aktif);
         btnHapus.setEnabled(aktif);
         btnAktifkan.setEnabled(aktif);
         btnTambahSemester.setEnabled(aktif);
@@ -108,9 +104,6 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         tblSemester.removeColumn(tblSemester.getColumnModel().getColumn(0));
         tblSemester.clearSelection();
         tIdSemester.setText("");
-        
-        btnEdit.setEnabled(true);
-        
     }
 
     /**
@@ -436,6 +429,8 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         daftarTahunPelajaran.get(baris);
         
         String idTahun = tahunPelajaranTerpilih.getIdTahun();
+        tblSemester.clearSelection();
+        tIdSemester.setText("");
         tIdTahunPelajaran.setText(idTahun);
         lblInfo.setText("Terpilih: " + tahunPelajaranTerpilih.getNamaTahun()
                 + " (" + tahunPelajaranTerpilih.getAktif() + ")");
@@ -499,139 +494,121 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
     }//GEN-LAST:event_btnTambahTahunPelajaranActionPerformed
 
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
-        // Aksi edit ditambahkan setelah dialog edit tersedia.
-        //if (tIdSemester.getText().isEmpty()) {
-        //views.dialog.info.ModalWarning.showWarning(
-               // this, "Peringatan",
-              //  "Pilih semester terlebih dahulu.");
-        //return;
-    //}
+        if (!tIdSemester.getText().isEmpty()) {
+            editSemester();
+        } else if (!tIdTahunPelajaran.getText().isEmpty()) {
+            editTahunPelajaran();
+        } else {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Peringatan", "Pilih tahun pelajaran atau semester terlebih dahulu.");
+        }
+    }//GEN-LAST:event_btnEditActionPerformed
 
-    //int baris = tblSemester.getSelectedRow();
-
-    //if (baris == -1) {
-        //return;
-    //}
-    int baris = tblSemester.getSelectedRow();
-
-    if (baris == -1) {
-        views.dialog.info.ModalWarning.showWarning(
-                this, "Peringatan", "Pilih semester terlebih dahulu.");
-        return;
-    }
-     if (baris >= daftarSemester.size()) {
-        return;
-    }
-
-    modelSemester semester = daftarSemester.get(baris);
-    
-    try {
-        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-
-        java.awt.Frame parent = (java.awt.Frame)
-                javax.swing.SwingUtilities.getWindowAncestor(this);
-
-        views.dialog.ModalEditSemester dialog =
-                new views.dialog.ModalEditSemester(parent, true);
-     
-        dialog.setSemester(semester.getNamaSemester());
-     
-        int barisTahun = tblTahunPelajar.getSelectedRow();
-            if (barisTahun == -1) {
+    private void editTahunPelajaran() {
+        int baris = tblTahunPelajar.getSelectedRow();
+        if (baris < 0 || baris >= daftarTahunPelajaran.size()) {
             return;
         }
-        dialog.setTahunPelajaran(
-                daftarTahunPelajaran.get(barisTahun).getNamaTahun()
-        );
 
-        dialog.setTanggalMulai(
-                format.parse(semester.getTanggalMulai())
-        );
-
-        dialog.setTanggalSelesai(
-                format.parse(semester.getTanggalSelesai())
-        );         
-       
+        modelTahunPelajaran tahun = daftarTahunPelajaran.get(baris);
+        java.awt.Frame parent = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+        views.dialog.ModalEditTahunPelajaran dialog
+                = new views.dialog.ModalEditTahunPelajaran(parent, true);
+        dialog.setNamaTahunPelajaran(tahun.getNamaTahun());
+        dialog.setStatusTahunPelajaran(tahun.getAktif());
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
-        
-        // Jika tombol Batal atau Close ditekan
-        if (dialog.getReturnStatus()
-                != views.dialog.ModalEditSemester.RET_OK) {
-            return;
-        }
-         // Validasi tanggal
-        if (dialog.getTanggalMulai() == null
-                || dialog.getTanggalSelesai() == null) {
-            views.dialog.info.ModalWarning.showWarning(
-                    this, "Validasi", 
-                    "Tanggal mulai dan selesai wajib diisi.");
-            return;
-         }
-        if (dialog.getTanggalSelesai().before(
-                dialog.getTanggalMulai())) {
 
-            views.dialog.info.ModalWarning.showWarning(
-                    this, "Validasi",
-                    "Tanggal selesai tidak boleh sebelum tanggal mulai.");
+        if (dialog.getReturnStatus() != views.dialog.ModalEditTahunPelajaran.RET_OK) {
             return;
         }
-        
-         // Membuat objek berisi data yang sudah diubah
-        modelSemester ubah = new modelSemester(
-                 semester.getIdSemester(),
-                semester.getIdTahun(),
-                dialog.getSemester(),
-                format.format(dialog.getTanggalMulai()),
-                format.format(dialog.getTanggalSelesai()),
-                semester.getStatus()
-        );
-         // Menyimpan perubahan ke database
+        if (dialog.getNamaTahunPelajaran().isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Validasi", "Nama tahun pelajaran wajib diisi.");
+            return;
+        }
+
+        modelTahunPelajaran ubah = new modelTahunPelajaran(
+                tahun.getIdTahun(),
+                dialog.getNamaTahunPelajaran(),
+                dialog.getStatusTahunPelajaran());
         if (ubah.ubah()) {
             views.dialog.info.ModalInformasi.showMessage(
-                    this, "Sukses", 
-                    "Data semester berhasil diubah.");
-
-            // Memuat ulang semester sesuai tahun yang dipilih
-            List<modelSemester> semuaSemester =
-                    new modelSemester().tampilSemua();
-
-            daftarSemester.clear();
-
-            for (modelSemester data : semuaSemester) {
-                if (semester.getIdTahun().equals(data.getIdTahun())) {
-                    daftarSemester.add(data);
-                }
-            }
-              loadTableSemester();
-              
-         } else {
+                    this, "Sukses", "Tahun pelajaran berhasil diubah.");
+            loadTable();
+        } else {
             views.dialog.info.ModalGagal.showGagal(
-                    this, "Gagal", 
-                    "Data semester gagal diubah.");
+                    this, "Gagal", "Tahun pelajaran gagal diubah.");
         }
-
-        } catch (java.text.ParseException e) {
-        views.dialog.info.ModalGagal.showGagal(
-                this, "Gagal", 
-                "Format tanggal tidak sesuai: " + e.getMessage());
     }
-    //java.awt.Frame parent = (java.awt.Frame)
-            //javax.swing.SwingUtilities.getWindowAncestor(this);
-    //views.dialog.ModalEditSemester dialog =
-           // new views.dialog.ModalEditSemester(parent, true);
-    //dialog.setSemester(semester.getNamaSemester());
-    //dialog.setTahunPelajaran(
-            //daftarTahunPelajaran.get(
-              //      tblTahunPelajar.getSelectedRow()
-           // ).getNamaTahun()
-     //);
-   // dialog.setVisible(true);
-    //if (dialog.getReturnStatus()
-         //   != views.dialog.ModalEditSemester.RET_OK) {
-        //return;
-    
-    }//GEN-LAST:event_btnEditActionPerformed
+
+    private void editSemester() {
+        int baris = tblSemester.getSelectedRow();
+        if (baris < 0 || baris >= daftarSemester.size()) {
+            return;
+        }
+        modelSemester semester = daftarSemester.get(baris);
+        try {
+            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+            java.awt.Frame parent = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+            views.dialog.ModalEditSemester dialog
+                    = new views.dialog.ModalEditSemester(parent, true);
+            dialog.setSemester(semester.getNamaSemester());
+            int barisTahun = tblTahunPelajar.getSelectedRow();
+            if (barisTahun < 0 || barisTahun >= daftarTahunPelajaran.size()) {
+                return;
+            }
+            dialog.setTahunPelajaran(daftarTahunPelajaran.get(barisTahun).getNamaTahun());
+            dialog.setTanggalMulai(format.parse(semester.getTanggalMulai()));
+            dialog.setTanggalSelesai(format.parse(semester.getTanggalSelesai()));
+            dialog.setLocationRelativeTo(parent);
+            dialog.setVisible(true);
+
+            if (dialog.getReturnStatus() != views.dialog.ModalEditSemester.RET_OK) {
+                return;
+            }
+            if (dialog.getTanggalMulai() == null || dialog.getTanggalSelesai() == null) {
+                views.dialog.info.ModalWarning.showWarning(
+                        this, "Validasi", "Tanggal mulai dan selesai wajib diisi.");
+                return;
+            }
+            if (dialog.getTanggalSelesai().before(dialog.getTanggalMulai())) {
+                views.dialog.info.ModalWarning.showWarning(
+                        this, "Validasi", "Tanggal selesai tidak boleh sebelum tanggal mulai.");
+                return;
+            }
+
+            modelSemester ubah = new modelSemester(
+                    semester.getIdSemester(),
+                    semester.getIdTahun(),
+                    dialog.getSemester(),
+                    format.format(dialog.getTanggalMulai()),
+                    format.format(dialog.getTanggalSelesai()),
+                    semester.getStatus());
+            if (ubah.ubah()) {
+                views.dialog.info.ModalInformasi.showMessage(
+                        this, "Sukses", "Data semester berhasil diubah.");
+                loadTableSemesterUntukTahun(semester.getIdTahun());
+            } else {
+                views.dialog.info.ModalGagal.showGagal(
+                        this, "Gagal", "Data semester gagal diubah.");
+            }
+        } catch (java.text.ParseException e) {
+            views.dialog.info.ModalGagal.showGagal(
+                    this, "Gagal", "Format tanggal tidak sesuai: " + e.getMessage());
+        }
+    }
+
+    private void loadTableSemesterUntukTahun(String idTahun) {
+        daftarSemester.clear();
+        List<modelSemester> semuaSemester = new modelSemester().tampilSemua();
+        for (int i = 0; i < semuaSemester.size(); i++) {
+            if (idTahun.equals(semuaSemester.get(i).getIdTahun())) {
+                daftarSemester.add(semuaSemester.get(i));
+            }
+        }
+        loadTableSemester();
+    }
 
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
         if (tIdTahunPelajaran.getText().isEmpty()) {

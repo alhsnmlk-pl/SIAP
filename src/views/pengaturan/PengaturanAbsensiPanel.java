@@ -4,12 +4,20 @@
  */
 package views.pengaturan;
 
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
+import models.modelAturanAbsensi;
 import views.util.UiStyles;
+
 /**
  *
  * @author Al
  */
 public class PengaturanAbsensiPanel extends javax.swing.JPanel {
+    private List<modelAturanAbsensi> daftarAturanAbsensi = new ArrayList<>();
 
     /**
      * Creates new form PengaturanAbsensiPanel
@@ -17,17 +25,121 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
     public PengaturanAbsensiPanel() {
         // siapin tampilan panel pengaturan absensi
         initComponents();
-        
-        
+
         UiStyles.setPrimaryButton(btnMulaiScan);
-        
+
         UiStyles.setRoundedPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel32, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel20, 0, 16, 0, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel24, 0, 16, 0, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel25, 0, 16, 0, 16, 32, "#ECEDEB", 1f);
-       
+        styleButtonhari();
+        for (javax.swing.JToggleButton tombol : tombolHari()) {
+            tombol.addActionListener(evt -> perbaruiRingkasan());
+        }
+        loadPengaturanAbsensi();
+
+    }
+
+    private javax.swing.JToggleButton[] tombolHari() {
+        return new javax.swing.JToggleButton[]{
+            btnSenin, btnSelasa, btnRabu, btnKamis, btnJumat, btnSabtu, btnMinggu
+        };
+    }
+
+    void styleButtonhari() {
+        for (javax.swing.JToggleButton btn : tombolHari()) {
+            btn.setFocusPainted(false);
+            btn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+            btn.putClientProperty("FlatLaf.style",
+                    "arc: 99;"
+                    + "borderWidth: 0;"
+                    + "background: #FFFFFF;"
+                    + "foreground: #374151;"
+                    + "selectedBackground: #144D32;"
+                    + "selectedForeground: #FFFFFF;"
+                    + "hoverBackground: #F3F4F6;"
+                    + "pressedBackground: #E5E7EB;"
+                    + "disabledBackground: #FFFFFF;"
+                    + "disabledText: #66706B;"
+                    + "disabledSelectedBackground: #FFFFFF;");
+        }
+    }
+
+    void loadPengaturanAbsensi() {
+        daftarAturanAbsensi = new modelAturanAbsensi().tampilSemua();
+        if (daftarAturanAbsensi.isEmpty()) {
+            return;
+        }
+
+        modelAturanAbsensi aturanAbsensi = daftarAturanAbsensi.get(0);
+        tMulaiScan.setText(tampilkanWaktu(aturanAbsensi.getMulaiBerangkat()));
+        tBatasMasuk.setText(tampilkanWaktu(aturanAbsensi.getBatasMasuk()));
+        tTutupScan.setText(tampilkanWaktu(aturanAbsensi.getTutupBerangkat()));
+        tJamPulang.setText(tampilkanWaktu(aturanAbsensi.getJamPulang()));
+        tTutupScanPulang.setText(tampilkanWaktu(aturanAbsensi.getTutupPulang()));
+
+        String[] hariAktif;
+        if (aturanAbsensi.getHariAktif() == null) {
+            hariAktif = new String[0];
+        } else {
+            hariAktif = aturanAbsensi.getHariAktif().split(",");
+        }
+        List<String> daftarHariAktif = new ArrayList<>();
+        for (String hari : hariAktif) {
+            daftarHariAktif.add(hari.trim());
+        }
+        for (javax.swing.JToggleButton tombol : tombolHari()) {
+            tombol.setSelected(daftarHariAktif.contains(tombol.getText()));
+        }
+        perbaruiRingkasan();
+    }
+
+
+
+    private String tampilkanWaktu(String waktu) {
+        if (waktu == null || waktu.trim().isEmpty()) {
+            return "";
+        }
+        if (waktu.length() > 5) {
+            return waktu.substring(0, 5);
+        } else {
+            return waktu;
+        }
+    }
+
+    private String formatWaktu(String waktu) {
+        LocalTime jam;
+        try {
+            if (waktu.length() == 8) {
+                jam = LocalTime.parse(waktu, DateTimeFormatter.ofPattern("H:mm:ss"));
+            } else {
+                jam = LocalTime.parse(waktu, DateTimeFormatter.ofPattern("H:mm"));
+            }
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Format waktu harus HH:mm.");
+        }
+        return jam.format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+    }
+
+    private List<String> ambilHariAktif() {
+        List<String> daftarHari = new ArrayList<>();
+        for (javax.swing.JToggleButton tombol : tombolHari()) {
+            if (tombol.isSelected()) {
+                daftarHari.add(tombol.getText());
+            }
+        }
+        return daftarHari;
+    }
+
+    private void perbaruiRingkasan() {
+        tJamAbsensiBerangkat.setText(
+                tampilkanWaktu(tMulaiScan.getText()) + " - " + tampilkanWaktu(tTutupScan.getText()));
+        tJamAbsensiTelat.setText(tampilkanWaktu(tBatasMasuk.getText()));
+        tJamAbsensiPulang.setText(
+                tampilkanWaktu(tJamPulang.getText()) + " - " + tampilkanWaktu(tTutupScanPulang.getText()));
+        jLabel9.setText("Hari aktif (" + ambilHariAktif().size() + ")");
     }
 
     /**
@@ -39,8 +151,6 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jEditorPane1 = new javax.swing.JEditorPane();
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
@@ -54,25 +164,25 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         jPanel7 = new javax.swing.JPanel();
         jPanel20 = new javax.swing.JPanel();
         jLabel11 = new javax.swing.JLabel();
-        jLabel14 = new javax.swing.JLabel();
+        tJamAbsensiBerangkat = new javax.swing.JLabel();
         jPanel24 = new javax.swing.JPanel();
         jLabel28 = new javax.swing.JLabel();
-        jLabel29 = new javax.swing.JLabel();
+        tJamAbsensiTelat = new javax.swing.JLabel();
         jPanel25 = new javax.swing.JPanel();
         jLabel30 = new javax.swing.JLabel();
-        jLabel31 = new javax.swing.JLabel();
+        tJamAbsensiPulang = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
         jLabel9 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         jPanel11 = new javax.swing.JPanel();
-        jToggleButton1 = new javax.swing.JToggleButton();
-        jToggleButton2 = new javax.swing.JToggleButton();
-        jToggleButton3 = new javax.swing.JToggleButton();
-        jToggleButton4 = new javax.swing.JToggleButton();
-        jToggleButton5 = new javax.swing.JToggleButton();
-        jToggleButton6 = new javax.swing.JToggleButton();
-        jToggleButton7 = new javax.swing.JToggleButton();
+        btnSenin = new javax.swing.JToggleButton();
+        btnSelasa = new javax.swing.JToggleButton();
+        btnRabu = new javax.swing.JToggleButton();
+        btnKamis = new javax.swing.JToggleButton();
+        btnJumat = new javax.swing.JToggleButton();
+        btnSabtu = new javax.swing.JToggleButton();
+        btnMinggu = new javax.swing.JToggleButton();
         jPanel12 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
@@ -104,8 +214,6 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         tTutupScanPulang = new javax.swing.JTextField();
         jLabel36 = new javax.swing.JLabel();
         jPanel38 = new javax.swing.JPanel();
-
-        jScrollPane1.setViewportView(jEditorPane1);
 
         setLayout(new java.awt.BorderLayout());
 
@@ -204,10 +312,10 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         jLabel11.setIconTextGap(8);
         jPanel20.add(jLabel11, java.awt.BorderLayout.LINE_START);
 
-        jLabel14.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel14.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel14.setText("06 : 00 - 08.00");
-        jPanel20.add(jLabel14, java.awt.BorderLayout.CENTER);
+        tJamAbsensiBerangkat.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
+        tJamAbsensiBerangkat.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        tJamAbsensiBerangkat.setText("06 : 00 - 08.00");
+        jPanel20.add(tJamAbsensiBerangkat, java.awt.BorderLayout.CENTER);
 
         jPanel7.add(jPanel20);
 
@@ -222,10 +330,10 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         jLabel28.setIconTextGap(8);
         jPanel24.add(jLabel28, java.awt.BorderLayout.LINE_START);
 
-        jLabel29.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel29.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel29.setText("06 : 00 - 08.00");
-        jPanel24.add(jLabel29, java.awt.BorderLayout.CENTER);
+        tJamAbsensiTelat.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
+        tJamAbsensiTelat.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        tJamAbsensiTelat.setText("06 : 00 - 08.00");
+        jPanel24.add(tJamAbsensiTelat, java.awt.BorderLayout.CENTER);
 
         jPanel7.add(jPanel24);
 
@@ -240,10 +348,10 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         jLabel30.setIconTextGap(8);
         jPanel25.add(jLabel30, java.awt.BorderLayout.LINE_START);
 
-        jLabel31.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel31.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel31.setText("06 : 00 - 08.00");
-        jPanel25.add(jLabel31, java.awt.BorderLayout.CENTER);
+        tJamAbsensiPulang.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
+        tJamAbsensiPulang.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        tJamAbsensiPulang.setText("06 : 00 - 08.00");
+        jPanel25.add(tJamAbsensiPulang, java.awt.BorderLayout.CENTER);
 
         jPanel7.add(jPanel25);
 
@@ -271,40 +379,34 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         jPanel11.setPreferredSize(new java.awt.Dimension(322, 80));
         jPanel11.setLayout(new java.awt.GridLayout(2, 4, 8, 8));
 
-        jToggleButton1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jToggleButton1.setSelected(true);
-        jToggleButton1.setText("Senin");
-        jToggleButton1.addActionListener(this::jToggleButton1ActionPerformed);
-        jPanel11.add(jToggleButton1);
+        btnSenin.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnSenin.setSelected(true);
+        btnSenin.setText("Senin");
+        jPanel11.add(btnSenin);
 
-        jToggleButton2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jToggleButton2.setSelected(true);
-        jToggleButton2.setText("Selasa");
-        jPanel11.add(jToggleButton2);
+        btnSelasa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnSelasa.setText("Selasa");
+        jPanel11.add(btnSelasa);
 
-        jToggleButton3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jToggleButton3.setSelected(true);
-        jToggleButton3.setText("Rabu");
-        jPanel11.add(jToggleButton3);
+        btnRabu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnRabu.setText("Rabu");
+        jPanel11.add(btnRabu);
 
-        jToggleButton4.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jToggleButton4.setSelected(true);
-        jToggleButton4.setText("Kamis");
-        jPanel11.add(jToggleButton4);
+        btnKamis.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnKamis.setText("Kamis");
+        jPanel11.add(btnKamis);
 
-        jToggleButton5.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jToggleButton5.setSelected(true);
-        jToggleButton5.setText("Jumat");
-        jPanel11.add(jToggleButton5);
+        btnJumat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnJumat.setText("Jumat");
+        jPanel11.add(btnJumat);
 
-        jToggleButton6.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jToggleButton6.setSelected(true);
-        jToggleButton6.setText("Sabtu");
-        jPanel11.add(jToggleButton6);
+        btnSabtu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnSabtu.setText("Sabtu");
+        jPanel11.add(btnSabtu);
 
-        jToggleButton7.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jToggleButton7.setText("Minggu");
-        jPanel11.add(jToggleButton7);
+        btnMinggu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnMinggu.setText("Minggu");
+        jPanel11.add(btnMinggu);
 
         jPanel10.add(jPanel11, java.awt.BorderLayout.PAGE_START);
 
@@ -488,50 +590,101 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnMulaiScanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMulaiScanActionPerformed
-        // aksi tombol mulai scan
+        if (daftarAturanAbsensi.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
+                    "Data aturan absensi belum tersedia di database.");
+            return;
+        }
+
+        List<String> hariAktif = ambilHariAktif();
+        if (hariAktif.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
+                    "Pilih minimal satu hari aktif.");
+            return;
+        }
+
+        String mulaiBerangkat;
+        String batasMasuk;
+        String tutupBerangkat;
+        String jamPulang;
+        String tutupPulang;
+        try {
+            mulaiBerangkat = formatWaktu(tMulaiScan.getText().trim());
+            batasMasuk = formatWaktu(tBatasMasuk.getText().trim());
+            tutupBerangkat = formatWaktu(tTutupScan.getText().trim());
+            jamPulang = formatWaktu(tJamPulang.getText().trim());
+            tutupPulang = formatWaktu(tTutupScanPulang.getText().trim());
+        } catch (IllegalArgumentException e) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", e.getMessage());
+            return;
+        }
+
+        LocalTime mulai = LocalTime.parse(mulaiBerangkat);
+        LocalTime batas = LocalTime.parse(batasMasuk);
+        LocalTime tutup = LocalTime.parse(tutupBerangkat);
+        LocalTime pulang = LocalTime.parse(jamPulang);
+        LocalTime tutupPulangWaktu = LocalTime.parse(tutupPulang);
+        if (batas.isBefore(mulai) || tutup.isBefore(batas)
+                || tutupPulangWaktu.isBefore(pulang)) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
+                    "Urutan waktu tidak sesuai. Periksa kembali rentang waktu absensi.");
+            return;
+        }
+
+        modelAturanAbsensi aturanAbsensi = daftarAturanAbsensi.get(0);
+        aturanAbsensi.setHariAktif(String.join(", ", hariAktif));
+        aturanAbsensi.setMulaiBerangkat(mulaiBerangkat);
+        aturanAbsensi.setBatasMasuk(batasMasuk);
+        aturanAbsensi.setTutupBerangkat(tutupBerangkat);
+        aturanAbsensi.setJamPulang(jamPulang);
+        aturanAbsensi.setTutupPulang(tutupPulang);
+        if (aturanAbsensi.ubah()) {
+            perbaruiRingkasan();
+            views.dialog.info.ModalInformasi.showMessage(this, "Sukses",
+                    "Pengaturan absensi berhasil disimpan.");
+        }
     }//GEN-LAST:event_btnMulaiScanActionPerformed
 
     private void tMulaiScanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tMulaiScanActionPerformed
-        // TODO add your handling code here:
+        perbaruiRingkasan();
     }//GEN-LAST:event_tMulaiScanActionPerformed
 
     private void tBatasMasukActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tBatasMasukActionPerformed
-        // TODO add your handling code here:
+        perbaruiRingkasan();
     }//GEN-LAST:event_tBatasMasukActionPerformed
 
     private void tTutupScanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tTutupScanActionPerformed
-        // TODO add your handling code here:
+        perbaruiRingkasan();
     }//GEN-LAST:event_tTutupScanActionPerformed
 
     private void tJamPulangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tJamPulangActionPerformed
-        // TODO add your handling code here:
+        perbaruiRingkasan();
     }//GEN-LAST:event_tJamPulangActionPerformed
 
     private void tTutupScanPulangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tTutupScanPulangActionPerformed
-        // TODO add your handling code here:
+        perbaruiRingkasan();
     }//GEN-LAST:event_tTutupScanPulangActionPerformed
-
-    private void jToggleButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButton1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jToggleButton1ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JToggleButton btnJumat;
+    private javax.swing.JToggleButton btnKamis;
+    private javax.swing.JToggleButton btnMinggu;
     private javax.swing.JButton btnMulaiScan;
-    private javax.swing.JEditorPane jEditorPane1;
+    private javax.swing.JToggleButton btnRabu;
+    private javax.swing.JToggleButton btnSabtu;
+    private javax.swing.JToggleButton btnSelasa;
+    private javax.swing.JToggleButton btnSenin;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel21;
     private javax.swing.JLabel jLabel22;
     private javax.swing.JLabel jLabel28;
-    private javax.swing.JLabel jLabel29;
     private javax.swing.JLabel jLabel30;
-    private javax.swing.JLabel jLabel31;
     private javax.swing.JLabel jLabel32;
     private javax.swing.JLabel jLabel33;
     private javax.swing.JLabel jLabel34;
@@ -566,18 +719,13 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JToggleButton jToggleButton1;
-    private javax.swing.JToggleButton jToggleButton2;
-    private javax.swing.JToggleButton jToggleButton3;
-    private javax.swing.JToggleButton jToggleButton4;
-    private javax.swing.JToggleButton jToggleButton5;
-    private javax.swing.JToggleButton jToggleButton6;
-    private javax.swing.JToggleButton jToggleButton7;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
     private javax.swing.JPanel pnlHeader;
     private javax.swing.JTextField tBatasMasuk;
+    private javax.swing.JLabel tJamAbsensiBerangkat;
+    private javax.swing.JLabel tJamAbsensiPulang;
+    private javax.swing.JLabel tJamAbsensiTelat;
     private javax.swing.JTextField tJamPulang;
     private javax.swing.JTextField tMulaiScan;
     private javax.swing.JTextField tTutupScan;

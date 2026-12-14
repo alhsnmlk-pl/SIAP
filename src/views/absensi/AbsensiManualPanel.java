@@ -7,8 +7,19 @@ package views.absensi;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 import java.awt.Color;
 import java.awt.Insets;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import models.modelAbsensi;
+import models.modelKelas;
+import models.modelSiswa;
+import models.session;
 import views.component.CardSiswaManual;
 import views.util.UiStyles;
+import views.dialog.info.ModalInformasi;
+import views.dialog.info.ModalKonfirmasii;
+import views.dialog.info.ModalWarning;
 
 /**
  *
@@ -16,33 +27,343 @@ import views.util.UiStyles;
  */
 public class AbsensiManualPanel extends javax.swing.JPanel {
 
-    /**
-     * Creates new form AbsensiManualPanel
-     */
+    // list untuk nyimpen data siswa
+    private List<modelSiswa> daftarSiswa = new ArrayList<>();
+    // list untuk nyimpen card siswa
+    private List<CardSiswaManual> daftarCard = new ArrayList<>();
+    // card yang lagi dipilih
+    private CardSiswaManual cardTerpilih = null;
+    
+    // warna untuk tiap status
+    private String warnaHadir = "#CCFFCC";
+    private String warnaSakit = "#FFE5CC";
+    private String warnaIzin = "#CCEBFF";
+    private String warnaAlpa = "#FFCCCC";
+
     public AbsensiManualPanel() {
         initComponents();
+        setupStyle();
+        loadKelas();
+        setWaktuOtomatis();
+    }
+    
+    // atur style dan konfigurasi komponen
+    void setupStyle() {
+        // atur icon dan style
         UiStyles.setSvgIcon(jLabel21, "search.svg");
-        
         UiStyles.setRoundedPanel(jPanel45, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel58, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
-       
-        
         UiStyles.setComboBoxStyle(cKelas);
-        
+        UiStyles.setComboBoxStyle(cStatus);
         UiStyles.setRoundedPanel(jPanel49, 8, 0, 8, 16, 32, "#ECEDEB", 1f);
-        UiStyles.setSearchField(tCariAbsensiManual, "Cari nama guru…");
+        UiStyles.setSearchField(tCariAbsensiManual, "Cari nama siswa…");
+        UiStyles.setPrimaryButton(bSimpanAbsensi);
+        UiStyles.setRoundedPanel(jPanel63, 0, 0, 0, 0, 999, "#1B5E3D", 1f);
+        UiStyles.setRoundedPanel(jPanel61, 16, 16, 16, 16, 24, "#F4FAF6", 1f);
+        UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 8, warnaHadir, 1f);
         
-        jScrollPane1.setBorder(new FlatLineBorder(
-                new Insets(2, 2, 2, 2), 
-                Color.decode("#ECEDEB"), 
-                2f, 
-                24));
-        jScrollPane1.setBackground(new Color(255, 255, 255));
+        setupScrollPane();
+        resetPreview();
+    }
+    
+    // atur scroll pane untuk container siswa
+    void setupScrollPane() {
+        jScrollPane1.setBorder(new FlatLineBorder(new Insets(2, 2, 2, 2), Color.decode("#ECEDEB"), 2f, 24));
+        jScrollPane1.setBackground(Color.WHITE);
         
-        for (int i = 0; i < 100; i++) {
-            containerSiswa.add(new CardSiswaManual());
+        // hapus semua card dulu
+        containerSiswa.removeAll();
+        UiStyles.setRoundedPanel(containerSiswa, 0, 0, 0, 0, 24, "#FFFFFF", 0f);
+    }
+    
+    // isi waktu otomatis dengan waktu sekarang
+    void setWaktuOtomatis() {
+        SimpleDateFormat formatWaktu = new SimpleDateFormat("HH:mm");
+        String waktuSekarang = formatWaktu.format(new Date());
+        tWaktu.setText(waktuSekarang);
+    }
+    
+    // muat daftar kelas ke combo box
+    void loadKelas() {
+        cKelas.removeAllItems();
+        cKelas.addItem("Pilih Kelas");
+        
+        // ambil semua kelas dari database
+        List<modelKelas> daftarKelas = new modelKelas().tampilSemua();
+        
+        // looping semua kelas
+        for (int i = 0; i < daftarKelas.size(); i++) {
+            modelKelas kelas = daftarKelas.get(i);
+            cKelas.addItem(kelas.getNamaKelas());
         }
-         UiStyles.setRoundedPanel(containerSiswa, 0, 0, 0, 0, 24, "#ECEDEB", 0f);
+        
+        cKelas.setSelectedIndex(0);
+    }
+    
+    void loadDataSiswa() {
+        Object pilihanKelas = cKelas.getSelectedItem();
+        
+        if (pilihanKelas == null || pilihanKelas.toString().equals("Pilih Kelas")) {
+            containerSiswa.removeAll();
+            daftarCard.clear();
+            jLabel24.setText("Pilih Siswa (0)");
+            containerSiswa.revalidate();
+            containerSiswa.repaint();
+            return;
+        }
+        
+        String namaKelas = pilihanKelas.toString();
+        String kataKunci = tCariAbsensiManual.getText().trim();
+        
+        modelKelas kelasFilter = null;
+        List<modelKelas> daftarKelas = new modelKelas().tampilSemua();
+        for (modelKelas kelas : daftarKelas) {
+            if (kelas.getNamaKelas().equals(namaKelas)) {
+                kelasFilter = kelas;
+                break;
+            }
+        }
+        
+        if (kelasFilter == null) {
+            return;
+        }
+        
+        modelSiswa siswaModel = new modelSiswa();
+        if (kataKunci.isEmpty()) {
+            daftarSiswa = siswaModel.tampilBerdasarkanKelas(kelasFilter.getIdKelas());
+        } else {
+            daftarSiswa = siswaModel.cariSiswa(kataKunci, kelasFilter.getIdKelas());
+        }
+        
+        updateCardSiswa();
+    }
+    
+    void updateCardSiswa() {
+        containerSiswa.removeAll();
+        daftarCard.clear();
+        
+        for (modelSiswa siswa : daftarSiswa) {
+            CardSiswaManual card = new CardSiswaManual();
+            card.isiDataSiswa(
+                siswa.getIdSiswa(),
+                siswa.getNis(),
+                siswa.getNamaLengkap(),
+                siswa.getNamaKelas(),
+                siswa.getJenisKelamin(),
+                siswa.getAlamat(),
+                siswa.getNamaWali()
+            );
+            
+            card.addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mouseClicked(java.awt.event.MouseEvent evt) {
+                    handleCardClick(card);
+                }
+            });
+            
+            containerSiswa.add(card);
+            daftarCard.add(card);
+        }
+        
+        jLabel24.setText("Pilih Siswa (" + daftarSiswa.size() + ")");
+        containerSiswa.revalidate();
+        containerSiswa.repaint();
+        resetPreview();
+    }
+    
+    void handleCardClick(CardSiswaManual card) {
+        if (cardTerpilih != null && cardTerpilih != card) {
+            cardTerpilih.setTerpilih(false);
+        }
+        
+        cardTerpilih = card;
+        
+        if (card.isTerpilih()) {
+            updatePreview(card);
+        } else {
+            resetPreview();
+            cardTerpilih = null;
+        }
+    }
+    
+    void updatePreview(CardSiswaManual card) {
+        String inisial = buatInisial(card.getNamaSiswa());
+        lblHurufDepan.setText(inisial);
+        
+        tNama.setText(card.getNamaSiswa());
+        tNisKelas.setText("NIS " + card.getNis() + " · Kelas " + card.getKelas());
+        tWali.setText("Wali: " + card.getNamaWali());
+        
+        String jenisKelamin = card.getJenisKelamin().equalsIgnoreCase("P") ? "Perempuan" : "Laki-laki";
+        tJenisKelamin.setText(jenisKelamin);
+        
+        tAlamat.setText(card.getAlamat());
+        
+        updateStatusPreview();
+        
+        jPanel61.setVisible(true);
+        jPanel66.setVisible(true);
+    }
+    
+    void resetPreview() {
+        lblHurufDepan.setText("-");
+        tNama.setText("Belum ada siswa dipilih");
+        tNisKelas.setText("-");
+        tWali.setText("-");
+        tJenisKelamin.setText("-");
+        tAlamat.setText("-");
+        tStatusAbsensi.setText("-");
+        
+        UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 8, "#ECEDEB", 1f);
+        
+        jPanel61.setVisible(false);
+        jPanel66.setVisible(false);
+    }
+    
+    String buatInisial(String nama) {
+        if (nama == null || nama.trim().isEmpty()) {
+            return "?";
+        }
+        return nama.trim().substring(0, 1).toUpperCase();
+    }
+    
+    void updateStatusPreview() {
+        Object statusObj = cStatus.getSelectedItem();
+        
+        if (statusObj == null || statusObj.toString().equals("Pilih Status")) {
+            tStatusAbsensi.setText("-");
+            UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 8, "#ECEDEB", 1f);
+            return;
+        }
+        
+        String status = statusObj.toString().toUpperCase();
+        tStatusAbsensi.setText(status);
+        
+        String warna = getWarnaStatus(status);
+        UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 8, warna, 1f);
+        
+        tStatusAbsensi.setForeground(Color.decode("#1B5E3D"));
+    }
+    
+    String getWarnaStatus(String status) {
+        if (status == null) {
+            return "#ECEDEB";
+        }
+        
+        String statusUpper = status.toUpperCase();
+        if (statusUpper.equals("HADIR")) {
+            return warnaHadir;
+        } else if (statusUpper.equals("SAKIT")) {
+            return warnaSakit;
+        } else if (statusUpper.equals("IZIN")) {
+            return warnaIzin;
+        } else if (statusUpper.equals("ALPA")) {
+            return warnaAlpa;
+        } else {
+            return "#ECEDEB";
+        }
+    }
+    
+    boolean validasiInput() {
+        if (cardTerpilih == null || !cardTerpilih.isTerpilih()) {
+            ModalWarning.showWarning(this, "Peringatan", "Silakan pilih siswa terlebih dahulu!");
+            return false;
+        }
+        
+        Object statusObj = cStatus.getSelectedItem();
+        if (statusObj == null || statusObj.toString().equals("Pilih Status")) {
+            ModalWarning.showWarning(this, "Peringatan", "Silakan pilih status kehadiran!");
+            return false;
+        }
+        
+        String waktu = tWaktu.getText().trim();
+        if (waktu.isEmpty()) {
+            ModalWarning.showWarning(this, "Peringatan", "Waktu tidak boleh kosong!");
+            return false;
+        }
+        
+        if (!waktu.matches("\\d{2}:\\d{2}")) {
+            ModalWarning.showWarning(this, "Peringatan", "Format waktu harus HH:mm (contoh: 08:30)");
+            return false;
+        }
+        
+        return true;
+    }
+    
+    void simpanAbsensi() {
+        if (!validasiInput()) {
+            return;
+        }
+        
+        String idSiswa = cardTerpilih.getIdSiswa();
+        String namaSiswa = cardTerpilih.getNamaSiswa();
+        String status = cStatus.getSelectedItem().toString();
+        String waktu = tWaktu.getText().trim();
+        
+        boolean konfirmasi = ModalKonfirmasii.showConfirmation(this, 
+            "Konfirmasi Absensi", 
+            "Yakin simpan absensi untuk " + namaSiswa + "?",
+            "Status: " + status + " · Waktu: " + waktu);
+        
+        if (!konfirmasi) {
+            return;
+        }
+        
+        SimpleDateFormat formatTanggal = new SimpleDateFormat("yyyy-MM-dd");
+        String tanggalHariIni = formatTanggal.format(new Date());
+        
+        modelAbsensi absensiCek = new modelAbsensi();
+        if (absensiCek.cekSudahAbsen(idSiswa, tanggalHariIni)) {
+            ModalWarning.showWarning(this, "Peringatan", "Siswa " + namaSiswa + " sudah tercatat absen hari ini!");
+            return;
+        }
+        
+        modelAbsensi absensi = new modelAbsensi();
+        absensi.setIdAbsensi();
+        absensi.setTanggal(tanggalHariIni);
+        absensi.setStatus(status.toUpperCase());
+        absensi.setBerangkatPada(tanggalHariIni + " " + waktu + ":00");
+        absensi.setMetodeBerangkat("MANUAL");
+        absensi.setCatatan("Absensi manual oleh operator");
+        
+        String idRiwayat = absensi.ambilIdRiwayat(idSiswa);
+        if (idRiwayat == null) {
+            ModalWarning.showWarning(this, "Gagal", "Siswa belum memiliki kelas. Silakan hubungi administrator.");
+            return;
+        }
+        absensi.setIdRiwayat(idRiwayat);
+        
+        String idAturan = absensi.ambilIdAturan();
+        if (idAturan == null) {
+            ModalWarning.showWarning(this, "Gagal", "Aturan absensi belum dikonfigurasi. Silakan hubungi administrator.");
+            return;
+        }
+        absensi.setIdAturan(idAturan);
+        
+        String dicatatOleh = session.idPengguna;
+        if (dicatatOleh == null) {
+            dicatatOleh = "SYSTEM";
+        }
+        absensi.setDicatatOleh(dicatatOleh);
+        
+        if (absensi.tambah()) {
+            ModalInformasi.showMessage(this, 
+                "Berhasil Disimpan", 
+                "Absensi untuk " + namaSiswa + " berhasil disimpan dengan status " + status + " pada waktu " + waktu);
+            reset();
+        } else {
+            ModalWarning.showWarning(this, "Gagal", "Gagal menyimpan absensi. Silakan coba lagi.");
+        }
+    }
+    
+    void reset() {
+        if (cardTerpilih != null) {
+            cardTerpilih.setTerpilih(false);
+            cardTerpilih = null;
+        }
+        cStatus.setSelectedIndex(0);
+        setWaktuOtomatis();
+        resetPreview();
     }
     
     /**
@@ -78,6 +399,7 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
         jPanel56 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         containerSiswa = new javax.swing.JPanel();
+        cardSiswaManual1 = new views.component.CardSiswaManual();
         jPanel58 = new javax.swing.JPanel();
         jPanel59 = new javax.swing.JPanel();
         jLabel25 = new javax.swing.JLabel();
@@ -104,7 +426,7 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
         jLabel1 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
+        tStatusAbsensi = new javax.swing.JLabel();
 
         setLayout(new java.awt.GridLayout(1, 2, 16, 16));
 
@@ -135,6 +457,7 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
 
         cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cKelas.setPreferredSize(new java.awt.Dimension(156, 22));
+        cKelas.addActionListener(this::cKelasActionPerformed);
         jPanel48.add(cKelas, java.awt.BorderLayout.LINE_START);
 
         jPanel49.setBackground(new java.awt.Color(246, 247, 245));
@@ -152,6 +475,11 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
         tCariAbsensiManual.setForeground(new java.awt.Color(102, 112, 107));
         tCariAbsensiManual.setHorizontalAlignment(javax.swing.JTextField.LEFT);
         tCariAbsensiManual.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        tCariAbsensiManual.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tCariAbsensiManualKeyReleased(evt);
+            }
+        });
         jPanel49.add(tCariAbsensiManual, java.awt.BorderLayout.CENTER);
 
         jPanel48.add(jPanel49, java.awt.BorderLayout.CENTER);
@@ -172,6 +500,7 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
         bSimpanAbsensi.setForeground(new java.awt.Color(255, 255, 255));
         bSimpanAbsensi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconCheckPutih.png"))); // NOI18N
         bSimpanAbsensi.setText("Simpan Absensi Manual");
+        bSimpanAbsensi.addActionListener(this::bSimpanAbsensiActionPerformed);
         jPanel51.add(bSimpanAbsensi, "card2");
 
         jPanel50.add(jPanel51, java.awt.BorderLayout.PAGE_END);
@@ -188,7 +517,8 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
         jLabel22.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel53.add(jLabel22, java.awt.BorderLayout.PAGE_START);
 
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Hadir", "Sakit", "Izin", "Alpha", "Terlambat" }));
+        cStatus.addActionListener(this::cStatusActionPerformed);
         jPanel53.add(cStatus, java.awt.BorderLayout.CENTER);
 
         jPanel52.add(jPanel53);
@@ -202,6 +532,11 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
         jPanel54.add(jLabel23, java.awt.BorderLayout.PAGE_START);
 
         tWaktu.setText("jTextField1");
+        tWaktu.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyTyped(java.awt.event.KeyEvent evt) {
+                tWaktuKeyTyped(evt);
+            }
+        });
         jPanel54.add(tWaktu, java.awt.BorderLayout.CENTER);
 
         jPanel52.add(jPanel54);
@@ -227,6 +562,8 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
 
         containerSiswa.setBackground(new java.awt.Color(255, 255, 255));
         containerSiswa.setLayout(new javax.swing.BoxLayout(containerSiswa, javax.swing.BoxLayout.PAGE_AXIS));
+        containerSiswa.add(cardSiswaManual1);
+
         jScrollPane1.setViewportView(containerSiswa);
 
         jPanel56.add(jScrollPane1, "card2");
@@ -367,10 +704,10 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
         jPanel2.setPreferredSize(new java.awt.Dimension(50, 28));
         jPanel2.setLayout(new java.awt.CardLayout());
 
-        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
-        jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel2.setText("HADIR");
-        jPanel2.add(jLabel2, "card2");
+        tStatusAbsensi.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
+        tStatusAbsensi.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tStatusAbsensi.setText("HADIR");
+        jPanel2.add(tStatusAbsensi, "card2");
 
         jPanel71.add(jPanel2, java.awt.BorderLayout.LINE_START);
 
@@ -385,14 +722,44 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
         add(jPanel58);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void cKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasActionPerformed
+        loadDataSiswa();
+    }//GEN-LAST:event_cKelasActionPerformed
+
+    private void tCariAbsensiManualKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariAbsensiManualKeyReleased
+        loadDataSiswa();
+    }//GEN-LAST:event_tCariAbsensiManualKeyReleased
+
+    private void bSimpanAbsensiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bSimpanAbsensiActionPerformed
+        simpanAbsensi();
+    }//GEN-LAST:event_bSimpanAbsensiActionPerformed
+
+    private void cStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusActionPerformed
+        updateStatusPreview();
+    }//GEN-LAST:event_cStatusActionPerformed
+
+    private void tWaktuKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tWaktuKeyTyped
+        char karakter = evt.getKeyChar();
+        String teks = tWaktu.getText();
+        
+        if (!Character.isDigit(karakter) && karakter != ':') {
+            evt.consume();
+            return;
+        }
+        
+        if (teks.length() >= 5) {
+            evt.consume();
+        }
+    }//GEN-LAST:event_tWaktuKeyTyped
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton bSimpanAbsensi;
     private javax.swing.JComboBox<String> cKelas;
     private javax.swing.JComboBox<String> cStatus;
+    private views.component.CardSiswaManual cardSiswaManual1;
     private javax.swing.JPanel containerSiswa;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel21;
     private javax.swing.JLabel jLabel22;
@@ -436,6 +803,7 @@ public class AbsensiManualPanel extends javax.swing.JPanel {
     private javax.swing.JLabel tJenisKelamin;
     private javax.swing.JLabel tNama;
     private javax.swing.JLabel tNisKelas;
+    private javax.swing.JLabel tStatusAbsensi;
     private javax.swing.JTextField tWaktu;
     private javax.swing.JLabel tWali;
     // End of variables declaration//GEN-END:variables

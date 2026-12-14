@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package config;
 
 import com.opencsv.CSVReader;
@@ -15,124 +11,357 @@ import java.util.List;
 import models.modelPendaftar;
 import models.modelPeriodePPDB;
 
-/**
- *
- * @author Al
- */
 public class GoogleFormsServices {
 
-    // Mengambil data spreadsheet, lalu melengkapi status dari database.
-    public List<String[]> ambilDataPendaftar() {
-        HttpURLConnection koneksiSpreadsheet = null;
-
+    // method untuk test apakah link spreadsheet bisa dibuka atau tidak
+    public boolean ujiKoneksiSpreadsheet(String linkSpreadsheet) {
+        HttpURLConnection koneksi = null;
+        
         try {
-            // 1. Cari periode yang sedang dibuka dan memiliki link spreadsheet.
-            modelPeriodePPDB periodeAktif = null;
-            for (modelPeriodePPDB periode : new modelPeriodePPDB().tampilsemua()) {
-                // lanjutkan sinkronisasi hanya jika periode sedang berstatus buka
-                if ("Buka".equalsIgnoreCase(periode.getStatus())
-                        && periode.getLinkSpreadsheet() != null
-                        && !periode.getLinkSpreadsheet().trim().isEmpty()) {
-                    periodeAktif = periode;
-                    break;
-                }
+            // validasi link spreadsheet apakah format nya benar
+            boolean linkValid = cekFormatLinkSpreadsheet(linkSpreadsheet);
+            if (linkValid == false) {
+                return false;
             }
-
-            if (periodeAktif == null || periodeAktif.getIdTahun() == null) {
-                return null;
+            
+            // ambil id spreadsheet dari link
+            String idSpreadsheet = ambilIdSpreadsheet(linkSpreadsheet);
+            if (idSpreadsheet == null) {
+                return false;
             }
-
-            // 2. Ambil ID spreadsheet dari link dan buat alamat unduh CSV tab pertama.
-            URI alamatSpreadsheet = new URI(periodeAktif.getLinkSpreadsheet());
-            String[] bagianAlamat = alamatSpreadsheet.getPath().split("/");
-            if (bagianAlamat.length < 4
-                    || !"spreadsheets".equals(bagianAlamat[1])
-                    || !"d".equals(bagianAlamat[2])) {
-                return null;
+            
+            // buat url untuk download csv
+            String urlCsv = buatUrlCsv(idSpreadsheet);
+            URL alamatCsv = new URL(urlCsv);
+            
+            // coba buka koneksi ke url csv
+            koneksi = (HttpURLConnection) alamatCsv.openConnection();
+            koneksi.setRequestMethod("GET");
+            koneksi.setConnectTimeout(15000);
+            koneksi.setReadTimeout(15000);
+            koneksi.setRequestProperty("Accept", "text/csv");
+            
+            // ambil response code dari server
+            int kodeResponse = koneksi.getResponseCode();
+            
+            // kalau response code 200 berarti berhasil
+            if (kodeResponse == HttpURLConnection.HTTP_OK) {
+                return true;
+            } else {
+                return false;
             }
-
-            URL alamatCsv = new URL(
-                    "https://docs.google.com/spreadsheets/d/" + bagianAlamat[3]
-                    + "/export?format=csv");
-
-            // 3. Unduh isi spreadsheet sebagai CSV.
-            koneksiSpreadsheet = (HttpURLConnection) alamatCsv.openConnection();
-            koneksiSpreadsheet.setRequestMethod("GET");
-            koneksiSpreadsheet.setConnectTimeout(15000);
-            koneksiSpreadsheet.setReadTimeout(30000);
-            koneksiSpreadsheet.setRequestProperty("Accept", "text/csv");
-
-            if (koneksiSpreadsheet.getResponseCode() != HttpURLConnection.HTTP_OK) {
-                return null;
-            }
-
-            // 4. Lewati judul kolom dan ubah setiap baris respons menjadi data pendaftar.
-            List<String[]> daftarPendaftar = new ArrayList<>();
-            try (CSVReader pembacaCsv = new CSVReader(
-                    new InputStreamReader(
-                            koneksiSpreadsheet.getInputStream(),
-                            StandardCharsets.UTF_8))) {
-                pembacaCsv.readNext();
-
-                String[] baris;
-                int nomorUrut = 0;
-                while ((baris = pembacaCsv.readNext()) != null) {
-                    if (baris.length < 21 || baris[1].trim().isEmpty()) {
-                        continue;
-                    }
-
-                    nomorUrut++;
-                    daftarPendaftar.add(ubahBarisMenjadiData(
-                            baris, nomorUrut, periodeAktif));
-                }
-            }
-
-            // 5. Ambil keputusan yang sudah tersimpan supaya status lama tetap digunakan.
-            List<modelPendaftar> statusTersimpan
-                    = new modelPendaftar().tampilStatusPendaftar(
-                            periodeAktif.getIdPeriode());
-            if (statusTersimpan == null) {
-                return null;
-            }
-
-            for (String[] dataPendaftar : daftarPendaftar) {
-                for (modelPendaftar pendaftar : statusTersimpan) {
-                    if (pendaftar.getNoDaftar().equals(dataPendaftar[0])) {
-                        dataPendaftar[1] = pendaftar.getStatus();
-                        dataPendaftar[24] = pendaftar.getCatatanVerifikasi();
-                        dataPendaftar[25] = "TERSIMPAN";
-                        break;
-                    }
-                }
-            }
-
-            // 6. Kembalikan data yang siap ditampilkan oleh panel.
-            return daftarPendaftar;
+            
         } catch (Exception e) {
-            // Panel menampilkan pesan gagal jika proses sinkronisasi mengembalikan null.
-            return null;
+            // kalau ada error return false
+            return false;
         } finally {
-            if (koneksiSpreadsheet != null) {
-                koneksiSpreadsheet.disconnect();
+            // tutup koneksi kalau masih terbuka
+            if (koneksi != null) {
+                koneksi.disconnect();
             }
         }
     }
 
-    // Membuat susunan data yang dipakai bersama oleh tabel dan panel detail.
-    private String[] ubahBarisMenjadiData(
-            String[] baris, int nomorUrut, modelPeriodePPDB periodeAktif) {
-        String[] dataPendaftar = new String[26];
-        // Indeks 0-2 berisi nomor pendaftaran, status awal, dan ID periode.
-        dataPendaftar[0] = String.format(
-                "PPDB-%s-%03d", periodeAktif.getIdTahun(), nomorUrut);
-        dataPendaftar[1] = "Menunggu";
-        dataPendaftar[2] = periodeAktif.getIdPeriode();
+    // method untuk ambil data pendaftar dari google spreadsheet
+    public List<String[]> ambilDataPendaftar() {
+        HttpURLConnection koneksi = null;
 
-        // Indeks 3-23 menyalin 21 kolom respons Google Forms sesuai urutannya.
-        System.arraycopy(baris, 0, dataPendaftar, 3, 21);
-        // Indeks 24 menyimpan catatan; indeks 25 menandai data belum tersimpan.
+        try {
+            // cari periode ppdb yang statusnya buka
+            modelPeriodePPDB periodeAktif = cariPeriodeAktif();
+            if (periodeAktif == null) {
+                return null;
+            }
+            
+            // ambil id spreadsheet dari link periode aktif
+            String idSpreadsheet = ambilIdSpreadsheet(periodeAktif.getLinkSpreadsheet());
+            if (idSpreadsheet == null) {
+                return null;
+            }
+
+            // buat url untuk download csv
+            String urlCsv = buatUrlCsv(idSpreadsheet);
+            URL alamatCsv = new URL(urlCsv);
+
+            // buka koneksi ke google spreadsheet
+            koneksi = (HttpURLConnection) alamatCsv.openConnection();
+            koneksi.setRequestMethod("GET");
+            koneksi.setConnectTimeout(15000);
+            koneksi.setReadTimeout(30000);
+            koneksi.setRequestProperty("Accept", "text/csv");
+
+            // cek apakah koneksi berhasil
+            int kodeResponse = koneksi.getResponseCode();
+            if (kodeResponse != HttpURLConnection.HTTP_OK) {
+                return null;
+            }
+
+            // baca file csv dari spreadsheet
+            List<String[]> daftarPendaftar = bacaCsvDariSpreadsheet(koneksi, periodeAktif);
+            if (daftarPendaftar == null) {
+                return null;
+            }
+
+            // ambil status pendaftar yang sudah tersimpan di database
+            List<modelPendaftar> statusTersimpan = new modelPendaftar().tampilStatusPendaftar(periodeAktif.getIdPeriode());
+            if (statusTersimpan == null) {
+                return null;
+            }
+
+            // update status pendaftar dari database ke list yang baru
+            updateStatusDariDatabase(daftarPendaftar, statusTersimpan);
+
+            // return list data pendaftar
+            return daftarPendaftar;
+            
+        } catch (Exception e) {
+            // kalau ada error return null
+            return null;
+        } finally {
+            // tutup koneksi kalau masih terbuka
+            if (koneksi != null) {
+                koneksi.disconnect();
+            }
+        }
+    }
+
+    // method untuk cari periode ppdb yang statusnya buka
+    private modelPeriodePPDB cariPeriodeAktif() {
+        // ambil semua periode dari database
+        List<modelPeriodePPDB> semuaPeriode = new modelPeriodePPDB().tampilsemua();
+        
+        // looping semua periode
+        for (int i = 0; i < semuaPeriode.size(); i++) {
+            modelPeriodePPDB periode = semuaPeriode.get(i);
+            
+            // cek apakah status periode buka
+            String status = periode.getStatus();
+            if (status.equalsIgnoreCase("Buka") == false) {
+                continue;
+            }
+            
+            // cek apakah link spreadsheet ada
+            String link = periode.getLinkSpreadsheet();
+            if (link == null) {
+                continue;
+            }
+            
+            // cek apakah link spreadsheet tidak kosong
+            if (link.trim().isEmpty() == true) {
+                continue;
+            }
+            
+            // cek apakah nama tahun ada
+            if (periode.getNamaTahun() == null) {
+                continue;
+            }
+            
+            // kalau semua validasi lolos return periode ini
+            return periode;
+        }
+        
+        // kalau tidak ada periode yang buka return null
+        return null;
+    }
+
+    // method untuk validasi format link spreadsheet
+    private boolean cekFormatLinkSpreadsheet(String linkSpreadsheet) {
+        try {
+            // ubah link jadi uri
+            URI uri = new URI(linkSpreadsheet);
+            
+            // cek apakah protokol nya https
+            String protokol = uri.getScheme();
+            if (protokol.equalsIgnoreCase("https") == false) {
+                return false;
+            }
+            
+            // cek apakah host nya docs.google.com
+            String host = uri.getHost();
+            if (host.equalsIgnoreCase("docs.google.com") == false) {
+                return false;
+            }
+            
+            // cek apakah path nya valid
+            String path = uri.getPath();
+            String[] bagianPath = path.split("/");
+            
+            // path harus punya minimal 4 bagian
+            if (bagianPath.length < 4) {
+                return false;
+            }
+            
+            // bagian 1 harus spreadsheets
+            if (bagianPath[1].equals("spreadsheets") == false) {
+                return false;
+            }
+            
+            // bagian 2 harus d
+            if (bagianPath[2].equals("d") == false) {
+                return false;
+            }
+            
+            // kalau semua validasi lolos return true
+            return true;
+            
+        } catch (Exception e) {
+            // kalau ada error return false
+            return false;
+        }
+    }
+
+    // method untuk ambil id spreadsheet dari link
+    private String ambilIdSpreadsheet(String linkSpreadsheet) {
+        try {
+            // ubah link jadi uri
+            URI uri = new URI(linkSpreadsheet);
+            
+            // ambil path dari uri
+            String path = uri.getPath();
+            
+            // pecah path jadi array berdasarkan /
+            String[] bagianPath = path.split("/");
+            
+            // cek apakah punya minimal 4 bagian
+            if (bagianPath.length < 4) {
+                return null;
+            }
+            
+            // id spreadsheet ada di bagian ke 3
+            String idSpreadsheet = bagianPath[3];
+            
+            // return id spreadsheet
+            return idSpreadsheet;
+            
+        } catch (Exception e) {
+            // kalau ada error return null
+            return null;
+        }
+    }
+
+    // method untuk buat url csv dari id spreadsheet
+    private String buatUrlCsv(String idSpreadsheet) {
+        // format url untuk download csv dari google spreadsheet
+        String urlCsv = "https://docs.google.com/spreadsheets/d/" + idSpreadsheet + "/export?format=csv";
+        return urlCsv;
+    }
+
+    // method untuk baca csv dari koneksi spreadsheet
+    private List<String[]> bacaCsvDariSpreadsheet(HttpURLConnection koneksi, modelPeriodePPDB periodeAktif) {
+        try {
+            // buat list untuk nyimpen data pendaftar
+            List<String[]> daftarPendaftar = new ArrayList<>();
+            
+            // buat csv reader untuk baca file csv
+            InputStreamReader streamReader = new InputStreamReader(koneksi.getInputStream(), StandardCharsets.UTF_8);
+            CSVReader csvReader = new CSVReader(streamReader);
+            
+            // skip baris pertama karena itu header
+            csvReader.readNext();
+            
+            // variable untuk hitung nomor urut pendaftar
+            int nomorUrut = 0;
+            
+            // baca csv baris per baris
+            String[] baris = csvReader.readNext();
+            while (baris != null) {
+                // cek apakah baris punya minimal 21 kolom
+                if (baris.length < 21) {
+                    baris = csvReader.readNext();
+                    continue;
+                }
+                
+                // cek apakah kolom ke 2 tidak kosong
+                String kolom2 = baris[1].trim();
+                if (kolom2.isEmpty() == true) {
+                    baris = csvReader.readNext();
+                    continue;
+                }
+                
+                // tambah nomor urut
+                nomorUrut = nomorUrut + 1;
+                
+                // ubah baris csv jadi array data pendaftar
+                String[] dataPendaftar = buatDataPendaftar(baris, nomorUrut, periodeAktif);
+                
+                // tambahin ke list
+                daftarPendaftar.add(dataPendaftar);
+                
+                // baca baris selanjutnya
+                baris = csvReader.readNext();
+            }
+            
+            // tutup csv reader
+            csvReader.close();
+            
+            // return list data pendaftar
+            return daftarPendaftar;
+            
+        } catch (Exception e) {
+            // kalau ada error return null
+            return null;
+        }
+    }
+
+    // method untuk buat array data pendaftar dari baris csv
+    private String[] buatDataPendaftar(String[] barisCsv, int nomorUrut, modelPeriodePPDB periodeAktif) {
+        // buat array dengan 26 elemen
+        String[] dataPendaftar = new String[26];
+        
+        // index 0 untuk nomor pendaftaran
+        String tahun = periodeAktif.getNamaTahun();
+        String nomorDaftar = String.format("PPDB-%s-%03d", tahun, nomorUrut);
+        dataPendaftar[0] = nomorDaftar;
+        
+        // index 1 untuk status awal
+        dataPendaftar[1] = "Menunggu";
+        
+        // index 2 untuk id periode
+        dataPendaftar[2] = periodeAktif.getIdPeriode();
+        
+        // index 3 sampai 23 untuk data dari google form
+        for (int i = 0; i < 21; i++) {
+            dataPendaftar[i + 3] = barisCsv[i];
+        }
+        
+        // index 24 untuk catatan verifikasi
         dataPendaftar[24] = "";
+        
+        // index 25 untuk penanda data baru
         dataPendaftar[25] = "BARU";
+        
+        // return array data pendaftar
         return dataPendaftar;
+    }
+
+    // method untuk update status dari database ke data pendaftar baru
+    private void updateStatusDariDatabase(List<String[]> daftarPendaftar, List<modelPendaftar> statusTersimpan) {
+        // looping semua data pendaftar baru
+        for (int i = 0; i < daftarPendaftar.size(); i++) {
+            String[] pendaftar = daftarPendaftar.get(i);
+            
+            // ambil nomor daftar dari array
+            String nomorDaftar = pendaftar[0];
+            
+            // looping status yang tersimpan di database
+            for (int j = 0; j < statusTersimpan.size(); j++) {
+                modelPendaftar tersimpan = statusTersimpan.get(j);
+                
+                // bandingkan nomor daftar
+                if (tersimpan.getNoDaftar().equals(nomorDaftar) == true) {
+                    // update status dari database
+                    pendaftar[1] = tersimpan.getStatus();
+                    
+                    // update catatan verifikasi dari database
+                    pendaftar[24] = tersimpan.getCatatanVerifikasi();
+                    
+                    // ubah penanda jadi tersimpan
+                    pendaftar[25] = "TERSIMPAN";
+                    
+                    // keluar dari loop karena sudah ketemu
+                    break;
+                }
+            }
+        }
     }
 }
