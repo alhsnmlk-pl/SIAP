@@ -185,10 +185,12 @@ public class modelAbsensi {
     //         SELECT id_aturan, hari_aktif, mulai_berangkat, batas_masuk, tutup_berangkat
     //           INTO v_id_aturan, v_hari_aktif, v_mulai, v_batas, v_tutup
     //           FROM aturan_absensi ORDER BY id_aturan LIMIT 1;
-    //         IF v_id_aturan IS NULL OR v_mulai IS NULL OR v_batas IS NULL OR v_tutup IS NULL
-    //            OR FIND_IN_SET(CAST(v_hari_iso AS CHAR), v_hari_aktif) = 0 THEN
+    //         IF BINARY p_metode = BINARY 'QR'
+    //            AND (v_id_aturan IS NULL OR v_mulai IS NULL OR v_batas IS NULL OR v_tutup IS NULL
+    //            OR FIND_IN_SET(CAST(v_hari_iso AS CHAR), v_hari_aktif) = 0) THEN
     //             SET p_pesan = 'Absensi tidak tersedia pada hari ini';
-    //         ELSEIF p_waktu < v_mulai OR p_waktu > v_tutup THEN
+    //         ELSEIF BINARY p_metode = BINARY 'QR'
+    //                AND (p_waktu < v_mulai OR p_waktu > v_tutup) THEN
     //             SET p_pesan = 'Waktu absensi berangkat di luar rentang yang diizinkan';
     //         ELSE
     //             SELECT rk.id_riwayat INTO v_id_riwayat
@@ -208,7 +210,8 @@ public class modelAbsensi {
     //                     SET p_pesan = 'Absensi berangkat siswa ini sudah tercatat';
     //                 ELSE
     //                     SET v_status = p_status;
-    //                     IF BINARY v_status = BINARY 'Hadir' AND p_waktu > v_batas THEN
+    //                     IF BINARY p_metode = BINARY 'QR'
+    //                        AND BINARY v_status = BINARY 'Hadir' AND p_waktu > v_batas THEN
     //                         SET v_status = 'Terlambat';
     //                     ELSEIF BINARY v_status = BINARY 'Alpha' THEN
     //                         SET v_status = 'Alpa';
@@ -306,10 +309,12 @@ public class modelAbsensi {
     //         SELECT id_aturan, hari_aktif, jam_pulang, tutup_pulang
     //           INTO v_id_aturan, v_hari_aktif, v_mulai, v_tutup
     //           FROM aturan_absensi ORDER BY id_aturan LIMIT 1;
-    //         IF v_id_aturan IS NULL OR v_mulai IS NULL OR v_tutup IS NULL
-    //            OR FIND_IN_SET(CAST(v_hari_iso AS CHAR), v_hari_aktif) = 0 THEN
+    //         IF BINARY p_metode = BINARY 'QR'
+    //            AND (v_id_aturan IS NULL OR v_mulai IS NULL OR v_tutup IS NULL
+    //            OR FIND_IN_SET(CAST(v_hari_iso AS CHAR), v_hari_aktif) = 0) THEN
     //             SET p_pesan = 'Absensi tidak tersedia pada hari ini';
-    //         ELSEIF p_waktu < v_mulai OR p_waktu > v_tutup THEN
+    //         ELSEIF BINARY p_metode = BINARY 'QR'
+    //                AND (p_waktu < v_mulai OR p_waktu > v_tutup) THEN
     //             SET p_pesan = 'Waktu absensi pulang di luar rentang yang diizinkan';
     //         ELSE
     //             UPDATE absensi a
