@@ -45,7 +45,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
 
     private void stylebBar() {
         // atur bentuk bar di dashboard
-        javax.swing.JProgressBar[] progressBars = {jProgressBar1, jProgressBar2, jProgressBar3, jProgressBar4, jProgressBar5, jProgressBar6};
+        javax.swing.JProgressBar[] progressBars = {barSenin, barSelasa, barRabu, barKamis, barJumat, barSabtu};
 
         for (javax.swing.JProgressBar bar : progressBars) {
             bar.putClientProperty("FlatLaf.style", "arc: 100");
@@ -60,7 +60,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
 
     private void setBar(javax.swing.JProgressBar bar, int nilai) {
         // atur lebar bar sesuai nilai datanya
-        java.awt.GridBagLayout gl = (java.awt.GridBagLayout) jPanel31.getLayout();
+        java.awt.GridBagLayout gl = (java.awt.GridBagLayout) barKehadiran.getLayout();
         java.awt.GridBagConstraints c = gl.getConstraints(bar);
         c.weightx = nilai;
         gl.setConstraints(bar, c);
@@ -72,7 +72,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         setBar(sakitBar, sakit);
         setBar(izinBar, izin);
         setBar(alphaBar, alpa);
-        jPanel31.revalidate();
+        barKehadiran.revalidate();
     }
 
     private void stylePanel() {
@@ -86,10 +86,10 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
             UiStyles.setRoundedPanel(pnl, 0, 0, 0, 0, 48, "#ECEDEB", 1f);
         }
 
-        javax.swing.JPanel[] jPanels3 = {jPanel29, jPanel41, jPanel42, jPanel43, jPanel44, jPanel45};
-        for (javax.swing.JPanel pnl : jPanels3) {
-            UiStyles.setRoundedPanel(pnl, 8, 16, 8, 16, 32, "#ECEDEB", 0f);
-        }
+//        javax.swing.JPanel[] jPanels3 = {jPanel29, jPanel41, jPanel42, jPanel43, jPanel44, jPanel45};
+//        for (javax.swing.JPanel pnl : jPanels3) {
+//            UiStyles.setRoundedPanel(pnl, 8, 16, 8, 16, 32, "#ECEDEB", 0f);
+//        }
     }
 
     /**
@@ -112,24 +112,24 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel2 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
+        lblRombelAtauKelas = new javax.swing.JLabel();
+        lblJumlahSiswa = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
-        jLabel6 = new javax.swing.JLabel();
+        lblhadir = new javax.swing.JLabel();
+        lblPersenHadir = new javax.swing.JLabel();
         jPanel5 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
-        jLabel8 = new javax.swing.JLabel();
-        jLabel9 = new javax.swing.JLabel();
+        lblterlambat = new javax.swing.JLabel();
+        lblJamTerlambat = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jLabel10 = new javax.swing.JLabel();
-        jLabel11 = new javax.swing.JLabel();
-        jLabel12 = new javax.swing.JLabel();
+        lblSudahPulang = new javax.swing.JLabel();
+        lblBelumPulang = new javax.swing.JLabel();
         jPanel7 = new javax.swing.JPanel();
         jLabel13 = new javax.swing.JLabel();
-        jLabel14 = new javax.swing.JLabel();
-        jLabel15 = new javax.swing.JLabel();
+        lblGakhadir = new javax.swing.JLabel();
+        lblRekapStatusAbsen = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
         pnlBarisAtas = new javax.swing.JPanel();
         jPanel13 = new javax.swing.JPanel();
@@ -139,27 +139,27 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel11 = new javax.swing.JPanel();
         jLabel17 = new javax.swing.JLabel();
         jPanel21 = new javax.swing.JPanel();
-        jProgressBar1 = new javax.swing.JProgressBar();
+        barSenin = new javax.swing.JProgressBar();
         jPanel12 = new javax.swing.JPanel();
         jLabel18 = new javax.swing.JLabel();
         jPanel22 = new javax.swing.JPanel();
-        jProgressBar2 = new javax.swing.JProgressBar();
+        barSelasa = new javax.swing.JProgressBar();
         jPanel17 = new javax.swing.JPanel();
         jLabel19 = new javax.swing.JLabel();
         jPanel23 = new javax.swing.JPanel();
-        jProgressBar3 = new javax.swing.JProgressBar();
+        barRabu = new javax.swing.JProgressBar();
         jPanel18 = new javax.swing.JPanel();
         jLabel20 = new javax.swing.JLabel();
         jPanel24 = new javax.swing.JPanel();
-        jProgressBar4 = new javax.swing.JProgressBar();
+        barKamis = new javax.swing.JProgressBar();
         jPanel19 = new javax.swing.JPanel();
         jLabel21 = new javax.swing.JLabel();
         jPanel25 = new javax.swing.JPanel();
-        jProgressBar5 = new javax.swing.JProgressBar();
+        barJumat = new javax.swing.JProgressBar();
         jPanel20 = new javax.swing.JPanel();
         jLabel22 = new javax.swing.JLabel();
         jPanel26 = new javax.swing.JPanel();
-        jProgressBar6 = new javax.swing.JProgressBar();
+        barSabtu = new javax.swing.JProgressBar();
         jPanel14 = new javax.swing.JPanel();
         jLabel23 = new javax.swing.JLabel();
         jPanel27 = new javax.swing.JPanel();
@@ -168,7 +168,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jLabel25 = new javax.swing.JLabel();
         jLabel24 = new javax.swing.JLabel();
         jPanel33 = new javax.swing.JPanel();
-        jPanel31 = new javax.swing.JPanel();
+        barKehadiran = new javax.swing.JPanel();
         hadirBar = new javax.swing.JProgressBar();
         izinBar = new javax.swing.JProgressBar();
         sakitBar = new javax.swing.JProgressBar();
@@ -178,26 +178,26 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel38 = new javax.swing.JPanel();
         jLabel45 = new javax.swing.JLabel();
         jLabel46 = new javax.swing.JLabel();
-        jLabel48 = new javax.swing.JLabel();
-        jLabel47 = new javax.swing.JLabel();
+        lblJumlahHadir = new javax.swing.JLabel();
+        persenHadir = new javax.swing.JLabel();
         jPanel57 = new javax.swing.JPanel();
         jPanel58 = new javax.swing.JPanel();
         jLabel62 = new javax.swing.JLabel();
-        jLabel63 = new javax.swing.JLabel();
-        jLabel64 = new javax.swing.JLabel();
-        jLabel65 = new javax.swing.JLabel();
+        Sakit = new javax.swing.JLabel();
+        lblJumlahSakit = new javax.swing.JLabel();
+        lblPersenSakit = new javax.swing.JLabel();
         jPanel59 = new javax.swing.JPanel();
         jPanel60 = new javax.swing.JPanel();
         jLabel66 = new javax.swing.JLabel();
         jLabel67 = new javax.swing.JLabel();
-        jLabel68 = new javax.swing.JLabel();
-        jLabel69 = new javax.swing.JLabel();
+        lblJumlahIzin = new javax.swing.JLabel();
+        lblPersenIzin = new javax.swing.JLabel();
         jPanel61 = new javax.swing.JPanel();
         jPanel62 = new javax.swing.JPanel();
         jLabel70 = new javax.swing.JLabel();
         jLabel71 = new javax.swing.JLabel();
-        jLabel72 = new javax.swing.JLabel();
-        jLabel73 = new javax.swing.JLabel();
+        lblJUmlahAlpa = new javax.swing.JLabel();
+        lblPersenAlpa = new javax.swing.JLabel();
         jPanel35 = new javax.swing.JPanel();
         pnlBarisBawah = new javax.swing.JPanel();
         jPanel15 = new javax.swing.JPanel();
@@ -210,30 +210,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel16 = new javax.swing.JPanel();
         jLabel26 = new javax.swing.JLabel();
         jPanel34 = new javax.swing.JPanel();
-        jPanel29 = new javax.swing.JPanel();
-        jLabel27 = new javax.swing.JLabel();
-        jLabel28 = new javax.swing.JLabel();
-        jLabel29 = new javax.swing.JLabel();
-        jPanel41 = new javax.swing.JPanel();
-        jLabel30 = new javax.swing.JLabel();
-        jLabel31 = new javax.swing.JLabel();
-        jLabel32 = new javax.swing.JLabel();
-        jPanel42 = new javax.swing.JPanel();
-        jLabel33 = new javax.swing.JLabel();
-        jLabel34 = new javax.swing.JLabel();
-        jLabel35 = new javax.swing.JLabel();
-        jPanel43 = new javax.swing.JPanel();
-        jLabel36 = new javax.swing.JLabel();
-        jLabel37 = new javax.swing.JLabel();
-        jLabel38 = new javax.swing.JLabel();
-        jPanel44 = new javax.swing.JPanel();
-        jLabel39 = new javax.swing.JLabel();
-        jLabel40 = new javax.swing.JLabel();
-        jLabel41 = new javax.swing.JLabel();
-        jPanel45 = new javax.swing.JPanel();
-        jLabel42 = new javax.swing.JLabel();
-        jLabel43 = new javax.swing.JLabel();
-        jLabel44 = new javax.swing.JLabel();
+        containerCArdKehadiranPerKelas = new javax.swing.JPanel();
 
         setMinimumSize(new java.awt.Dimension(958, 582));
         setOpaque(false);
@@ -328,17 +305,17 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jLabel1.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel3.add(jLabel1, java.awt.BorderLayout.PAGE_START);
 
-        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel2.setText("6 rombel aktif");
-        jLabel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel3.add(jLabel2, java.awt.BorderLayout.PAGE_END);
+        lblRombelAtauKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblRombelAtauKelas.setForeground(new java.awt.Color(255, 255, 255));
+        lblRombelAtauKelas.setText("6 rombel aktif");
+        lblRombelAtauKelas.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel3.add(lblRombelAtauKelas, java.awt.BorderLayout.PAGE_END);
 
-        jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
-        jLabel3.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel3.setText("180");
-        jLabel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel3.add(jLabel3, java.awt.BorderLayout.CENTER);
+        lblJumlahSiswa.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
+        lblJumlahSiswa.setForeground(new java.awt.Color(255, 255, 255));
+        lblJumlahSiswa.setText("180");
+        lblJumlahSiswa.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel3.add(lblJumlahSiswa, java.awt.BorderLayout.CENTER);
 
         jPanel2.add(jPanel3);
 
@@ -355,17 +332,17 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jLabel4.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel4.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
-        jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
-        jLabel5.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel5.setText("158");
-        jLabel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel4.add(jLabel5, java.awt.BorderLayout.CENTER);
+        lblhadir.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
+        lblhadir.setForeground(new java.awt.Color(22, 32, 27));
+        lblhadir.setText("158");
+        lblhadir.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel4.add(lblhadir, java.awt.BorderLayout.CENTER);
 
-        jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel6.setForeground(new java.awt.Color(34, 118, 75));
-        jLabel6.setText("87.8% kehadiran");
-        jLabel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel4.add(jLabel6, java.awt.BorderLayout.PAGE_END);
+        lblPersenHadir.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblPersenHadir.setForeground(new java.awt.Color(34, 118, 75));
+        lblPersenHadir.setText("87.8% kehadiran");
+        lblPersenHadir.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel4.add(lblPersenHadir, java.awt.BorderLayout.PAGE_END);
 
         jPanel2.add(jPanel4);
 
@@ -382,17 +359,17 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jLabel7.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel5.add(jLabel7, java.awt.BorderLayout.PAGE_START);
 
-        jLabel8.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
-        jLabel8.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel8.setText("7");
-        jLabel8.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel5.add(jLabel8, java.awt.BorderLayout.CENTER);
+        lblterlambat.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
+        lblterlambat.setForeground(new java.awt.Color(22, 32, 27));
+        lblterlambat.setText("7");
+        lblterlambat.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel5.add(lblterlambat, java.awt.BorderLayout.CENTER);
 
-        jLabel9.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel9.setForeground(new java.awt.Color(34, 118, 75));
-        jLabel9.setText("Lewat 07:00");
-        jLabel9.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel5.add(jLabel9, java.awt.BorderLayout.PAGE_END);
+        lblJamTerlambat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblJamTerlambat.setForeground(new java.awt.Color(34, 118, 75));
+        lblJamTerlambat.setText("Lewat 07:00");
+        lblJamTerlambat.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel5.add(lblJamTerlambat, java.awt.BorderLayout.PAGE_END);
 
         jPanel2.add(jPanel5);
 
@@ -409,17 +386,17 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jLabel10.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel6.add(jLabel10, java.awt.BorderLayout.PAGE_START);
 
-        jLabel11.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
-        jLabel11.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel11.setText("121");
-        jLabel11.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel6.add(jLabel11, java.awt.BorderLayout.CENTER);
+        lblSudahPulang.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
+        lblSudahPulang.setForeground(new java.awt.Color(22, 32, 27));
+        lblSudahPulang.setText("121");
+        lblSudahPulang.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel6.add(lblSudahPulang, java.awt.BorderLayout.CENTER);
 
-        jLabel12.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel12.setForeground(new java.awt.Color(34, 118, 75));
-        jLabel12.setText("37 belum scan pulang");
-        jLabel12.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel6.add(jLabel12, java.awt.BorderLayout.PAGE_END);
+        lblBelumPulang.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblBelumPulang.setForeground(new java.awt.Color(34, 118, 75));
+        lblBelumPulang.setText("37 belum scan pulang");
+        lblBelumPulang.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel6.add(lblBelumPulang, java.awt.BorderLayout.PAGE_END);
 
         jPanel2.add(jPanel6);
 
@@ -436,17 +413,17 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jLabel13.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel7.add(jLabel13, java.awt.BorderLayout.PAGE_START);
 
-        jLabel14.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
-        jLabel14.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel14.setText("158");
-        jLabel14.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel7.add(jLabel14, java.awt.BorderLayout.CENTER);
+        lblGakhadir.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
+        lblGakhadir.setForeground(new java.awt.Color(22, 32, 27));
+        lblGakhadir.setText("158");
+        lblGakhadir.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel7.add(lblGakhadir, java.awt.BorderLayout.CENTER);
 
-        jLabel15.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel15.setForeground(new java.awt.Color(34, 118, 75));
-        jLabel15.setText("5 sakit · 3 izin · 2 alpa");
-        jLabel15.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel7.add(jLabel15, java.awt.BorderLayout.PAGE_END);
+        lblRekapStatusAbsen.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblRekapStatusAbsen.setForeground(new java.awt.Color(34, 118, 75));
+        lblRekapStatusAbsen.setText("5 sakit · 3 izin · 2 alpa");
+        lblRekapStatusAbsen.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel7.add(lblRekapStatusAbsen, java.awt.BorderLayout.PAGE_END);
 
         jPanel2.add(jPanel7);
 
@@ -492,10 +469,10 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel21.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 20, 0, 20));
         jPanel21.setOpaque(false);
 
-        jProgressBar1.setBackground(new java.awt.Color(255, 255, 255));
-        jProgressBar1.setForeground(new java.awt.Color(20, 77, 50));
-        jProgressBar1.setOrientation(1);
-        jProgressBar1.setValue(100);
+        barSenin.setBackground(new java.awt.Color(255, 255, 255));
+        barSenin.setForeground(new java.awt.Color(20, 77, 50));
+        barSenin.setOrientation(1);
+        barSenin.setValue(100);
 
         javax.swing.GroupLayout jPanel21Layout = new javax.swing.GroupLayout(jPanel21);
         jPanel21.setLayout(jPanel21Layout);
@@ -503,14 +480,14 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
             jPanel21Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel21Layout.createSequentialGroup()
                 .addGap(0, 12, Short.MAX_VALUE)
-                .addComponent(jProgressBar1, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(barSenin, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 12, Short.MAX_VALUE))
         );
         jPanel21Layout.setVerticalGroup(
             jPanel21Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel21Layout.createSequentialGroup()
                 .addGap(0, 0, 0)
-                .addComponent(jProgressBar1, javax.swing.GroupLayout.DEFAULT_SIZE, 154, Short.MAX_VALUE)
+                .addComponent(barSenin, javax.swing.GroupLayout.DEFAULT_SIZE, 154, Short.MAX_VALUE)
                 .addGap(0, 0, 0))
         );
 
@@ -531,10 +508,10 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel22.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 20, 0, 20));
         jPanel22.setOpaque(false);
 
-        jProgressBar2.setBackground(new java.awt.Color(255, 255, 255));
-        jProgressBar2.setForeground(new java.awt.Color(20, 77, 50));
-        jProgressBar2.setOrientation(1);
-        jProgressBar2.setValue(20);
+        barSelasa.setBackground(new java.awt.Color(255, 255, 255));
+        barSelasa.setForeground(new java.awt.Color(20, 77, 50));
+        barSelasa.setOrientation(1);
+        barSelasa.setValue(20);
 
         javax.swing.GroupLayout jPanel22Layout = new javax.swing.GroupLayout(jPanel22);
         jPanel22.setLayout(jPanel22Layout);
@@ -542,12 +519,12 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
             jPanel22Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel22Layout.createSequentialGroup()
                 .addGap(0, 12, Short.MAX_VALUE)
-                .addComponent(jProgressBar2, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(barSelasa, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 12, Short.MAX_VALUE))
         );
         jPanel22Layout.setVerticalGroup(
             jPanel22Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jProgressBar2, javax.swing.GroupLayout.DEFAULT_SIZE, 154, Short.MAX_VALUE)
+            .addComponent(barSelasa, javax.swing.GroupLayout.DEFAULT_SIZE, 154, Short.MAX_VALUE)
         );
 
         jPanel12.add(jPanel22, java.awt.BorderLayout.CENTER);
@@ -567,10 +544,10 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel23.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 20, 0, 20));
         jPanel23.setOpaque(false);
 
-        jProgressBar3.setBackground(new java.awt.Color(255, 255, 255));
-        jProgressBar3.setForeground(new java.awt.Color(20, 77, 50));
-        jProgressBar3.setOrientation(1);
-        jProgressBar3.setValue(50);
+        barRabu.setBackground(new java.awt.Color(255, 255, 255));
+        barRabu.setForeground(new java.awt.Color(20, 77, 50));
+        barRabu.setOrientation(1);
+        barRabu.setValue(50);
 
         javax.swing.GroupLayout jPanel23Layout = new javax.swing.GroupLayout(jPanel23);
         jPanel23.setLayout(jPanel23Layout);
@@ -578,12 +555,12 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
             jPanel23Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel23Layout.createSequentialGroup()
                 .addGap(0, 12, Short.MAX_VALUE)
-                .addComponent(jProgressBar3, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(barRabu, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 12, Short.MAX_VALUE))
         );
         jPanel23Layout.setVerticalGroup(
             jPanel23Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jProgressBar3, javax.swing.GroupLayout.DEFAULT_SIZE, 154, Short.MAX_VALUE)
+            .addComponent(barRabu, javax.swing.GroupLayout.DEFAULT_SIZE, 154, Short.MAX_VALUE)
         );
 
         jPanel17.add(jPanel23, java.awt.BorderLayout.CENTER);
@@ -603,10 +580,10 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel24.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 20, 0, 20));
         jPanel24.setOpaque(false);
 
-        jProgressBar4.setBackground(new java.awt.Color(255, 255, 255));
-        jProgressBar4.setForeground(new java.awt.Color(20, 77, 50));
-        jProgressBar4.setOrientation(1);
-        jProgressBar4.setValue(50);
+        barKamis.setBackground(new java.awt.Color(255, 255, 255));
+        barKamis.setForeground(new java.awt.Color(20, 77, 50));
+        barKamis.setOrientation(1);
+        barKamis.setValue(50);
 
         javax.swing.GroupLayout jPanel24Layout = new javax.swing.GroupLayout(jPanel24);
         jPanel24.setLayout(jPanel24Layout);
@@ -614,12 +591,12 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
             jPanel24Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel24Layout.createSequentialGroup()
                 .addGap(0, 12, Short.MAX_VALUE)
-                .addComponent(jProgressBar4, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(barKamis, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 12, Short.MAX_VALUE))
         );
         jPanel24Layout.setVerticalGroup(
             jPanel24Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jProgressBar4, javax.swing.GroupLayout.DEFAULT_SIZE, 154, Short.MAX_VALUE)
+            .addComponent(barKamis, javax.swing.GroupLayout.DEFAULT_SIZE, 154, Short.MAX_VALUE)
         );
 
         jPanel18.add(jPanel24, java.awt.BorderLayout.CENTER);
@@ -639,10 +616,10 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel25.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 20, 0, 20));
         jPanel25.setOpaque(false);
 
-        jProgressBar5.setBackground(new java.awt.Color(255, 255, 255));
-        jProgressBar5.setForeground(new java.awt.Color(20, 77, 50));
-        jProgressBar5.setOrientation(1);
-        jProgressBar5.setValue(50);
+        barJumat.setBackground(new java.awt.Color(255, 255, 255));
+        barJumat.setForeground(new java.awt.Color(20, 77, 50));
+        barJumat.setOrientation(1);
+        barJumat.setValue(50);
 
         javax.swing.GroupLayout jPanel25Layout = new javax.swing.GroupLayout(jPanel25);
         jPanel25.setLayout(jPanel25Layout);
@@ -650,12 +627,12 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
             jPanel25Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel25Layout.createSequentialGroup()
                 .addGap(0, 12, Short.MAX_VALUE)
-                .addComponent(jProgressBar5, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(barJumat, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 12, Short.MAX_VALUE))
         );
         jPanel25Layout.setVerticalGroup(
             jPanel25Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jProgressBar5, javax.swing.GroupLayout.DEFAULT_SIZE, 154, Short.MAX_VALUE)
+            .addComponent(barJumat, javax.swing.GroupLayout.DEFAULT_SIZE, 154, Short.MAX_VALUE)
         );
 
         jPanel19.add(jPanel25, java.awt.BorderLayout.CENTER);
@@ -675,10 +652,10 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel26.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 20, 0, 20));
         jPanel26.setOpaque(false);
 
-        jProgressBar6.setBackground(new java.awt.Color(255, 255, 255));
-        jProgressBar6.setForeground(new java.awt.Color(20, 77, 50));
-        jProgressBar6.setOrientation(1);
-        jProgressBar6.setValue(50);
+        barSabtu.setBackground(new java.awt.Color(255, 255, 255));
+        barSabtu.setForeground(new java.awt.Color(20, 77, 50));
+        barSabtu.setOrientation(1);
+        barSabtu.setValue(50);
 
         javax.swing.GroupLayout jPanel26Layout = new javax.swing.GroupLayout(jPanel26);
         jPanel26.setLayout(jPanel26Layout);
@@ -686,12 +663,12 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
             jPanel26Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel26Layout.createSequentialGroup()
                 .addGap(0, 12, Short.MAX_VALUE)
-                .addComponent(jProgressBar6, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(barSabtu, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 12, Short.MAX_VALUE))
         );
         jPanel26Layout.setVerticalGroup(
             jPanel26Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jProgressBar6, javax.swing.GroupLayout.DEFAULT_SIZE, 154, Short.MAX_VALUE)
+            .addComponent(barSabtu, javax.swing.GroupLayout.DEFAULT_SIZE, 154, Short.MAX_VALUE)
         );
 
         jPanel20.add(jPanel26, java.awt.BorderLayout.CENTER);
@@ -747,9 +724,9 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
 
         jPanel33.setOpaque(false);
 
-        jPanel31.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel31.setOpaque(false);
-        jPanel31.setLayout(new java.awt.GridBagLayout());
+        barKehadiran.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        barKehadiran.setOpaque(false);
+        barKehadiran.setLayout(new java.awt.GridBagLayout());
 
         hadirBar.setBackground(new java.awt.Color(255, 255, 255));
         hadirBar.setForeground(new java.awt.Color(20, 77, 50));
@@ -762,7 +739,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 158.0;
         gridBagConstraints.weighty = 1.0;
-        jPanel31.add(hadirBar, gridBagConstraints);
+        barKehadiran.add(hadirBar, gridBagConstraints);
 
         izinBar.setBackground(new java.awt.Color(255, 255, 255));
         izinBar.setForeground(new java.awt.Color(34, 118, 75));
@@ -776,7 +753,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         gridBagConstraints.weightx = 5.0;
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 0);
-        jPanel31.add(izinBar, gridBagConstraints);
+        barKehadiran.add(izinBar, gridBagConstraints);
 
         sakitBar.setBackground(new java.awt.Color(255, 255, 255));
         sakitBar.setForeground(new java.awt.Color(58, 155, 104));
@@ -790,7 +767,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         gridBagConstraints.weightx = 3.0;
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 0);
-        jPanel31.add(sakitBar, gridBagConstraints);
+        barKehadiran.add(sakitBar, gridBagConstraints);
 
         alphaBar.setBackground(new java.awt.Color(255, 255, 255));
         alphaBar.setForeground(new java.awt.Color(159, 211, 180));
@@ -804,7 +781,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         gridBagConstraints.weightx = 2.0;
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(0, 4, 0, 0);
-        jPanel31.add(alphaBar, gridBagConstraints);
+        barKehadiran.add(alphaBar, gridBagConstraints);
 
         javax.swing.GroupLayout jPanel33Layout = new javax.swing.GroupLayout(jPanel33);
         jPanel33.setLayout(jPanel33Layout);
@@ -814,7 +791,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
             .addGroup(jPanel33Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(jPanel33Layout.createSequentialGroup()
                     .addGap(0, 0, 0)
-                    .addComponent(jPanel31, javax.swing.GroupLayout.DEFAULT_SIZE, 300, Short.MAX_VALUE)
+                    .addComponent(barKehadiran, javax.swing.GroupLayout.DEFAULT_SIZE, 300, Short.MAX_VALUE)
                     .addGap(0, 0, 0)))
         );
         jPanel33Layout.setVerticalGroup(
@@ -823,7 +800,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
             .addGroup(jPanel33Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(jPanel33Layout.createSequentialGroup()
                     .addGap(0, 0, Short.MAX_VALUE)
-                    .addComponent(jPanel31, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(barKehadiran, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGap(0, 0, Short.MAX_VALUE)))
         );
 
@@ -855,19 +832,19 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
 
         jPanel32.add(jPanel38, java.awt.BorderLayout.LINE_START);
 
-        jLabel48.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
-        jLabel48.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel48.setText("999");
-        jLabel48.setPreferredSize(new java.awt.Dimension(28, 19));
-        jPanel32.add(jLabel48, java.awt.BorderLayout.CENTER);
+        lblJumlahHadir.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
+        lblJumlahHadir.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblJumlahHadir.setText("999");
+        lblJumlahHadir.setPreferredSize(new java.awt.Dimension(28, 19));
+        jPanel32.add(lblJumlahHadir, java.awt.BorderLayout.CENTER);
 
-        jLabel47.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel47.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel47.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        jLabel47.setText("100%");
-        jLabel47.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        jLabel47.setPreferredSize(new java.awt.Dimension(55, 19));
-        jPanel32.add(jLabel47, java.awt.BorderLayout.LINE_END);
+        persenHadir.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        persenHadir.setForeground(new java.awt.Color(102, 112, 107));
+        persenHadir.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        persenHadir.setText("100%");
+        persenHadir.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        persenHadir.setPreferredSize(new java.awt.Dimension(55, 19));
+        jPanel32.add(persenHadir, java.awt.BorderLayout.LINE_END);
 
         pnlPresKehadiran.add(jPanel32);
 
@@ -883,27 +860,27 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jLabel62.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 4, 0));
         jPanel58.add(jLabel62, java.awt.BorderLayout.LINE_START);
 
-        jLabel63.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel63.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel63.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        jLabel63.setText("Hadir");
-        jPanel58.add(jLabel63, java.awt.BorderLayout.CENTER);
+        Sakit.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        Sakit.setForeground(new java.awt.Color(102, 112, 107));
+        Sakit.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        Sakit.setText("Sakit");
+        jPanel58.add(Sakit, java.awt.BorderLayout.CENTER);
 
         jPanel57.add(jPanel58, java.awt.BorderLayout.LINE_START);
 
-        jLabel64.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
-        jLabel64.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel64.setText("999");
-        jLabel64.setPreferredSize(new java.awt.Dimension(28, 19));
-        jPanel57.add(jLabel64, java.awt.BorderLayout.CENTER);
+        lblJumlahSakit.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
+        lblJumlahSakit.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblJumlahSakit.setText("999");
+        lblJumlahSakit.setPreferredSize(new java.awt.Dimension(28, 19));
+        jPanel57.add(lblJumlahSakit, java.awt.BorderLayout.CENTER);
 
-        jLabel65.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel65.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel65.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        jLabel65.setText("100%");
-        jLabel65.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        jLabel65.setPreferredSize(new java.awt.Dimension(55, 19));
-        jPanel57.add(jLabel65, java.awt.BorderLayout.LINE_END);
+        lblPersenSakit.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        lblPersenSakit.setForeground(new java.awt.Color(102, 112, 107));
+        lblPersenSakit.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lblPersenSakit.setText("100%");
+        lblPersenSakit.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        lblPersenSakit.setPreferredSize(new java.awt.Dimension(55, 19));
+        jPanel57.add(lblPersenSakit, java.awt.BorderLayout.LINE_END);
 
         pnlPresKehadiran.add(jPanel57);
 
@@ -922,24 +899,24 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jLabel67.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jLabel67.setForeground(new java.awt.Color(102, 112, 107));
         jLabel67.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        jLabel67.setText("Hadir");
+        jLabel67.setText("Izin");
         jPanel60.add(jLabel67, java.awt.BorderLayout.CENTER);
 
         jPanel59.add(jPanel60, java.awt.BorderLayout.LINE_START);
 
-        jLabel68.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
-        jLabel68.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel68.setText("999");
-        jLabel68.setPreferredSize(new java.awt.Dimension(28, 19));
-        jPanel59.add(jLabel68, java.awt.BorderLayout.CENTER);
+        lblJumlahIzin.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
+        lblJumlahIzin.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblJumlahIzin.setText("999");
+        lblJumlahIzin.setPreferredSize(new java.awt.Dimension(28, 19));
+        jPanel59.add(lblJumlahIzin, java.awt.BorderLayout.CENTER);
 
-        jLabel69.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel69.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel69.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        jLabel69.setText("100%");
-        jLabel69.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        jLabel69.setPreferredSize(new java.awt.Dimension(55, 19));
-        jPanel59.add(jLabel69, java.awt.BorderLayout.LINE_END);
+        lblPersenIzin.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        lblPersenIzin.setForeground(new java.awt.Color(102, 112, 107));
+        lblPersenIzin.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lblPersenIzin.setText("100%");
+        lblPersenIzin.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        lblPersenIzin.setPreferredSize(new java.awt.Dimension(55, 19));
+        jPanel59.add(lblPersenIzin, java.awt.BorderLayout.LINE_END);
 
         pnlPresKehadiran.add(jPanel59);
 
@@ -958,24 +935,24 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jLabel71.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jLabel71.setForeground(new java.awt.Color(102, 112, 107));
         jLabel71.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        jLabel71.setText("Hadir");
+        jLabel71.setText("Alpa");
         jPanel62.add(jLabel71, java.awt.BorderLayout.CENTER);
 
         jPanel61.add(jPanel62, java.awt.BorderLayout.LINE_START);
 
-        jLabel72.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
-        jLabel72.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel72.setText("999");
-        jLabel72.setPreferredSize(new java.awt.Dimension(28, 19));
-        jPanel61.add(jLabel72, java.awt.BorderLayout.CENTER);
+        lblJUmlahAlpa.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
+        lblJUmlahAlpa.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblJUmlahAlpa.setText("999");
+        lblJUmlahAlpa.setPreferredSize(new java.awt.Dimension(28, 19));
+        jPanel61.add(lblJUmlahAlpa, java.awt.BorderLayout.CENTER);
 
-        jLabel73.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel73.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel73.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        jLabel73.setText("100%");
-        jLabel73.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        jLabel73.setPreferredSize(new java.awt.Dimension(55, 19));
-        jPanel61.add(jLabel73, java.awt.BorderLayout.LINE_END);
+        lblPersenAlpa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        lblPersenAlpa.setForeground(new java.awt.Color(102, 112, 107));
+        lblPersenAlpa.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lblPersenAlpa.setText("100%");
+        lblPersenAlpa.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        lblPersenAlpa.setPreferredSize(new java.awt.Dimension(55, 19));
+        jPanel61.add(lblPersenAlpa, java.awt.BorderLayout.LINE_END);
 
         pnlPresKehadiran.add(jPanel61);
 
@@ -1065,160 +1042,11 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
 
         jPanel34.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 16, 16, 16));
         jPanel34.setOpaque(false);
+        jPanel34.setLayout(new java.awt.BorderLayout());
 
-        jPanel29.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel29.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 16, 8, 16));
-        jPanel29.setPreferredSize(new java.awt.Dimension(141, 41));
-        jPanel29.setLayout(new java.awt.BorderLayout(8, 0));
-
-        jLabel27.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel27.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel27.setText("7A");
-        jPanel29.add(jLabel27, java.awt.BorderLayout.LINE_START);
-
-        jLabel28.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel28.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel28.setText("100%");
-        jPanel29.add(jLabel28, java.awt.BorderLayout.LINE_END);
-
-        jLabel29.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel29.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel29.setText("23/24");
-        jPanel29.add(jLabel29, java.awt.BorderLayout.CENTER);
-
-        jPanel41.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel41.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 16, 8, 16));
-        jPanel41.setPreferredSize(new java.awt.Dimension(141, 41));
-        jPanel41.setLayout(new java.awt.BorderLayout(8, 0));
-
-        jLabel30.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel30.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel30.setText("7A");
-        jPanel41.add(jLabel30, java.awt.BorderLayout.LINE_START);
-
-        jLabel31.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel31.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel31.setText("100%");
-        jPanel41.add(jLabel31, java.awt.BorderLayout.LINE_END);
-
-        jLabel32.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel32.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel32.setText("23/24");
-        jPanel41.add(jLabel32, java.awt.BorderLayout.CENTER);
-
-        jPanel42.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel42.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 16, 8, 16));
-        jPanel42.setPreferredSize(new java.awt.Dimension(141, 41));
-        jPanel42.setLayout(new java.awt.BorderLayout(8, 0));
-
-        jLabel33.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel33.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel33.setText("7A");
-        jPanel42.add(jLabel33, java.awt.BorderLayout.LINE_START);
-
-        jLabel34.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel34.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel34.setText("100%");
-        jPanel42.add(jLabel34, java.awt.BorderLayout.LINE_END);
-
-        jLabel35.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel35.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel35.setText("23/24");
-        jPanel42.add(jLabel35, java.awt.BorderLayout.CENTER);
-
-        jPanel43.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel43.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 16, 8, 16));
-        jPanel43.setPreferredSize(new java.awt.Dimension(141, 41));
-        jPanel43.setLayout(new java.awt.BorderLayout(8, 0));
-
-        jLabel36.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel36.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel36.setText("7A");
-        jPanel43.add(jLabel36, java.awt.BorderLayout.LINE_START);
-
-        jLabel37.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel37.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel37.setText("100%");
-        jPanel43.add(jLabel37, java.awt.BorderLayout.LINE_END);
-
-        jLabel38.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel38.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel38.setText("23/24");
-        jPanel43.add(jLabel38, java.awt.BorderLayout.CENTER);
-
-        jPanel44.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel44.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 16, 8, 16));
-        jPanel44.setPreferredSize(new java.awt.Dimension(141, 41));
-        jPanel44.setLayout(new java.awt.BorderLayout(8, 0));
-
-        jLabel39.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel39.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel39.setText("7A");
-        jPanel44.add(jLabel39, java.awt.BorderLayout.LINE_START);
-
-        jLabel40.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel40.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel40.setText("100%");
-        jPanel44.add(jLabel40, java.awt.BorderLayout.LINE_END);
-
-        jLabel41.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel41.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel41.setText("23/24");
-        jPanel44.add(jLabel41, java.awt.BorderLayout.CENTER);
-
-        jPanel45.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel45.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 16, 8, 16));
-        jPanel45.setPreferredSize(new java.awt.Dimension(141, 41));
-        jPanel45.setLayout(new java.awt.BorderLayout(8, 0));
-
-        jLabel42.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel42.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel42.setText("7A");
-        jPanel45.add(jLabel42, java.awt.BorderLayout.LINE_START);
-
-        jLabel43.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel43.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel43.setText("100%");
-        jPanel45.add(jLabel43, java.awt.BorderLayout.LINE_END);
-
-        jLabel44.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel44.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel44.setText("23/24");
-        jPanel45.add(jLabel44, java.awt.BorderLayout.CENTER);
-
-        javax.swing.GroupLayout jPanel34Layout = new javax.swing.GroupLayout(jPanel34);
-        jPanel34.setLayout(jPanel34Layout);
-        jPanel34Layout.setHorizontalGroup(
-            jPanel34Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel34Layout.createSequentialGroup()
-                .addGap(1, 1, 1)
-                .addGroup(jPanel34Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel34Layout.createSequentialGroup()
-                        .addComponent(jPanel29, javax.swing.GroupLayout.DEFAULT_SIZE, 191, Short.MAX_VALUE)
-                        .addGap(8, 8, 8)
-                        .addComponent(jPanel41, javax.swing.GroupLayout.DEFAULT_SIZE, 192, Short.MAX_VALUE)
-                        .addGap(8, 8, 8)
-                        .addComponent(jPanel42, javax.swing.GroupLayout.DEFAULT_SIZE, 192, Short.MAX_VALUE))
-                    .addGroup(jPanel34Layout.createSequentialGroup()
-                        .addComponent(jPanel43, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGap(8, 8, 8)
-                        .addComponent(jPanel44, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGap(8, 8, 8)
-                        .addComponent(jPanel45, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-        );
-        jPanel34Layout.setVerticalGroup(
-            jPanel34Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel34Layout.createSequentialGroup()
-                .addGroup(jPanel34Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel29, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel41, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel42, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(8, 8, 8)
-                .addGroup(jPanel34Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel43, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel44, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel45, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)))
-        );
+        containerCArdKehadiranPerKelas.setOpaque(false);
+        containerCArdKehadiranPerKelas.setLayout(new java.awt.GridLayout(2, 3, 8, 8));
+        jPanel34.add(containerCArdKehadiranPerKelas, java.awt.BorderLayout.PAGE_START);
 
         jPanel16.add(jPanel34, java.awt.BorderLayout.CENTER);
 
@@ -1249,23 +1077,27 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel Sakit;
     private javax.swing.JProgressBar alphaBar;
+    private javax.swing.JProgressBar barJumat;
+    private javax.swing.JProgressBar barKamis;
+    private javax.swing.JPanel barKehadiran;
+    private javax.swing.JProgressBar barRabu;
+    private javax.swing.JProgressBar barSabtu;
+    private javax.swing.JProgressBar barSelasa;
+    private javax.swing.JProgressBar barSenin;
     private javax.swing.JButton btnMulaiScan;
+    private javax.swing.JPanel containerCArdKehadiranPerKelas;
     private javax.swing.JProgressBar hadirBar;
     private javax.swing.JProgressBar izinBar;
     private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
-    private javax.swing.JLabel jLabel14;
-    private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel18;
     private javax.swing.JLabel jLabel19;
-    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel21;
     private javax.swing.JLabel jLabel22;
@@ -1273,48 +1105,16 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel24;
     private javax.swing.JLabel jLabel25;
     private javax.swing.JLabel jLabel26;
-    private javax.swing.JLabel jLabel27;
-    private javax.swing.JLabel jLabel28;
-    private javax.swing.JLabel jLabel29;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel30;
-    private javax.swing.JLabel jLabel31;
-    private javax.swing.JLabel jLabel32;
-    private javax.swing.JLabel jLabel33;
-    private javax.swing.JLabel jLabel34;
-    private javax.swing.JLabel jLabel35;
-    private javax.swing.JLabel jLabel36;
-    private javax.swing.JLabel jLabel37;
-    private javax.swing.JLabel jLabel38;
-    private javax.swing.JLabel jLabel39;
     private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel40;
-    private javax.swing.JLabel jLabel41;
-    private javax.swing.JLabel jLabel42;
-    private javax.swing.JLabel jLabel43;
-    private javax.swing.JLabel jLabel44;
     private javax.swing.JLabel jLabel45;
     private javax.swing.JLabel jLabel46;
-    private javax.swing.JLabel jLabel47;
-    private javax.swing.JLabel jLabel48;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel61;
     private javax.swing.JLabel jLabel62;
-    private javax.swing.JLabel jLabel63;
-    private javax.swing.JLabel jLabel64;
-    private javax.swing.JLabel jLabel65;
     private javax.swing.JLabel jLabel66;
     private javax.swing.JLabel jLabel67;
-    private javax.swing.JLabel jLabel68;
-    private javax.swing.JLabel jLabel69;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel70;
     private javax.swing.JLabel jLabel71;
-    private javax.swing.JLabel jLabel72;
-    private javax.swing.JLabel jLabel73;
-    private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
@@ -1336,10 +1136,8 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel26;
     private javax.swing.JPanel jPanel27;
     private javax.swing.JPanel jPanel28;
-    private javax.swing.JPanel jPanel29;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel30;
-    private javax.swing.JPanel jPanel31;
     private javax.swing.JPanel jPanel32;
     private javax.swing.JPanel jPanel33;
     private javax.swing.JPanel jPanel34;
@@ -1350,11 +1148,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel39;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel40;
-    private javax.swing.JPanel jPanel41;
-    private javax.swing.JPanel jPanel42;
-    private javax.swing.JPanel jPanel43;
-    private javax.swing.JPanel jPanel44;
-    private javax.swing.JPanel jPanel45;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel56;
     private javax.swing.JPanel jPanel57;
@@ -1367,14 +1160,26 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JProgressBar jProgressBar1;
-    private javax.swing.JProgressBar jProgressBar2;
-    private javax.swing.JProgressBar jProgressBar3;
-    private javax.swing.JProgressBar jProgressBar4;
-    private javax.swing.JProgressBar jProgressBar5;
-    private javax.swing.JProgressBar jProgressBar6;
+    private javax.swing.JLabel lblBelumPulang;
+    private javax.swing.JLabel lblGakhadir;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
+    private javax.swing.JLabel lblJUmlahAlpa;
+    private javax.swing.JLabel lblJamTerlambat;
+    private javax.swing.JLabel lblJumlahHadir;
+    private javax.swing.JLabel lblJumlahIzin;
+    private javax.swing.JLabel lblJumlahSakit;
+    private javax.swing.JLabel lblJumlahSiswa;
+    private javax.swing.JLabel lblPersenAlpa;
+    private javax.swing.JLabel lblPersenHadir;
+    private javax.swing.JLabel lblPersenIzin;
+    private javax.swing.JLabel lblPersenSakit;
+    private javax.swing.JLabel lblRekapStatusAbsen;
+    private javax.swing.JLabel lblRombelAtauKelas;
+    private javax.swing.JLabel lblSudahPulang;
+    private javax.swing.JLabel lblhadir;
+    private javax.swing.JLabel lblterlambat;
+    private javax.swing.JLabel persenHadir;
     private javax.swing.JPanel pnlBarisAtas;
     private javax.swing.JPanel pnlBarisBawah;
     private javax.swing.JPanel pnlHeader;
