@@ -5,6 +5,7 @@
 package views.absensi;
 
 import views.util.UiStyles;
+import views.util.StyleTabel;
 
 /**
  *
@@ -18,6 +19,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
     public LaporanAbsensiPanel() {
         // siapin tampilan panel laporan absensi
         initComponents();
+        StyleTabel.lebar(tblLaporanAbsensi, 100, 220, 150, 160);
         
         
         UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);

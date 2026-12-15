@@ -70,6 +70,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
 
         tblTahunPelajar.setModel(tabel);
         tblTahunPelajar.removeColumn(tblTahunPelajar.getColumnModel().getColumn(0));
+        StyleTabel.lebar(tblTahunPelajar, 250, 130);
         lblInfoJumlahTahunPelajaran.setText("Daftar Tahun Pelajaran (" + daftarTahunPelajaran.size() + ")");
 
         tIdTahunPelajaran.setText("");
@@ -102,6 +103,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
 
         tblSemester.setModel(tabel);
         tblSemester.removeColumn(tblSemester.getColumnModel().getColumn(0));
+        StyleTabel.lebar(tblSemester, 150, 160, 160, 120);
         tblSemester.clearSelection();
         tIdSemester.setText("");
     }

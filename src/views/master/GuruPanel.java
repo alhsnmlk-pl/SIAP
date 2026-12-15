@@ -87,6 +87,7 @@ public class GuruPanel extends javax.swing.JPanel {
 
         tblGuru.setModel(tabel);
         tblGuru.removeColumn(tblGuru.getColumnModel().getColumn(0));
+        StyleTabel.lebar(tblGuru, 90, 220, 70, 190, 140);
         lblJumlahGuru.setText("Daftar Guru (" + daftarGuru.size() + ")");
         tblGuru.clearSelection();
         tIdGuru.setText("");

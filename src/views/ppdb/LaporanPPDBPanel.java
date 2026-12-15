@@ -5,6 +5,7 @@
 package views.ppdb;
 
 import views.util.UiStyles;
+import views.util.StyleTabel;
 
 /**
  *
@@ -18,6 +19,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
     public LaporanPPDBPanel() {
         // siapin tampilan panel laporan PPDB
         initComponents();
+        StyleTabel.lebar(tblLaporanPPDB, 100, 220, 150, 160);
          UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
     

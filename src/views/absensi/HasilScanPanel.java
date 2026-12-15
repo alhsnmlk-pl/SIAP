@@ -134,7 +134,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
         }
         tblHasilScan.setModel(model);
         tblHasilScan.removeColumn(tblHasilScan.getColumnModel().getColumn(0));
-        StyleTabel.pasang(jPanel19, tblHasilScan, 270, 160, 63, 100, 100, 100, 150);
+        StyleTabel.pasang(jPanel19, tblHasilScan, 100, 210, 100, 120, 120, 110, 220);
     }
     
     private void loadStatistik() {

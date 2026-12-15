@@ -76,7 +76,7 @@
                       <Group type="102" attributes="0">
                           <Group type="103" groupAlignment="0" max="-2" attributes="0">
                               <Component id="lblHeader" pref="638" max="32767" attributes="0"/>
-                              <Component id="lblHeader1" max="32767" attributes="0"/>
+                              <Component id="infoDashboard" max="32767" attributes="0"/>
                           </Group>
                           <EmptySpace pref="296" max="32767" attributes="0"/>
                           <Component id="btnMulaiScan" min="-2" max="-2" attributes="0"/>
@@ -92,7 +92,7 @@
                               <Group type="102" attributes="0">
                                   <Component id="lblHeader" min="-2" max="-2" attributes="0"/>
                                   <EmptySpace min="0" pref="0" max="-2" attributes="0"/>
-                                  <Component id="lblHeader1" min="-2" max="-2" attributes="0"/>
+                                  <Component id="infoDashboard" min="-2" max="-2" attributes="0"/>
                               </Group>
                           </Group>
                           <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
@@ -122,7 +122,7 @@
                     </Property>
                   </Properties>
                 </Component>
-                <Component class="javax.swing.JLabel" name="lblHeader1">
+                <Component class="javax.swing.JLabel" name="infoDashboard">
                   <Properties>
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Plus Jakarta Sans" size="14" style="0"/>

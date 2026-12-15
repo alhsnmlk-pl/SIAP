@@ -39,7 +39,7 @@ public class PenggunaPanel extends javax.swing.JPanel {
         UiStyles.setSearchField(tCariPengguna, "Cari nama pengguna…");
         UiStyles.setRoundedPanel(jPanel5, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
 
-        StyleTabel.pasang(jPanel3, tblPengguna, 300, 230, 200, 150, 140);
+        StyleTabel.pasang(jPanel3, tblPengguna, 230, 170, 150, 120);
 
     }
 
@@ -85,7 +85,7 @@ public class PenggunaPanel extends javax.swing.JPanel {
 
         tblPengguna.setModel(tabel);
         tblPengguna.removeColumn(tblPengguna.getColumnModel().getColumn(0));
-        StyleTabel.pasang(jPanel3, tblPengguna, 300, 230, 200, 150, 140);
+        StyleTabel.pasang(jPanel3, tblPengguna, 230, 170, 150, 120);
         lblInfoJumlahPengguna.setText("Daftar Pengguna (" + daftarPengguna.size() + ")");
         tblPengguna.clearSelection();
         tIdPengguna.setText("");

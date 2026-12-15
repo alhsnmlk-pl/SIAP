@@ -114,7 +114,7 @@ public class SiswaPanel extends javax.swing.JPanel {
 
         tblSiswa.setModel(tabel);
         tblSiswa.removeColumn(tblSiswa.getColumnModel().getColumn(0));
-        StyleTabel.pasang(jPanel11, tblSiswa, 132, 273, 75, 100, 153, 139);
+        StyleTabel.pasang(jPanel11, tblSiswa, 110, 220, 70, 110, 230, 180);
         
         if (kelasFilter == null) {
             lblInfoJumlahSiswa.setText("Daftar Siswa (" + daftarSiswa.size() + ")");

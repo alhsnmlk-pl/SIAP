@@ -5,17 +5,28 @@
 package views.absensi;
 
 
-import views.util.WrapLayout;
-import views.util.UiStyles;
 import java.awt.FlowLayout;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
-import views.component.*;
+import models.modelAturanAbsensi;
+import models.modelDashboardAbsensi;
+import views.component.RecentComponent;
+import views.component.cardKehadiranPerKelas;
+import views.util.UiStyles;
+import views.util.WrapLayout;
 
 /**
  *
  * @author Al
  */
 public class DashboarAbsensiPanel extends javax.swing.JPanel {
+
+    private List<modelDashboardAbsensi> daftarKehadiranPerKelas = new ArrayList<>();
+    private List<modelDashboardAbsensi> daftarKehadiranMingguan = new ArrayList<>();
+    private List<modelDashboardAbsensi> daftarLogAbsensi = new ArrayList<>();
+    private modelDashboardAbsensi ringkasanDashboard = new modelDashboardAbsensi();
 
     /**
      * Creates new form DashboarAbsensiPanel
@@ -29,18 +40,177 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         UiStyles.setSvgIcon(jLabel10, "IconCheckBlue.svg");
         UiStyles.setSvgIcon(jLabel13, "IconX.svg");
         stylebBar();
-        refreshBar(50, 43, 199, 200);
         stylePanel();
         UiStyles.setSecondaryButton(jButton1);
         UiStyles.setPrimaryButton(btnMulaiScan);
-        List<RecentComponent.Item> scans = List.of(
-                new RecentComponent.Item("AH", "Atho'il Hakim",
-                        "Kelas 8B · scan 13:06 WIB", views.component.RecentComponent.Status.PULANG),
-                new RecentComponent.Item("HA", "Hamdan Abi Abbas",
-                        "Kelas 7B · scan 13:05 WIB", views.component.RecentComponent.Status.HADIR)
-        );
-        views.component.RecentComponent.populate(jPanel40, scans);
         jPanel34.setLayout(new WrapLayout(FlowLayout.LEFT, 8, 8));
+        loadRingkasan();
+        loadAnalitikMingguan();
+        loadStatusKehadiran();
+        loadLogAbsensi();
+        loadKehadiranPerKelas();
+    }
+
+    private void loadRingkasan() {
+        ringkasanDashboard = new modelDashboardAbsensi().tampilRingkasanHariIni();
+        modelDashboardAbsensi ringkasan = ringkasanDashboard;
+        int jumlahHadir = ringkasan.getJumlahHadir();
+        int jumlahTerlambat = ringkasan.getJumlahTerlambat();
+        int jumlahTidakHadir = Math.max(0,
+                ringkasan.getTotalSiswa() - jumlahHadir - jumlahTerlambat);
+        int jumlahHadirTotal = jumlahHadir + jumlahTerlambat;
+        double persenHadir = ringkasan.getTotalSiswa() > 0
+                ? jumlahHadirTotal * 100.0 / ringkasan.getTotalSiswa() : 0;
+
+        lblJumlahSiswa.setText(String.valueOf(ringkasan.getTotalSiswa()));
+        lblRombelAtauKelas.setText(ringkasan.getJumlahKelas() + " rombel aktif");
+        lblhadir.setText(String.valueOf(jumlahHadir));
+        lblPersenHadir.setText(String.format(java.util.Locale.US, "%.1f%% kehadiran", persenHadir));
+        lblterlambat.setText(String.valueOf(jumlahTerlambat));
+        lblSudahPulang.setText(String.valueOf(ringkasan.getJumlahPulang()));
+        lblBelumPulang.setText(ringkasan.getBelumPulang() + " belum scan pulang");
+        lblGakhadir.setText(String.valueOf(jumlahTidakHadir));
+        lblRekapStatusAbsen.setText(ringkasan.getJumlahSakit() + " sakit · "
+                + ringkasan.getJumlahIzin() + " izin · "
+                + ringkasan.getJumlahAlpa() + " alpa");
+
+        List<modelAturanAbsensi> daftarAturan = new modelAturanAbsensi().tampilSemua();
+        String keteranganWaktu = "";
+        if (!daftarAturan.isEmpty()) {
+            modelAturanAbsensi aturan = daftarAturan.get(0);
+            lblJamTerlambat.setText("Lewat " + tampilkanJam(aturan.getBatasMasuk()));
+            keteranganWaktu = " · Berangkat " + tampilkanJam(aturan.getMulaiBerangkat())
+                    + "–" + tampilkanJam(aturan.getTutupBerangkat())
+                    + " · Pulang " + tampilkanJam(aturan.getJamPulang())
+                    + "–" + tampilkanJam(aturan.getTutupPulang());
+        }
+        String tanggalHariIni = new SimpleDateFormat("EEEE, dd MMMM yyyy",
+                new java.util.Locale("id", "ID")).format(new Date());
+        infoDashboard.setText("Kehadiran hari ini — " + tanggalHariIni + keteranganWaktu);
+    }
+
+    private void loadAnalitikMingguan() {
+        daftarKehadiranMingguan = new modelDashboardAbsensi().tampilKehadiranMingguan();
+        javax.swing.JProgressBar[] progressBars = {
+            barSenin, barSelasa, barRabu, barKamis, barJumat, barSabtu
+        };
+        int totalSiswa = ringkasanDashboard.getTotalSiswa();
+        for (javax.swing.JProgressBar bar : progressBars) {
+            bar.setMinimum(0);
+            bar.setMaximum(100);
+            bar.setValue(0);
+        }
+        for (int i = 0; i < daftarKehadiranMingguan.size(); i++) {
+            modelDashboardAbsensi data = daftarKehadiranMingguan.get(i);
+            int hari = data.getHari();
+            if (hari >= 1 && hari <= progressBars.length) {
+                int persen = totalSiswa > 0
+                        ? (int) Math.round(data.getJumlahScan() * 100.0 / totalSiswa) : 0;
+                progressBars[hari - 1].setValue(Math.min(100, persen));
+            }
+        }
+    }
+
+    private void loadStatusKehadiran() {
+        modelDashboardAbsensi ringkasan = ringkasanDashboard;
+        int totalSiswa = ringkasan.getTotalSiswa();
+        int hadir = ringkasan.getJumlahHadir();
+        int terlambat = ringkasan.getJumlahTerlambat();
+        int sakit = ringkasan.getJumlahSakit();
+        int izin = ringkasan.getJumlahIzin();
+        int alpa = ringkasan.getJumlahAlpa();
+        int totalHadir = hadir + terlambat;
+        int tidakHadir = Math.max(0, totalSiswa - totalHadir);
+
+        lblJumlahHadir.setText(String.valueOf(hadir));
+        lblJumlahSakit.setText(String.valueOf(sakit));
+        lblJumlahIzin.setText(String.valueOf(izin));
+        lblJUmlahAlpa.setText(String.valueOf(alpa));
+        persenHadir.setText(persen(totalSiswa, hadir));
+        lblPersenSakit.setText(persen(totalSiswa, sakit));
+        lblPersenIzin.setText(persen(totalSiswa, izin));
+        lblPersenAlpa.setText(persen(totalSiswa, alpa));
+        jLabel25.setText(persen(totalSiswa, totalHadir));
+        jLabel24.setText("Hadir termasuk terlambat");
+        lblGakhadir.setText(String.valueOf(tidakHadir));
+
+        int totalStatus = hadir + terlambat + sakit + izin + alpa;
+        refreshBar(
+                nilaiPersen(totalStatus, hadir + terlambat),
+                nilaiPersen(totalStatus, sakit),
+                nilaiPersen(totalStatus, izin),
+                nilaiPersen(totalStatus, alpa));
+    }
+
+    private void loadLogAbsensi() {
+        daftarLogAbsensi = new modelDashboardAbsensi().tampilLogAbsensiTerbaru();
+        List<RecentComponent.Item> daftarScan = new ArrayList<>();
+        for (int i = 0; i < daftarLogAbsensi.size(); i++) {
+            modelDashboardAbsensi log = daftarLogAbsensi.get(i);
+            String jenisScan = log.getJenisScan();
+            String status = "Pulang".equalsIgnoreCase(jenisScan)
+                    ? "Pulang" : log.getStatus();
+            String waktu = tampilkanWaktu(log.getWaktuScan());
+            String deskripsi = "Kelas " + log.getNamaKelas() + " · "
+                    + jenisScan + " " + waktu + " · " + log.getMetodeScan();
+            daftarScan.add(new RecentComponent.Item(
+                    inisial(log.getNamaSiswa()),
+                    log.getNamaSiswa(),
+                    deskripsi,
+                    status));
+        }
+        RecentComponent.populate(jPanel40, daftarScan);
+    }
+
+    private void loadKehadiranPerKelas() {
+        daftarKehadiranPerKelas = new modelDashboardAbsensi().tampilKehadiranPerKelas();
+        containerCArdKehadiranPerKelas.removeAll();
+        for (int i = 0; i < daftarKehadiranPerKelas.size(); i++) {
+            modelDashboardAbsensi data = daftarKehadiranPerKelas.get(i);
+            cardKehadiranPerKelas kartu = new cardKehadiranPerKelas();
+            kartu.setData(data.getNamaKelas(),
+                    data.getJumlahHadir() + data.getJumlahTerlambat(),
+                    data.getTotalSiswa());
+            containerCArdKehadiranPerKelas.add(kartu);
+        }
+        containerCArdKehadiranPerKelas.revalidate();
+        containerCArdKehadiranPerKelas.repaint();
+    }
+
+    private String persen(int total, int bagian) {
+        return total > 0
+                ? String.format(java.util.Locale.US, "%.0f%%", bagian * 100.0 / total)
+                : "0%";
+    }
+
+    private int nilaiPersen(int total, int bagian) {
+        return total > 0 ? (int) Math.round(bagian * 100.0 / total) : 0;
+    }
+
+    private String tampilkanJam(String waktu) {
+        if (waktu == null || waktu.isEmpty()) {
+            return "-";
+        }
+        return waktu.length() >= 5 ? waktu.substring(0, 5) : waktu;
+    }
+
+    private String tampilkanWaktu(String tanggalWaktu) {
+        if (tanggalWaktu == null) {
+            return "-";
+        }
+        String[] bagian = tanggalWaktu.split(" ");
+        return bagian.length > 1 ? tampilkanJam(bagian[1]) : tampilkanJam(bagian[0]);
+    }
+
+    private String inisial(String nama) {
+        if (nama == null || nama.trim().isEmpty()) {
+            return "-";
+        }
+        String[] bagian = nama.trim().split("\\s+");
+        if (bagian.length == 1) {
+            return bagian[0].substring(0, 1).toUpperCase();
+        }
+        return (bagian[0].substring(0, 1) + bagian[1].substring(0, 1)).toUpperCase();
     }
 
     private void stylebBar() {
@@ -106,7 +276,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel36 = new javax.swing.JPanel();
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
-        lblHeader1 = new javax.swing.JLabel();
+        infoDashboard = new javax.swing.JLabel();
         btnMulaiScan = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
@@ -236,14 +406,14 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         lblHeader.setMinimumSize(new java.awt.Dimension(627, 25));
         lblHeader.setPreferredSize(new java.awt.Dimension(627, 25));
 
-        lblHeader1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        lblHeader1.setForeground(new java.awt.Color(102, 112, 107));
-        lblHeader1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        lblHeader1.setText("Kehadiran hari ini — Senin, 28 September 2026 · Berangkat 06:00–07:00 · Pulang 13:00–15:00");
-        lblHeader1.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 0, 0));
-        lblHeader1.setMaximumSize(new java.awt.Dimension(627, 28));
-        lblHeader1.setMinimumSize(new java.awt.Dimension(627, 28));
-        lblHeader1.setPreferredSize(new java.awt.Dimension(627, 28));
+        infoDashboard.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        infoDashboard.setForeground(new java.awt.Color(102, 112, 107));
+        infoDashboard.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        infoDashboard.setText("Kehadiran hari ini — Senin, 28 September 2026 · Berangkat 06:00–07:00 · Pulang 13:00–15:00");
+        infoDashboard.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 0, 0));
+        infoDashboard.setMaximumSize(new java.awt.Dimension(627, 28));
+        infoDashboard.setMinimumSize(new java.awt.Dimension(627, 28));
+        infoDashboard.setPreferredSize(new java.awt.Dimension(627, 28));
 
         btnMulaiScan.setBackground(new java.awt.Color(20, 77, 50));
         btnMulaiScan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
@@ -264,7 +434,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
             .addGroup(pnlHeaderLayout.createSequentialGroup()
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(lblHeader, javax.swing.GroupLayout.DEFAULT_SIZE, 638, Short.MAX_VALUE)
-                    .addComponent(lblHeader1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(infoDashboard, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 296, Short.MAX_VALUE)
                 .addComponent(btnMulaiScan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, 0))
@@ -277,7 +447,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
                     .addGroup(pnlHeaderLayout.createSequentialGroup()
                         .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, 0)
-                        .addComponent(lblHeader1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(infoDashboard, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
@@ -1090,6 +1260,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JPanel container2scanterbaru;
     private javax.swing.JPanel containerCArdKehadiranPerKelas;
     private javax.swing.JProgressBar hadirBar;
+    private javax.swing.JLabel infoDashboard;
     private javax.swing.JProgressBar izinBar;
     private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
@@ -1162,7 +1333,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblBelumPulang;
     private javax.swing.JLabel lblGakhadir;
     private javax.swing.JLabel lblHeader;
-    private javax.swing.JLabel lblHeader1;
     private javax.swing.JLabel lblJUmlahAlpa;
     private javax.swing.JLabel lblJamTerlambat;
     private javax.swing.JLabel lblJumlahHadir;

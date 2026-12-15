@@ -2,9 +2,16 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-
 package views.absensi;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
+import models.modelKelas;
+import models.modelRekapAbsensi;
+import views.util.StyleTabel;
 import views.util.UiStyles;
 
 /**
@@ -12,6 +19,10 @@ import views.util.UiStyles;
  * @author Al
  */
 public class RekapAbsensiPanel extends javax.swing.JPanel {
+
+    private List<modelKelas> daftarKelas = new ArrayList<>();
+    private List<modelRekapAbsensi> daftarRekapAbsensi = new ArrayList<>();
+    private boolean memuatFilter;
 
     /**
      * Creates new form RekapPPDBPanel
@@ -22,15 +33,94 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         UiStyles.setSvgIcon(jLabel14, "IconClock.svg");
         UiStyles.setSvgIcon(jLabel17, "IconCheck.svg");
         UiStyles.setSvgIcon(jLabel20, "IconX.svg");
-        
+
         UiStyles.setRoundedPanel(jPanel11, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel15, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel16, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel17, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
-        
+
         UiStyles.setComboBoxStyle(cKelas);
         UiStyles.setSecondaryButton(btnEkspor);
-        
+
+        tTanggal.setDate(new Date());
+        tTanggal.addPropertyChangeListener("date", this::tTanggalPropertyChange);
+        muatDaftarKelas();
+        loadTable();
+        loadRingkasan();
+    }
+
+    private void muatDaftarKelas() {
+        memuatFilter = true;
+        try {
+            cKelas.removeAllItems();
+            cKelas.addItem("Semua");
+            daftarKelas = new modelKelas().tampilSemua();
+            for (modelKelas kelas : daftarKelas) {
+                cKelas.addItem(kelas.getNamaKelas());
+            }
+        } finally {
+            memuatFilter = false;
+        }
+    }
+
+    private String ambilIdKelasTerpilih() {
+        int index = cKelas.getSelectedIndex();
+        if (index > 0 && index <= daftarKelas.size()) {
+            return daftarKelas.get(index - 1).getIdKelas();
+        }
+        return "";
+    }
+
+    private void loadTable() {
+        Date tanggalTerpilih = tTanggal.getDate();
+        if (tanggalTerpilih == null) {
+            return;
+        }
+        String tanggal = new SimpleDateFormat("yyyy-MM-dd").format(tanggalTerpilih);
+        daftarRekapAbsensi = new modelRekapAbsensi().tampilBerdasarkanTanggal(
+                tanggal, ambilIdKelasTerpilih());
+
+        DefaultTableModel tabel = new DefaultTableModel();
+        tabel.addColumn("Kelas");
+        tabel.addColumn("Absen Berangkat");
+        tabel.addColumn("Terlambat");
+        tabel.addColumn("Absen Pulang");
+        tabel.addColumn("Tidak Absen Pulang");
+
+        for (int i = 0; i < daftarRekapAbsensi.size(); i++) {
+            String namaKelas = daftarRekapAbsensi.get(i).getNamaKelas();
+            int jumlahBerangkat = daftarRekapAbsensi.get(i).getJumlahBerangkat();
+            int jumlahTerlambat = daftarRekapAbsensi.get(i).getJumlahTerlambat();
+            int jumlahPulang = daftarRekapAbsensi.get(i).getJumlahPulang();
+            int tidakAbsenPulang = daftarRekapAbsensi.get(i).getTidakAbsenPulang();
+
+            Object[] baris = {namaKelas, jumlahBerangkat, jumlahTerlambat,
+                jumlahPulang, tidakAbsenPulang};
+            tabel.addRow(baris);
+        }
+
+        tblRekapAbsensi.setModel(tabel);
+        StyleTabel.pasang(jPanel13, tblRekapAbsensi, 180, 160, 120, 150, 170);
+        tblRekapAbsensi.clearSelection();
+    }
+
+    private void loadRingkasan() {
+        int totalBerangkat = 0;
+        int totalTerlambat = 0;
+        int totalPulang = 0;
+        int totalBelumPulang = 0;
+
+        for (int i = 0; i < daftarRekapAbsensi.size(); i++) {
+            totalBerangkat += daftarRekapAbsensi.get(i).getJumlahBerangkat();
+            totalTerlambat += daftarRekapAbsensi.get(i).getJumlahTerlambat();
+            totalPulang += daftarRekapAbsensi.get(i).getJumlahPulang();
+            totalBelumPulang += daftarRekapAbsensi.get(i).getTidakAbsenPulang();
+        }
+
+        lblAbsenBerangkat.setText(String.valueOf(totalBerangkat));
+        lblTerlmabat.setText(String.valueOf(totalTerlambat));
+        lblPulang.setText(String.valueOf(totalPulang));
+        lblTidakAbsenPulang.setText(String.valueOf(totalBelumPulang));
     }
 
     /**
@@ -51,26 +141,26 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
         jPanel18 = new javax.swing.JPanel();
-        jDateChooser1 = new com.toedter.calendar.JDateChooser();
+        tTanggal = new com.toedter.calendar.JDateChooser();
         cKelas = new javax.swing.JComboBox<>();
         btnEkspor = new javax.swing.JButton();
         jPanel9 = new javax.swing.JPanel();
         jPanel10 = new javax.swing.JPanel();
         jPanel11 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
-        jLabel6 = new javax.swing.JLabel();
-        jLabel7 = new javax.swing.JLabel();
+        lblAbsenBerangkat = new javax.swing.JLabel();
+        lblBatasMasuk = new javax.swing.JLabel();
         jPanel15 = new javax.swing.JPanel();
         jLabel14 = new javax.swing.JLabel();
-        jLabel15 = new javax.swing.JLabel();
-        jLabel16 = new javax.swing.JLabel();
+        lblTerlmabat = new javax.swing.JLabel();
+        lblScanLewatJam = new javax.swing.JLabel();
         jPanel16 = new javax.swing.JPanel();
         jLabel17 = new javax.swing.JLabel();
-        jLabel18 = new javax.swing.JLabel();
-        jLabel19 = new javax.swing.JLabel();
+        lblPulang = new javax.swing.JLabel();
+        lblMulaiPUlang = new javax.swing.JLabel();
         jPanel17 = new javax.swing.JPanel();
         jLabel20 = new javax.swing.JLabel();
-        jLabel21 = new javax.swing.JLabel();
+        lblTidakAbsenPulang = new javax.swing.JLabel();
         jLabel22 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jPanel7 = new javax.swing.JPanel();
@@ -139,11 +229,11 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         lblHeader1.setPreferredSize(new java.awt.Dimension(627, 28));
 
         jPanel18.setLayout(new java.awt.GridLayout(1, 0, 8, 8));
-        jPanel18.add(jDateChooser1);
+        jPanel18.add(tTanggal);
 
         cKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         cKelas.setForeground(new java.awt.Color(22, 32, 27));
-        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua", "Item 2", "Item 3", "Item 4" }));
+        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua" }));
         cKelas.setPreferredSize(new java.awt.Dimension(116, 40));
         cKelas.addActionListener(this::cKelasActionPerformed);
         jPanel18.add(cKelas);
@@ -202,18 +292,18 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         jLabel8.setPreferredSize(new java.awt.Dimension(60, 24));
         jPanel11.add(jLabel8, java.awt.BorderLayout.PAGE_START);
 
-        jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
-        jLabel6.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel6.setText("158");
-        jLabel6.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jPanel11.add(jLabel6, java.awt.BorderLayout.CENTER);
+        lblAbsenBerangkat.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
+        lblAbsenBerangkat.setForeground(new java.awt.Color(255, 255, 255));
+        lblAbsenBerangkat.setText("158");
+        lblAbsenBerangkat.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        jPanel11.add(lblAbsenBerangkat, java.awt.BorderLayout.CENTER);
 
-        jLabel7.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel7.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel7.setText("Batas masuk 07:00");
-        jLabel7.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jLabel7.setPreferredSize(new java.awt.Dimension(109, 24));
-        jPanel11.add(jLabel7, java.awt.BorderLayout.PAGE_END);
+        lblBatasMasuk.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblBatasMasuk.setForeground(new java.awt.Color(255, 255, 255));
+        lblBatasMasuk.setText("Batas masuk 07:00");
+        lblBatasMasuk.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        lblBatasMasuk.setPreferredSize(new java.awt.Dimension(109, 24));
+        jPanel11.add(lblBatasMasuk, java.awt.BorderLayout.PAGE_END);
 
         jPanel10.add(jPanel11);
 
@@ -228,17 +318,17 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         jLabel14.setPreferredSize(new java.awt.Dimension(60, 24));
         jPanel15.add(jLabel14, java.awt.BorderLayout.PAGE_START);
 
-        jLabel15.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
-        jLabel15.setText("9");
-        jLabel15.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jPanel15.add(jLabel15, java.awt.BorderLayout.CENTER);
+        lblTerlmabat.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
+        lblTerlmabat.setText("9");
+        lblTerlmabat.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        jPanel15.add(lblTerlmabat, java.awt.BorderLayout.CENTER);
 
-        jLabel16.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel16.setForeground(new java.awt.Color(34, 118, 75));
-        jLabel16.setText("Scan lewat 07:00");
-        jLabel16.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jLabel16.setPreferredSize(new java.awt.Dimension(109, 24));
-        jPanel15.add(jLabel16, java.awt.BorderLayout.PAGE_END);
+        lblScanLewatJam.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblScanLewatJam.setForeground(new java.awt.Color(34, 118, 75));
+        lblScanLewatJam.setText("Scan lewat 07:00");
+        lblScanLewatJam.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        lblScanLewatJam.setPreferredSize(new java.awt.Dimension(109, 24));
+        jPanel15.add(lblScanLewatJam, java.awt.BorderLayout.PAGE_END);
 
         jPanel10.add(jPanel15);
 
@@ -253,17 +343,17 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         jLabel17.setPreferredSize(new java.awt.Dimension(60, 24));
         jPanel16.add(jLabel17, java.awt.BorderLayout.PAGE_START);
 
-        jLabel18.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
-        jLabel18.setText("155");
-        jLabel18.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jPanel16.add(jLabel18, java.awt.BorderLayout.CENTER);
+        lblPulang.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
+        lblPulang.setText("155");
+        lblPulang.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        jPanel16.add(lblPulang, java.awt.BorderLayout.CENTER);
 
-        jLabel19.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel19.setForeground(new java.awt.Color(34, 118, 75));
-        jLabel19.setText("Mulai 13:00");
-        jLabel19.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jLabel19.setPreferredSize(new java.awt.Dimension(109, 24));
-        jPanel16.add(jLabel19, java.awt.BorderLayout.PAGE_END);
+        lblMulaiPUlang.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblMulaiPUlang.setForeground(new java.awt.Color(34, 118, 75));
+        lblMulaiPUlang.setText("Mulai 13:00");
+        lblMulaiPUlang.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        lblMulaiPUlang.setPreferredSize(new java.awt.Dimension(109, 24));
+        jPanel16.add(lblMulaiPUlang, java.awt.BorderLayout.PAGE_END);
 
         jPanel10.add(jPanel16);
 
@@ -278,10 +368,10 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         jLabel20.setPreferredSize(new java.awt.Dimension(60, 24));
         jPanel17.add(jLabel20, java.awt.BorderLayout.PAGE_START);
 
-        jLabel21.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
-        jLabel21.setText("3");
-        jLabel21.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
-        jPanel17.add(jLabel21, java.awt.BorderLayout.CENTER);
+        lblTidakAbsenPulang.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
+        lblTidakAbsenPulang.setText("3");
+        lblTidakAbsenPulang.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        jPanel17.add(lblTidakAbsenPulang, java.awt.BorderLayout.CENTER);
 
         jLabel22.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel22.setForeground(new java.awt.Color(34, 118, 75));
@@ -337,30 +427,30 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void cKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasActionPerformed
-        // TODO add your handling code here:
+        if (!memuatFilter) {
+            loadTable();
+            loadRingkasan();
+        }
     }//GEN-LAST:event_cKelasActionPerformed
 
     private void btnEksporActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEksporActionPerformed
-        // aksi tombol mulai scan
+        // Fitur ekspor belum tersedia.
     }//GEN-LAST:event_btnEksporActionPerformed
+
+    private void tTanggalPropertyChange(java.beans.PropertyChangeEvent evt) {
+        loadTable();
+        loadRingkasan();
+    }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnEkspor;
     private javax.swing.JComboBox<String> cKelas;
-    private com.toedter.calendar.JDateChooser jDateChooser1;
     private javax.swing.JLabel jLabel14;
-    private javax.swing.JLabel jLabel15;
-    private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel17;
-    private javax.swing.JLabel jLabel18;
-    private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
-    private javax.swing.JLabel jLabel21;
     private javax.swing.JLabel jLabel22;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private com.toedter.calendar.JMonthChooser jMonthChooser1;
     private javax.swing.JPanel jPanel10;
@@ -378,9 +468,17 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JLabel lblAbsenBerangkat;
+    private javax.swing.JLabel lblBatasMasuk;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
+    private javax.swing.JLabel lblMulaiPUlang;
+    private javax.swing.JLabel lblPulang;
+    private javax.swing.JLabel lblScanLewatJam;
+    private javax.swing.JLabel lblTerlmabat;
+    private javax.swing.JLabel lblTidakAbsenPulang;
     private javax.swing.JPanel pnlHeader;
+    private com.toedter.calendar.JDateChooser tTanggal;
     private javax.swing.JTable tblRekapAbsensi;
     // End of variables declaration//GEN-END:variables
 }

@@ -132,6 +132,7 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         tblSiswaBaru.setModel(tabel);
         tblSiswaBaru.removeColumn(tblSiswaBaru.getColumnModel().getColumn(0));
         tblSiswaBaru.setSelectionMode(DefaultListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        StyleTabel.lebar(tblSiswaBaru, 130, 130, 230, 80, 220, 120);
         
         // update label info jumlah pendaftar
         lblInfoJumlah.setText("Siswa diterima belum ditempatkan (" + daftarPendaftar.size() + ")");
