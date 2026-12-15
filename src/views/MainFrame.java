@@ -25,6 +25,8 @@ public class MainFrame extends javax.swing.JFrame {
 
     private SidebarController sidebarController;
     private java.awt.CardLayout cardLayout;
+    private final java.util.Map<String, javax.swing.JPanel> panelTerdaftar
+            = new java.util.HashMap<>();
     private views.ppdb.DataPendaftarPanel panelDataPendaftar;
     private views.ppdb.DetailVerifikasiPanel panelDetailVerifikasi;
     private views.master.SiswaPanel panelSiswa;
@@ -111,43 +113,113 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void inisiasiPanel() {
         cardLayout = (java.awt.CardLayout) panelContent.getLayout();
-        panelContent.add(new views.absensi.DashboarAbsensiPanel(), "dashboardAbsensi");
-        panelContent.add(new views.master.SiswaPanel(), "siswa");
-        panelContent.add(new views.master.KelasPanel(), "kelas");
-        panelContent.add(new views.master.GuruPanel(), "guru");
-        panelContent.add(new views.absensi.ScanQRPanel(), "scanQR");
-        panelContent.add(new views.absensi.ManualAbsensiPanel(), "manual");
+        daftarkanPanel(new views.absensi.DashboarAbsensiPanel(), "dashboardAbsensi");
+        daftarkanPanel(new views.master.SiswaPanel(), "siswa");
+        daftarkanPanel(new views.master.KelasPanel(), "kelas");
+        daftarkanPanel(new views.master.GuruPanel(), "guru");
+        daftarkanPanel(new views.absensi.ScanQRPanel(), "scanQR");
+        daftarkanPanel(new views.absensi.ManualAbsensiPanel(), "manual");
 
 
-        panelContent.add(new views.absensi.QRSiswaPanel(), "qrSiswa");
+        daftarkanPanel(new views.absensi.QRSiswaPanel(), "qrSiswa");
 
         
-        panelContent.add(new views.absensi.HasilScanPanel(), "hasilScan");
+        daftarkanPanel(new views.absensi.HasilScanPanel(), "hasilScan");
 
-        panelContent.add(new views.absensi.RekapAbsensiPanel(), "rekapAbsensi");
-        panelContent.add(new views.absensi.LaporanAbsensiPanel(), "laporanAbsensi");
+        daftarkanPanel(new views.absensi.RekapAbsensiPanel(), "rekapAbsensi");
+        daftarkanPanel(new views.absensi.LaporanAbsensiPanel(), "laporanAbsensi");
 
-        panelContent.add(new views.ppdb.DashboardPPDBPanel(), "dashboardPPDB");
+        daftarkanPanel(new views.ppdb.DashboardPPDBPanel(), "dashboardPPDB");
         panelDataPendaftar = new views.ppdb.DataPendaftarPanel();
         panelDetailVerifikasi = new views.ppdb.DetailVerifikasiPanel();
-        panelContent.add(panelDataPendaftar, "dataPendaftar");
-        panelContent.add(panelDetailVerifikasi, "detailVerifikasi");
-        panelContent.add(new views.ppdb.PenempatanKelaspanel(), "penempatanKelas");
-        panelContent.add(new views.ppdb.KenaikanKelasPanel(), "kenaikanKelas");
-        panelContent.add(new views.ppdb.RekapPPDBPanel(), "rekapPPDB");
-        panelContent.add(new views.ppdb.LaporanPPDBPanel(), "laporanPPDB");
+        daftarkanPanel(panelDataPendaftar, "dataPendaftar");
+        daftarkanPanel(panelDetailVerifikasi, "detailVerifikasi");
+        daftarkanPanel(new views.ppdb.PenempatanKelaspanel(), "penempatanKelas");
+        daftarkanPanel(new views.ppdb.KenaikanKelasPanel(), "kenaikanKelas");
+        daftarkanPanel(new views.ppdb.RekapPPDBPanel(), "rekapPPDB");
+        daftarkanPanel(new views.ppdb.LaporanPPDBPanel(), "laporanPPDB");
         
-        panelContent.add(new views.pengaturan.PengaturanTahunAjaran(), "pengaturanTahunAjaran");
-        panelContent.add(new views.pengaturan.PengaturanAbsensiPanel(), "pengaturanAbsensi");
-        panelContent.add(new views.pengaturan.PengaturanPPDBPanel(), "pengaturanPPDB");
-        panelContent.add(new views.pengaturan.PenggunaPanel(), "pengguna");
-        panelContent.add(new views.pengaturan.ProfilPanel(), "profil");
+        daftarkanPanel(new views.pengaturan.PengaturanTahunAjaran(), "pengaturanTahunAjaran");
+        daftarkanPanel(new views.pengaturan.PengaturanAbsensiPanel(), "pengaturanAbsensi");
+        daftarkanPanel(new views.pengaturan.PengaturanPPDBPanel(), "pengaturanPPDB");
+        daftarkanPanel(new views.pengaturan.PenggunaPanel(), "pengguna");
+        daftarkanPanel(new views.pengaturan.ProfilPanel(), "profil");
+    }
+
+    private void daftarkanPanel(javax.swing.JPanel panel, String nama) {
+        panelTerdaftar.put(nama, panel);
+        panelContent.add(panel, nama);
+    }
+
+    private void tampilkanPanel(String nama) {
+        cardLayout.show(panelContent, nama);
+        javax.swing.JPanel panel = panelTerdaftar.get(nama);
+        if (panel == null) {
+            return;
+        }
+
+        java.util.Map<String, Object> pilihanCombo = new java.util.HashMap<>();
+        for (java.lang.reflect.Field field : panel.getClass().getDeclaredFields()) {
+            if (javax.swing.JComboBox.class.isAssignableFrom(field.getType())) {
+                try {
+                    field.setAccessible(true);
+                    javax.swing.JComboBox combo = (javax.swing.JComboBox) field.get(panel);
+                    if (combo != null && combo.getSelectedItem() != null) {
+                        pilihanCombo.put(field.getName(), combo.getSelectedItem());
+                    }
+                } catch (IllegalAccessException e) {
+                    // Lewati komponen yang tidak dapat diakses.
+                }
+            }
+        }
+
+        String[] metodePemuatan = {
+            "loadKelas", "loadFilterKelas", "muatDaftarKelas",
+            "loadTable", "loadRingkasan",
+            "loadStatistik", "loadAnalitikMingguan", "loadStatusKehadiran",
+            "loadLogAbsensi", "loadKehadiranPerKelas", "loadDataSiswa",
+            "tampilkanDataPendaftar", "muatDataProfil"
+        };
+        for (String namaMetode : metodePemuatan) {
+            try {
+                java.lang.reflect.Method metode = panel.getClass().getDeclaredMethod(namaMetode);
+                metode.setAccessible(true);
+                metode.invoke(panel);
+            } catch (NoSuchMethodException e) {
+                // Panel tidak memiliki metode pemuatan dengan nama ini.
+            } catch (ReflectiveOperationException e) {
+                System.err.println("Gagal memuat ulang panel " + nama + ": " + e.getMessage());
+            }
+        }
+
+        for (java.util.Map.Entry<String, Object> pilihan : pilihanCombo.entrySet()) {
+            try {
+                java.lang.reflect.Field field = panel.getClass().getDeclaredField(pilihan.getKey());
+                field.setAccessible(true);
+                javax.swing.JComboBox combo = (javax.swing.JComboBox) field.get(panel);
+                combo.setSelectedItem(pilihan.getValue());
+            } catch (ReflectiveOperationException e) {
+                // Lewati filter yang sudah tidak tersedia.
+            }
+        }
+
+        if (pilihanCombo.size() > 0) {
+            try {
+                java.lang.reflect.Method metode = panel.getClass().getDeclaredMethod("loadTable");
+                metode.setAccessible(true);
+                metode.invoke(panel);
+            } catch (NoSuchMethodException e) {
+                // Panel tidak memiliki tabel untuk dimuat ulang.
+            } catch (ReflectiveOperationException e) {
+                System.err.println("Gagal memuat ulang tabel panel " + nama + ": " + e.getMessage());
+            }
+        }
     }
 
     public void tampilkanSiswaKelas(String idKelas, String namaKelas) {
         panelSiswa.tampilkanSiswaKelas(idKelas, namaKelas);
         sidebarController.setActiveMenu(btnChildSiswa1);
-        cardLayout.show(panelContent, "siswa");
+        tampilkanPanel("siswa");
     }
     
 
@@ -155,12 +227,12 @@ public class MainFrame extends javax.swing.JFrame {
     
      //menampilkan panel detail & verifikasi pendaftar pada CardLayout
     public void tampilkanDetailVerifikasi() {
-        cardLayout.show(panelContent, "detailVerifikasi");
+        tampilkanPanel("detailVerifikasi");
     }
 
     public void tampilkanDetailVerifikasi(String[] dataPendaftar) {
         panelDetailVerifikasi.tampilkanDataPendaftar(dataPendaftar);
-        cardLayout.show(panelContent, "detailVerifikasi");
+        tampilkanPanel("detailVerifikasi");
     }
 
     public void perbaruiStatusPendaftar(
@@ -172,7 +244,7 @@ public class MainFrame extends javax.swing.JFrame {
     //Menampilkan kembali panel daftar pendaftar pada CardLayout.
     
     public void tampilkanDataPendaftar() {
-        cardLayout.show(panelContent, "dataPendaftar");
+        tampilkanPanel("dataPendaftar");
     }
 
     private void pasangKlikMenuSidebar() {
@@ -1336,7 +1408,7 @@ public class MainFrame extends javax.swing.JFrame {
     private void btnDashboardAbsensi1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnDashboardAbsensi1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnDashboardAbsensi1);
-        cardLayout.show(panelContent, "dashboardAbsensi");
+        tampilkanPanel("dashboardAbsensi");
     }//GEN-LAST:event_btnDashboardAbsensi1MouseClicked
 
     private void btnSubDataMaster1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSubDataMaster1MouseClicked
@@ -1345,7 +1417,7 @@ public class MainFrame extends javax.swing.JFrame {
                 new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
                 new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan})) {
             sidebarController.setActiveMenu(btnChildSiswa1);
-            cardLayout.show(panelContent, "siswa");
+            tampilkanPanel("siswa");
         } else {
             sidebarController.setActiveMenu(btnSubDataMaster1);
         }
@@ -1355,19 +1427,19 @@ public class MainFrame extends javax.swing.JFrame {
     private void btnChildSiswa1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildSiswa1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnChildSiswa1);
-        cardLayout.show(panelContent, "siswa");
+        tampilkanPanel("siswa");
     }//GEN-LAST:event_btnChildSiswa1MouseClicked
 
     private void btnChildKelas1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildKelas1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnChildKelas1);
-        cardLayout.show(panelContent, "kelas");
+        tampilkanPanel("kelas");
     }//GEN-LAST:event_btnChildKelas1MouseClicked
 
     private void btnChildGuru1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildGuru1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnChildGuru1);
-        cardLayout.show(panelContent, "guru");
+        tampilkanPanel("guru");
     }//GEN-LAST:event_btnChildGuru1MouseClicked
 
     private void btnSubAbsensiQR1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSubAbsensiQR1MouseClicked
@@ -1376,7 +1448,7 @@ public class MainFrame extends javax.swing.JFrame {
                 new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
                 new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan})) {
             sidebarController.setActiveMenu(btnChildScanQR1);
-            cardLayout.show(panelContent, "scanQR");
+            tampilkanPanel("scanQR");
         } else {
             sidebarController.setActiveMenu(btnSubAbsensiQR1);
         }
@@ -1386,19 +1458,19 @@ public class MainFrame extends javax.swing.JFrame {
     private void btnChildQRSiswa1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildQRSiswa1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnChildQRSiswa1);
-        cardLayout.show(panelContent, "qrSiswa");
+        tampilkanPanel("qrSiswa");
     }//GEN-LAST:event_btnChildQRSiswa1MouseClicked
 
     private void btnChildScanQR1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildScanQR1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnChildScanQR1);
-        cardLayout.show(panelContent, "scanQR");
+        tampilkanPanel("scanQR");
     }//GEN-LAST:event_btnChildScanQR1MouseClicked
 
     private void btnChildHasilScan1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildHasilScan1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnChildHasilScan1);
-        cardLayout.show(panelContent, "hasilScan");
+        tampilkanPanel("hasilScan");
     }//GEN-LAST:event_btnChildHasilScan1MouseClicked
 
     private void btnSubRekapLaporanAbsensi1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSubRekapLaporanAbsensi1MouseClicked
@@ -1407,7 +1479,7 @@ public class MainFrame extends javax.swing.JFrame {
                 new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
                 new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan})) {
             sidebarController.setActiveMenu(btnchildRekapAbsensi1);
-            cardLayout.show(panelContent, "rekapAbsensi");
+            tampilkanPanel("rekapAbsensi");
         } else {
             sidebarController.setActiveMenu(btnSubRekapLaporanAbsensi1);
         }
@@ -1417,31 +1489,31 @@ public class MainFrame extends javax.swing.JFrame {
     private void btnchildRekapAbsensi1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnchildRekapAbsensi1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnchildRekapAbsensi1);
-        cardLayout.show(panelContent, "rekapAbsensi");
+        tampilkanPanel("rekapAbsensi");
     }//GEN-LAST:event_btnchildRekapAbsensi1MouseClicked
 
     private void btnChildLaporanAbsensi1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildLaporanAbsensi1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnChildLaporanAbsensi1);
-        cardLayout.show(panelContent, "laporanAbsensi");
+        tampilkanPanel("laporanAbsensi");
     }//GEN-LAST:event_btnChildLaporanAbsensi1MouseClicked
 
     private void btnDashboardPPDB1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnDashboardPPDB1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnDashboardPPDB1);
-        cardLayout.show(panelContent, "dashboardPPDB");
+        tampilkanPanel("dashboardPPDB");
     }//GEN-LAST:event_btnDashboardPPDB1MouseClicked
 
     private void btnDataPendaftar1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnDataPendaftar1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnDataPendaftar1);
-        cardLayout.show(panelContent, "dataPendaftar");
+        tampilkanPanel("dataPendaftar");
     }//GEN-LAST:event_btnDataPendaftar1MouseClicked
 
     private void btnPenempatan1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnPenempatan1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnPenempatan1);
-        cardLayout.show(panelContent, "penempatanKelas");
+        tampilkanPanel("penempatanKelas");
     }//GEN-LAST:event_btnPenempatan1MouseClicked
 
     private void btnSubRekapLaporanPPDB1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSubRekapLaporanPPDB1MouseClicked
@@ -1450,7 +1522,7 @@ public class MainFrame extends javax.swing.JFrame {
                 new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
                 new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan})) {
             sidebarController.setActiveMenu(btnchildRekapPPDB1);
-            cardLayout.show(panelContent, "rekapPPDB");
+            tampilkanPanel("rekapPPDB");
         } else {
             sidebarController.setActiveMenu(btnSubRekapLaporanPPDB1);
         }
@@ -1460,13 +1532,13 @@ public class MainFrame extends javax.swing.JFrame {
     private void btnchildRekapPPDB1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnchildRekapPPDB1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnchildRekapPPDB1);
-        cardLayout.show(panelContent, "rekapPPDB");
+        tampilkanPanel("rekapPPDB");
     }//GEN-LAST:event_btnchildRekapPPDB1MouseClicked
 
     private void btnChildLaporanLaporan1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildLaporanLaporan1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnChildLaporanLaporan1);
-        cardLayout.show(panelContent, "laporanPPDB");
+        tampilkanPanel("laporanPPDB");
     }//GEN-LAST:event_btnChildLaporanLaporan1MouseClicked
 
     private void btnSubPengaturan1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSubPengaturan1MouseClicked
@@ -1475,7 +1547,7 @@ public class MainFrame extends javax.swing.JFrame {
                 new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
                 new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan})) {
             sidebarController.setActiveMenu(btnchildTahunAjaran);
-            cardLayout.show(panelContent, "pengaturanTahunAjaran");
+            tampilkanPanel("pengaturanTahunAjaran");
         } else {
             sidebarController.setActiveMenu(btnSubPengaturan1);
         }
@@ -1485,43 +1557,43 @@ public class MainFrame extends javax.swing.JFrame {
     private void btnchildJamAbsensi1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnchildJamAbsensi1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnchildJamAbsensi1);
-        cardLayout.show(panelContent, "pengaturanAbsensi");
+        tampilkanPanel("pengaturanAbsensi");
     }//GEN-LAST:event_btnchildJamAbsensi1MouseClicked
 
     private void btnChildPPDB1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildPPDB1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnChildPPDB1);
-        cardLayout.show(panelContent, "pengaturanPPDB");
+        tampilkanPanel("pengaturanPPDB");
     }//GEN-LAST:event_btnChildPPDB1MouseClicked
 
     private void btnChildPengguna1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildPengguna1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnChildPengguna1);
-        cardLayout.show(panelContent, "pengguna");
+        tampilkanPanel("pengguna");
     }//GEN-LAST:event_btnChildPengguna1MouseClicked
 
     private void btnProfil1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnProfil1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnProfil1);
-        cardLayout.show(panelContent, "profil");
+        tampilkanPanel("profil");
     }//GEN-LAST:event_btnProfil1MouseClicked
 
     private void btnKenaikanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnKenaikanMouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnKenaikan);
-         cardLayout.show(panelContent, "kenaikanKelas");
+         tampilkanPanel("kenaikanKelas");
     }//GEN-LAST:event_btnKenaikanMouseClicked
 
     private void btnchildTahunAjaranMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnchildTahunAjaranMouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnchildTahunAjaran);
-        cardLayout.show(panelContent, "pengaturanTahunAjaran");
+        tampilkanPanel("pengaturanTahunAjaran");
     }//GEN-LAST:event_btnchildTahunAjaranMouseClicked
 
     private void btnChildAbsensiManualMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnChildAbsensiManualMouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnChildAbsensiManual);
-        cardLayout.show(panelContent, "manual");
+        tampilkanPanel("manual");
     }//GEN-LAST:event_btnChildAbsensiManualMouseClicked
 
     /**
