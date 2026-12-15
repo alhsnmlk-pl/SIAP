@@ -116,7 +116,6 @@ public class modelPengguna {
     public void setTerakhirMasuk(String terakhirMasuk) {
         this.terakhirMasuk = terakhirMasuk;
     }
-    
 
     // CRUD
     // Tambah
@@ -144,6 +143,7 @@ public class modelPengguna {
             return false;
         }
     }
+
     // Ubah
     public boolean ubah() {
         String sql;
@@ -186,8 +186,6 @@ public class modelPengguna {
             return false;
         }
     }
-
-
 
     // Hapus
     public boolean hapus() {
@@ -238,8 +236,6 @@ public class modelPengguna {
 
         return daftar;
     }
-    
-   
 
     //Index untuk pencarian nama:
     //CREATE INDEX idx_pengguna_nama_lengkap ON pengguna (nama_lengkap);
@@ -316,6 +312,7 @@ public class modelPengguna {
         }
         return false;
     }
+
     //hamdan
     public void logout() {
         session.idPengguna = null;
@@ -328,7 +325,7 @@ public class modelPengguna {
         session.status = null;
         session.dibuatPada = null;
     }
-    
+
     // Mengambil data profil pengguna
     public modelPengguna ambilProfil(String idPengguna) {
 
@@ -370,7 +367,7 @@ public class modelPengguna {
 
         return null;
     }
-    
+
     // Mengubah data profil pengguna
     public boolean ubahProfil(
             String idPengguna,

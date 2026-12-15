@@ -50,42 +50,6 @@ public class modelAbsensi {
         this.idAbsensi = idAbsensi;
     }
 
-    // Hapus data absensi berdasarkan id_absensi.
-    public boolean hapus() {
-        String sqlHapusLog = "DELETE FROM log_absensi WHERE id_absensi = ?";
-        String sqlHapusAbsensi = "DELETE FROM absensi WHERE id_absensi = ?";
-
-        try (Connection conn = koneksi.getConnection()) {
-            if (conn == null) {
-                return false;
-            }
-
-            conn.setAutoCommit(false);
-            try (PreparedStatement psLog = conn.prepareStatement(sqlHapusLog);
-                    PreparedStatement psAbsensi = conn.prepareStatement(sqlHapusAbsensi)) {
-                psLog.setString(1, idAbsensi);
-                psLog.executeUpdate();
-
-                psAbsensi.setString(1, idAbsensi);
-                int jumlahDihapus = psAbsensi.executeUpdate();
-                if (jumlahDihapus == 0) {
-                    conn.rollback();
-                    return false;
-                }
-
-                conn.commit();
-                return true;
-            } catch (SQLException e) {
-                conn.rollback();
-                throw e;
-            }
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menghapus data absensi: " + e.getMessage());
-            return false;
-        }
-    }
-
     public String getTanggal() {
         return tanggal;
     }
@@ -434,10 +398,45 @@ public class modelAbsensi {
             conn.rollback();
             views.dialog.info.ModalWarning.showWarning(null, "Peringatan",
                     pesan == null || pesan.trim().isEmpty()
-                            ? "Absensi tidak berhasil dicatat." : pesan);
+                    ? "Absensi tidak berhasil dicatat." : pesan);
             return false;
         }
         return true;
+    }
+
+    // Hapus data absensi berdasarkan id_absensi.
+    public boolean hapus() {
+        String sqlHapusLog = "DELETE FROM log_absensi WHERE id_absensi = ?";
+        String sqlHapusAbsensi = "DELETE FROM absensi WHERE id_absensi = ?";
+
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                return false;
+            }
+
+            conn.setAutoCommit(false);
+            try (PreparedStatement psLog = conn.prepareStatement(sqlHapusLog); PreparedStatement psAbsensi = conn.prepareStatement(sqlHapusAbsensi)) {
+                psLog.setString(1, idAbsensi);
+                psLog.executeUpdate();
+
+                psAbsensi.setString(1, idAbsensi);
+                int jumlahDihapus = psAbsensi.executeUpdate();
+                if (jumlahDihapus == 0) {
+                    conn.rollback();
+                    return false;
+                }
+
+                conn.commit();
+                return true;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                    "Gagal menghapus data absensi: " + e.getMessage());
+            return false;
+        }
     }
 
     // Query pembuatan view di database:

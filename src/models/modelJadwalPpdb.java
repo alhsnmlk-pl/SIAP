@@ -19,12 +19,12 @@ import java.util.UUID;
  * @author Al
  */
 public class modelJadwalPpdb {
-    private String idJadwal, kegiatan, mulai, selesai, idPeriode ;
+
+    private String idJadwal, kegiatan, mulai, selesai, idPeriode;
     private String namaTahun;
+
     public modelJadwalPpdb() {
     }
-    
-    
 
     public modelJadwalPpdb(String idJadwal, String kegiatan, String mulai, String selesai, String idPeriode) {
         this.idJadwal = idJadwal;
@@ -33,15 +33,13 @@ public class modelJadwalPpdb {
         this.selesai = selesai;
         this.idPeriode = idPeriode;
     }
-    
-    
 
     public String getIdJadwal() {
         return idJadwal;
     }
 
     public void setIdJadwal() {
-        this.idJadwal =  UUID.randomUUID().toString();
+        this.idJadwal = UUID.randomUUID().toString();
     }
 
     public void setIdJadwal(String idJadwal) {
@@ -80,14 +78,23 @@ public class modelJadwalPpdb {
         this.idPeriode = idPeriode;
     }
 
+    public String getNamaTahun() {
+        return namaTahun;
+    }
+
+    public void setNamaTahun(String namaTahun) {
+        this.namaTahun = namaTahun;
+    }
+
     public boolean tambah() {
         if (idJadwal == null || idJadwal.isEmpty()) {
             setIdJadwal();
         }
         String sql = "INSERT INTO jadwal_ppdb "
                 + "(id_jadwal, kegiatan, mulai, selesai, id_periode) VALUES (?, ?, ?, ?, ?)";
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idJadwal);
             ps.setString(2, kegiatan);
             ps.setDate(3, Date.valueOf(mulai));
@@ -104,8 +111,9 @@ public class modelJadwalPpdb {
     public boolean ubah() {
         String sql = "UPDATE jadwal_ppdb SET kegiatan = ?, mulai = ?, selesai = ? "
                 + "WHERE id_jadwal = ?";
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, kegiatan);
             ps.setDate(2, Date.valueOf(mulai));
             ps.setDate(3, Date.valueOf(selesai));
@@ -119,8 +127,9 @@ public class modelJadwalPpdb {
 
     public boolean hapus() {
         String sql = "DELETE FROM jadwal_ppdb WHERE id_jadwal = ?";
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idJadwal);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -128,24 +137,16 @@ public class modelJadwalPpdb {
             return false;
         }
     }
-    
-    public String getNamaTahun(){
-        return namaTahun;
-    }
-    
-    public void setNamaTahun(String namaTahun){
-        this.namaTahun = namaTahun;
-    }
-    
-    
+
     public List<modelJadwalPpdb> tampilsemua() {
         List<modelJadwalPpdb> daftarJadwal = new ArrayList<>();
         String sql = "SELECT * FROM view_jadwal_ppdb";
-        
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
-            
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
             while (rs.next()) {
                 modelJadwalPpdb jadwal = new modelJadwalPpdb(
                         rs.getString("id_jadwal"),
@@ -160,11 +161,8 @@ public class modelJadwalPpdb {
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan jadwal PPDB : " + e.getMessage());
         }
-        
+
         return daftarJadwal;
     }
 
-    
-    
-    
 }

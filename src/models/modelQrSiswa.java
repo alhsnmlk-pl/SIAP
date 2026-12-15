@@ -16,14 +16,30 @@ import java.util.UUID;
  * @author Al
  */
 public class modelQrSiswa {
-    private String tokenQr, idSiswa ;
+
+    private String tokenQr, idSiswa;
 
     public modelQrSiswa() {
     }
 
-
     public modelQrSiswa(String tokenQr, String idSiswa) {
         this.tokenQr = tokenQr;
+        this.idSiswa = idSiswa;
+    }
+
+    public String getTokenQr() {
+        return tokenQr;
+    }
+
+    public void setTokenQr(String tokenQr) {
+        this.tokenQr = tokenQr;
+    }
+
+    public String getIdSiswa() {
+        return idSiswa;
+    }
+
+    public void setIdSiswa(String idSiswa) {
         this.idSiswa = idSiswa;
     }
 
@@ -66,7 +82,7 @@ public class modelQrSiswa {
     public boolean tambah() {
         // pastikan qr selalu dikaitkan dengan siswa yang memiliki id
         if (idSiswa == null || idSiswa.trim().isEmpty()) {
-            views.dialog.info.ModalGagal.showGagal( null, "Gagal Menyimpan QR", "ID siswa tidak boleh kosong.");
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal Menyimpan QR", "ID siswa tidak boleh kosong.");
             return false;
         }
 
@@ -100,24 +116,4 @@ public class modelQrSiswa {
         }
     }
 
-
-    public String getTokenQr() {
-        return tokenQr;
-    }
-
-    public void setTokenQr(String tokenQr) {
-        this.tokenQr = tokenQr;
-    }
-
-    public String getIdSiswa() {
-        return idSiswa;
-    }
-
-    public void setIdSiswa(String idSiswa) {
-        this.idSiswa = idSiswa;
-    }
-
-    
-    
-    
 }

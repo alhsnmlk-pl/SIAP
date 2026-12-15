@@ -23,23 +23,19 @@ public class modelTahunPelajaran {
 
     public modelTahunPelajaran() {
     }
-    
-    
 
     public modelTahunPelajaran(String idTahun, String namaTahun, String aktif) {
         this.idTahun = idTahun;
         this.namaTahun = namaTahun;
         this.aktif = aktif;
     }
-    
-    
 
     public String getIdTahun() {
         return idTahun;
     }
 
     public void setIdTahun() {
-        this.idTahun =  UUID.randomUUID().toString();
+        this.idTahun = UUID.randomUUID().toString();
     }
 
     public String getNamaTahun() {
@@ -117,9 +113,7 @@ public class modelTahunPelajaran {
         String sql = "SELECT id_tahun, nama_tahun, status FROM tahun_pelajaran ORDER BY nama_tahun DESC";
 
         try (
-                Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+                Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 daftar.add(new modelTahunPelajaran(
                         rs.getString("id_tahun"),

@@ -20,7 +20,7 @@ import java.util.UUID;
 public class modelKelas {
 
     private String idKelas, namaKelas, tingkat, ruang, idWaliGuru;
-    
+
     private String namaWali = "-";
     private int jumlahSiswa = 0;
 
@@ -74,8 +74,6 @@ public class modelKelas {
     public void setIdWaliGuru(String idWaliGuru) {
         this.idWaliGuru = idWaliGuru;
     }
-    
-    
 
     public String getNamaWali() {
         return namaWali;
@@ -150,16 +148,16 @@ public class modelKelas {
     // GROUP BY k.id_kelas, k.nama_kelas, k.tingkat, k.ruang,
     //          k.id_wali_guru, g.nama_guru;
     public List<modelKelas> tampilSemua() {
-        
+
         List<modelKelas> daftar = new ArrayList<>();
 
         String sql = "SELECT * FROM view_data_kelas "
                 + "ORDER BY tingkat ASC, nama_kelas ASC";
 
-        try (
-                Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 modelKelas k = new modelKelas(
                         rs.getString("id_kelas"),

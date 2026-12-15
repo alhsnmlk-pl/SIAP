@@ -97,15 +97,11 @@ public class modelPeriodePPDB {
     // FROM periode_ppdb p
     // JOIN tahun_pelajaran t ON p.id_tahun = t.id_tahun
     // ORDER BY t.nama_tahun DESC;
-    
     // menampilkan semua periode ppdb
     public List<modelPeriodePPDB> tampilsemua() {
         List<modelPeriodePPDB> daftarPeriode = new ArrayList<>();
         String sql = "SELECT * FROM view_periode_ppdb";
-
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 modelPeriodePPDB periode = new modelPeriodePPDB(
                         rs.getString("id_periode"),
@@ -119,7 +115,6 @@ public class modelPeriodePPDB {
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan periode PPDB: " + e.getMessage());
         }
-
         return daftarPeriode;
     }
 
@@ -129,9 +124,7 @@ public class modelPeriodePPDB {
                 + "pp.id_tahun, tp.nama_tahun FROM periode_ppdb pp "
                 + "JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun "
                 + "WHERE pp.status = 'Buka' AND tp.status = 'Aktif'";
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 modelPeriodePPDB periode = new modelPeriodePPDB(
                         rs.getString("id_periode"), rs.getInt("kuota"),
@@ -151,9 +144,7 @@ public class modelPeriodePPDB {
     public boolean ubah() {
         String sql = "UPDATE periode_ppdb SET kuota = ?, status = ?, link_spreadsheet = ? "
                 + "WHERE id_periode = ?";
-
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, kuota);
             ps.setString(2, status);
             ps.setString(3, linkSpreadsheet);
@@ -165,8 +156,7 @@ public class modelPeriodePPDB {
         }
     }
 
-    public boolean simpanDenganJadwal(List<modelJadwalPpdb> jadwalBaru,
-            List<modelJadwalPpdb> jadwalLama) {
+    public boolean simpanDenganJadwal(List<modelJadwalPpdb> jadwalBaru, List<modelJadwalPpdb> jadwalLama) {
         if (kuota <= 0 || !("Buka".equals(status) || "Tutup".equals(status))) {
             views.dialog.info.ModalWarning.showWarning(null, "Peringatan",
                     "Kuota harus lebih dari nol dan status periode harus valid.");
@@ -174,8 +164,8 @@ public class modelPeriodePPDB {
         }
         try (Connection conn = koneksi.getConnection()) {
             conn.setAutoCommit(false);
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT kuota FROM periode_ppdb WHERE id_periode = ? FOR UPDATE")) {
+            String sqlCekPeriode = "SELECT kuota FROM periode_ppdb WHERE id_periode = ? FOR UPDATE";
+            try (PreparedStatement ps = conn.prepareStatement(sqlCekPeriode)) {
                 ps.setString(1, idPeriode);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
@@ -187,8 +177,8 @@ public class modelPeriodePPDB {
                 }
             }
             int diterima;
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT COUNT(*) FROM pendaftar WHERE id_periode = ? AND status = 'Diterima'")) {
+            String sqlCekDiterima = "SELECT COUNT(*) FROM pendaftar WHERE id_periode = ? AND status = 'Diterima'";
+            try (PreparedStatement ps = conn.prepareStatement(sqlCekDiterima)) {
                 ps.setString(1, idPeriode);
                 try (ResultSet rs = ps.executeQuery()) {
                     rs.next();
@@ -203,8 +193,8 @@ public class modelPeriodePPDB {
             }
 
             Set<String> idJadwalDipertahankan = new HashSet<>();
-            try (PreparedStatement psUpdatePeriode = conn.prepareStatement(
-                    "UPDATE periode_ppdb SET kuota = ?, status = ?, link_spreadsheet = ? WHERE id_periode = ?")) {
+            String sqlUpdatePeriode = "UPDATE periode_ppdb SET kuota = ?, status = ?, link_spreadsheet = ? WHERE id_periode = ?";
+            try (PreparedStatement psUpdatePeriode = conn.prepareStatement(sqlUpdatePeriode)) {
                 psUpdatePeriode.setInt(1, kuota);
                 psUpdatePeriode.setString(2, status);
                 psUpdatePeriode.setString(3, linkSpreadsheet);
@@ -222,9 +212,8 @@ public class modelPeriodePPDB {
                 }
                 if (jadwal.getIdJadwal() == null || jadwal.getIdJadwal().trim().isEmpty()) {
                     jadwal.setIdJadwal();
-                    try (PreparedStatement ps = conn.prepareStatement(
-                            "INSERT INTO jadwal_ppdb (id_jadwal, kegiatan, mulai, selesai, id_periode) "
-                            + "VALUES (?, ?, ?, ?, ?)")) {
+                    String sqlInsertJadwal = "INSERT INTO jadwal_ppdb (id_jadwal, kegiatan, mulai, selesai, id_periode) VALUES (?, ?, ?, ?, ?)";
+                    try (PreparedStatement ps = conn.prepareStatement(sqlInsertJadwal)) {
                         ps.setString(1, jadwal.getIdJadwal());
                         ps.setString(2, jadwal.getKegiatan());
                         ps.setDate(3, Date.valueOf(jadwal.getMulai()));
@@ -233,9 +222,8 @@ public class modelPeriodePPDB {
                         ps.executeUpdate();
                     }
                 } else {
-                    try (PreparedStatement ps = conn.prepareStatement(
-                            "UPDATE jadwal_ppdb SET kegiatan = ?, mulai = ?, selesai = ? "
-                            + "WHERE id_jadwal = ? AND id_periode = ?")) {
+                    String sqlUpdateJadwal = "UPDATE jadwal_ppdb SET kegiatan = ?, mulai = ?, selesai = ? WHERE id_jadwal = ? AND id_periode = ?";
+                    try (PreparedStatement ps = conn.prepareStatement(sqlUpdateJadwal)) {
                         ps.setString(1, jadwal.getKegiatan());
                         ps.setDate(2, Date.valueOf(jadwal.getMulai()));
                         ps.setDate(3, Date.valueOf(jadwal.getSelesai()));
@@ -251,8 +239,8 @@ public class modelPeriodePPDB {
 
             for (modelJadwalPpdb jadwal : jadwalLama) {
                 if (!idJadwalDipertahankan.contains(jadwal.getIdJadwal())) {
-                    try (PreparedStatement ps = conn.prepareStatement(
-                            "DELETE FROM jadwal_ppdb WHERE id_jadwal = ? AND id_periode = ?")) {
+                    String sqlDeleteJadwal = "DELETE FROM jadwal_ppdb WHERE id_jadwal = ? AND id_periode = ?";
+                    try (PreparedStatement ps = conn.prepareStatement(sqlDeleteJadwal)) {
                         ps.setString(1, jadwal.getIdJadwal());
                         ps.setString(2, idPeriode);
                         ps.executeUpdate();
@@ -268,14 +256,18 @@ public class modelPeriodePPDB {
         }
     }
 
-    private boolean jadwalBaruAdaDiDatabase(Connection conn, String idJadwal) throws SQLException {
-        try (PreparedStatement ps = conn.prepareStatement(
-                "SELECT 1 FROM jadwal_ppdb WHERE id_jadwal = ? AND id_periode = ?")) {
+    private boolean jadwalBaruAdaDiDatabase(Connection conn, String idJadwal) {
+        String sql = "SELECT 1 FROM jadwal_ppdb WHERE id_jadwal = ? AND id_periode = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, idJadwal);
             ps.setString(2, idPeriode);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                    "Gagal memeriksa jadwal: " + e.getMessage());
+            return false;
         }
     }
 

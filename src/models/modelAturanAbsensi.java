@@ -18,12 +18,11 @@ import java.util.UUID;
  * @author Al
  */
 public class modelAturanAbsensi {
-    private String idAturan, hariAktif, mulaiBerangkat, batasMasuk, tutupBerangkat, jamPulang, tutupPulang ;
+
+    private String idAturan, hariAktif, mulaiBerangkat, batasMasuk, tutupBerangkat, jamPulang, tutupPulang;
 
     public modelAturanAbsensi() {
     }
-    
-    
 
     public modelAturanAbsensi(String idAturan, String hariAktif, String mulaiBerangkat, String batasMasuk, String tutupBerangkat, String jamPulang, String tutupPulang) {
         this.idAturan = idAturan;
@@ -34,15 +33,13 @@ public class modelAturanAbsensi {
         this.jamPulang = jamPulang;
         this.tutupPulang = tutupPulang;
     }
-    
-    
 
     public String getIdAturan() {
         return idAturan;
     }
 
     public void setIdAturan() {
-        this.idAturan =  UUID.randomUUID().toString();
+        this.idAturan = UUID.randomUUID().toString();
     }
 
     public String getHariAktif() {
@@ -97,8 +94,7 @@ public class modelAturanAbsensi {
         String sql = "UPDATE aturan_absensi SET hari_aktif = ?, mulai_berangkat = ?, "
                 + "batas_masuk = ?, tutup_berangkat = ?, jam_pulang = ?, tutup_pulang = ? "
                 + "WHERE id_aturan = ?";
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, hariAktif);
             ps.setString(2, mulaiBerangkat);
             ps.setString(3, batasMasuk);
@@ -118,9 +114,7 @@ public class modelAturanAbsensi {
         List<modelAturanAbsensi> daftarAturan = new ArrayList<>();
         String sql = "SELECT id_aturan, hari_aktif, mulai_berangkat, batas_masuk, "
                 + "tutup_berangkat, jam_pulang, tutup_pulang FROM aturan_absensi";
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 modelAturanAbsensi aturan = new modelAturanAbsensi(
                         rs.getString("id_aturan"),

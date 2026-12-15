@@ -67,15 +67,13 @@ public class modelPendaftar {
         this.alamatOrangTua = alamatOrangTua;
         this.diverifikasiOleh = diverifikasiOleh;
     }
-    
-    
 
     public String getIdPendaftar() {
         return idPendaftar;
     }
 
     public void setIdPendaftar() {
-        this.idPendaftar =  UUID.randomUUID().toString();
+        this.idPendaftar = UUID.randomUUID().toString();
     }
 
     public void setIdPendaftar(String idPendaftar) {
@@ -297,7 +295,7 @@ public class modelPendaftar {
     public void setDiverifikasiOleh(String diverifikasiOleh) {
         this.diverifikasiOleh = diverifikasiOleh;
     }
-    
+
     // Menyimpan seluruh data pendaftar baru ke database.
     public boolean tambah() {
         Connection conn = null;
@@ -389,7 +387,9 @@ public class modelPendaftar {
             return true;
         } catch (Exception e) {
             try {
-                if (conn != null) conn.rollback();
+                if (conn != null) {
+                    conn.rollback();
+                }
             } catch (SQLException ex) {
                 System.out.println("Gagal rollback pendaftar: " + ex.getMessage());
             }
@@ -413,7 +413,9 @@ public class modelPendaftar {
                 "SELECT kuota FROM periode_ppdb WHERE id_periode = ? FOR UPDATE")) {
             ps.setString(1, idPeriode);
             try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) return false;
+                if (!rs.next()) {
+                    return false;
+                }
                 kuota = rs.getInt("kuota");
             }
         }
@@ -533,13 +535,12 @@ public class modelPendaftar {
     // Mengambil status dan catatan untuk semua pendaftar pada satu periode.
     public List<modelPendaftar> tampilStatusPendaftar(String idPeriode) {
         List<modelPendaftar> statusPendaftar = new ArrayList<>();
-        
+
         String sql
                 = "SELECT no_daftar, nisn, status, catatan_verifikasi "
                 + "FROM view_data_pendaftar WHERE id_periode = ?";
 
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, idPeriode);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -572,17 +573,15 @@ public class modelPendaftar {
     //   AND s.id_siswa IS NULL;
     // Mengambil pendaftar diterima pada periode yang masih dibuka dan belum menjadi siswa.
     public List<modelPendaftar> tampilDiterimaBelumDitempatkan() {
-        
+
         // siapkan daftar kosong untuk menampung pendaftar yang ditemukan
         List<modelPendaftar> daftar = new ArrayList<>();
-        
+
         String sql = "SELECT * FROM view_pendaftar_belum_ditempatkan "
                 + "ORDER BY nama_lengkap ASC";
 
         // jalankan query view lalu ubah setiap baris hasil menjadi objek pendaftar
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 modelPendaftar pendaftar = new modelPendaftar();
                 pendaftar.setIdPendaftar(rs.getString("id_pendaftar"));
@@ -605,9 +604,4 @@ public class modelPendaftar {
         return daftar;
     }
 
-    
-
-    
-    
-    
 }

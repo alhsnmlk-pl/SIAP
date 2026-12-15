@@ -18,6 +18,7 @@ import java.util.UUID;
  * @author Al
  */
 public class modelSiswa {
+
     private String idSiswa, nis, namaLengkap, jenisKelamin, namaWali, alamat, statusSiswa, idPendaftar, kelas, namaKelas;
 
     public modelSiswa() {
@@ -131,7 +132,9 @@ public class modelSiswa {
         Connection conn = null;
         try {
             conn = koneksi.getConnection();
-            if (conn == null) return false;
+            if (conn == null) {
+                return false;
+            }
             conn.setAutoCommit(false);
             if (idPendaftar != null) {
                 try (PreparedStatement psPendaftar = conn.prepareStatement(
@@ -147,8 +150,7 @@ public class modelSiswa {
                     }
                 }
             }
-            try (PreparedStatement psSiswa = conn.prepareStatement(sqlSiswa);
-                    PreparedStatement psKelas = conn.prepareStatement(sqlKelas)) {
+            try (PreparedStatement psSiswa = conn.prepareStatement(sqlSiswa); PreparedStatement psKelas = conn.prepareStatement(sqlKelas)) {
                 psSiswa.setString(1, idSiswa);
                 psSiswa.setString(2, nis);
                 psSiswa.setString(3, namaLengkap);
@@ -169,7 +171,9 @@ public class modelSiswa {
             return true;
         } catch (SQLException e) {
             try {
-                if (conn != null) conn.rollback();
+                if (conn != null) {
+                    conn.rollback();
+                }
             } catch (SQLException ex) {
                 System.out.println("Gagal rollback penambahan siswa: " + ex.getMessage());
             }
@@ -203,7 +207,7 @@ public class modelSiswa {
             psSiswa.setString(4, namaWali);
             psSiswa.setString(5, alamat);
             psSiswa.setString(6, idSiswa);
-            
+
             if (psSiswa.executeUpdate() == 0) {
                 return false;
             }
@@ -213,7 +217,7 @@ public class modelSiswa {
             PreparedStatement psCariRiwayat = conn.prepareStatement(sqlCariRiwayat);
             psCariRiwayat.setString(1, idSiswa);
             ResultSet rs = psCariRiwayat.executeQuery();
-            
+
             if (rs.next()) {
                 idRiwayat = rs.getString("id_riwayat");
             }
@@ -246,7 +250,7 @@ public class modelSiswa {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idSiswa);
-            
+
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menghapus siswa: " + e.getMessage());
@@ -262,7 +266,6 @@ public class modelSiswa {
     // FROM siswa s
     // LEFT JOIN riwayat_kelas rk ON rk.id_siswa = s.id_siswa
     // LEFT JOIN kelas k ON k.id_kelas = rk.id_kelas;
-    
     // Tampil Semua Siswa
     public List<modelSiswa> tampilsemua() {
         List<modelSiswa> daftar = new ArrayList<>();
@@ -272,7 +275,7 @@ public class modelSiswa {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
-            
+
             while (rs.next()) {
                 modelSiswa siswa = new modelSiswa(
                         rs.getString("id_siswa"),
@@ -289,7 +292,7 @@ public class modelSiswa {
                 daftar.add(siswa);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal","Gagal menampilkan siswa: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan siswa: " + e.getMessage());
         }
         return daftar;
     }
@@ -305,7 +308,7 @@ public class modelSiswa {
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idKelas);
             ResultSet rs = ps.executeQuery();
-            
+
             while (rs.next()) {
                 modelSiswa siswa = new modelSiswa(
                         rs.getString("id_siswa"),
@@ -353,7 +356,7 @@ public class modelSiswa {
             if (idKelas != null) {
                 ps.setString(3, idKelas);
             }
-            
+
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 modelSiswa siswa = new modelSiswa(
@@ -371,7 +374,7 @@ public class modelSiswa {
                 daftar.add(siswa);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal","Gagal mencari siswa: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mencari siswa: " + e.getMessage());
         }
         return daftar;
     }

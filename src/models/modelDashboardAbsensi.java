@@ -197,7 +197,6 @@ public class modelDashboardAbsensi {
     // WHERE a.tanggal BETWEEN DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY)
     //                     AND CURDATE()
     // GROUP BY a.tanggal;
-
     // Query view di database:
     // CREATE OR REPLACE VIEW view_dashboard_absensi_harian AS
     // SELECT CURDATE() AS tanggal, k.id_kelas, k.nama_kelas,
@@ -228,9 +227,10 @@ public class modelDashboardAbsensi {
                 + "COALESCE(SUM(jumlah_alpa), 0) AS jumlah_alpa "
                 + "FROM view_dashboard_absensi_harian";
 
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
             if (rs.next()) {
                 modelDashboardAbsensi ringkasan = new modelDashboardAbsensi();
                 ringkasan.setTotalSiswa(rs.getInt("total_siswa"));
@@ -258,9 +258,10 @@ public class modelDashboardAbsensi {
                 + "jumlah_pulang, belum_pulang, jumlah_sakit, jumlah_izin, jumlah_alpa "
                 + "FROM view_dashboard_absensi_harian ORDER BY nama_kelas ASC";
 
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 modelDashboardAbsensi data = new modelDashboardAbsensi(
                         rs.getString("nama_kelas"),
@@ -287,9 +288,10 @@ public class modelDashboardAbsensi {
         String sql = "SELECT hari, jumlah_scan FROM view_dashboard_absensi_mingguan "
                 + "ORDER BY hari ASC";
 
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 modelDashboardAbsensi data = new modelDashboardAbsensi();
                 data.setHari(rs.getInt("hari"));
@@ -303,16 +305,17 @@ public class modelDashboardAbsensi {
         return daftar;
     }
 
-    // Mengambil scan terbaru dari log_absensi.
+    // Mengambil scan terbaru dari log_absensi
     public List<modelDashboardAbsensi> tampilLogAbsensiTerbaru() {
         List<modelDashboardAbsensi> daftar = new ArrayList<>();
         String sql = "SELECT nis, nama_lengkap, nama_kelas, jenis_scan, waktu_scan, "
                 + "metode_scan, status FROM log_absensi "
                 + "ORDER BY waktu_scan DESC LIMIT 2";
 
-        try (Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 modelDashboardAbsensi data = new modelDashboardAbsensi();
                 data.setNis(rs.getString("nis"));

@@ -18,12 +18,11 @@ import java.util.UUID;
  * @author Al
  */
 public class modelGuru {
-    private String idGuru, nip, namaGuru, jenisKelamin, mataPelajaran, noTelepon ;
+
+    private String idGuru, nip, namaGuru, jenisKelamin, mataPelajaran, noTelepon;
 
     public modelGuru() {
     }
-    
-    
 
     public modelGuru(String idGuru, String nip, String namaGuru, String jenisKelamin, String mataPelajaran, String noTelepon) {
         this.idGuru = idGuru;
@@ -33,15 +32,13 @@ public class modelGuru {
         this.mataPelajaran = mataPelajaran;
         this.noTelepon = noTelepon;
     }
-    
-    
 
     public String getIdGuru() {
         return idGuru;
     }
 
     public void setIdGuru() {
-        this.idGuru =  UUID.randomUUID().toString();
+        this.idGuru = UUID.randomUUID().toString();
     }
 
     public String getNip() {
@@ -84,9 +81,6 @@ public class modelGuru {
         this.noTelepon = noTelepon;
     }
 
-
-  
-    
     // CRUD 
     // Tambah Guru
     public boolean tambah() {
@@ -108,7 +102,7 @@ public class modelGuru {
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal","Gagal menambah guru: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah guru: " + e.getMessage());
             return false;
         }
     }
@@ -131,11 +125,11 @@ public class modelGuru {
             ps.setString(4, mataPelajaran);
             ps.setString(5, noTelepon);
             ps.setString(6, idGuru);
-            
+
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal( null, "Gagal", "Gagal mengubah guru: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah guru: " + e.getMessage());
             return false;
         }
     }
@@ -150,7 +144,6 @@ public class modelGuru {
             PreparedStatement ps = conn.prepareStatement(sql);
 
             ps.setString(1, idGuru);
-            
 
             return ps.executeUpdate() > 0;
 
@@ -160,7 +153,7 @@ public class modelGuru {
         }
     }
 
-   // TAMPIL SEMUA DATA GURU
+    // TAMPIL SEMUA DATA GURU
     public List<modelGuru> tampilSemua() {
         List<modelGuru> daftar = new ArrayList<>();
 
@@ -190,7 +183,7 @@ public class modelGuru {
 
         return daftar;
     }
-    
+
     //Index untuk pencarian nama:
     //CREATE INDEX idx_guru_nama_guru ON guru (nama_guru);
     // Method cari guru
