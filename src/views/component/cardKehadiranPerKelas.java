@@ -17,6 +17,13 @@ public class cardKehadiranPerKelas extends javax.swing.JPanel {
         initComponents();
     }
 
+    public void setData(String namaKelas, int jumlahHadir, int totalSiswa) {
+        jLabel27.setText(namaKelas == null ? "-" : namaKelas);
+        jLabel28.setText(totalSiswa > 0
+                ? String.format("%.0f%%", jumlahHadir * 100.0 / totalSiswa) : "0%");
+        jLabel29.setText(jumlahHadir + "/" + totalSiswa + " hadir");
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always

@@ -29,6 +29,9 @@ public class RecentComponent extends javax.swing.JPanel {
         TERLAMBAT("Terlambat", "#FFFBEB", "#FFD230", "#BB4D00"),
         PULANG("Pulang", "#F0F9FF", "#74D4FF", "#0069A8"),
         PULANG_AWAL("Pulang Awal", "#FFFBEB", "#FFD230", "#BB4D00"),
+        SAKIT("Sakit", "#EFF6FF", "#BFDBFE", "#1D4ED8"),
+        IZIN("Izin", "#EFF6FF", "#BFDBFE", "#1D4ED8"),
+        ALPA("Alpa", "#FEF2F2", "#FECACA", "#B91C1C"),
         MENUNGGU_VERIFIKASI("Menunggu", "#FFFBEB", "#FFD230", "#BB4D00"),
         TERVERIFIKASI("Terverifikasi", "#EFF6FF", "#BFDBFE", "#1D4ED8"),
         DITERIMA("Diterima", "#EEF7F1", "#A8D5B5", "#1B5E3D"),
@@ -68,6 +71,13 @@ public class RecentComponent extends javax.swing.JPanel {
                         return PULANG;
                     case "pulang_awal":
                         return PULANG_AWAL;
+                    case "sakit":
+                        return SAKIT;
+                    case "izin":
+                        return IZIN;
+                    case "alpa":
+                    case "alpha":
+                        return ALPA;
                     case "menunggu":
                     case "menunggu_verifikasi":
                         return MENUNGGU_VERIFIKASI;
