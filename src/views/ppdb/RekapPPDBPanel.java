@@ -4,6 +4,12 @@
  */
 package views.ppdb;
 
+import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import javax.swing.table.DefaultTableModel;
+import models.modelRekapPPDB;
 import views.util.StyleTabel;
 import views.util.UiStyles;
 
@@ -12,6 +18,8 @@ import views.util.UiStyles;
  * @author Al
  */
 public class RekapPPDBPanel extends javax.swing.JPanel {
+
+    private List<modelRekapPPDB> daftarRekapPPDB = new ArrayList<>();
 
     /**
      * Creates new form RekapPPDBPanel
@@ -26,7 +34,8 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel17, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel4, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setSecondaryButton(btnEksporExcel);
-        StyleTabel.pasang(jPanel1, tblRekapPPDB, 50,20,20,20,20);
+        loadTable();
+        loadRingkasan();
     }
 
     /**
@@ -322,8 +331,65 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnEksporExcelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEksporExcelActionPerformed
-        // aksi tombol mulai scan
+        // Fitur ekspor belum tersedia.
     }//GEN-LAST:event_btnEksporExcelActionPerformed
+
+    private void loadTable() {
+        daftarRekapPPDB = new modelRekapPPDB().tampilRekapPeriodeAktif();
+
+        DefaultTableModel tabel = new DefaultTableModel();
+        tabel.addColumn("Asal Sekolah");
+        tabel.addColumn("Pendaftar");
+        tabel.addColumn("Menunggu");
+        tabel.addColumn("Terverifikasi");
+        tabel.addColumn("Diterima");
+        tabel.addColumn("Ditolak");
+
+        for (int i = 0; i < daftarRekapPPDB.size(); i++) {
+            String namaSekolah = daftarRekapPPDB.get(i).getNamaSekolah();
+            int jumlahPendaftar = daftarRekapPPDB.get(i).getJumlahPendaftar();
+            int menunggu = daftarRekapPPDB.get(i).getMenunggu();
+            int terverifikasi = daftarRekapPPDB.get(i).getTerverifikasi();
+            int diterima = daftarRekapPPDB.get(i).getDiterima();
+            int ditolak = daftarRekapPPDB.get(i).getDitolak();
+
+            Object[] baris = {namaSekolah, jumlahPendaftar, menunggu,
+                terverifikasi, diterima, ditolak};
+            tabel.addRow(baris);
+        }
+
+        tblRekapPPDB.setModel(tabel);
+        StyleTabel.pasang(jPanel1, tblRekapPPDB, 190, 110, 130, 160, 120, 100);
+        tblRekapPPDB.clearSelection();
+    }
+
+    private void loadRingkasan() {
+        modelRekapPPDB ringkasan = new modelRekapPPDB().tampilRingkasanPeriodeAktif();
+        if (ringkasan == null) {
+            lblHeader1.setText("Tidak ada periode PPDB aktif");
+            lblKuota.setText("0");
+            lblDIterima.setText("0");
+            lblPersenDiisi.setText("0% terisi");
+            lblLakiLaki.setText("0");
+            lblPerempuan.setText("0");
+            return;
+        }
+
+        lblHeader1.setText("Rekapitulasi penerimaan peserta didik baru "
+                + ringkasan.getNamaTahun());
+        lblKuota.setText(String.valueOf(ringkasan.getKuota()));
+        lblDIterima.setText(String.valueOf(ringkasan.getDiterima()));
+        double persenTerisi = ringkasan.getKuota() > 0
+                ? ringkasan.getDiterima() * 100.0 / ringkasan.getKuota() : 0;
+        NumberFormat formatPersen = NumberFormat.getNumberInstance(new Locale("id", "ID"));
+        formatPersen.setMaximumFractionDigits(1);
+        lblPersenDiisi.setText(formatPersen.format(persenTerisi) + "% terisi");
+        lblLakiLaki.setText(String.valueOf(ringkasan.getLakiLaki()));
+        lblPerempuan.setText(String.valueOf(ringkasan.getPerempuan()));
+        jLabel7.setText("Periode " + ringkasan.getNamaTahun());
+        jLabel19.setText("Pendaftar pada periode aktif");
+        jLabel22.setText("Pendaftar pada periode aktif");
+    }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

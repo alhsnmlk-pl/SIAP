@@ -521,6 +521,13 @@
                                     <Column editable="true" title="Title 4" type="java.lang.Object"/>
                                   </Table>
                                 </Property>
+                                <Property name="autoResizeMode" type="int" value="4"/>
+                                <Property name="focusable" type="boolean" value="false"/>
+                                <Property name="gridColor" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                                  <Color blue="eb" green="ed" red="ec" type="rgb"/>
+                                </Property>
+                                <Property name="selectionMode" type="int" value="0"/>
+                                <Property name="showGrid" type="boolean" value="false"/>
                               </Properties>
                               <Events>
                                 <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="tblTahunPelajarMouseClicked"/>
@@ -611,6 +618,13 @@
                                         <Column editable="true" title="Title 4" type="java.lang.Object"/>
                                       </Table>
                                     </Property>
+                                    <Property name="autoResizeMode" type="int" value="4"/>
+                                    <Property name="focusable" type="boolean" value="false"/>
+                                    <Property name="gridColor" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                                      <Color blue="eb" green="ed" red="ec" type="rgb"/>
+                                    </Property>
+                                    <Property name="selectionMode" type="int" value="0"/>
+                                    <Property name="showGrid" type="boolean" value="false"/>
                                   </Properties>
                                   <Events>
                                     <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="tblSemesterMouseClicked"/>

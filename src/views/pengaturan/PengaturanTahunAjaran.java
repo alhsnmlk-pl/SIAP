@@ -353,6 +353,11 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tblTahunPelajar.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
+        tblTahunPelajar.setFocusable(false);
+        tblTahunPelajar.setGridColor(new java.awt.Color(236, 237, 235));
+        tblTahunPelajar.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblTahunPelajar.setShowGrid(false);
         tblTahunPelajar.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 tblTahunPelajarMouseClicked(evt);
@@ -392,6 +397,11 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tblSemester.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
+        tblSemester.setFocusable(false);
+        tblSemester.setGridColor(new java.awt.Color(236, 237, 235));
+        tblSemester.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblSemester.setShowGrid(false);
         tblSemester.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 tblSemesterMouseClicked(evt);
