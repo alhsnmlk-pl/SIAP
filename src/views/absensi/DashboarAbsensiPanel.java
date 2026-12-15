@@ -202,11 +202,11 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         pnlBarisBawah = new javax.swing.JPanel();
         jPanel15 = new javax.swing.JPanel();
         jPanel37 = new javax.swing.JPanel();
-        jLabel61 = new javax.swing.JLabel();
+        scanTerbaru = new javax.swing.JLabel();
         jButton1 = new javax.swing.JButton();
         jPanel39 = new javax.swing.JPanel();
         jPanel40 = new javax.swing.JPanel();
-        jPanel56 = new javax.swing.JPanel();
+        container2scanterbaru = new javax.swing.JPanel();
         jPanel16 = new javax.swing.JPanel();
         jLabel26 = new javax.swing.JLabel();
         jPanel34 = new javax.swing.JPanel();
@@ -988,11 +988,11 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel37.setPreferredSize(new java.awt.Dimension(91, 40));
         jPanel37.setLayout(new java.awt.BorderLayout());
 
-        jLabel61.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel61.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel61.setText("Kehadiran Per Kelas");
-        jLabel61.setPreferredSize(new java.awt.Dimension(159, 40));
-        jPanel37.add(jLabel61, java.awt.BorderLayout.LINE_START);
+        scanTerbaru.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
+        scanTerbaru.setForeground(new java.awt.Color(22, 32, 27));
+        scanTerbaru.setText("Kehadiran Per Kelas");
+        scanTerbaru.setPreferredSize(new java.awt.Dimension(159, 40));
+        jPanel37.add(scanTerbaru, java.awt.BorderLayout.LINE_START);
 
         jButton1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jButton1.setForeground(new java.awt.Color(13, 59, 38));
@@ -1010,10 +1010,10 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel40.setBackground(new java.awt.Color(255, 255, 255));
         jPanel40.setLayout(new java.awt.BorderLayout());
 
-        jPanel56.setOpaque(false);
-        jPanel56.setPreferredSize(new java.awt.Dimension(342, 128));
-        jPanel56.setLayout(new java.awt.GridLayout(2, 8));
-        jPanel40.add(jPanel56, java.awt.BorderLayout.PAGE_START);
+        container2scanterbaru.setOpaque(false);
+        container2scanterbaru.setPreferredSize(new java.awt.Dimension(342, 128));
+        container2scanterbaru.setLayout(new java.awt.GridLayout(2, 8));
+        jPanel40.add(container2scanterbaru, java.awt.BorderLayout.PAGE_START);
 
         jPanel39.add(jPanel40, java.awt.BorderLayout.CENTER);
 
@@ -1087,6 +1087,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JProgressBar barSelasa;
     private javax.swing.JProgressBar barSenin;
     private javax.swing.JButton btnMulaiScan;
+    private javax.swing.JPanel container2scanterbaru;
     private javax.swing.JPanel containerCArdKehadiranPerKelas;
     private javax.swing.JProgressBar hadirBar;
     private javax.swing.JProgressBar izinBar;
@@ -1108,7 +1109,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel45;
     private javax.swing.JLabel jLabel46;
-    private javax.swing.JLabel jLabel61;
     private javax.swing.JLabel jLabel62;
     private javax.swing.JLabel jLabel66;
     private javax.swing.JLabel jLabel67;
@@ -1149,7 +1149,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel40;
     private javax.swing.JPanel jPanel5;
-    private javax.swing.JPanel jPanel56;
     private javax.swing.JPanel jPanel57;
     private javax.swing.JPanel jPanel58;
     private javax.swing.JPanel jPanel59;
@@ -1185,6 +1184,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JPanel pnlHeader;
     private javax.swing.JPanel pnlPresKehadiran;
     private javax.swing.JProgressBar sakitBar;
+    private javax.swing.JLabel scanTerbaru;
     private javax.swing.JScrollPane scrolldashab;
     // End of variables declaration//GEN-END:variables
 }
