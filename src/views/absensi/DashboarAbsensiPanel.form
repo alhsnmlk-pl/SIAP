@@ -1636,6 +1636,9 @@
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Plus Jakarta Sans ExtraBold" size="18" style="1"/>
                                                 </Property>
+                                                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                                                  <Color blue="68" green="9b" red="3a" type="rgb"/>
+                                                </Property>
                                                 <Property name="text" type="java.lang.String" value="&#x2022;"/>
                                                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                                                   <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
@@ -1737,6 +1740,9 @@
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Plus Jakarta Sans ExtraBold" size="18" style="1"/>
                                                 </Property>
+                                                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                                                  <Color blue="4b" green="76" red="22" type="rgb"/>
+                                                </Property>
                                                 <Property name="text" type="java.lang.String" value="&#x2022;"/>
                                                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                                                   <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
@@ -1837,6 +1843,9 @@
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Plus Jakarta Sans ExtraBold" size="18" style="1"/>
+                                                </Property>
+                                                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                                                  <Color blue="b4" green="d3" red="9f" type="rgb"/>
                                                 </Property>
                                                 <Property name="text" type="java.lang.String" value="&#x2022;"/>
                                                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">

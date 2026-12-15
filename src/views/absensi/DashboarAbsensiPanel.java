@@ -224,7 +224,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         javax.swing.JProgressBar[] progressBars2 = {hadirBar, sakitBar, izinBar, alphaBar};
 
         for (javax.swing.JProgressBar bar : progressBars2) {
-            bar.putClientProperty("FlatLaf.style", "arc: 24");
+            bar.putClientProperty("FlatLaf.style", "arc: 4");
         }
     }
 
@@ -1026,6 +1026,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel58.setLayout(new java.awt.BorderLayout(4, 0));
 
         jLabel62.setFont(new java.awt.Font("Plus Jakarta Sans ExtraBold", 1, 18)); // NOI18N
+        jLabel62.setForeground(new java.awt.Color(58, 155, 104));
         jLabel62.setText("•");
         jLabel62.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 4, 0));
         jPanel58.add(jLabel62, java.awt.BorderLayout.LINE_START);
@@ -1062,6 +1063,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel60.setLayout(new java.awt.BorderLayout(4, 0));
 
         jLabel66.setFont(new java.awt.Font("Plus Jakarta Sans ExtraBold", 1, 18)); // NOI18N
+        jLabel66.setForeground(new java.awt.Color(34, 118, 75));
         jLabel66.setText("•");
         jLabel66.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 4, 0));
         jPanel60.add(jLabel66, java.awt.BorderLayout.LINE_START);
@@ -1098,6 +1100,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel62.setLayout(new java.awt.BorderLayout(4, 0));
 
         jLabel70.setFont(new java.awt.Font("Plus Jakarta Sans ExtraBold", 1, 18)); // NOI18N
+        jLabel70.setForeground(new java.awt.Color(159, 211, 180));
         jLabel70.setText("•");
         jLabel70.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 4, 0));
         jPanel62.add(jLabel70, java.awt.BorderLayout.LINE_START);

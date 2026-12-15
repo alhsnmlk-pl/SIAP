@@ -317,6 +317,8 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
             }
         ));
         tblRekapPPDB.setPreferredSize(new java.awt.Dimension(954, 335));
+        tblRekapPPDB.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblRekapPPDB.setShowGrid(false);
         jScrollPane2.setViewportView(tblRekapPPDB);
 
         jPanel1.add(jScrollPane2, "card2");

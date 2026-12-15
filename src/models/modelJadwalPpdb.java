@@ -151,7 +151,7 @@ public class modelJadwalPpdb {
                 modelJadwalPpdb jadwal = new modelJadwalPpdb(
                         rs.getString("id_jadwal"),
                         rs.getString("kegiatan"),
-                        rs.getString("muali"),
+                        rs.getString("mulai"),
                         rs.getString("selesai"),
                         rs.getString("id_periode")
                 );
