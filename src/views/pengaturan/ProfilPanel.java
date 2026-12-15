@@ -97,8 +97,19 @@ public class ProfilPanel extends javax.swing.JPanel {
             jLabel11.setText("-");
         }
 
-        // Informasi terakhir masuk belum tersedia
-        jLabel13.setText("-");
+        // Mengisi waktu login terakhir
+        try {
+            Date waktuMasuk = java.sql.Timestamp.valueOf(
+                    pengguna.getTerakhirMasuk()
+            );
+            SimpleDateFormat formatMasuk = new SimpleDateFormat(
+                    "dd MMM, HH:mm",
+                    new Locale("id", "ID")
+            );
+            lblTerakhirMasuk.setText(formatMasuk.format(waktuMasuk));
+        } catch (Exception e) {
+            lblTerakhirMasuk.setText("-");
+        }
     }
     
     private String getInisial(String nama) {
@@ -257,7 +268,7 @@ public class ProfilPanel extends javax.swing.JPanel {
         jLabel11 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         jLabel12 = new javax.swing.JLabel();
-        jLabel13 = new javax.swing.JLabel();
+        lblTerakhirMasuk = new javax.swing.JLabel();
         jPanel25 = new javax.swing.JPanel();
         jPanel26 = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
@@ -391,10 +402,10 @@ public class ProfilPanel extends javax.swing.JPanel {
         jLabel12.setText("Terakhir Masuk");
         jPanel10.add(jLabel12, java.awt.BorderLayout.LINE_START);
 
-        jLabel13.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 14)); // NOI18N
-        jLabel13.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel13.setText("28 Sep, 06:45");
-        jPanel10.add(jLabel13, java.awt.BorderLayout.CENTER);
+        lblTerakhirMasuk.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 14)); // NOI18N
+        lblTerakhirMasuk.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblTerakhirMasuk.setText("28 Sep, 06:45");
+        jPanel10.add(lblTerakhirMasuk, java.awt.BorderLayout.CENTER);
 
         jPanel29.add(jPanel10);
 
@@ -704,7 +715,6 @@ public class ProfilPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
@@ -756,6 +766,7 @@ public class ProfilPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
+    private javax.swing.JLabel lblTerakhirMasuk;
     private javax.swing.JTextField txtEmail;
     private javax.swing.JPasswordField txtKonfirmasi;
     private javax.swing.JTextField txtNamaLengkap;

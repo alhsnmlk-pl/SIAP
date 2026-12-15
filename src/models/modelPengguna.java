@@ -20,6 +20,7 @@ import java.util.UUID;
 public class modelPengguna {
 
     private String idPengguna, username, password, namaLengkap, email, noTelepon, role, status, dibuatPada;
+    private String terakhirMasuk;
 
     public modelPengguna() {
     }
@@ -106,6 +107,14 @@ public class modelPengguna {
 
     public void setDibuatPada(String dibuatPada) {
         this.dibuatPada = dibuatPada;
+    }
+
+    public String getTerakhirMasuk() {
+        return terakhirMasuk;
+    }
+
+    public void setTerakhirMasuk(String terakhirMasuk) {
+        this.terakhirMasuk = terakhirMasuk;
     }
     
 
@@ -291,6 +300,13 @@ public class modelPengguna {
                 session.status = (rs.getString("status"));
                 session.dibuatPada = (rs.getString("dibuat_pada"));
 
+                String sqlLog = "INSERT INTO log_login (id_log_login, id_pengguna) VALUES (?, ?)";
+                try (PreparedStatement psLog = conn.prepareStatement(sqlLog)) {
+                    psLog.setString(1, UUID.randomUUID().toString());
+                    psLog.setString(2, session.idPengguna);
+                    psLog.executeUpdate();
+                }
+
                 return true;
             } else {
                 return false;
@@ -316,7 +332,9 @@ public class modelPengguna {
     // Mengambil data profil pengguna
     public modelPengguna ambilProfil(String idPengguna) {
 
-        String sql = "SELECT * FROM pengguna WHERE id_pengguna = ?";
+        String sql = "SELECT p.*, (SELECT MAX(l.waktu_login) FROM log_login l "
+                + "WHERE l.id_pengguna = p.id_pengguna) AS terakhir_masuk "
+                + "FROM pengguna p WHERE p.id_pengguna = ?";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -327,7 +345,7 @@ public class modelPengguna {
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                return new modelPengguna(
+                modelPengguna pengguna = new modelPengguna(
                         rs.getString("id_pengguna"),
                         rs.getString("username"),
                         null,
@@ -338,6 +356,8 @@ public class modelPengguna {
                         rs.getString("status"),
                         rs.getString("dibuat_pada")
                 );
+                pengguna.setTerakhirMasuk(rs.getString("terakhir_masuk"));
+                return pengguna;
             }
 
         } catch (SQLException e) {
