@@ -6,7 +6,14 @@ package views.ppdb;
 
 import views.util.UiStyles;
 import views.util.StyleTabel;
-
+//NEW
+import models.modelLaporanPPDB;
+import java.util.List;
+import java.util.Date;
+import java.util.Calendar;
+import java.text.SimpleDateFormat;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 /**
  *
  * @author Al
@@ -20,15 +27,182 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         // siapin tampilan panel laporan PPDB
         initComponents();
         StyleTabel.lebar(tblLaporanPPDB, 100, 220, 150, 160);
-         UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
-    
+
         UiStyles.setComboBoxStyle(cDaftarSiswa);
         UiStyles.setComboBoxStyle(cStatus);
         UiStyles.setPrimaryButton(btnTampilanPritinjau);
         UiStyles.setSecondaryButton(btnCetakPDF);
-    }
 
+        //NEW
+        // Pilihan jenis laporan
+        cDaftarSiswa.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{
+            "Daftar Siswa Diterima",
+            "Seluruh Pendaftar",
+            "Rekap Status"})
+        );
+
+        // Pilihan status
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{
+            "Semua Status",
+            "Diterima",
+            "Ditolak",
+            "Menunggu",
+            "Terverifikasi"})
+        );
+
+        // Tanggal awal
+        jDateChooser1.setDate(null);
+    }
+    
+    //Menampilkan tabel kosong
+    private void tampilkanTabelKosong() {
+
+        DefaultTableModel tabel = new DefaultTableModel();
+
+        tabel.addColumn("No Pendaftaran");
+        tabel.addColumn("NISN");
+        tabel.addColumn("Nama Lengkap");
+        tabel.addColumn("Jenis Kelamin");
+        tabel.addColumn("Asal Sekolah");
+        tabel.addColumn("Status");
+        tabel.addColumn("Tanggal Daftar");
+
+        tblLaporanPPDB.setModel(tabel);
+
+        jLabel10.setText("Silakan pilih parameter laporan.");
+    }
+    
+    //menampilkan pratinjau
+    private void tampilkanPratinjau() {
+
+        // Memeriksa tahun pelajaran
+        Date tanggal = jDateChooser1.getDate();
+
+        if (tanggal == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Silakan pilih tahun pelajaran terlebih dahulu.",
+                    "Peringatan",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        // Mengambil tahun awal dari pilihan tanggal
+        Calendar kalender = Calendar.getInstance();
+        kalender.setTime(tanggal);
+
+        int tahun = kalender.get(Calendar.YEAR);
+
+        String jenisLaporan
+                = cDaftarSiswa.getSelectedItem().toString();
+
+        String status
+                = cStatus.getSelectedItem().toString();
+
+        try {
+
+            modelLaporanPPDB model = new modelLaporanPPDB();
+
+            String namaTahun = model.ambilNamaTahun(tahun);
+
+            if (namaTahun == null) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Tahun pelajaran " + tahun
+                        + " tidak ditemukan dalam database.",
+                        "Informasi",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+                tampilkanTabelKosong();
+                btnCetakPDF.setEnabled(false);
+                return;
+            }
+
+            List<Object[]> daftar = model.tampilLaporan(
+                    jenisLaporan,
+                    status,
+                    tahun
+            );
+
+            DefaultTableModel tabel = new DefaultTableModel();
+
+            if ("Rekap Status".equals(jenisLaporan)) {
+
+                tabel.addColumn("Status Pendaftar");
+                tabel.addColumn("Jumlah Pendaftar");
+
+                for (Object[] data : daftar) {
+                    tabel.addRow(data);
+                }
+
+            } else {
+
+                tabel.addColumn("No Pendaftaran");
+                tabel.addColumn("NISN");
+                tabel.addColumn("Nama Lengkap");
+                tabel.addColumn("Jenis Kelamin");
+                tabel.addColumn("Asal Sekolah");
+                tabel.addColumn("Status");
+                tabel.addColumn("Tanggal Daftar");
+
+                SimpleDateFormat formatTanggal
+                        = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+
+                for (Object[] data : daftar) {
+
+                    Object tanggalDaftar = data[6];
+
+                    if (tanggalDaftar != null) {
+                        data[6] = formatTanggal.format(tanggalDaftar);
+                    }
+
+                    tabel.addRow(data);
+                }
+            }
+
+            tblLaporanPPDB.setModel(tabel);
+
+            // Judul laporan
+            jLabel7.setText(
+                    "Laporan " + jenisLaporan
+                    + " · TP " + namaTahun
+            );
+
+            // Informasi jumlah data
+            jLabel10.setText(
+                    "Menampilkan " + daftar.size()
+                    + " data " + jenisLaporan.toLowerCase()
+                    + " (pratinjau)"
+            );
+
+            // Tombol cetak
+            btnCetakPDF.setEnabled(!daftar.isEmpty());
+
+            // Memperbarui tampilan tabel
+            tblLaporanPPDB.setRowHeight(36);
+
+            tblLaporanPPDB.getTableHeader()
+                    .setReorderingAllowed(false);
+
+            tblLaporanPPDB.clearSelection();
+
+        } catch (RuntimeException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    e.getMessage(),
+                    "Gagal Menampilkan Laporan",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+            btnCetakPDF.setEnabled(false);
+        }
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -175,7 +349,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jPanel14.setLayout(new java.awt.BorderLayout(8, 8));
 
         cDaftarSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cDaftarSiswa.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Daftar Siswa Diterima" }));
+        cDaftarSiswa.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Daftar Siswa Diterima", "Seluruh Pendaftar", "Rekap Status" }));
         cDaftarSiswa.addActionListener(this::cDaftarSiswaActionPerformed);
         jPanel14.add(cDaftarSiswa, java.awt.BorderLayout.CENTER);
 
@@ -361,14 +535,17 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
 
     private void cStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusActionPerformed
         // TODO add your handling code here:
+        tampilkanTabelKosong();
     }//GEN-LAST:event_cStatusActionPerformed
 
     private void cDaftarSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cDaftarSiswaActionPerformed
         // TODO add your handling code here:
+        tampilkanTabelKosong();
     }//GEN-LAST:event_cDaftarSiswaActionPerformed
 
     private void btnTampilanPritinjauActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTampilanPritinjauActionPerformed
         // TODO add your handling code here:
+        tampilkanPratinjau();
     }//GEN-LAST:event_btnTampilanPritinjauActionPerformed
 
     private void btnCetakPDFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCetakPDFActionPerformed
