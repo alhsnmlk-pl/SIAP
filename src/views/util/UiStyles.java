@@ -8,7 +8,6 @@ import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder; // border panel dengan sudut membulat
 import java.awt.Color; // warna komponen
 import java.awt.Insets; // jarak dalam komponen
-import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import javax.swing.JButton; // tombol aksi
 import javax.swing.AbstractButton;
@@ -73,12 +72,13 @@ public final class UiStyles {
         kolomPencarian.setBorder(javax.swing.BorderFactory.createEmptyBorder());
 
         // mengambil panel yang membungkus kolom pencarian
-        if (kolomPencarian.getParent() instanceof JPanel panelPencarian) {
+        if (kolomPencarian.getParent() instanceof JPanel) {
+            JPanel panelPencarian = (JPanel) kolomPencarian.getParent();
             // menyimpan jarak dalam panel sebelum border diubah
             Insets jarakDalamPanel = panelPencarian.getInsets();
 
             // menjalankan perubahan border saat fokus berpindah
-            kolomPencarian.addFocusListener(new FocusAdapter() {
+            kolomPencarian.addFocusListener(new java.awt.event.FocusListener() {
                 @Override
                 public void focusGained(FocusEvent peristiwaFokus) {
                     // memberi border hijau saat kolom pencarian dipilih

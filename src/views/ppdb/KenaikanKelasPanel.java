@@ -132,7 +132,7 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         tblSiswa.setModel(tabel);
         tblSiswa.removeColumn(tblSiswa.getColumnModel().getColumn(0));
         tblSiswa.setSelectionMode(DefaultListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-        StyleTabel.lebar(tblSiswa, 100, 110, 230, 100, 220);
+        StyleTabel.pasang(jPanel11, tblSiswa, 100, 110, 230, 100, 220);
         
         // update label info jumlah siswa
         String namaKelasAsal = "-";

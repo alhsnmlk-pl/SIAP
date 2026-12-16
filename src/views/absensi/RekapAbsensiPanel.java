@@ -35,6 +35,7 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         UiStyles.setSvgIcon(jLabel20, "IconX.svg");
 
         UiStyles.setRoundedPanel(jPanel11, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel4, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel15, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel16, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel17, 16, 16, 16, 16, 32, "#ECEDEB", 1f);

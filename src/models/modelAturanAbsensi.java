@@ -94,7 +94,11 @@ public class modelAturanAbsensi {
         String sql = "UPDATE aturan_absensi SET hari_aktif = ?, mulai_berangkat = ?, "
                 + "batas_masuk = ?, tutup_berangkat = ?, jam_pulang = ?, tutup_pulang = ? "
                 + "WHERE id_aturan = ?";
-        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        try {
+            Connection conn = koneksi.getConnection();
+
+            PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, hariAktif);
             ps.setString(2, mulaiBerangkat);
             ps.setString(3, batasMasuk);
@@ -114,7 +118,10 @@ public class modelAturanAbsensi {
         List<modelAturanAbsensi> daftarAturan = new ArrayList<>();
         String sql = "SELECT id_aturan, hari_aktif, mulai_berangkat, batas_masuk, "
                 + "tutup_berangkat, jam_pulang, tutup_pulang FROM aturan_absensi";
-        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 modelAturanAbsensi aturan = new modelAturanAbsensi(
                         rs.getString("id_aturan"),

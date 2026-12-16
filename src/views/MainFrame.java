@@ -382,6 +382,7 @@ public class MainFrame extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        panelContent = new javax.swing.JPanel();
         mainPanel = new javax.swing.JPanel();
         panelSidebar = new javax.swing.JPanel();
         panelHeaderSidebar = new javax.swing.JPanel();
@@ -497,7 +498,10 @@ public class MainFrame extends javax.swing.JFrame {
         pnlProfileText = new javax.swing.JPanel();
         lblUserName = new javax.swing.JLabel();
         lblUserEmail = new javax.swing.JLabel();
-        panelContent = new javax.swing.JPanel();
+
+        panelContent.setBackground(new java.awt.Color(246, 247, 245));
+        panelContent.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        panelContent.setLayout(new java.awt.CardLayout());
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new java.awt.CardLayout());
@@ -1334,11 +1338,6 @@ public class MainFrame extends javax.swing.JFrame {
         panelMainHeader.add(pnlHeaderRight, java.awt.BorderLayout.LINE_END);
 
         panelMain.add(panelMainHeader, java.awt.BorderLayout.PAGE_START);
-
-        panelContent.setBackground(new java.awt.Color(246, 247, 245));
-        panelContent.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 16, 16, 16));
-        panelContent.setLayout(new java.awt.CardLayout());
-        panelMain.add(panelContent, java.awt.BorderLayout.CENTER);
 
         mainPanel.add(panelMain, java.awt.BorderLayout.CENTER);
 

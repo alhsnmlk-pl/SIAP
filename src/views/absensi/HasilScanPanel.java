@@ -73,7 +73,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
             tTanggal.setDate(tanggalDipilih);
         }
         String tanggalHariIni = formatTanggal.format(tanggalDipilih);
-        lblHeader1.setText("Kehadiran berangkat dan pulang "
+        lblInfoHariIni.setText("Kehadiran berangkat dan pulang "
                 + new SimpleDateFormat("dd MMMM yyyy", new java.util.Locale("id", "ID"))
                         .format(tanggalDipilih));
         modelAbsensi dataModel = new modelAbsensi();
@@ -139,43 +139,59 @@ public class HasilScanPanel extends javax.swing.JPanel {
     
     private void loadStatistik() {
         int totalSiswa = 0;
-        int jumlahHadir = 0;
-        int jumlahTerlambat = 0;
-        int jumlahSudahPulang = 0;
+        int hitungHadir = 0;
+        int hitungTerlambat = 0;
+        int hitungSudahPulang = 0;
+        int hitungSudahBerangkat = 0;
         
         for (int i = 0; i < daftarAbsensi.size(); i++) {
             modelAbsensi absensi = daftarAbsensi.get(i);
             
             totalSiswa = totalSiswa + 1;
             
+            // Hitung jumlah hadir (status Hadir)
             if (absensi.getStatus() != null && absensi.getStatus().equals("Hadir")) {
-                jumlahHadir = jumlahHadir + 1;
-            }
-            if (absensi.getStatus() != null && absensi.getStatus().equals("Terlambat")) {
-                jumlahTerlambat = jumlahTerlambat + 1;
+                hitungHadir = hitungHadir + 1;
             }
             
+            // Hitung jumlah terlambat (status Terlambat)
+            if (absensi.getStatus() != null && absensi.getStatus().equals("Terlambat")) {
+                hitungTerlambat = hitungTerlambat + 1;
+            }
+            
+            // Hitung yang sudah berangkat (Hadir atau Terlambat yang sudah scan berangkat)
+            if (absensi.getBerangkatPada() != null && absensi.getBerangkatPada().isEmpty() == false) {
+                hitungSudahBerangkat = hitungSudahBerangkat + 1;
+            }
+            
+            // Hitung yang sudah pulang (sudah scan pulang)
             if (absensi.getPulangPada() != null && absensi.getPulangPada().isEmpty() == false) {
-                jumlahSudahPulang = jumlahSudahPulang + 1;
+                hitungSudahPulang = hitungSudahPulang + 1;
             }
         }
         
+        // Hitung total kehadiran (Hadir + Terlambat)
+        int totalKehadiran = hitungHadir + hitungTerlambat;
+        
+        // Hitung persentase kehadiran berdasarkan total siswa
         double persenHadir = 0.0;
         if (totalSiswa > 0) {
-            persenHadir = (double) jumlahHadir / (double) totalSiswa * 100.0;
+            persenHadir = (double) totalKehadiran / (double) totalSiswa * 100.0;
         }
         
-        int belumPulang = jumlahHadir - jumlahSudahPulang;
+        // Hitung yang belum pulang (sudah berangkat tapi belum pulang)
+        int belumPulang = hitungSudahBerangkat - hitungSudahPulang;
         if (belumPulang < 0) {
             belumPulang = 0;
         }
         
-        jLabel3.setText(String.valueOf(totalSiswa));
-        jLabel5.setText(String.valueOf(jumlahHadir));
-        jLabel6.setText(String.format("%.1f%% kehadiran", persenHadir));
-        jLabel8.setText(String.valueOf(jumlahTerlambat));
-        jLabel11.setText(String.valueOf(jumlahSudahPulang));
-        jLabel12.setText(belumPulang + " belum scan pulang");
+        // Update UI
+        jumlahSIswa.setText(String.valueOf(totalSiswa));
+        jumlahHadir.setText(String.valueOf(totalKehadiran));
+        persenKehadiran.setText(String.format("%.1f%% kehadiran", persenHadir));
+        jumlahTerlambat.setText(String.valueOf(hitungTerlambat));
+        jumlahSudahPulang.setText(String.valueOf(hitungSudahPulang));
+        jumlahBelumScan.setText(belumPulang + " belum scan pulang");
     }
 
     private String tampilkanWaktu(String tanggalWaktu) {
@@ -221,7 +237,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
         tketerangan = new javax.swing.JLabel();
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
-        lblHeader1 = new javax.swing.JLabel();
+        lblInfoHariIni = new javax.swing.JLabel();
         jPanel13 = new javax.swing.JPanel();
         btnEkspor = new javax.swing.JButton();
         cKelas = new javax.swing.JComboBox<>();
@@ -233,20 +249,20 @@ public class HasilScanPanel extends javax.swing.JPanel {
         jPanel2 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
+        jumlaRombelKelas = new javax.swing.JLabel();
+        jumlahSIswa = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
-        jLabel6 = new javax.swing.JLabel();
+        jumlahHadir = new javax.swing.JLabel();
+        persenKehadiran = new javax.swing.JLabel();
         jPanel5 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
-        jLabel8 = new javax.swing.JLabel();
-        jLabel9 = new javax.swing.JLabel();
+        jumlahTerlambat = new javax.swing.JLabel();
+        jamLewat = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jLabel10 = new javax.swing.JLabel();
-        jLabel11 = new javax.swing.JLabel();
-        jLabel12 = new javax.swing.JLabel();
+        jumlahSudahPulang = new javax.swing.JLabel();
+        jumlahBelumScan = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
         jPanel15 = new javax.swing.JPanel();
         jLabel15 = new javax.swing.JLabel();
@@ -292,14 +308,14 @@ public class HasilScanPanel extends javax.swing.JPanel {
         lblHeader.setMinimumSize(new java.awt.Dimension(627, 25));
         lblHeader.setPreferredSize(new java.awt.Dimension(627, 25));
 
-        lblHeader1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        lblHeader1.setForeground(new java.awt.Color(102, 112, 107));
-        lblHeader1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        lblHeader1.setText("Kehadiran berangkat dan pulang hari ini");
-        lblHeader1.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 0, 0));
-        lblHeader1.setMaximumSize(new java.awt.Dimension(627, 28));
-        lblHeader1.setMinimumSize(new java.awt.Dimension(627, 28));
-        lblHeader1.setPreferredSize(new java.awt.Dimension(627, 28));
+        lblInfoHariIni.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        lblInfoHariIni.setForeground(new java.awt.Color(102, 112, 107));
+        lblInfoHariIni.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lblInfoHariIni.setText("Kehadiran berangkat dan pulang hari ini");
+        lblInfoHariIni.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 0, 0));
+        lblInfoHariIni.setMaximumSize(new java.awt.Dimension(627, 28));
+        lblInfoHariIni.setMinimumSize(new java.awt.Dimension(627, 28));
+        lblInfoHariIni.setPreferredSize(new java.awt.Dimension(627, 28));
 
         jPanel13.setPreferredSize(new java.awt.Dimension(417, 44));
         jPanel13.setLayout(new java.awt.BorderLayout(8, 8));
@@ -350,9 +366,11 @@ public class HasilScanPanel extends javax.swing.JPanel {
             pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlHeaderLayout.createSequentialGroup()
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblHeader1, javax.swing.GroupLayout.PREFERRED_SIZE, 262, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 99, Short.MAX_VALUE)
+                    .addGroup(pnlHeaderLayout.createSequentialGroup()
+                        .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 239, Short.MAX_VALUE))
+                    .addComponent(lblInfoHariIni, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel14, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel13, javax.swing.GroupLayout.PREFERRED_SIZE, 407, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -365,7 +383,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlHeaderLayout.createSequentialGroup()
                         .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, 0)
-                        .addComponent(lblHeader1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(lblInfoHariIni, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(jPanel13, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jPanel14, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)))
         );
@@ -393,17 +411,17 @@ public class HasilScanPanel extends javax.swing.JPanel {
         jLabel1.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel3.add(jLabel1, java.awt.BorderLayout.PAGE_START);
 
-        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel2.setText("6 rombel aktif");
-        jLabel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel3.add(jLabel2, java.awt.BorderLayout.PAGE_END);
+        jumlaRombelKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        jumlaRombelKelas.setForeground(new java.awt.Color(255, 255, 255));
+        jumlaRombelKelas.setText("6 rombel aktif");
+        jumlaRombelKelas.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel3.add(jumlaRombelKelas, java.awt.BorderLayout.PAGE_END);
 
-        jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
-        jLabel3.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel3.setText("180");
-        jLabel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel3.add(jLabel3, java.awt.BorderLayout.CENTER);
+        jumlahSIswa.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
+        jumlahSIswa.setForeground(new java.awt.Color(255, 255, 255));
+        jumlahSIswa.setText("180");
+        jumlahSIswa.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel3.add(jumlahSIswa, java.awt.BorderLayout.CENTER);
 
         jPanel2.add(jPanel3);
 
@@ -420,17 +438,17 @@ public class HasilScanPanel extends javax.swing.JPanel {
         jLabel4.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel4.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
-        jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
-        jLabel5.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel5.setText("158");
-        jLabel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel4.add(jLabel5, java.awt.BorderLayout.CENTER);
+        jumlahHadir.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
+        jumlahHadir.setForeground(new java.awt.Color(22, 32, 27));
+        jumlahHadir.setText("158");
+        jumlahHadir.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel4.add(jumlahHadir, java.awt.BorderLayout.CENTER);
 
-        jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel6.setForeground(new java.awt.Color(34, 118, 75));
-        jLabel6.setText("87.8% kehadiran");
-        jLabel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel4.add(jLabel6, java.awt.BorderLayout.PAGE_END);
+        persenKehadiran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        persenKehadiran.setForeground(new java.awt.Color(34, 118, 75));
+        persenKehadiran.setText("87.8% kehadiran");
+        persenKehadiran.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel4.add(persenKehadiran, java.awt.BorderLayout.PAGE_END);
 
         jPanel2.add(jPanel4);
 
@@ -447,17 +465,17 @@ public class HasilScanPanel extends javax.swing.JPanel {
         jLabel7.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel5.add(jLabel7, java.awt.BorderLayout.PAGE_START);
 
-        jLabel8.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
-        jLabel8.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel8.setText("7");
-        jLabel8.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel5.add(jLabel8, java.awt.BorderLayout.CENTER);
+        jumlahTerlambat.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
+        jumlahTerlambat.setForeground(new java.awt.Color(22, 32, 27));
+        jumlahTerlambat.setText("7");
+        jumlahTerlambat.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel5.add(jumlahTerlambat, java.awt.BorderLayout.CENTER);
 
-        jLabel9.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel9.setForeground(new java.awt.Color(34, 118, 75));
-        jLabel9.setText("Lewat 07:00");
-        jLabel9.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel5.add(jLabel9, java.awt.BorderLayout.PAGE_END);
+        jamLewat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        jamLewat.setForeground(new java.awt.Color(34, 118, 75));
+        jamLewat.setText("Lewat 07:00");
+        jamLewat.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel5.add(jamLewat, java.awt.BorderLayout.PAGE_END);
 
         jPanel2.add(jPanel5);
 
@@ -474,17 +492,17 @@ public class HasilScanPanel extends javax.swing.JPanel {
         jLabel10.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel6.add(jLabel10, java.awt.BorderLayout.PAGE_START);
 
-        jLabel11.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
-        jLabel11.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel11.setText("121");
-        jLabel11.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel6.add(jLabel11, java.awt.BorderLayout.CENTER);
+        jumlahSudahPulang.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
+        jumlahSudahPulang.setForeground(new java.awt.Color(22, 32, 27));
+        jumlahSudahPulang.setText("121");
+        jumlahSudahPulang.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel6.add(jumlahSudahPulang, java.awt.BorderLayout.CENTER);
 
-        jLabel12.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel12.setForeground(new java.awt.Color(34, 118, 75));
-        jLabel12.setText("37 belum scan pulang");
-        jLabel12.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel6.add(jLabel12, java.awt.BorderLayout.PAGE_END);
+        jumlahBelumScan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        jumlahBelumScan.setForeground(new java.awt.Color(34, 118, 75));
+        jumlahBelumScan.setText("37 belum scan pulang");
+        jumlahBelumScan.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel6.add(jumlahBelumScan, java.awt.BorderLayout.PAGE_END);
 
         jPanel2.add(jPanel6);
 
@@ -800,18 +818,10 @@ public class HasilScanPanel extends javax.swing.JPanel {
     private javax.swing.JComboBox<String> cKelas;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel17;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel13;
     private javax.swing.JPanel jPanel14;
@@ -827,8 +837,16 @@ public class HasilScanPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel jamLewat;
+    private javax.swing.JLabel jumlaRombelKelas;
+    private javax.swing.JLabel jumlahBelumScan;
+    private javax.swing.JLabel jumlahHadir;
+    private javax.swing.JLabel jumlahSIswa;
+    private javax.swing.JLabel jumlahSudahPulang;
+    private javax.swing.JLabel jumlahTerlambat;
     private javax.swing.JLabel lblHeader;
-    private javax.swing.JLabel lblHeader1;
+    private javax.swing.JLabel lblInfoHariIni;
+    private javax.swing.JLabel persenKehadiran;
     private javax.swing.JPanel pnlHeader;
     private javax.swing.JLabel tBerangkat;
     private javax.swing.JLabel tIdAbsensi;
