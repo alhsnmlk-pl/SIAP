@@ -4,6 +4,7 @@
  */
 package views.ppdb;
 
+import java.util.UUID;
 import models.modelPendaftar;
 import views.util.UiStyles;
 
@@ -109,6 +110,7 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
     // Memindahkan data yang tampil di panel ke objek model untuk disimpan.
     private modelPendaftar ambilDataPendaftar() {
         modelPendaftar data = new modelPendaftar();
+        data.setIdPendaftar(UUID.randomUUID().toString());
         data.setNoDaftar(dataPendaftarTerpilih[0]);
         data.setIdPeriode(dataPendaftarTerpilih[2]);
         data.setTanggalDaftar(dataPendaftarTerpilih[3]);

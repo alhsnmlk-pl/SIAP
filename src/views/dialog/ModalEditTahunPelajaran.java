@@ -51,7 +51,7 @@ public class ModalEditTahunPelajaran extends javax.swing.JDialog {
             }
         });
 
-        this.setSize(512, 236);
+        this.setSize(512, 296);
 
         this.setResizable(false);
     }
@@ -103,7 +103,7 @@ public class ModalEditTahunPelajaran extends javax.swing.JDialog {
         jPanel6 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
 
-        setMinimumSize(new java.awt.Dimension(512, 236));
+        setMinimumSize(new java.awt.Dimension(512, 296));
         setPreferredSize(new java.awt.Dimension(512, 324));
         setResizable(false);
         addWindowListener(new java.awt.event.WindowAdapter() {

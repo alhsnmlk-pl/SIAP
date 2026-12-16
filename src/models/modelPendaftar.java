@@ -300,7 +300,7 @@ public class modelPendaftar {
                 + "status, catatan_verifikasi, id_periode, nama_sekolah, alamat_sekolah, "
                 + "nama_ibu, nama_bapak, pendidikan_ibu, pendidikan_bapak, "
                 + "pekerjaan_ibu, pekerjaan_bapak, penghasilan, "
-                + "no_telepon_orang_tua, alamat_orang_tua, id_pengguna) "
+                + "no_telepon_orang_tua, alamat_orang_tua, diverifikasi_oleh) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try {

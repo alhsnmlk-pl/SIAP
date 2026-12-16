@@ -49,21 +49,21 @@ public class MainFrame extends javax.swing.JFrame {
         tampilkanRolePengguna(); //hamdan
         tampilkanProfilLogin(); //athoil
         
-//        if (session.isLogin()) {
-//            if ("Kepala Madrasah".equals(session.role)) {
-//                btnSubDataMaster1.setVisible(false);
-//                btnSubAbsensiQR1.setVisible(false);
-//                btnChildSiswa1.setVisible(false);
-//                btnSubAbsensiQR1.setVisible(false);
-//                btnDataPendaftar1.setVisible(false);
-//                btnSubPengaturan1.setVisible(false);
-//                btnPenempatan1.setVisible(false);
-//                btnKenaikan.setVisible(false);
-//               
-//                
-//            }
-//            
-//        }
+        if (session.isLogin()) {
+            if ("Kepala Madrasah".equals(session.role)) {
+                btnSubDataMaster1.setVisible(false);
+                btnSubAbsensiQR1.setVisible(false);
+                btnChildSiswa1.setVisible(false);
+                btnSubAbsensiQR1.setVisible(false);
+                btnDataPendaftar1.setVisible(false);
+                btnSubPengaturan1.setVisible(false);
+                btnPenempatan1.setVisible(false);
+                btnKenaikan.setVisible(false);
+               
+                
+            }
+            
+        }
     }
     
     private void startClock() {

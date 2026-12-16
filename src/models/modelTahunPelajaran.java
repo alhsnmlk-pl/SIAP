@@ -61,7 +61,7 @@ public class modelTahunPelajaran {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
 
-            ps.setString(1, idTahun);
+            ps.setString(1, UUID.randomUUID().toString());
             ps.setString(2, namaTahun);
             ps.setString(3, aktif);
 
