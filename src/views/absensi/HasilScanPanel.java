@@ -20,7 +20,6 @@ import views.util.UiStyles;
  */
 public class HasilScanPanel extends javax.swing.JPanel {
 
-    private String modeTampilan = "Berangkat";
     private String kelasFilter = "";
     private List<modelKelas> daftarKelas = new ArrayList<>();
     private List<modelAbsensi> daftarAbsensi = new ArrayList<>();
@@ -31,13 +30,8 @@ public class HasilScanPanel extends javax.swing.JPanel {
         UiStyles.setSvgIcon(jLabel4, "IconCheck.svg");
         UiStyles.setSvgIcon(jLabel7, "IconClock.svg");
         UiStyles.setSvgIcon(jLabel10, "IconCheckBlue.svg");
-        tglBerangkat.setSelected(true);
-        UiStyles.setRoundedPanel(jPanel14, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
-        UiStyles.setChoiceToggle(tglBerangkat);
-        UiStyles.setChoiceToggle(tglPulang);
         UiStyles.setComboBoxStyle(cKelas);
         UiStyles.setSecondaryButton(btnEkspor);
-        UiStyles.setPrimaryButton(btnCatatBerangkat);
         UiStyles.setDangerButton(btnHapusAbsensi);
         UiStyles.setRoundedPanel(jPanel3, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel4, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
@@ -96,7 +90,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         model.addColumn("Pulang");
         model.addColumn("Status");
         model.addColumn("Keterangan");
-        btnCatatBerangkat.setEnabled(false);
         clearDetail();
         
         for (int i = 0; i < daftarAbsensi.size(); i++) {
@@ -139,6 +132,16 @@ public class HasilScanPanel extends javax.swing.JPanel {
     
     private void loadStatistik() {
         int totalSiswa = 0;
+        models.modelSiswa dataSiswa = new models.modelSiswa();
+
+        if (kelasFilter.isEmpty()) {
+            // Semua Kelas: jumlahkan siswa tiap kelas
+            for (int i = 0; i < daftarKelas.size(); i++) {
+                totalSiswa += dataSiswa.tampilBerdasarkanKelas(daftarKelas.get(i).getIdKelas()).size();
+            }
+        } else {
+            totalSiswa = dataSiswa.tampilBerdasarkanKelas(kelasFilter).size();
+        }
         int hitungHadir = 0;
         int hitungTerlambat = 0;
         int hitungSudahPulang = 0;
@@ -147,7 +150,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         for (int i = 0; i < daftarAbsensi.size(); i++) {
             modelAbsensi absensi = daftarAbsensi.get(i);
             
-            totalSiswa = totalSiswa + 1;
             
             // Hitung jumlah hadir (status Hadir)
             if (absensi.getStatus() != null && absensi.getStatus().equals("Hadir")) {
@@ -242,9 +244,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         btnEkspor = new javax.swing.JButton();
         cKelas = new javax.swing.JComboBox<>();
         tTanggal = new com.toedter.calendar.JDateChooser();
-        jPanel14 = new javax.swing.JPanel();
-        tglBerangkat = new javax.swing.JToggleButton();
-        tglPulang = new javax.swing.JToggleButton();
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
@@ -270,7 +269,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         jPanel18 = new javax.swing.JPanel();
         jLabel17 = new javax.swing.JLabel();
         jPanel7 = new javax.swing.JPanel();
-        btnCatatBerangkat = new javax.swing.JButton();
         btnHapusAbsensi = new javax.swing.JButton();
         jPanel19 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -337,29 +335,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         tTanggal.setPreferredSize(new java.awt.Dimension(125, 22));
         jPanel13.add(tTanggal, java.awt.BorderLayout.LINE_START);
 
-        jPanel14.setBackground(new java.awt.Color(241, 245, 249));
-        jPanel14.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
-        jPanel14.setPreferredSize(new java.awt.Dimension(196, 40));
-        jPanel14.setLayout(new java.awt.GridLayout(1, 2, 4, 4));
-
-        tglBerangkat.setBackground(new java.awt.Color(241, 245, 249));
-        tglBerangkatPulang.add(tglBerangkat);
-        tglBerangkat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tglBerangkat.setText("Berangkat");
-        tglBerangkat.setFocusPainted(false);
-        tglBerangkat.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        tglBerangkat.addActionListener(this::tglBerangkatActionPerformed);
-        jPanel14.add(tglBerangkat);
-
-        tglPulang.setBackground(new java.awt.Color(241, 245, 249));
-        tglBerangkatPulang.add(tglPulang);
-        tglPulang.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tglPulang.setText("Pulang");
-        tglPulang.setFocusPainted(false);
-        tglPulang.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        tglPulang.addActionListener(this::tglPulangActionPerformed);
-        jPanel14.add(tglPulang);
-
         javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
         pnlHeader.setLayout(pnlHeaderLayout);
         pnlHeaderLayout.setHorizontalGroup(
@@ -370,9 +345,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
                         .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 239, Short.MAX_VALUE))
                     .addComponent(lblInfoHariIni, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPanel14, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(208, 208, 208)
                 .addComponent(jPanel13, javax.swing.GroupLayout.PREFERRED_SIZE, 407, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         pnlHeaderLayout.setVerticalGroup(
@@ -384,8 +357,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
                         .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, 0)
                         .addComponent(lblInfoHariIni, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jPanel13, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel14, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addComponent(jPanel13, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
         );
 
         add(pnlHeader, java.awt.BorderLayout.PAGE_START);
@@ -543,18 +515,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         jPanel7.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 8));
         jPanel7.setOpaque(false);
         jPanel7.setLayout(new java.awt.BorderLayout());
-
-        btnCatatBerangkat.setBackground(new java.awt.Color(20, 77, 50));
-        btnCatatBerangkat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnCatatBerangkat.setForeground(new java.awt.Color(255, 255, 255));
-        btnCatatBerangkat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconCheckPutih.png"))); // NOI18N
-        btnCatatBerangkat.setText("Catat Berangkat");
-        btnCatatBerangkat.setIconTextGap(8);
-        btnCatatBerangkat.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnCatatBerangkat.setPreferredSize(new java.awt.Dimension(170, 21));
-        btnCatatBerangkat.addActionListener(this::btnCatatBerangkatActionPerformed);
-        jPanel7.add(btnCatatBerangkat, java.awt.BorderLayout.LINE_END);
-
         jPanel18.add(jPanel7, java.awt.BorderLayout.CENTER);
 
         btnHapusAbsensi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
@@ -650,87 +610,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         loadStatistik();
     }
 
-    private void tglBerangkatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglBerangkatActionPerformed
-        if (tglBerangkat.isSelected()) {
-            modeTampilan = "Berangkat";
-            btnCatatBerangkat.setText("Catat Berangkat");
-            loadTable();
-            loadStatistik();
-        }
-    }//GEN-LAST:event_tglBerangkatActionPerformed
-
-    private void tglPulangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglPulangActionPerformed
-        if (tglPulang.isSelected()) {
-            modeTampilan = "Pulang";
-            btnCatatBerangkat.setText("Catat Pulang");
-            loadTable();
-            loadStatistik();
-        }
-    }//GEN-LAST:event_tglPulangActionPerformed
-
-    private void btnCatatBerangkatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCatatBerangkatActionPerformed
-        if (!tanggalDipilihHariIni()) {
-            views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
-                    "Pencatatan pulang hanya tersedia untuk tanggal hari ini.");
-            return;
-        }
-
-        int baris = tblHasilScan.getSelectedRow();
-        if (baris < 0) {
-            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Pilih siswa terlebih dahulu.");
-            return;
-        }
-
-        int barisModel = tblHasilScan.convertRowIndexToModel(baris);
-        String idAbsensi = tblHasilScan.getModel().getValueAt(barisModel, 0).toString();
-        modelAbsensi absensiTerpilih = null;
-        for (int i = 0; i < daftarAbsensi.size(); i++) {
-            if (daftarAbsensi.get(i).getIdAbsensi() != null
-                    && daftarAbsensi.get(i).getIdAbsensi().equals(idAbsensi)) {
-                absensiTerpilih = daftarAbsensi.get(i);
-                break;
-            }
-        }
-
-        if (absensiTerpilih == null) {
-            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Data absensi siswa tidak ditemukan.");
-            return;
-        }
-
-        if (modeTampilan.equals("Berangkat")) {
-            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Absensi berangkat siswa ini sudah tercatat.");
-            return;
-        }
-
-        if (absensiTerpilih.getPulangPada() != null && absensiTerpilih.getPulangPada().isEmpty() == false) {
-            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Absensi pulang siswa ini sudah tercatat.");
-            return;
-        }
-
-        boolean konfirmasi = views.dialog.info.ModalKonfirmasii.showConfirmation(this,
-                "Konfirmasi Absensi Pulang",
-                "Catat absensi pulang untuk " + absensiTerpilih.getNamaSiswa() + "?",
-                "NIS " + absensiTerpilih.getNis());
-        if (konfirmasi == false) {
-            return;
-        }
-
-        SimpleDateFormat formatTanggal = new SimpleDateFormat("yyyy-MM-dd");
-        SimpleDateFormat formatWaktu = new SimpleDateFormat("HH:mm:ss");
-        Date sekarang = new Date();
-        String tanggal = formatTanggal.format(sekarang);
-        String waktu = formatWaktu.format(sekarang);
-        boolean berhasil = new modelAbsensi().simpanPulang(
-                absensiTerpilih.getIdSiswa(), tanggal, waktu, "Manual");
-
-        if (berhasil) {
-            views.dialog.info.ModalInformasi.showMessage(this, "Berhasil Disimpan",
-                    "Absensi pulang berhasil dicatat untuk " + absensiTerpilih.getNamaSiswa() + ".");
-            loadTable();
-            loadStatistik();
-        }
-    }//GEN-LAST:event_btnCatatBerangkatActionPerformed
-
     private void tblHasilScanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblHasilScanMouseClicked
         int baris = tblHasilScan.getSelectedRow();
         if (baris < 0) {
@@ -766,8 +645,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
         tStatus.setText(model.getValueAt(barisModel, 5).toString());
         tketerangan.setText(model.getValueAt(barisModel, 6).toString());
         btnHapusAbsensi.setEnabled(true);
-        btnCatatBerangkat.setEnabled(modeTampilan.equals("Pulang")
-                && tanggalDipilihHariIni());
+
     }//GEN-LAST:event_tblHasilScanMouseClicked
 
     private void btnHapusAbsensiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusAbsensiActionPerformed
@@ -801,18 +679,10 @@ public class HasilScanPanel extends javax.swing.JPanel {
         loadStatistik();
     }//GEN-LAST:event_btnHapusAbsensiActionPerformed
 
-    private boolean tanggalDipilihHariIni() {
-        Date tanggalDipilih = tTanggal.getDate();
-        if (tanggalDipilih == null) {
-            return false;
-        }
-        SimpleDateFormat formatTanggal = new SimpleDateFormat("yyyy-MM-dd");
-        return formatTanggal.format(tanggalDipilih).equals(formatTanggal.format(new Date()));
-    }
+
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnCatatBerangkat;
     private javax.swing.JButton btnEkspor;
     private javax.swing.JButton btnHapusAbsensi;
     private javax.swing.JComboBox<String> cKelas;
@@ -824,7 +694,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel13;
-    private javax.swing.JPanel jPanel14;
     private javax.swing.JPanel jPanel15;
     private javax.swing.JPanel jPanel17;
     private javax.swing.JPanel jPanel18;
@@ -857,9 +726,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
     private javax.swing.JLabel tStatus;
     private com.toedter.calendar.JDateChooser tTanggal;
     private javax.swing.JTable tblHasilScan;
-    private javax.swing.JToggleButton tglBerangkat;
     private javax.swing.ButtonGroup tglBerangkatPulang;
-    private javax.swing.JToggleButton tglPulang;
     private javax.swing.JLabel tketerangan;
     // End of variables declaration//GEN-END:variables
 }

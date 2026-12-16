@@ -88,14 +88,7 @@ public class modelPeriodePPDB {
         this.namaTahun = namaTahun;
     }
 
-    // Query pembuatan view:
-    // CREATE OR REPLACE VIEW view_periode_ppdb AS
-    // SELECT p.id_periode, p.kuota, p.status, p.link_spreadsheet,
-    //        p.id_tahun, t.nama_tahun
-    // FROM periode_ppdb p
-    // JOIN tahun_pelajaran t ON p.id_tahun = t.id_tahun
-    // ORDER BY t.nama_tahun DESC;
-    // menampilkan semua periode ppdb
+
     public List<modelPeriodePPDB> tampilsemua() {
         List<modelPeriodePPDB> daftarPeriode = new ArrayList<>();
         String sql = "SELECT * FROM view_periode_ppdb";

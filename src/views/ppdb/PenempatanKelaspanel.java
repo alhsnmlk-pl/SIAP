@@ -87,10 +87,7 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
                     nama = semuaPendaftar.get(i).getNamaLengkap().toLowerCase();
                 }
                 
-                String nomor = "";
-                if (semuaPendaftar.get(i).getNoDaftar() != null) {
-                    nomor = semuaPendaftar.get(i).getNoDaftar().toLowerCase();
-                }
+               
                 
                 String nisn = "";
                 if (semuaPendaftar.get(i).getNisn() != null) {
@@ -98,7 +95,7 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
                 }
                 
                 // tambahkan ke hasil jika nama nomor atau nisn cocok
-                if (nama.contains(kataKunciLower) || nomor.contains(kataKunciLower) || nisn.contains(kataKunciLower)) {
+                if (nama.contains(kataKunciLower) || nisn.contains(kataKunciLower)) {
                     daftarPendaftar.add(semuaPendaftar.get(i));
                 }
             }
@@ -107,7 +104,6 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         // buat model tabel baru
         DefaultTableModel tabel = new DefaultTableModel();
         tabel.addColumn("Id Pendaftar");
-        tabel.addColumn("No. Daftar");
         tabel.addColumn("NISN");
         tabel.addColumn("Nama Siswa");
         tabel.addColumn("L/P");
@@ -117,14 +113,13 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         // isi tabel dengan data pendaftar
         for (int i = 0; i < daftarPendaftar.size(); i++) {
             String idPendaftar = daftarPendaftar.get(i).getIdPendaftar();
-            String noDaftar = daftarPendaftar.get(i).getNoDaftar();
             String nisn = daftarPendaftar.get(i).getNisn();
             String namaLengkap = daftarPendaftar.get(i).getNamaLengkap();
             String jenisKelamin = daftarPendaftar.get(i).getJenisKelamin();
             String namaSekolah = daftarPendaftar.get(i).getNamaSekolah();
             String status = daftarPendaftar.get(i).getStatus();
             
-            Object[] baris = {idPendaftar, noDaftar, nisn, namaLengkap, jenisKelamin, namaSekolah, status};
+            Object[] baris = {idPendaftar, nisn, namaLengkap, jenisKelamin, namaSekolah, status};
             tabel.addRow(baris);
         }
 

@@ -19,6 +19,7 @@ import views.util.UiStyles;
 public class DataPendaftarPanel extends javax.swing.JPanel {
 
     private List<String[]> dataPendaftarGoogleForms = new ArrayList<>();
+    private boolean sudahSinkron = false;
 
     /**
      * Creates new form DataPendaftarPanel
@@ -34,30 +35,40 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
 
         StyleTabel.pasang(jPanel11, tblPendaftar, 130, 270, 170, 90, 110);
         UiStyles.setRoundedPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
-        UiStyles.setRoundedPanel(jPanel7, 8, 16, 8, 16,32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel7, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
+
+        // sinkron otomatis saat panel pertama kali tampil
+        addHierarchyListener(e -> {
+            boolean berubahTampil = (e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0;
+            if (berubahTampil && isShowing() && !sudahSinkron) {
+                sudahSinkron = true;
+                mulaiSInkron();
+            }
+        });
     }
 
     void tampilkanDataPendaftar() {
         String statusDipilih = cStatus.getSelectedItem().toString();
 
         DefaultTableModel tabel = new DefaultTableModel();
-        tabel.addColumn("Id Pendaftar");
-        tabel.addColumn("Tanggal Lahir");
-        tabel.addColumn("Asal Sekolah");
+        tabel.addColumn("NISN");
         tabel.addColumn("Nama Lengkap");
+        tabel.addColumn("Asal Sekolah");
+        tabel.addColumn("Tanggal Daftar");
         tabel.addColumn("Status");
 
         for (int i = 0; i < dataPendaftarGoogleForms.size(); i++) {
             String[] data = dataPendaftarGoogleForms.get(i);
+            String nisn = data[4];
 
-            String idPendaftar = data[0];
-            String status = data[1];
             String nama = data[3];
-            String tanggalLahir = data[4];
-            String asalSekolah = data[22];
+
+            String asalSekolah = data[21];
+            String tanggaldaftar = data[2];
+            String status = data[0];
 
             if (statusDipilih.equals("Semua Status") || statusDipilih.equals(status)) {
-                Object[] baris = {idPendaftar, tanggalLahir, asalSekolah, nama, status};
+                Object[] baris = { nisn, nama, asalSekolah, tanggaldaftar, status};
                 tabel.addRow(baris);
             }
         }
@@ -67,12 +78,10 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
     }
 
     // Perbarui data pada daftar lokal setelah status dan catatan tersimpan.
-    public void perbaruiStatusPendaftar(
-            String nomorPendaftaran, String statusPendaftar, String catatanVerifikasi) {
+    public void perbaruiStatusPendaftar(String statusPendaftar, String catatanVerifikasi) {
         for (String[] dataPendaftar : dataPendaftarGoogleForms) {
-            if (dataPendaftar[0].equals(nomorPendaftaran)) {
-                dataPendaftar[1] = statusPendaftar;
-                dataPendaftar[24] = catatanVerifikasi;
+            if (dataPendaftar[1].equals(statusPendaftar)) {
+                dataPendaftar[23] = catatanVerifikasi;
                 break;
             }
         }
@@ -286,18 +295,18 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         tblPendaftar.setForeground(new java.awt.Color(22, 32, 27));
         tblPendaftar.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
             },
             new String [] {
-                "No. Daftar", "Nama Lengkap", "Asal Sekolah", "Tgl Daftar", "Status"
+                "Nama Lengkap", "Asal Sekolah", "Tgl Daftar", "Status"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false
+                false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -336,10 +345,10 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
             return;
         }
 
-        String nomorPendaftaran
+        String nisn
                 = tblPendaftar.getValueAt(barisTerpilih, 0).toString();
         for (String[] dataPendaftar : dataPendaftarGoogleForms) {
-            if (dataPendaftar[0].equals(nomorPendaftaran)) {
+            if (dataPendaftar[4].equals(nisn)) {
                 java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(this);
                 if (window instanceof views.MainFrame) {
                     ((views.MainFrame) window).tampilkanDetailVerifikasi(dataPendaftar);

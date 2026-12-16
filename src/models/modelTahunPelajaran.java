@@ -61,21 +61,25 @@ public class modelTahunPelajaran {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
 
-            ps.setString(1, UUID.randomUUID().toString());
+            idTahun = UUID.randomUUID().toString();
+            ps.setString(1, idTahun);
             ps.setString(2, namaTahun);
             ps.setString(3, aktif);
 
-            return ps.executeUpdate() > 0;
+            boolean berhasil = ps.executeUpdate() > 0;
+            if (berhasil && "Aktif".equals(aktif)) {
+                siapkanTahunAktif();
+            }
+            return berhasil;
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah tahun pelajaran: " + e.getMessage());
             return false;
         }
     }
 
-    // Ubah
+// Ubah
     public boolean ubah() {
         String sql = "UPDATE tahun_pelajaran SET nama_tahun = ?, status = ? WHERE id_tahun = ?";
-
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
@@ -84,10 +88,38 @@ public class modelTahunPelajaran {
             ps.setString(2, aktif);
             ps.setString(3, idTahun);
 
-            return ps.executeUpdate() > 0;
+            boolean berhasil = ps.executeUpdate() > 0;
+            if (berhasil && "Aktif".equals(aktif)) {
+                siapkanTahunAktif();
+            }
+            return berhasil;
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah tahun pelajaran: " + e.getMessage());
             return false;
+        }
+    }
+
+// Khusus saat tahun pelajaran diaktifkan
+    private void siapkanTahunAktif() {
+        String[] daftarSql = {
+            "UPDATE tahun_pelajaran SET status = 'Tidak Aktif' WHERE id_tahun <> ?",
+            "UPDATE periode_ppdb SET status = 'Tutup' WHERE id_tahun <> ?",
+            "INSERT INTO periode_ppdb (id_periode, kuota, status, id_tahun) "
+            + "SELECT UUID(), 0, 'Tutup', t.id_tahun FROM tahun_pelajaran t "
+            + "WHERE t.id_tahun = ? AND NOT EXISTS "
+            + "(SELECT 1 FROM periode_ppdb p WHERE p.id_tahun = t.id_tahun)"
+        };
+
+        try {
+            Connection conn = koneksi.getConnection();
+            for (String sql : daftarSql) {
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ps.setString(1, idTahun);
+                ps.executeUpdate();
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                    "Gagal menyiapkan periode PPDB: " + e.getMessage());
         }
     }
 
@@ -116,7 +148,7 @@ public class modelTahunPelajaran {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
-            
+
             while (rs.next()) {
                 daftar.add(new modelTahunPelajaran(
                         rs.getString("id_tahun"),

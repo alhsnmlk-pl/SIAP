@@ -634,7 +634,8 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         }
 
         modelAturanAbsensi aturanAbsensi = daftarAturanAbsensi.get(0);
-        aturanAbsensi.setHariAktif(String.join(", ", hariAktif));
+        aturanAbsensi.setHariAktif(String.join(",", hariAktif));
+        System.out.println(String.join(",", hariAktif));
         aturanAbsensi.setMulaiBerangkat(mulaiBerangkat);
         aturanAbsensi.setBatasMasuk(batasMasuk);
         aturanAbsensi.setTutupBerangkat(tutupBerangkat);

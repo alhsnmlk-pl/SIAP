@@ -12,6 +12,7 @@ import java.util.Date;
 import java.util.List;
 import models.modelAturanAbsensi;
 import models.modelDashboardAbsensi;
+import models.session;
 import views.component.RecentComponent;
 import views.component.cardKehadiranPerKelas;
 import views.util.UiStyles;
@@ -49,6 +50,13 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         loadStatusKehadiran();
         loadLogAbsensi();
         loadKehadiranPerKelas();
+        if (session.isLogin()) {
+            if ("Kepala Madrasah".equals(session.role)) {
+                btnMulaiScan.setVisible(false);
+                
+            }
+            
+        }
     }
 
     private void loadRingkasan() {
@@ -1246,6 +1254,10 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnMulaiScanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMulaiScanActionPerformed
+        java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(this);
+        if (window instanceof views.MainFrame) {
+            ((views.MainFrame) window).tampilkanScanQRPanel();
+        }
     }//GEN-LAST:event_btnMulaiScanActionPerformed
 
 

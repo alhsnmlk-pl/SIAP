@@ -165,13 +165,14 @@ public class MainFrame extends javax.swing.JFrame {
                 }
             }
         }
+        
 
         String[] metodePemuatan = {
-            "loadKelas", "loadFilterKelas", "muatDaftarKelas",
+            "loadKelas", "loadFilterKelas", "muatDaftarKelas", "refreshData",
             "loadTable", "loadRingkasan",
             "loadStatistik", "loadAnalitikMingguan", "loadStatusKehadiran",
             "loadLogAbsensi", "loadKehadiranPerKelas", "loadDataSiswa",
-            "tampilkanDataPendaftar", "muatDataProfil"
+            "tampilkanDataPendaftar", "muatDataProfil", "loadPengaturanPPDB"
         };
         for (String namaMetode : metodePemuatan) {
             try {
@@ -222,6 +223,9 @@ public class MainFrame extends javax.swing.JFrame {
     public void tampilkanDetailVerifikasi() {
         tampilkanPanel("detailVerifikasi");
     }
+    public void tampilkanScanQRPanel() {
+        tampilkanPanel("scanQR");
+    }
 
     public void tampilkanDetailVerifikasi(String[] dataPendaftar) {
         panelDetailVerifikasi.tampilkanDataPendaftar(dataPendaftar);
@@ -229,9 +233,9 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
     public void perbaruiStatusPendaftar(
-            String nomorPendaftaran, String statusPendaftar, String catatanVerifikasi) {
+            String statusPendaftar, String catatanVerifikasi) {
         panelDataPendaftar.perbaruiStatusPendaftar(
-                nomorPendaftaran, statusPendaftar, catatanVerifikasi);
+                statusPendaftar, catatanVerifikasi);
     }
 
     //Menampilkan kembali panel daftar pendaftar pada CardLayout.

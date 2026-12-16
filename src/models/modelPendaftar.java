@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package models;
 
 import config.koneksi;
@@ -19,22 +15,23 @@ import java.util.UUID;
  */
 public class modelPendaftar {
 
-    private String idPendaftar, noDaftar, tanggalDaftar, nisn, namaLengkap, jenisKelamin,
-            tempatLahir, tanggalLahir, agama, anakKe, jumlahSaudara, alamat, status,
-            catatanVerifikasi, diverifikasiPada, idPeriode, diverifikasiOleh,namaSekolah, alamatSekolah,
-            namaIbu, namaBapak, pendidikanIbu, pendidikanBapak, pekerjaanIbu, pekerjaanBapak,
-            penghasilan, noTeleponOrangTua, alamatOrangTua ;
+    private String idPendaftar, tanggalDaftar, nisn, namaLengkap, jenisKelamin,
+            tempatLahir, tanggalLahir, agama, anakKe, jumlahSaudara,
+            alamat, status, catatanVerifikasi, idPeriode, namaSekolah,
+            alamatSekolah, namaIbu, namaBapak, pendidikanIbu, pendidikanBapak,
+            pekerjaanIbu, pekerjaanBapak, penghasilan, noTeleponOrangTua, alamatOrangTua;
 
     public modelPendaftar() {
     }
 
-    public modelPendaftar(String idPendaftar, String noDaftar, String tanggalDaftar, String nisn, String namaLengkap, String jenisKelamin,
-            String tempatLahir, String tanggalLahir, String agama, String anakKe, String jumlahSaudara, String alamat, String status,
-            String catatanVerifikasi, String diverifikasiPada, String idPeriode, String namaSekolah, String alamatSekolah,
-            String namaIbu, String namaBapak, String pendidikanIbu, String pendidikanBapak, String pekerjaanIbu, String pekerjaanBapak,
-            String penghasilan, String noTeleponOrangTua, String alamatOrangTua, String diverifikasiOleh) {
+    public modelPendaftar(String idPendaftar, String tanggalDaftar, String nisn, String namaLengkap,
+            String jenisKelamin, String tempatLahir, String tanggalLahir, String agama,
+            String anakKe, String jumlahSaudara, String alamat, String status,
+            String catatanVerifikasi, String idPeriode, String namaSekolah, String alamatSekolah,
+            String namaIbu, String namaBapak, String pendidikanIbu, String pendidikanBapak,
+            String pekerjaanIbu, String pekerjaanBapak, String penghasilan, String noTeleponOrangTua,
+            String alamatOrangTua) {
         this.idPendaftar = idPendaftar;
-        this.noDaftar = noDaftar;
         this.tanggalDaftar = tanggalDaftar;
         this.nisn = nisn;
         this.namaLengkap = namaLengkap;
@@ -47,7 +44,6 @@ public class modelPendaftar {
         this.alamat = alamat;
         this.status = status;
         this.catatanVerifikasi = catatanVerifikasi;
-        this.diverifikasiPada = diverifikasiPada;
         this.idPeriode = idPeriode;
         this.namaSekolah = namaSekolah;
         this.alamatSekolah = alamatSekolah;
@@ -60,27 +56,19 @@ public class modelPendaftar {
         this.penghasilan = penghasilan;
         this.noTeleponOrangTua = noTeleponOrangTua;
         this.alamatOrangTua = alamatOrangTua;
-        this.diverifikasiOleh = diverifikasiOleh;
+    }
+
+    // membuat id baru secara acak
+    public void setIdPendaftar() {
+        this.idPendaftar = UUID.randomUUID().toString();
     }
 
     public String getIdPendaftar() {
         return idPendaftar;
     }
 
-    public void setIdPendaftar() {
-        this.idPendaftar = UUID.randomUUID().toString();
-    }
-
     public void setIdPendaftar(String idPendaftar) {
         this.idPendaftar = idPendaftar;
-    }
-
-    public String getNoDaftar() {
-        return noDaftar;
-    }
-
-    public void setNoDaftar(String noDaftar) {
-        this.noDaftar = noDaftar;
     }
 
     public String getTanggalDaftar() {
@@ -179,14 +167,6 @@ public class modelPendaftar {
         this.catatanVerifikasi = catatanVerifikasi;
     }
 
-    public String getDiverifikasiPada() {
-        return diverifikasiPada;
-    }
-
-    public void setDiverifikasiPada(String diverifikasiPada) {
-        this.diverifikasiPada = diverifikasiPada;
-    }
-
     public String getIdPeriode() {
         return idPeriode;
     }
@@ -283,57 +263,46 @@ public class modelPendaftar {
         this.alamatOrangTua = alamatOrangTua;
     }
 
-    public String getDiverifikasiOleh() {
-        return diverifikasiOleh;
-    }
-
-    public void setDiverifikasiOleh(String diverifikasiOleh) {
-        this.diverifikasiOleh = diverifikasiOleh;
-    }
-
     // CRUD
     // Tambah
     public boolean tambah() {
-        String sql = "INSERT INTO pendaftar "
-                + "(id_pendaftar, no_daftar, tanggal_daftar, nisn, nama_lengkap, jenis_kelamin, "
-                + "tempat_lahir, tanggal_lahir, agama, anak_ke, jumlah_saudara, alamat, "
-                + "status, catatan_verifikasi, id_periode, nama_sekolah, alamat_sekolah, "
-                + "nama_ibu, nama_bapak, pendidikan_ibu, pendidikan_bapak, "
-                + "pekerjaan_ibu, pekerjaan_bapak, penghasilan, "
-                + "no_telepon_orang_tua, alamat_orang_tua, diverifikasi_oleh) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO pendaftar ("
+                + "id_pendaftar, tanggal_daftar, nisn, nama_lengkap, jenis_kelamin, "
+                + "tempat_lahir, tanggal_lahir, agama, anak_ke, jumlah_saudara, "
+                + "alamat, status, catatan_verifikasi, id_periode, nama_sekolah, "
+                + "alamat_sekolah, nama_ibu, nama_bapak, pendidikan_ibu, pendidikan_bapak, "
+                + "pekerjaan_ibu, pekerjaan_bapak, penghasilan, no_telepon_orang_tua, alamat_orang_tua) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
 
             ps.setString(1, idPendaftar);
-            ps.setString(2, noDaftar);
-            ps.setString(3, tanggalDaftar);
-            ps.setString(4, nisn);
-            ps.setString(5, namaLengkap);
-            ps.setString(6, jenisKelamin);
-            ps.setString(7, tempatLahir);
-            ps.setString(8, tanggalLahir);
-            ps.setString(9, agama);
-            ps.setString(10, anakKe);
-            ps.setString(11, jumlahSaudara);
-            ps.setString(12, alamat);
-            ps.setString(13, status);
-            ps.setString(14, catatanVerifikasi);
-            ps.setString(15, idPeriode);
-            ps.setString(16, namaSekolah);
-            ps.setString(17, alamatSekolah);
-            ps.setString(18, namaIbu);
-            ps.setString(19, namaBapak);
-            ps.setString(20, pendidikanIbu);
-            ps.setString(21, pendidikanBapak);
-            ps.setString(22, pekerjaanIbu);
-            ps.setString(23, pekerjaanBapak);
-            ps.setString(24, penghasilan);
-            ps.setString(25, noTeleponOrangTua);
-            ps.setString(26, alamatOrangTua);
-            ps.setString(27, session.idPengguna); // Mengambil idPengguna dari session
+            ps.setString(2, tanggalDaftar);
+            ps.setString(3, nisn);
+            ps.setString(4, namaLengkap);
+            ps.setString(5, jenisKelamin);
+            ps.setString(6, tempatLahir);
+            ps.setString(7, tanggalLahir);
+            ps.setString(8, agama);
+            ps.setString(9, anakKe);
+            ps.setString(10, jumlahSaudara);
+            ps.setString(11, alamat);
+            ps.setString(12, status);
+            ps.setString(13, catatanVerifikasi);
+            ps.setString(14, idPeriode);
+            ps.setString(15, namaSekolah);
+            ps.setString(16, alamatSekolah);
+            ps.setString(17, namaIbu);
+            ps.setString(18, namaBapak);
+            ps.setString(19, pendidikanIbu);
+            ps.setString(20, pendidikanBapak);
+            ps.setString(21, pekerjaanIbu);
+            ps.setString(22, pekerjaanBapak);
+            ps.setString(23, penghasilan);
+            ps.setString(24, noTeleponOrangTua);
+            ps.setString(25, alamatOrangTua);
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -342,11 +311,11 @@ public class modelPendaftar {
         }
     }
 
-    // Ubah
+    // Ubah (pendaftar dicari memakai nisn dan id periode)
     public boolean ubah() {
         String sql = "UPDATE pendaftar "
-                + "SET status = ?, catatan_verifikasi = ?, id_pengguna = ? "
-                + "WHERE no_daftar = ? AND id_periode = ?";
+                + "SET status = ?, catatan_verifikasi = ? "
+                + "WHERE nisn = ? AND id_periode = ?";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -354,9 +323,8 @@ public class modelPendaftar {
 
             ps.setString(1, status);
             ps.setString(2, catatanVerifikasi);
-            ps.setString(3, session.idPengguna); // Mengambil idPengguna dari session
-            ps.setString(4, noDaftar);
-            ps.setString(5, idPeriode);
+            ps.setString(3, nisn);
+            ps.setString(4, idPeriode);
 
             if (ps.executeUpdate() > 0) {
                 return true;
@@ -370,10 +338,10 @@ public class modelPendaftar {
         }
     }
 
-    // Untuk menampilkan status pendaftar
+    // Untuk menampilkan status pendaftar, mengembalikan null jika gagal
     public List<modelPendaftar> tampilStatusPendaftar(String idPeriode) {
         List<modelPendaftar> daftar = new ArrayList<>();
-        String sql = "SELECT no_daftar, nisn, status, catatan_verifikasi, diverifikasi_oleh "
+        String sql = "SELECT nisn, status, catatan_verifikasi "
                 + "FROM view_data_pendaftar WHERE id_periode = ?";
 
         try {
@@ -384,15 +352,14 @@ public class modelPendaftar {
 
             while (rs.next()) {
                 modelPendaftar pendaftar = new modelPendaftar();
-                pendaftar.setNoDaftar(rs.getString("no_daftar"));
                 pendaftar.setNisn(rs.getString("nisn"));
                 pendaftar.setStatus(rs.getString("status"));
                 pendaftar.setCatatanVerifikasi(rs.getString("catatan_verifikasi"));
-                pendaftar.setDiverifikasiOleh(rs.getString("diverifikasi_oleh"));
                 daftar.add(pendaftar);
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengambil status pendaftar: " + e.getMessage());
+            return null;
         }
 
         return daftar;
@@ -412,7 +379,6 @@ public class modelPendaftar {
             while (rs.next()) {
                 modelPendaftar pendaftar = new modelPendaftar();
                 pendaftar.setIdPendaftar(rs.getString("id_pendaftar"));
-                pendaftar.setNoDaftar(rs.getString("no_daftar"));
                 pendaftar.setNisn(rs.getString("nisn"));
                 pendaftar.setNamaLengkap(rs.getString("nama_lengkap"));
                 pendaftar.setJenisKelamin(rs.getString("jenis_kelamin"));

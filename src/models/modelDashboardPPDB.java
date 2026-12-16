@@ -18,7 +18,7 @@ import java.util.List;
  */
 public class modelDashboardPPDB {
 
-    private String namaTahun, namaPendaftar, noDaftar, namaSekolah, tanggalDaftar, status, waktuUpdate, kegiatan, mulai, selesai;
+    private String namaTahun, namaPendaftar, namaSekolah, tanggalDaftar, status, waktuUpdate, kegiatan, mulai, selesai;
     private int totalPendaftar, kuota, menunggu, terverifikasi, diterima, ditolak, jumlahPendaftar, perbandinganMingguLalu, hari, sisaKuota;
     private double presentaseTerisi;
 
@@ -56,13 +56,6 @@ public class modelDashboardPPDB {
         this.namaPendaftar = namaPendaftar;
     }
 
-    public String getNoDaftar() {
-        return noDaftar;
-    }
-
-    public void setNoDaftar(String noDaftar) {
-        this.noDaftar = noDaftar;
-    }
 
     public String getNamaSekolah() {
         return namaSekolah;
@@ -240,27 +233,34 @@ public class modelDashboardPPDB {
         return new modelDashboardPPDB();
     }
 
-    public List<modelDashboardPPDB> tampilPendaftarMingguan() {
-        List<modelDashboardPPDB> daftar = new ArrayList<>();
-        String sql = "{CALL sp_get_asal_sekolah(10)}";
+   public List<modelDashboardPPDB> tampilPendaftarMingguan() {
+    List<modelDashboardPPDB> daftar = new ArrayList<>();
+    String sql = "SELECT tanggal, jumlah FROM ("
+            + " SELECT DATE(p.tanggal_daftar) AS tanggal, COUNT(*) AS jumlah"
+            + " FROM pendaftar p"
+            + " JOIN periode_ppdb pp ON pp.id_periode = p.id_periode"
+            + " JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun"
+            + " WHERE pp.status = 'Buka' AND tp.status = 'Aktif'"
+            + " GROUP BY DATE(p.tanggal_daftar)"
+            + " ORDER BY tanggal DESC LIMIT 6"
+            + ") x ORDER BY tanggal ASC";
 
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                modelDashboardPPDB data = new modelDashboardPPDB();
-                data.setNamaSekolah(rs.getString("nama_sekolah"));
-                data.setJumlahPendaftar(rs.getInt("jumlah_pendaftar"));
-                daftar.add(data);
-            }
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan pendaftar mingguan: " + e.getMessage());
-
+    try {
+        Connection conn = koneksi.getConnection();
+        PreparedStatement ps = conn.prepareStatement(sql);
+        ResultSet rs = ps.executeQuery();
+        while (rs.next()) {
+            modelDashboardPPDB data = new modelDashboardPPDB();
+            data.setTanggalDaftar(rs.getString("tanggal"));
+            data.setJumlahPendaftar(rs.getInt("jumlah"));
+            daftar.add(data);
         }
-        return daftar;
+    } catch (SQLException e) {
+        views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                "Gagal menampilkan pendaftar mingguan: " + e.getMessage());
     }
+    return daftar;
+}
 
     public List<modelDashboardPPDB> tampilAsalSekolah() {
         List<modelDashboardPPDB> daftar = new ArrayList<>();
@@ -322,7 +322,6 @@ public class modelDashboardPPDB {
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 modelDashboardPPDB data = new modelDashboardPPDB();
-                data.setNoDaftar(rs.getString("no_daftar"));
                 data.setNamaPendaftar(rs.getString("nama_lengkap"));
                 data.setNamaSekolah(rs.getString("nama_sekolah"));
                 data.setTanggalDaftar(rs.getString("tanggal_daftar"));

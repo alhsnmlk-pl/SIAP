@@ -330,12 +330,7 @@
                                   <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                 </Property>
                                 <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                                  <StringArray count="4">
-                                    <StringItem index="0" value="2026 / 2027"/>
-                                    <StringItem index="1" value="2026 / 2027"/>
-                                    <StringItem index="2" value="2026 / 2027"/>
-                                    <StringItem index="3" value="2026 / 2027"/>
-                                  </StringArray>
+                                  <StringArray count="0"/>
                                 </Property>
                               </Properties>
                               <Events>

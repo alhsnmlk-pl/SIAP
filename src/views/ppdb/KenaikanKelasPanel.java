@@ -38,8 +38,6 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel14, 8, 0, 8, 16, 32, "#ECEDEB", 1f);
         UiStyles.setSearchField(tCariSiswa, "Cari nama siswa baru…");
 
-        // izinkan pilih banyak baris sekaligus
-        tblSiswa.setSelectionMode(DefaultListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         
         loadKelas();
         loadTable();
@@ -194,11 +192,15 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
             if ("IX".equals(kelasAsal.getTingkat())) {
                 cKelasTujuan.addItem("Lulus");
                 cKelasTujuan.setSelectedIndex(1);
+                jLabel8.setText("");
+
             } else {
                 // tentukan tingkat tujuan berdasarkan kelas asal
+                jLabel8.setText("Kelas Tujuan");
                 String tingkatTujuan = "IX";
                 if ("VII".equals(kelasAsal.getTingkat())) {
                     tingkatTujuan = "VIII";
+                    jLabel8.setText("Kelas Tujuan");
                 }
                 
                 // tampilkan hanya kelas dengan tingkat tujuan
@@ -372,7 +374,7 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         jPanel6.setLayout(new java.awt.BorderLayout(8, 8));
 
         jLabel8.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
-        jLabel8.setText("Kelas tujuan");
+        jLabel8.setText("Kelas Tujuan");
         jLabel8.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel6.add(jLabel8, java.awt.BorderLayout.PAGE_START);
 
@@ -507,7 +509,7 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         });
         tblSiswa.setFocusable(false);
         tblSiswa.setGridColor(new java.awt.Color(236, 237, 235));
-        tblSiswa.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblSiswa.setSelectionMode(javax.swing.ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         tblSiswa.setShowGrid(false);
         tblSiswa.setShowHorizontalLines(true);
         tblSiswa.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -620,10 +622,10 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
 
     private void btnPilihSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPilihSemuaActionPerformed
         // ambil jumlah baris di tabel
-        int jumlahBaris = tblSiswa.getRowCount();
-        // pilih semua baris jika tabel tidak kosong
-        if (jumlahBaris > 0) {
-            tblSiswa.setRowSelectionInterval(0, jumlahBaris - 1);
+        if (tblSiswa.getRowCount() > 0) {
+            tblSiswa.setSelectionMode(javax.swing.ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+            tblSiswa.selectAll();
+            buttonAktif(); // perbarui label dan tombol
         }
     }//GEN-LAST:event_btnPilihSemuaActionPerformed
 

@@ -38,7 +38,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         loadPengaturanPPDB();
     }
     
-    void loadPengaturanPPDB() {
+    public void loadPengaturanPPDB() {
         sedangMemuat = true;
         daftarPeriode.clear();
         daftarPeriode.addAll(new modelPeriodePPDB().tampilsemua());
@@ -311,7 +311,6 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel13.setLayout(new java.awt.BorderLayout(8, 8));
 
         cTahunPelajaran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cTahunPelajaran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "2026 / 2027", "2026 / 2027", "2026 / 2027", "2026 / 2027" }));
         cTahunPelajaran.addActionListener(this::cTahunPelajaranActionPerformed);
         jPanel13.add(cTahunPelajaran, java.awt.BorderLayout.CENTER);
 

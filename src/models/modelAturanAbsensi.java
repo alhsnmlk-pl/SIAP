@@ -100,6 +100,7 @@ public class modelAturanAbsensi {
 
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, hariAktif);
+            System.out.println(hariAktif);
             ps.setString(2, mulaiBerangkat);
             ps.setString(3, batasMasuk);
             ps.setString(4, tutupBerangkat);

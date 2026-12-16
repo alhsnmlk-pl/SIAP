@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package config;
 
 import com.opencsv.CSVReader;
@@ -31,17 +27,16 @@ public class GoogleFormsServices {
     private static final int JUMLAH_KOLOM_FORM = 21;
 
     // jumlah isi array pendaftar setelah diolah
-    // 3 kolom tambahan di depan + 21 kolom form + 2 kolom tambahan di belakang
-    private static final int JUMLAH_ELEMEN_PENDAFTAR = 26;
+    // 2 kolom tambahan di depan + 21 kolom form + 2 kolom tambahan di belakang
+    private static final int JUMLAH_ELEMEN_PENDAFTAR = 25;
 
     // posisi setiap data di dalam array pendaftar hasil olahan
-    private static final int INDEX_NO_DAFTAR = 0;   // contoh ppdb-2026-1234567890
-    private static final int INDEX_STATUS = 1;      // menunggu, diterima, dan seterusnya
-    private static final int INDEX_ID_PERIODE = 2;  // id periode ppdb
-    private static final int INDEX_DATA_FORM = 3;   // data form dimulai dari sini sampai index 23
-    private static final int INDEX_NISN = 5;        // nisn berada di kolom form ke 2, jadi 3 + 2
-    private static final int INDEX_CATATAN = 24;    // catatan verifikasi
-    private static final int INDEX_PENANDA = 25;    // isinya baru atau tersimpan
+    private static final int INDEX_STATUS = 0;      // menunggu, diterima, dan seterusnya //tambahan
+    private static final int INDEX_ID_PERIODE = 1;  // id periode ppdb //tambahan
+    private static final int INDEX_DATA_FORM = 2;   // data form dimulai dari sini sampai index 22
+    private static final int INDEX_NISN = 4;        // nisn berada di kolom form ke 2, jadi 2 + 2
+    private static final int INDEX_CATATAN = 23;    // catatan verifikasi //tambahan
+    private static final int INDEX_PENANDA = 24;    // isinya baru atau tersimpan //tambahan
 
     // posisi data penting di baris csv sebelum diolah
     private static final int KOLOM_CSV_NAMA = 1;
@@ -51,7 +46,7 @@ public class GoogleFormsServices {
 
     // method ini digunakan untuk mengambil seluruh data pendaftar dari spreadsheet
     // periode ppdb yang sedang dibuka, lalu digabungkan dengan status di database
-    // mengembalikan list pendaftar (satu elemen = satu array berisi 26 data) atau null jika ada langkah yang gagal
+    // mengembalikan list pendaftar (satu elemen = satu array berisi 25 data) atau null jika ada langkah yang gagal
     // method bantu di bawah ditulis berurutan sesuai langkah di method ini
     public List<String[]> ambilDataPendaftar() {
         HttpURLConnection koneksi = null;
@@ -91,7 +86,7 @@ public class GoogleFormsServices {
                 return null;
             }
 
-            // langkah 6 pendaftar yang sudah ada di database memakai nomor, status
+            // langkah 6 pendaftar yang sudah ada di database memakai status
             // dan catatan lamanya agar tidak ter-reset menjadi menunggu lagi
             updateStatusDariDatabase(daftarPendaftar, statusTersimpan);
 
@@ -246,26 +241,21 @@ public class GoogleFormsServices {
     }
 
     // langkah 4 (bagian b, dipanggil oleh bacaCsvDariSpreadsheet)
-    // method ini digunakan untuk mengubah satu baris csv (21 kolom) menjadi array pendaftar (26 data)
+    // method ini digunakan untuk mengubah satu baris csv (21 kolom) menjadi array pendaftar (25 data)
     // susunan array hasilnya
-    // [0] nomor pendaftaran, contoh ppdb-2026-1234567890
-    // [1] status awal yaitu menunggu
-    // [2] id periode ppdb
-    // [3 sampai 23] 21 kolom data dari google form
-    // [24] catatan verifikasi (awalnya kosong)
-    // [25] penanda baru (belum ada di database)
+    // [0] status awal yaitu menunggu
+    // [1] id periode ppdb
+    // [2 sampai 22] 21 kolom data dari google form
+    // [23] catatan verifikasi (awalnya kosong)
+    // [24] penanda baru (belum ada di database)
     private String[] buatDataPendaftar(String[] barisCsv, modelPeriodePPDB periodeAktif) {
         String[] dataPendaftar = new String[JUMLAH_ELEMEN_PENDAFTAR];
-
-        // nomor pendaftaran dibuat dari tahun periode digabung dengan nisn
-        dataPendaftar[INDEX_NO_DAFTAR] = String.format(
-                "PPDB-%s-%s", periodeAktif.getNamaTahun(), barisCsv[KOLOM_CSV_NISN].trim());
 
         // pendaftar baru selalu dimulai dari status menunggu verifikasi
         dataPendaftar[INDEX_STATUS] = "Menunggu";
         dataPendaftar[INDEX_ID_PERIODE] = periodeAktif.getIdPeriode();
 
-        // salin 21 kolom google form apa adanya mulai dari index 3
+        // salin 21 kolom google form apa adanya mulai dari index 2
         for (int i = 0; i < JUMLAH_KOLOM_FORM; i++) {
             dataPendaftar[INDEX_DATA_FORM + i] = barisCsv[i];
         }
@@ -279,7 +269,7 @@ public class GoogleFormsServices {
     // langkah 6
     // method ini digunakan untuk mencocokkan pendaftar dari spreadsheet dengan data di database
     // pencocokan memakai nisn, jika cocok berarti pendaftar tersebut sudah pernah tercatat
-    // sehingga nomor, status, dan catatan verifikasinya diambil dari database
+    // sehingga status dan catatan verifikasinya diambil dari database
     // (bukan nilai awal menunggu) lalu ditandai tersimpan
     // pendaftar yang tidak cocok dibiarkan tetap baru
     private void updateStatusDariDatabase(List<String[]> daftarPendaftar,
@@ -299,8 +289,6 @@ public class GoogleFormsServices {
                 continue; // pendaftar baru, biarkan nilai awalnya
             }
 
-            // pertahankan nomor lama agar nomor pendaftaran tidak berubah
-            pendaftar[INDEX_NO_DAFTAR] = tersimpan.getNoDaftar();
             pendaftar[INDEX_STATUS] = tersimpan.getStatus();
             pendaftar[INDEX_CATATAN] = tersimpan.getCatatanVerifikasi() == null
                     ? "" : tersimpan.getCatatanVerifikasi();

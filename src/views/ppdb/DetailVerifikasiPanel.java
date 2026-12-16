@@ -4,6 +4,8 @@
  */
 package views.ppdb;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 import models.modelPendaftar;
 import views.util.UiStyles;
@@ -36,38 +38,37 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
     public void tampilkanDataPendaftar(String[] dataPendaftar) {
         dataPendaftarTerpilih = dataPendaftar;
 
-        tNomorPendaftaran.setText(dataPendaftar[0]);
-        tTanggalDaftar.setText(dataPendaftar[3]);
-        tNamaLengkap.setText(dataPendaftar[4]);
-        tNisn.setText(dataPendaftar[5]);
-        tJenisKelamin.setText(dataPendaftar[6]);
-        tTempatLahir.setText(dataPendaftar[7]);
-        tTanggalLahir.setText(dataPendaftar[8]);
-        tAnakKe.setText(dataPendaftar[9]);
-        tJumlahSaudara.setText(dataPendaftar[10]);
-        tAlamat.setText(dataPendaftar[11]);
-        tNamaIbu.setText(dataPendaftar[12]);
-        tNamaBapak.setText(dataPendaftar[13]);
-        tAgama.setText(dataPendaftar[14]);
-        tPendidikanIbu.setText(dataPendaftar[15]);
-        tPendidikanBapak.setText(dataPendaftar[16]);
-        tPenghasilanOrangTua.setText(dataPendaftar[17]);
-        tPekerjaanIbu.setText(dataPendaftar[18]);
-        tPekerjaanBapak.setText(dataPendaftar[19]);
-        tNoTelepon.setText(dataPendaftar[20]);
-        tAlamatOrangTua.setText(dataPendaftar[21]);
-        tDariSD.setText(dataPendaftar[22]);
-        tAlamatSekolah.setText(dataPendaftar[23]);
+        tTanggalDaftar.setText(dataPendaftar[2]);
+        tNamaLengkap.setText(dataPendaftar[3]);
+        tNisn.setText(dataPendaftar[4]);
+        tJenisKelamin.setText(dataPendaftar[5]);
+        tTempatLahir.setText(dataPendaftar[6]);
+        tTanggalLahir.setText(dataPendaftar[7]);
+        tAnakKe.setText(dataPendaftar[8]);
+        tJumlahSaudara.setText(dataPendaftar[9]);
+        tAlamat.setText(dataPendaftar[10]);
+        tNamaIbu.setText(dataPendaftar[11]);
+        tNamaBapak.setText(dataPendaftar[12]);
+        tAgama.setText(dataPendaftar[13]);
+        tPendidikanIbu.setText(dataPendaftar[14]);
+        tPendidikanBapak.setText(dataPendaftar[15]);
+        tPenghasilanOrangTua.setText(dataPendaftar[16]);
+        tPekerjaanIbu.setText(dataPendaftar[17]);
+        tPekerjaanBapak.setText(dataPendaftar[18]);
+        tNoTelepon.setText(dataPendaftar[19]);
+        tAlamatOrangTua.setText(dataPendaftar[20]);
+        tDariSD.setText(dataPendaftar[21]);
+        tAlamatSekolah.setText(dataPendaftar[22]);
         lblHeader1.setText(dataPendaftar[0] + " — " + dataPendaftar[4]);
-        if (dataPendaftar.length > 24) {
-            tCatatan.setText(dataPendaftar[24]);
+        if (dataPendaftar.length > 23) {
+            tCatatan.setText(dataPendaftar[23]);
         } else {
             tCatatan.setText("");
         }
-        cStatus.setSelectedItem(ubahStatusMenjadiLabel(dataPendaftar[1]));
+        cStatus.setSelectedItem(ubahStatusMenjadiLabel(dataPendaftar[0]));
         boolean sudahTersimpan = false;
-        if (dataPendaftar.length > 25) {
-            sudahTersimpan = "TERSIMPAN".equals(dataPendaftar[25]);
+        if (dataPendaftar.length > 24) {
+            sudahTersimpan = "TERSIMPAN".equals(dataPendaftar[24]);
         }
         btnSimpan.setEnabled(!sudahTersimpan);
         btnUbah.setEnabled(sudahTersimpan);
@@ -111,14 +112,27 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
     private modelPendaftar ambilDataPendaftar() {
         modelPendaftar data = new modelPendaftar();
         data.setIdPendaftar(UUID.randomUUID().toString());
-        data.setNoDaftar(dataPendaftarTerpilih[0]);
-        data.setIdPeriode(dataPendaftarTerpilih[2]);
-        data.setTanggalDaftar(dataPendaftarTerpilih[3]);
+        data.setIdPeriode(dataPendaftarTerpilih[1]);
+        String tanggaldaftar = dataPendaftarTerpilih[2];
+
+        DateTimeFormatter asal = DateTimeFormatter.ofPattern("dd/MM/yyyy H:mm:ss");
+        String tanggalSql = LocalDate.parse(tanggaldaftar, asal).toString();
+
+        data.setTanggalDaftar(tanggalSql);
         data.setNamaLengkap(tNamaLengkap.getText().trim());
         data.setNisn(tNisn.getText().trim());
-        data.setJenisKelamin(tJenisKelamin.getText().trim());
+        String jk = tJenisKelamin.getText().trim();
+
+        if (jk.equalsIgnoreCase("Perempuan")) {
+            data.setJenisKelamin("P");
+        } else if (jk.equalsIgnoreCase("Laki-laki")) {
+            data.setJenisKelamin("L");
+        }
         data.setTempatLahir(tTempatLahir.getText().trim());
-        data.setTanggalLahir(tTanggalLahir.getText().trim());
+        String tgl = tTanggalLahir.getText().trim();
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        data.setTanggalLahir(LocalDate.parse(tgl, format).toString());
         data.setAnakKe(tAnakKe.getText().trim());
         data.setJumlahSaudara(tJumlahSaudara.getText().trim());
         data.setAlamat(tAlamat.getText().trim());
@@ -141,9 +155,9 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
 
     // Memperbarui tampilan dan daftar pendaftar setelah model berhasil menyimpan data.
     private void perbaruiSetelahSimpan(modelPendaftar data) {
-        dataPendaftarTerpilih[1] = data.getStatus();
-        dataPendaftarTerpilih[24] = data.getCatatanVerifikasi();
-        dataPendaftarTerpilih[25] = "TERSIMPAN";
+        dataPendaftarTerpilih[0] = data.getStatus();
+        dataPendaftarTerpilih[23] = data.getCatatanVerifikasi();
+        dataPendaftarTerpilih[24] = "TERSIMPAN";
         btnSimpan.setEnabled(false);
         btnUbah.setEnabled(true);
         cStatus.setSelectedItem(ubahStatusMenjadiLabel(data.getStatus()));
@@ -152,7 +166,7 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(this);
         if (window instanceof views.MainFrame) {
             ((views.MainFrame) window).perbaruiStatusPendaftar(
-                    dataPendaftarTerpilih[0], data.getStatus(), data.getCatatanVerifikasi());
+                    data.getStatus(), data.getCatatanVerifikasi());
         }
 
         views.dialog.info.ModalInformasi.showMessage(
@@ -253,9 +267,6 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jPanel34 = new javax.swing.JPanel();
         jLabel13 = new javax.swing.JLabel();
         tJumlahSaudara = new javax.swing.JTextField();
-        jPanel35 = new javax.swing.JPanel();
-        jLabel14 = new javax.swing.JLabel();
-        tNomorPendaftaran = new javax.swing.JTextField();
         jPanel36 = new javax.swing.JPanel();
         jLabel15 = new javax.swing.JLabel();
         tTanggalDaftar = new javax.swing.JTextField();
@@ -638,21 +649,6 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
 
         jPanel33.add(jPanel34);
 
-        jPanel35.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel35.setLayout(new java.awt.BorderLayout(8, 8));
-
-        jLabel14.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
-        jLabel14.setText("Nomor Pendaftaran");
-        jLabel14.setPreferredSize(new java.awt.Dimension(37, 24));
-        jPanel35.add(jLabel14, java.awt.BorderLayout.PAGE_START);
-
-        tNomorPendaftaran.setEditable(false);
-        tNomorPendaftaran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tNomorPendaftaran.setMargin(new java.awt.Insets(0, 16, 0, 16));
-        jPanel35.add(tNomorPendaftaran, java.awt.BorderLayout.CENTER);
-
-        jPanel33.add(jPanel35);
-
         jPanel36.setBackground(new java.awt.Color(255, 255, 255));
         jPanel36.setLayout(new java.awt.BorderLayout(8, 8));
 
@@ -986,7 +982,6 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
-    private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel17;
@@ -1036,7 +1031,6 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel32;
     private javax.swing.JPanel jPanel33;
     private javax.swing.JPanel jPanel34;
-    private javax.swing.JPanel jPanel35;
     private javax.swing.JPanel jPanel36;
     private javax.swing.JPanel jPanel37;
     private javax.swing.JPanel jPanel38;
@@ -1079,7 +1073,6 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
     private javax.swing.JTextField tNamaLengkap;
     private javax.swing.JTextField tNisn;
     private javax.swing.JTextField tNoTelepon;
-    private javax.swing.JTextField tNomorPendaftaran;
     private javax.swing.JTextField tPekerjaanBapak;
     private javax.swing.JTextField tPekerjaanIbu;
     private javax.swing.JTextField tPendidikanBapak;
