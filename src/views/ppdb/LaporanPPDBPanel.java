@@ -52,157 +52,157 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
             "Terverifikasi"})
         );
 
-        // Tanggal awal
-        jDateChooser1.setDate(null);
+//        // Tanggal awal
+//        jDateChooser1.setDate(null);
     }
     
-    //Menampilkan tabel kosong
-    private void tampilkanTabelKosong() {
-
-        DefaultTableModel tabel = new DefaultTableModel();
-
-        tabel.addColumn("No Pendaftaran");
-        tabel.addColumn("NISN");
-        tabel.addColumn("Nama Lengkap");
-        tabel.addColumn("Jenis Kelamin");
-        tabel.addColumn("Asal Sekolah");
-        tabel.addColumn("Status");
-        tabel.addColumn("Tanggal Daftar");
-
-        tblLaporanPPDB.setModel(tabel);
-
-        jLabel10.setText("Silakan pilih parameter laporan.");
-    }
-    
-    //menampilkan pratinjau
-    private void tampilkanPratinjau() {
-
-        // Memeriksa tahun pelajaran
-        Date tanggal = jDateChooser1.getDate();
-
-        if (tanggal == null) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Silakan pilih tahun pelajaran terlebih dahulu.",
-                    "Peringatan",
-                    JOptionPane.WARNING_MESSAGE
-            );
-            return;
-        }
-
-        // Mengambil tahun awal dari pilihan tanggal
-        Calendar kalender = Calendar.getInstance();
-        kalender.setTime(tanggal);
-
-        int tahun = kalender.get(Calendar.YEAR);
-
-        String jenisLaporan
-                = cDaftarSiswa.getSelectedItem().toString();
-
-        String status
-                = cStatus.getSelectedItem().toString();
-
-        try {
-
-            modelLaporanPPDB model = new modelLaporanPPDB();
-
-            String namaTahun = model.ambilNamaTahun(tahun);
-
-            if (namaTahun == null) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Tahun pelajaran " + tahun
-                        + " tidak ditemukan dalam database.",
-                        "Informasi",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
-
-                tampilkanTabelKosong();
-                btnCetakPDF.setEnabled(false);
-                return;
-            }
-
-            List<Object[]> daftar = model.tampilLaporan(
-                    jenisLaporan,
-                    status,
-                    tahun
-            );
-
-            DefaultTableModel tabel = new DefaultTableModel();
-
-            if ("Rekap Status".equals(jenisLaporan)) {
-
-                tabel.addColumn("Status Pendaftar");
-                tabel.addColumn("Jumlah Pendaftar");
-
-                for (Object[] data : daftar) {
-                    tabel.addRow(data);
-                }
-
-            } else {
-
-                tabel.addColumn("No Pendaftaran");
-                tabel.addColumn("NISN");
-                tabel.addColumn("Nama Lengkap");
-                tabel.addColumn("Jenis Kelamin");
-                tabel.addColumn("Asal Sekolah");
-                tabel.addColumn("Status");
-                tabel.addColumn("Tanggal Daftar");
-
-                SimpleDateFormat formatTanggal
-                        = new SimpleDateFormat("dd-MM-yyyy HH:mm");
-
-                for (Object[] data : daftar) {
-
-                    Object tanggalDaftar = data[6];
-
-                    if (tanggalDaftar != null) {
-                        data[6] = formatTanggal.format(tanggalDaftar);
-                    }
-
-                    tabel.addRow(data);
-                }
-            }
-
-            tblLaporanPPDB.setModel(tabel);
-
-            // Judul laporan
-            jLabel7.setText(
-                    "Laporan " + jenisLaporan
-                    + " · TP " + namaTahun
-            );
-
-            // Informasi jumlah data
-            jLabel10.setText(
-                    "Menampilkan " + daftar.size()
-                    + " data " + jenisLaporan.toLowerCase()
-                    + " (pratinjau)"
-            );
-
-            // Tombol cetak
-            btnCetakPDF.setEnabled(!daftar.isEmpty());
-
-            // Memperbarui tampilan tabel
-            tblLaporanPPDB.setRowHeight(36);
-
-            tblLaporanPPDB.getTableHeader()
-                    .setReorderingAllowed(false);
-
-            tblLaporanPPDB.clearSelection();
-
-        } catch (RuntimeException e) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    e.getMessage(),
-                    "Gagal Menampilkan Laporan",
-                    JOptionPane.ERROR_MESSAGE
-            );
-
-            btnCetakPDF.setEnabled(false);
-        }
-    }
+//    //Menampilkan tabel kosong
+//    private void tampilkanTabelKosong() {
+//
+//        DefaultTableModel tabel = new DefaultTableModel();
+//
+//        tabel.addColumn("No Pendaftaran");
+//        tabel.addColumn("NISN");
+//        tabel.addColumn("Nama Lengkap");
+//        tabel.addColumn("Jenis Kelamin");
+//        tabel.addColumn("Asal Sekolah");
+//        tabel.addColumn("Status");
+//        tabel.addColumn("Tanggal Daftar");
+//
+//        tblLaporanPPDB.setModel(tabel);
+//
+//        jLabel10.setText("Silakan pilih parameter laporan.");
+//    }
+//    
+//    //menampilkan pratinjau
+//    private void tampilkanPratinjau() {
+//
+////        // Memeriksa tahun pelajaran
+////        Date tanggal = jDateChooser1.getDate();
+////
+////        if (tanggal == null) {
+////            JOptionPane.showMessageDialog(
+////                    this,
+////                    "Silakan pilih tahun pelajaran terlebih dahulu.",
+////                    "Peringatan",
+////                    JOptionPane.WARNING_MESSAGE
+////            );
+////            return;
+////        }
+//
+////        // Mengambil tahun awal dari pilihan tanggal
+////        Calendar kalender = Calendar.getInstance();
+////        kalender.setTime(tanggal);
+//
+//        int tahun = kalender.get(Calendar.YEAR);
+//
+//        String jenisLaporan
+//                = cDaftarSiswa.getSelectedItem().toString();
+//
+//        String status
+//                = cStatus.getSelectedItem().toString();
+//
+//        try {
+//
+//            modelLaporanPPDB model = new modelLaporanPPDB();
+//
+//            String namaTahun = model.ambilNamaTahun(tahun);
+//
+//            if (namaTahun == null) {
+//
+//                JOptionPane.showMessageDialog(
+//                        this,
+//                        "Tahun pelajaran " + tahun
+//                        + " tidak ditemukan dalam database.",
+//                        "Informasi",
+//                        JOptionPane.INFORMATION_MESSAGE
+//                );
+//
+//                tampilkanTabelKosong();
+//                btnCetakPDF.setEnabled(false);
+//                return;
+//            }
+//
+//            List<Object[]> daftar = model.tampilLaporan(
+//                    jenisLaporan,
+//                    status,
+//                    tahun
+//            );
+//
+//            DefaultTableModel tabel = new DefaultTableModel();
+//
+//            if ("Rekap Status".equals(jenisLaporan)) {
+//
+//                tabel.addColumn("Status Pendaftar");
+//                tabel.addColumn("Jumlah Pendaftar");
+//
+//                for (Object[] data : daftar) {
+//                    tabel.addRow(data);
+//                }
+//
+//            } else {
+//
+//                tabel.addColumn("No Pendaftaran");
+//                tabel.addColumn("NISN");
+//                tabel.addColumn("Nama Lengkap");
+//                tabel.addColumn("Jenis Kelamin");
+//                tabel.addColumn("Asal Sekolah");
+//                tabel.addColumn("Status");
+//                tabel.addColumn("Tanggal Daftar");
+//
+//                SimpleDateFormat formatTanggal
+//                        = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+//
+//                for (Object[] data : daftar) {
+//
+//                    Object tanggalDaftar = data[6];
+//
+//                    if (tanggalDaftar != null) {
+//                        data[6] = formatTanggal.format(tanggalDaftar);
+//                    }
+//
+//                    tabel.addRow(data);
+//                }
+//            }
+//
+//            tblLaporanPPDB.setModel(tabel);
+//
+//            // Judul laporan
+//            jLabel7.setText(
+//                    "Laporan " + jenisLaporan
+//                    + " · TP " + namaTahun
+//            );
+//
+//            // Informasi jumlah data
+//            jLabel10.setText(
+//                    "Menampilkan " + daftar.size()
+//                    + " data " + jenisLaporan.toLowerCase()
+//                    + " (pratinjau)"
+//            );
+//
+//            // Tombol cetak
+//            btnCetakPDF.setEnabled(!daftar.isEmpty());
+//
+//            // Memperbarui tampilan tabel
+//            tblLaporanPPDB.setRowHeight(36);
+//
+//            tblLaporanPPDB.getTableHeader()
+//                    .setReorderingAllowed(false);
+//
+//            tblLaporanPPDB.clearSelection();
+//
+//        } catch (RuntimeException e) {
+//
+//            JOptionPane.showMessageDialog(
+//                    this,
+//                    e.getMessage(),
+//                    "Gagal Menampilkan Laporan",
+//                    JOptionPane.ERROR_MESSAGE
+//            );
+//
+//            btnCetakPDF.setEnabled(false);
+//        }
+//    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -233,7 +233,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jLabel3 = new javax.swing.JLabel();
         jPanel16 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        jDateChooser1 = new com.toedter.calendar.JDateChooser();
+        cTahunAjaran = new javax.swing.JComboBox<>();
         jPanel17 = new javax.swing.JPanel();
         btnTampilanPritinjau = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
@@ -385,7 +385,9 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jLabel4.setText("Tahun Pelajaran");
         jLabel4.setPreferredSize(new java.awt.Dimension(85, 24));
         jPanel16.add(jLabel4, java.awt.BorderLayout.PAGE_START);
-        jPanel16.add(jDateChooser1, java.awt.BorderLayout.CENTER);
+
+        cTahunAjaran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        jPanel16.add(cTahunAjaran, java.awt.BorderLayout.CENTER);
 
         jPanel18.add(jPanel16);
 
@@ -535,17 +537,17 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
 
     private void cStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusActionPerformed
         // TODO add your handling code here:
-        tampilkanTabelKosong();
+       // tampilkanTabelKosong();
     }//GEN-LAST:event_cStatusActionPerformed
 
     private void cDaftarSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cDaftarSiswaActionPerformed
         // TODO add your handling code here:
-        tampilkanTabelKosong();
+       // tampilkanTabelKosong();
     }//GEN-LAST:event_cDaftarSiswaActionPerformed
 
     private void btnTampilanPritinjauActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTampilanPritinjauActionPerformed
         // TODO add your handling code here:
-        tampilkanPratinjau();
+        //tampilkanPratinjau();
     }//GEN-LAST:event_btnTampilanPritinjauActionPerformed
 
     private void btnCetakPDFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCetakPDFActionPerformed
@@ -558,9 +560,9 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JButton btnTampilanPritinjau;
     private javax.swing.JComboBox<String> cDaftarSiswa;
     private javax.swing.JComboBox<String> cStatus;
+    private javax.swing.JComboBox<String> cTahunAjaran;
     private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JComboBox<String> jComboBox5;
-    private com.toedter.calendar.JDateChooser jDateChooser1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel2;
