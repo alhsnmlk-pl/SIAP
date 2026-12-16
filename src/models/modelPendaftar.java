@@ -21,9 +21,9 @@ public class modelPendaftar {
 
     private String idPendaftar, noDaftar, tanggalDaftar, nisn, namaLengkap, jenisKelamin,
             tempatLahir, tanggalLahir, agama, anakKe, jumlahSaudara, alamat, status,
-            catatanVerifikasi, diverifikasiPada, idPeriode, namaSekolah, alamatSekolah,
+            catatanVerifikasi, diverifikasiPada, idPeriode, diverifikasiOleh,namaSekolah, alamatSekolah,
             namaIbu, namaBapak, pendidikanIbu, pendidikanBapak, pekerjaanIbu, pekerjaanBapak,
-            penghasilan, noTeleponOrangTua, alamatOrangTua, diverifikasiOleh;
+            penghasilan, noTeleponOrangTua, alamatOrangTua ;
 
     public modelPendaftar() {
     }
@@ -294,53 +294,48 @@ public class modelPendaftar {
     // CRUD
     // Tambah
     public boolean tambah() {
-        String sql = "CALL sp_tambah_pendaftar(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO pendaftar "
+                + "(id_pendaftar, no_daftar, tanggal_daftar, nisn, nama_lengkap, jenis_kelamin, "
+                + "tempat_lahir, tanggal_lahir, agama, anak_ke, jumlah_saudara, alamat, "
+                + "status, catatan_verifikasi, id_periode, nama_sekolah, alamat_sekolah, "
+                + "nama_ibu, nama_bapak, pendidikan_ibu, pendidikan_bapak, "
+                + "pekerjaan_ibu, pekerjaan_bapak, penghasilan, "
+                + "no_telepon_orang_tua, alamat_orang_tua, id_pengguna) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try {
             Connection conn = koneksi.getConnection();
-            java.sql.CallableStatement cs = conn.prepareCall(sql);
+            PreparedStatement ps = conn.prepareStatement(sql);
 
-            cs.setString(1, idPendaftar);
-            cs.setString(2, noDaftar);
-            cs.setString(3, tanggalDaftar);
-            cs.setString(4, nisn);
-            cs.setString(5, namaLengkap);
-            cs.setString(6, jenisKelamin);
-            cs.setString(7, tempatLahir);
-            cs.setString(8, tanggalLahir);
-            cs.setString(9, agama);
-            cs.setString(10, anakKe);
-            cs.setString(11, jumlahSaudara);
-            cs.setString(12, alamat);
-            cs.setString(13, status);
-            cs.setString(14, catatanVerifikasi);
-            cs.setString(15, idPeriode);
-            cs.setString(16, namaSekolah);
-            cs.setString(17, alamatSekolah);
-            cs.setString(18, namaIbu);
-            cs.setString(19, namaBapak);
-            cs.setString(20, pendidikanIbu);
-            cs.setString(21, pendidikanBapak);
-            cs.setString(22, pekerjaanIbu);
-            cs.setString(23, pekerjaanBapak);
-            cs.setString(24, penghasilan);
-            cs.setString(25, noTeleponOrangTua);
-            cs.setString(26, alamatOrangTua);
+            ps.setString(1, idPendaftar);
+            ps.setString(2, noDaftar);
+            ps.setString(3, tanggalDaftar);
+            ps.setString(4, nisn);
+            ps.setString(5, namaLengkap);
+            ps.setString(6, jenisKelamin);
+            ps.setString(7, tempatLahir);
+            ps.setString(8, tanggalLahir);
+            ps.setString(9, agama);
+            ps.setString(10, anakKe);
+            ps.setString(11, jumlahSaudara);
+            ps.setString(12, alamat);
+            ps.setString(13, status);
+            ps.setString(14, catatanVerifikasi);
+            ps.setString(15, idPeriode);
+            ps.setString(16, namaSekolah);
+            ps.setString(17, alamatSekolah);
+            ps.setString(18, namaIbu);
+            ps.setString(19, namaBapak);
+            ps.setString(20, pendidikanIbu);
+            ps.setString(21, pendidikanBapak);
+            ps.setString(22, pekerjaanIbu);
+            ps.setString(23, pekerjaanBapak);
+            ps.setString(24, penghasilan);
+            ps.setString(25, noTeleponOrangTua);
+            ps.setString(26, alamatOrangTua);
+            ps.setString(27, session.idPengguna); // Mengambil idPengguna dari session
 
-            cs.registerOutParameter(27, java.sql.Types.VARCHAR);
-            cs.registerOutParameter(28, java.sql.Types.VARCHAR);
-
-            cs.execute();
-
-            String result = cs.getString(27);
-            String message = cs.getString(28);
-
-            if ("SUCCESS".equals(result)) {
-                return true;
-            } else {
-                views.dialog.info.ModalGagal.showGagal(null, "Gagal", message);
-                return false;
-            }
+            return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah data pendaftar: " + e.getMessage());
             return false;
@@ -349,29 +344,24 @@ public class modelPendaftar {
 
     // Ubah
     public boolean ubah() {
-        String sql = "CALL sp_ubah_status_pendaftar(?, ?, ?, ?, ?, ?)";
+        String sql = "UPDATE pendaftar "
+                + "SET status = ?, catatan_verifikasi = ?, id_pengguna = ? "
+                + "WHERE no_daftar = ? AND id_periode = ?";
 
         try {
             Connection conn = koneksi.getConnection();
-            java.sql.CallableStatement cs = conn.prepareCall(sql);
+            PreparedStatement ps = conn.prepareStatement(sql);
 
-            cs.setString(1, noDaftar);
-            cs.setString(2, idPeriode);
-            cs.setString(3, status);
-            cs.setString(4, catatanVerifikasi);
+            ps.setString(1, status);
+            ps.setString(2, catatanVerifikasi);
+            ps.setString(3, session.idPengguna); // Mengambil idPengguna dari session
+            ps.setString(4, noDaftar);
+            ps.setString(5, idPeriode);
 
-            cs.registerOutParameter(5, java.sql.Types.VARCHAR);
-            cs.registerOutParameter(6, java.sql.Types.VARCHAR);
-
-            cs.execute();
-
-            String result = cs.getString(5);
-            String message = cs.getString(6);
-
-            if ("SUCCESS".equals(result)) {
+            if (ps.executeUpdate() > 0) {
                 return true;
             } else {
-                views.dialog.info.ModalGagal.showGagal(null, "Gagal", message);
+                views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Data pendaftar tidak ditemukan");
                 return false;
             }
         } catch (SQLException e) {
@@ -383,7 +373,7 @@ public class modelPendaftar {
     // Untuk menampilkan status pendaftar
     public List<modelPendaftar> tampilStatusPendaftar(String idPeriode) {
         List<modelPendaftar> daftar = new ArrayList<>();
-        String sql = "SELECT no_daftar, nisn, status, catatan_verifikasi "
+        String sql = "SELECT no_daftar, nisn, status, catatan_verifikasi, diverifikasi_oleh "
                 + "FROM view_data_pendaftar WHERE id_periode = ?";
 
         try {
@@ -399,6 +389,8 @@ public class modelPendaftar {
                 pendaftar.setStatus(rs.getString("status"));
                 String catatan = rs.getString("catatan_verifikasi");
                 pendaftar.setCatatanVerifikasi(catatan == null ? "" : catatan);
+                String verifikator = rs.getString("diverifikasi_oleh");
+                pendaftar.setDiverifikasiOleh(verifikator == null ? "" : verifikator);
                 daftar.add(pendaftar);
             }
         } catch (SQLException e) {
