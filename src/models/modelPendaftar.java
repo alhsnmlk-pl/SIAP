@@ -387,10 +387,8 @@ public class modelPendaftar {
                 pendaftar.setNoDaftar(rs.getString("no_daftar"));
                 pendaftar.setNisn(rs.getString("nisn"));
                 pendaftar.setStatus(rs.getString("status"));
-                String catatan = rs.getString("catatan_verifikasi");
-                pendaftar.setCatatanVerifikasi(catatan == null ? "" : catatan);
-                String verifikator = rs.getString("diverifikasi_oleh");
-                pendaftar.setDiverifikasiOleh(verifikator == null ? "" : verifikator);
+                pendaftar.setCatatanVerifikasi(rs.getString("catatan_verifikasi"));
+                pendaftar.setDiverifikasiOleh(rs.getString("diverifikasi_oleh"));
                 daftar.add(pendaftar);
             }
         } catch (SQLException e) {
