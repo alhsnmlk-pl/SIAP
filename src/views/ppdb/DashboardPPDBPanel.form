@@ -73,7 +73,7 @@
                       <Group type="102" alignment="0" attributes="0">
                           <Group type="103" groupAlignment="0" max="-2" attributes="0">
                               <Component id="lblHeader" min="-2" pref="465" max="-2" attributes="0"/>
-                              <Component id="lblHeader1" pref="0" max="32767" attributes="0"/>
+                              <Component id="infoPPDB" pref="0" max="32767" attributes="0"/>
                           </Group>
                           <EmptySpace pref="142" max="32767" attributes="0"/>
                           <Component id="btnVerifPendaftar" min="-2" pref="188" max="-2" attributes="0"/>
@@ -93,7 +93,7 @@
                               <Group type="102" alignment="1" attributes="0">
                                   <Component id="lblHeader" min="-2" max="-2" attributes="0"/>
                                   <EmptySpace min="0" pref="0" max="-2" attributes="0"/>
-                                  <Component id="lblHeader1" min="-2" max="-2" attributes="0"/>
+                                  <Component id="infoPPDB" min="-2" max="-2" attributes="0"/>
                               </Group>
                           </Group>
                           <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
@@ -123,7 +123,7 @@
                     </Property>
                   </Properties>
                 </Component>
-                <Component class="javax.swing.JLabel" name="lblHeader1">
+                <Component class="javax.swing.JLabel" name="infoPPDB">
                   <Properties>
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -294,7 +294,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="javax.swing.JLabel" name="jLabel2">
+                        <Component class="javax.swing.JLabel" name="lblPerbandinganMingguLalu">
                           <Properties>
                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                               <Font name="Plus Jakarta Sans" size="12" style="0"/>
@@ -315,7 +315,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="javax.swing.JLabel" name="jLabel3">
+                        <Component class="javax.swing.JLabel" name="lblTotalPendaftar">
                           <Properties>
                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                               <Font name="Plus Jakarta Sans SemiBold" size="28" style="0"/>
@@ -378,7 +378,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="javax.swing.JLabel" name="jLabel5">
+                        <Component class="javax.swing.JLabel" name="lblMenunggu">
                           <Properties>
                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                               <Font name="Plus Jakarta Sans SemiBold" size="28" style="0"/>
@@ -462,7 +462,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="javax.swing.JLabel" name="jLabel8">
+                        <Component class="javax.swing.JLabel" name="lblDiterima">
                           <Properties>
                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                               <Font name="Plus Jakarta Sans SemiBold" size="28" style="0"/>
@@ -483,7 +483,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="javax.swing.JLabel" name="jLabel9">
+                        <Component class="javax.swing.JLabel" name="lblSIsaKuota">
                           <Properties>
                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                               <Font name="Plus Jakarta Sans" size="12" style="0"/>
@@ -546,7 +546,7 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="javax.swing.JLabel" name="jLabel11">
+                        <Component class="javax.swing.JLabel" name="lblDitolak">
                           <Properties>
                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                               <Font name="Plus Jakarta Sans SemiBold" size="28" style="0"/>
@@ -575,7 +575,7 @@
                             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                               <Color blue="4b" green="76" red="22" type="rgb"/>
                             </Property>
-                            <Property name="text" type="java.lang.String" value="Berkas tidak lengkap"/>
+                            <Property name="text" type="java.lang.String" value="Data Tidak Valid"/>
                             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                               <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
                                 <EmptyBorder bottom="0" left="0" right="0" top="8"/>
@@ -713,7 +713,7 @@
                                         <Property name="verticalGap" type="int" value="16"/>
                                       </Layout>
                                       <SubComponents>
-                                        <Component class="javax.swing.JLabel" name="jLabel25">
+                                        <Component class="javax.swing.JLabel" name="lblPersenTerisi">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="28" style="1"/>
@@ -792,7 +792,7 @@
 
                                           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignCardLayout"/>
                                           <SubComponents>
-                                            <Component class="javax.swing.JProgressBar" name="hadirBar">
+                                            <Component class="javax.swing.JProgressBar" name="progressTerisi">
                                               <Properties>
                                                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                                   <Color blue="f5" green="f7" red="f6" type="rgb"/>
@@ -837,22 +837,22 @@
                                     <DimensionLayout dim="0">
                                       <Group type="103" groupAlignment="0" attributes="0">
                                           <Group type="102" alignment="0" attributes="0">
-                                              <Component id="jLabel13" pref="98" max="32767" attributes="0"/>
+                                              <Component id="lblJumalhDiterima" pref="98" max="32767" attributes="0"/>
                                               <EmptySpace max="-2" attributes="0"/>
-                                              <Component id="jLabel14" min="-2" pref="75" max="-2" attributes="0"/>
+                                              <Component id="lblSisaKuota" min="-2" pref="75" max="-2" attributes="0"/>
                                               <EmptySpace min="0" pref="0" max="-2" attributes="0"/>
                                           </Group>
                                       </Group>
                                     </DimensionLayout>
                                     <DimensionLayout dim="1">
                                       <Group type="103" groupAlignment="0" attributes="0">
-                                          <Component id="jLabel13" min="-2" pref="29" max="-2" attributes="0"/>
-                                          <Component id="jLabel14" min="-2" pref="29" max="-2" attributes="0"/>
+                                          <Component id="lblJumalhDiterima" min="-2" pref="29" max="-2" attributes="0"/>
+                                          <Component id="lblSisaKuota" min="-2" pref="29" max="-2" attributes="0"/>
                                       </Group>
                                     </DimensionLayout>
                                   </Layout>
                                   <SubComponents>
-                                    <Component class="javax.swing.JLabel" name="jLabel13">
+                                    <Component class="javax.swing.JLabel" name="lblJumalhDiterima">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans" size="12" style="0"/>
@@ -867,7 +867,7 @@
                                         <Property name="iconTextGap" type="int" value="8"/>
                                       </Properties>
                                     </Component>
-                                    <Component class="javax.swing.JLabel" name="jLabel14">
+                                    <Component class="javax.swing.JLabel" name="lblSisaKuota">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans" size="12" style="0"/>
@@ -998,7 +998,7 @@
 
                                           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
                                           <SubComponents>
-                                            <Component class="javax.swing.JLabel" name="jLabel33">
+                                            <Component class="javax.swing.JLabel" name="asalSekolah1">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1018,7 +1018,7 @@
                                                 </Constraint>
                                               </Constraints>
                                             </Component>
-                                            <Component class="javax.swing.JLabel" name="jLabel34">
+                                            <Component class="javax.swing.JLabel" name="lblJumlahAsal1">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Plus Jakarta Sans SemiBold" size="14" style="0"/>
@@ -1041,7 +1041,7 @@
 
                                           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
                                           <SubComponents>
-                                            <Component class="javax.swing.JLabel" name="jLabel35">
+                                            <Component class="javax.swing.JLabel" name="asalSekolah2">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1060,7 +1060,7 @@
                                                 </Constraint>
                                               </Constraints>
                                             </Component>
-                                            <Component class="javax.swing.JLabel" name="jLabel36">
+                                            <Component class="javax.swing.JLabel" name="lblJumlahAsal2">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Plus Jakarta Sans SemiBold" size="14" style="0"/>
@@ -1082,7 +1082,7 @@
 
                                           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
                                           <SubComponents>
-                                            <Component class="javax.swing.JLabel" name="jLabel41">
+                                            <Component class="javax.swing.JLabel" name="asalSekolah3">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1101,7 +1101,7 @@
                                                 </Constraint>
                                               </Constraints>
                                             </Component>
-                                            <Component class="javax.swing.JLabel" name="jLabel42">
+                                            <Component class="javax.swing.JLabel" name="lblJumlahAsal3">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Plus Jakarta Sans SemiBold" size="14" style="0"/>
@@ -1230,7 +1230,7 @@
                                         <Property name="verticalGap" type="int" value="8"/>
                                       </Layout>
                                       <SubComponents>
-                                        <Component class="javax.swing.JLabel" name="jLabel17">
+                                        <Component class="javax.swing.JLabel" name="lblHari1">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="12" style="0"/>
@@ -1265,19 +1265,19 @@
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="1" attributes="0">
                                                       <EmptySpace max="32767" attributes="0"/>
-                                                      <Component id="jProgressBar1" min="-2" pref="31" max="-2" attributes="0"/>
+                                                      <Component id="barPendaftarHari1" min="-2" pref="31" max="-2" attributes="0"/>
                                                       <EmptySpace max="32767" attributes="0"/>
                                                   </Group>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
-                                                  <Component id="jProgressBar1" pref="85" max="32767" attributes="0"/>
+                                                  <Component id="barPendaftarHari1" pref="85" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JProgressBar" name="jProgressBar1">
+                                            <Component class="javax.swing.JProgressBar" name="barPendaftarHari1">
                                               <Properties>
                                                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                                   <Color blue="ff" green="ff" red="ff" type="rgb"/>
@@ -1302,7 +1302,7 @@
                                         <Property name="verticalGap" type="int" value="8"/>
                                       </Layout>
                                       <SubComponents>
-                                        <Component class="javax.swing.JLabel" name="jLabel18">
+                                        <Component class="javax.swing.JLabel" name="lblHari2">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="12" style="0"/>
@@ -1337,19 +1337,19 @@
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="1" attributes="0">
                                                       <EmptySpace max="32767" attributes="0"/>
-                                                      <Component id="jProgressBar2" min="-2" pref="31" max="-2" attributes="0"/>
+                                                      <Component id="barPendaftarHari2" min="-2" pref="31" max="-2" attributes="0"/>
                                                       <EmptySpace max="32767" attributes="0"/>
                                                   </Group>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
-                                                  <Component id="jProgressBar2" pref="85" max="32767" attributes="0"/>
+                                                  <Component id="barPendaftarHari2" pref="85" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JProgressBar" name="jProgressBar2">
+                                            <Component class="javax.swing.JProgressBar" name="barPendaftarHari2">
                                               <Properties>
                                                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                                   <Color blue="ff" green="ff" red="ff" type="rgb"/>
@@ -1374,7 +1374,7 @@
                                         <Property name="verticalGap" type="int" value="8"/>
                                       </Layout>
                                       <SubComponents>
-                                        <Component class="javax.swing.JLabel" name="jLabel19">
+                                        <Component class="javax.swing.JLabel" name="lblHari3">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="12" style="0"/>
@@ -1409,19 +1409,19 @@
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="1" attributes="0">
                                                       <EmptySpace max="32767" attributes="0"/>
-                                                      <Component id="jProgressBar3" min="-2" pref="31" max="-2" attributes="0"/>
+                                                      <Component id="barPendaftarHAri3" min="-2" pref="31" max="-2" attributes="0"/>
                                                       <EmptySpace max="32767" attributes="0"/>
                                                   </Group>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
-                                                  <Component id="jProgressBar3" pref="85" max="32767" attributes="0"/>
+                                                  <Component id="barPendaftarHAri3" pref="85" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JProgressBar" name="jProgressBar3">
+                                            <Component class="javax.swing.JProgressBar" name="barPendaftarHAri3">
                                               <Properties>
                                                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                                   <Color blue="ff" green="ff" red="ff" type="rgb"/>
@@ -1446,7 +1446,7 @@
                                         <Property name="verticalGap" type="int" value="8"/>
                                       </Layout>
                                       <SubComponents>
-                                        <Component class="javax.swing.JLabel" name="jLabel20">
+                                        <Component class="javax.swing.JLabel" name="lblHari4">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="12" style="0"/>
@@ -1481,19 +1481,19 @@
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="1" attributes="0">
                                                       <EmptySpace max="32767" attributes="0"/>
-                                                      <Component id="jProgressBar4" min="-2" pref="31" max="-2" attributes="0"/>
+                                                      <Component id="barPendaftarHari4" min="-2" pref="31" max="-2" attributes="0"/>
                                                       <EmptySpace max="32767" attributes="0"/>
                                                   </Group>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
-                                                  <Component id="jProgressBar4" pref="85" max="32767" attributes="0"/>
+                                                  <Component id="barPendaftarHari4" pref="85" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JProgressBar" name="jProgressBar4">
+                                            <Component class="javax.swing.JProgressBar" name="barPendaftarHari4">
                                               <Properties>
                                                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                                   <Color blue="ff" green="ff" red="ff" type="rgb"/>
@@ -1518,7 +1518,7 @@
                                         <Property name="verticalGap" type="int" value="8"/>
                                       </Layout>
                                       <SubComponents>
-                                        <Component class="javax.swing.JLabel" name="jLabel21">
+                                        <Component class="javax.swing.JLabel" name="lblHari5">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="12" style="0"/>
@@ -1553,19 +1553,19 @@
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="1" attributes="0">
                                                       <EmptySpace max="32767" attributes="0"/>
-                                                      <Component id="jProgressBar5" min="-2" pref="31" max="-2" attributes="0"/>
+                                                      <Component id="barPendaftarHari5" min="-2" pref="31" max="-2" attributes="0"/>
                                                       <EmptySpace max="32767" attributes="0"/>
                                                   </Group>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
-                                                  <Component id="jProgressBar5" pref="85" max="32767" attributes="0"/>
+                                                  <Component id="barPendaftarHari5" pref="85" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JProgressBar" name="jProgressBar5">
+                                            <Component class="javax.swing.JProgressBar" name="barPendaftarHari5">
                                               <Properties>
                                                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                                   <Color blue="ff" green="ff" red="ff" type="rgb"/>
@@ -1590,7 +1590,7 @@
                                         <Property name="verticalGap" type="int" value="8"/>
                                       </Layout>
                                       <SubComponents>
-                                        <Component class="javax.swing.JLabel" name="jLabel22">
+                                        <Component class="javax.swing.JLabel" name="lblHari6">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans" size="12" style="0"/>
@@ -1625,19 +1625,19 @@
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="1" attributes="0">
                                                       <EmptySpace max="32767" attributes="0"/>
-                                                      <Component id="jProgressBar6" min="-2" pref="31" max="-2" attributes="0"/>
+                                                      <Component id="barPendaftarHari6" min="-2" pref="31" max="-2" attributes="0"/>
                                                       <EmptySpace max="32767" attributes="0"/>
                                                   </Group>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
-                                                  <Component id="jProgressBar6" pref="85" max="32767" attributes="0"/>
+                                                  <Component id="barPendaftarHari6" pref="85" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JProgressBar" name="jProgressBar6">
+                                            <Component class="javax.swing.JProgressBar" name="barPendaftarHari6">
                                               <Properties>
                                                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                                   <Color blue="ff" green="ff" red="ff" type="rgb"/>
@@ -1726,6 +1726,9 @@
                                       <Dimension value="[114, 23]"/>
                                     </Property>
                                   </Properties>
+                                  <Events>
+                                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnLhtsemuaActionPerformed"/>
+                                  </Events>
                                   <Constraints>
                                     <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
                                       <BorderConstraints direction="After"/>
@@ -1766,7 +1769,7 @@
 
                                   <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
                                   <SubComponents>
-                                    <Container class="javax.swing.JPanel" name="jPanel30">
+                                    <Container class="javax.swing.JPanel" name="containerPendaftarTerbaru">
                                       <Properties>
                                         <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                           <Color blue="ff" green="ff" red="ff" type="rgb"/>
@@ -1895,7 +1898,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JLabel" name="jLabel44">
+                                        <Component class="javax.swing.JLabel" name="lblJumlahMenunggu">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans SemiBold" size="14" style="0"/>
@@ -1930,7 +1933,7 @@
 
                                           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignCardLayout"/>
                                           <SubComponents>
-                                            <Component class="javax.swing.JProgressBar" name="jProgressBar7">
+                                            <Component class="javax.swing.JProgressBar" name="progressMenunggu">
                                               <Properties>
                                                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                                   <Color blue="f5" green="f7" red="f6" type="rgb"/>
@@ -1972,7 +1975,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JLabel" name="jLabel46">
+                                        <Component class="javax.swing.JLabel" name="lblJumlahTerverifikasi">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans SemiBold" size="14" style="0"/>
@@ -2007,7 +2010,7 @@
 
                                           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignCardLayout"/>
                                           <SubComponents>
-                                            <Component class="javax.swing.JProgressBar" name="jProgressBar8">
+                                            <Component class="javax.swing.JProgressBar" name="progresTerverifikasi">
                                               <Properties>
                                                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                                   <Color blue="f5" green="f7" red="f6" type="rgb"/>
@@ -2049,7 +2052,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JLabel" name="jLabel48">
+                                        <Component class="javax.swing.JLabel" name="lblJumlahDiterima">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans SemiBold" size="14" style="0"/>
@@ -2084,7 +2087,7 @@
 
                                           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignCardLayout"/>
                                           <SubComponents>
-                                            <Component class="javax.swing.JProgressBar" name="jProgressBar9">
+                                            <Component class="javax.swing.JProgressBar" name="progressDiterima">
                                               <Properties>
                                                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                                   <Color blue="f5" green="f7" red="f6" type="rgb"/>
@@ -2126,7 +2129,7 @@
                                             </Constraint>
                                           </Constraints>
                                         </Component>
-                                        <Component class="javax.swing.JLabel" name="jLabel50">
+                                        <Component class="javax.swing.JLabel" name="lblJumlahDitolak">
                                           <Properties>
                                             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                               <Font name="Plus Jakarta Sans SemiBold" size="14" style="0"/>
@@ -2161,7 +2164,7 @@
 
                                           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignCardLayout"/>
                                           <SubComponents>
-                                            <Component class="javax.swing.JProgressBar" name="jProgressBar10">
+                                            <Component class="javax.swing.JProgressBar" name="progressDitolak">
                                               <Properties>
                                                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                                   <Color blue="f5" green="f7" red="f6" type="rgb"/>
@@ -2294,7 +2297,7 @@
                                 <Property name="verticalGap" type="int" value="8"/>
                               </Layout>
                               <SubComponents>
-                                <Container class="javax.swing.JPanel" name="jPanel42">
+                                <Container class="javax.swing.JPanel" name="cardTahap1">
                                   <Properties>
                                     <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                       <Color blue="f5" green="f7" red="f6" type="rgb"/>
@@ -2311,7 +2314,7 @@
                                     <Property name="rows" type="int" value="2"/>
                                   </Layout>
                                   <SubComponents>
-                                    <Component class="javax.swing.JLabel" name="jLabel29">
+                                    <Component class="javax.swing.JLabel" name="tglTahap1">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans SemiBold" size="12" style="0"/>
@@ -2322,7 +2325,7 @@
                                         <Property name="text" type="java.lang.String" value="1 - 30 Sep"/>
                                       </Properties>
                                     </Component>
-                                    <Component class="javax.swing.JLabel" name="jLabel30">
+                                    <Component class="javax.swing.JLabel" name="namaTahap1">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans Medium" size="12" style="0"/>
@@ -2335,7 +2338,7 @@
                                     </Component>
                                   </SubComponents>
                                 </Container>
-                                <Container class="javax.swing.JPanel" name="jPanel46">
+                                <Container class="javax.swing.JPanel" name="cardTahap2">
                                   <Properties>
                                     <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                       <Color blue="f5" green="f7" red="f6" type="rgb"/>
@@ -2352,7 +2355,7 @@
                                     <Property name="rows" type="int" value="2"/>
                                   </Layout>
                                   <SubComponents>
-                                    <Component class="javax.swing.JLabel" name="jLabel31">
+                                    <Component class="javax.swing.JLabel" name="tglTahap2">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans SemiBold" size="12" style="0"/>
@@ -2363,7 +2366,7 @@
                                         <Property name="text" type="java.lang.String" value="1 - 30 Sep"/>
                                       </Properties>
                                     </Component>
-                                    <Component class="javax.swing.JLabel" name="jLabel32">
+                                    <Component class="javax.swing.JLabel" name="namaTahap2">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans Medium" size="12" style="0"/>
@@ -2376,7 +2379,7 @@
                                     </Component>
                                   </SubComponents>
                                 </Container>
-                                <Container class="javax.swing.JPanel" name="jPanel49">
+                                <Container class="javax.swing.JPanel" name="cardTahap3">
                                   <Properties>
                                     <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                       <Color blue="f5" green="f7" red="f6" type="rgb"/>
@@ -2393,7 +2396,7 @@
                                     <Property name="rows" type="int" value="2"/>
                                   </Layout>
                                   <SubComponents>
-                                    <Component class="javax.swing.JLabel" name="jLabel37">
+                                    <Component class="javax.swing.JLabel" name="tglTahap3">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans SemiBold" size="12" style="0"/>
@@ -2404,7 +2407,7 @@
                                         <Property name="text" type="java.lang.String" value="1 - 30 Sep"/>
                                       </Properties>
                                     </Component>
-                                    <Component class="javax.swing.JLabel" name="jLabel38">
+                                    <Component class="javax.swing.JLabel" name="namaTahap3">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans Medium" size="12" style="0"/>
@@ -2417,7 +2420,7 @@
                                     </Component>
                                   </SubComponents>
                                 </Container>
-                                <Container class="javax.swing.JPanel" name="jPanel50">
+                                <Container class="javax.swing.JPanel" name="carTahap4">
                                   <Properties>
                                     <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                       <Color blue="f5" green="f7" red="f6" type="rgb"/>
@@ -2434,7 +2437,7 @@
                                     <Property name="rows" type="int" value="2"/>
                                   </Layout>
                                   <SubComponents>
-                                    <Component class="javax.swing.JLabel" name="jLabel39">
+                                    <Component class="javax.swing.JLabel" name="tglTahap4">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans SemiBold" size="12" style="0"/>
@@ -2445,7 +2448,7 @@
                                         <Property name="text" type="java.lang.String" value="1 - 30 Sep"/>
                                       </Properties>
                                     </Component>
-                                    <Component class="javax.swing.JLabel" name="jLabel40">
+                                    <Component class="javax.swing.JLabel" name="namaTahap4">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans Medium" size="12" style="0"/>

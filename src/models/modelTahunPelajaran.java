@@ -112,8 +112,11 @@ public class modelTahunPelajaran {
         List<modelTahunPelajaran> daftar = new ArrayList<>();
         String sql = "SELECT id_tahun, nama_tahun, status FROM tahun_pelajaran ORDER BY nama_tahun DESC";
 
-        try (
-                Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            
             while (rs.next()) {
                 daftar.add(new modelTahunPelajaran(
                         rs.getString("id_tahun"),

@@ -70,11 +70,9 @@ public class MainFrame extends javax.swing.JFrame {
 
 
     private void styleMain() {
-        UiStyles.setSvgIcon(lblSearch, "search.svg");
         UiStyles.setSvgIcon(lblNamaSekolah, "siapV2Sidebar.svg");
         UiStyles.setRoundedPanel(panelMainHeader, 8, 16, 8, 16, 48, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(panelContent, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
-        styleHeaderSearchField();
         UiStyles.setRoundedPanel(pnlAvatar, 0, 0, 0, 0, 999, "#404040", 0f);
         UiStyles.setRoundedPanel(panelSidebar, 0, 0, 0, 0, 48, "#ECEDEB", 0f);
         UiStyles.setRoundedPanel(panelIsisfooter, 16, 16, 16, 16, 24, "#ECEDEB", 0f);
@@ -84,40 +82,18 @@ public class MainFrame extends javax.swing.JFrame {
         styleScrollBar();
     }
 
-    private void styleHeaderSearchField() {
-        tField.putClientProperty("JTextField.placeholderText", "Cari menu…");
-        tField.putClientProperty("FlatLaf.style", "background:#FFFFFF00;"
-                + " foreground:#66706B; placeholderForeground:#66706B;"
-                + " caretColor:#66706B;");
-        tField.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-        tField.addFocusListener(new java.awt.event.FocusAdapter() {
-            @Override
-            public void focusGained(java.awt.event.FocusEvent event) {
-                updateHeaderSearchBorder();
-            }
 
-            @Override
-            public void focusLost(java.awt.event.FocusEvent event) {
-                updateHeaderSearchBorder();
-            }
-        });
-        updateHeaderSearchBorder();
-    }
-
-    private void updateHeaderSearchBorder() {
-        java.awt.Color color = tField.hasFocus()
-                ? java.awt.Color.decode("#337253") : new java.awt.Color(51, 114, 83, 0);
-        pnlSearchBar.setBorder(new com.formdev.flatlaf.ui.FlatLineBorder(
-                new java.awt.Insets(0, 12, 0, 12), color, 1.5f, 999));
-    }
 
     private void inisiasiPanel() {
         cardLayout = (java.awt.CardLayout) panelContent.getLayout();
         daftarkanPanel(new views.absensi.DashboarAbsensiPanel(), "dashboardAbsensi");
-        daftarkanPanel(new views.master.SiswaPanel(), "siswa");
-        daftarkanPanel(new views.master.KelasPanel(), "kelas");
+        panelSiswa = new views.master.SiswaPanel();
+        panelKelas = new views.master.KelasPanel();
+        daftarkanPanel(panelSiswa, "siswa");
+        daftarkanPanel(panelKelas, "kelas");
         daftarkanPanel(new views.master.GuruPanel(), "guru");
-        daftarkanPanel(new views.absensi.ScanQRPanel(), "scanQR");
+        panelScanQR = new views.absensi.ScanQRPanel();
+        daftarkanPanel(panelScanQR, "scanQR");
         daftarkanPanel(new views.absensi.ManualAbsensiPanel(), "manual");
 
 
@@ -513,9 +489,6 @@ public class MainFrame extends javax.swing.JFrame {
         lblRole = new javax.swing.JLabel();
         panelMain = new javax.swing.JPanel();
         panelMainHeader = new javax.swing.JPanel();
-        pnlSearchBar = new javax.swing.JPanel();
-        lblSearch = new javax.swing.JLabel();
-        tField = new javax.swing.JTextField();
         pnlHeaderRight = new javax.swing.JPanel();
         lblDateTime = new javax.swing.JLabel();
         pnlProfile = new javax.swing.JPanel();
@@ -1302,31 +1275,13 @@ public class MainFrame extends javax.swing.JFrame {
         panelMainHeader.setPreferredSize(new java.awt.Dimension(992, 56));
         panelMainHeader.setLayout(new java.awt.BorderLayout());
 
-        pnlSearchBar.setBackground(new java.awt.Color(255, 255, 255));
-        pnlSearchBar.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 12));
-        pnlSearchBar.setPreferredSize(new java.awt.Dimension(320, 40));
-        pnlSearchBar.putClientProperty("FlatLaf.style", "arc:999");
-        pnlSearchBar.setLayout(new java.awt.BorderLayout());
-
-        lblSearch.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/search.png"))); // NOI18N
-        pnlSearchBar.add(lblSearch, java.awt.BorderLayout.LINE_START);
-
-        tField.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tField.setForeground(new java.awt.Color(22, 32, 27));
-        tField.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 8, 0, 8));
-        tField.setCaretColor(new java.awt.Color(22, 32, 27));
-        tField.setMargin(new java.awt.Insets(0, 8, 0, 0));
-        pnlSearchBar.add(tField, java.awt.BorderLayout.CENTER);
-
-        panelMainHeader.add(pnlSearchBar, java.awt.BorderLayout.LINE_START);
-
         pnlHeaderRight.setOpaque(false);
         pnlHeaderRight.setPreferredSize(new java.awt.Dimension(488, 40));
         pnlHeaderRight.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 16, 0));
 
         lblDateTime.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         lblDateTime.setForeground(new java.awt.Color(102, 112, 107));
-        lblDateTime.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lblDateTime.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         lblDateTime.setText("Minggu, 18 Okt 2026 · 16.58 WIB");
         lblDateTime.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
         lblDateTime.setPreferredSize(new java.awt.Dimension(222, 24));
@@ -1733,7 +1688,6 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JLabel lblNamaSekolah;
     private javax.swing.JLabel lblPPDB1;
     private javax.swing.JLabel lblRole;
-    private javax.swing.JLabel lblSearch;
     private javax.swing.JLabel lblSistem1;
     private javax.swing.JLabel lblUserEmail;
     private javax.swing.JLabel lblUserName;
@@ -1756,9 +1710,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPanel pnlNavigation;
     private javax.swing.JPanel pnlProfile;
     private javax.swing.JPanel pnlProfileText;
-    private javax.swing.JPanel pnlSearchBar;
     private javax.swing.JScrollPane scrollBarr;
-    private javax.swing.JTextField tField;
     private javax.swing.JLabel txtAbsensiManual;
     private javax.swing.JLabel txtAbsensiQR;
     private javax.swing.JLabel txtDashboardAbsensi;

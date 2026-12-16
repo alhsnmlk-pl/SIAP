@@ -176,6 +176,9 @@
                       <Insets value="[0, 0, 0, 0]"/>
                     </Property>
                   </Properties>
+                  <Events>
+                    <EventHandler event="propertyChange" listener="java.beans.PropertyChangeListener" parameters="java.beans.PropertyChangeEvent" handler="tglBerangkatPropertyChange"/>
+                  </Events>
                 </Component>
                 <Component class="javax.swing.JToggleButton" name="tglPulang">
                   <Properties>
@@ -194,6 +197,9 @@
                       <Insets value="[0, 0, 0, 0]"/>
                     </Property>
                   </Properties>
+                  <Events>
+                    <EventHandler event="propertyChange" listener="java.beans.PropertyChangeListener" parameters="java.beans.PropertyChangeEvent" handler="tglPulangPropertyChange"/>
+                  </Events>
                 </Component>
               </SubComponents>
             </Container>

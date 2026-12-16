@@ -6,7 +6,6 @@ package models;
 
 import config.koneksi;
 import java.sql.Connection;
-import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -99,12 +98,12 @@ public class modelSemester {
             ps.setString(1, idSemester);
             ps.setString(2, idTahun);
             ps.setString(3, namaSemester);
-            ps.setDate(4, Date.valueOf(tanggalMulai));
-            ps.setDate(5, Date.valueOf(tanggalSelesai));
+            ps.setString(4, tanggalMulai);
+            ps.setString(5, tanggalSelesai);
             ps.setString(6, status);
 
             return ps.executeUpdate() > 0;
-        } catch (SQLException | IllegalArgumentException e) {
+        } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah semester: " + e.getMessage());
             return false;
         }
@@ -121,13 +120,13 @@ public class modelSemester {
 
             ps.setString(1, idTahun);
             ps.setString(2, namaSemester);
-            ps.setDate(3, Date.valueOf(tanggalMulai));
-            ps.setDate(4, Date.valueOf(tanggalSelesai));
+            ps.setString(3, tanggalMulai);
+            ps.setString(4, tanggalSelesai);
             ps.setString(5, status);
             ps.setString(6, idSemester);
 
             return ps.executeUpdate() > 0;
-        } catch (SQLException | IllegalArgumentException e) {
+        } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah semester: " + e.getMessage());
             return false;
         }

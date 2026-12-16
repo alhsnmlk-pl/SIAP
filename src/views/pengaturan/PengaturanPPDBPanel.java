@@ -429,7 +429,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         jPanel23.add(btnTambahTahap, java.awt.BorderLayout.LINE_END);
 
         jLabel11.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N
-        jLabel11.setText("Jadwal PPDB");
+        jLabel11.setText("Jadwal PPDB  (Maksimal 4 Tahap)");
         jPanel23.add(jLabel11, java.awt.BorderLayout.LINE_START);
 
         jPanel4.add(jPanel23, java.awt.BorderLayout.PAGE_START);

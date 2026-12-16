@@ -4,7 +4,13 @@
  */
 package views.ppdb;
 
+import java.text.DecimalFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import javax.swing.SwingUtilities;
+import models.modelDashboardPPDB;
 import views.component.RecentComponent;
 import views.util.UiStyles;
 
@@ -14,11 +20,17 @@ import views.util.UiStyles;
  */
 public class DashboardPPDBPanel extends javax.swing.JPanel {
 
+    private modelDashboardPPDB model;
+    //private DecimalFormat df = new DecimalFormat("#,###");
+    private DecimalFormat dfPersen = new DecimalFormat("#0.0");
+
     /**
      * Creates new form DashboardPPDB
      */
     public DashboardPPDBPanel() {
         initComponents();
+        model = new modelDashboardPPDB();
+
         UiStyles.setSvgIcon(btnVerifPendaftar, "IconVerify.svg");
         UiStyles.setSvgIcon(jLabel1, "IconVerify.svg");
         UiStyles.setSvgIcon(jLabel4, "IconResult.svg");
@@ -30,38 +42,298 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         UiStyles.setSecondaryButton(btnUnduhLapPPDB);
         UiStyles.setSecondaryButton(btnLhtsemua);
 
-        List<RecentComponent.Item> applicants = List.of(
-                new RecentComponent.Item("RM", "Rifqi Maulana Yusuf",
-                        "SDN Kepel 1 · 12 Sep 2026", RecentComponent.Status.DITERIMA),
-                new RecentComponent.Item("AS", "Anisa Salsabila",
-                        "MI Darul Huda · 12 Sep 2026", RecentComponent.Status.MENUNGGU_VERIFIKASI)
-        );
-        RecentComponent.populate(jPanel30, applicants);
+        // load data dashboard
+        loadDashboardData();
     }
-    
-    private void stylePanel(){
-       javax.swing.JPanel[] jPanels = {jPanel3, jPanel4, jPanel5, jPanel6};
-       for (javax.swing.JPanel pnl : jPanels) {
+
+    private void loadDashboardData() {
+        SwingUtilities.invokeLater(() -> {
+            tampilRingkasan();
+            tampilKeterisian();
+            tampilAsalSekolah();
+            tampilPendaftarMingguan();
+            tampilDistribusiStatus();
+            tampilPendaftarTerbaru();
+            tampilJadwalPPDB();
+        });
+    }
+
+    private void tampilRingkasan() {
+        modelDashboardPPDB ringkasan = model.tampilRingkasanPPDB();
+
+        // total pendaftar
+        lblTotalPendaftar.setText(String.valueOf(ringkasan.getTotalPendaftar()));
+
+        // perbandingan minggu lalu
+        int perbandingan = ringkasan.getPerbandinganMingguLalu();
+        String prefix = perbandingan >= 0 ? "+" : "";
+        lblPerbandinganMingguLalu.setText(prefix + perbandingan + " dari minggu lalu");
+
+        // info periode
+        if (ringkasan.getNamaTahun() != null) {
+            infoPPDB.setText("Penerimaan Peserta Didik Baru — " + ringkasan.getNamaTahun());
+        }
+
+        // menunggu
+        lblMenunggu.setText(String.valueOf(ringkasan.getMenunggu()));
+
+        // diterima
+        lblDiterima.setText(String.valueOf(ringkasan.getDiterima()));
+        lblSIsaKuota.setText("Sisa kuota " + ringkasan.getSisaKuota() + " kursi");
+
+        // ditolak
+        lblDitolak.setText(String.valueOf(ringkasan.getDitolak()));
+    }
+
+    private void tampilKeterisian() {
+        modelDashboardPPDB ringkasan = model.tampilRingkasanPPDB();
+
+        // progress bar keterisian
+        int persentase = (int) ringkasan.getPresentaseTerisi();
+        progressTerisi.setValue(persentase);
+        lblPersenTerisi.setText(dfPersen.format(ringkasan.getPresentaseTerisi()) + "%");
+
+        // label keterangan
+        lblJumalhDiterima.setText("Diterima " + ringkasan.getDiterima());
+        lblSisaKuota.setText("Sisa " + ringkasan.getSisaKuota());
+    }
+
+    private void tampilAsalSekolah() {
+        List<modelDashboardPPDB> daftarSekolah = model.tampilAsalSekolah();
+
+        // reset tampilan
+        asalSekolah1.setText("-");
+        lblJumlahAsal1.setText("0");
+        asalSekolah2.setText("-");
+        lblJumlahAsal2.setText("0");
+        asalSekolah3.setText("-");
+        lblJumlahAsal3.setText("0");
+
+        // isi data
+        if (daftarSekolah.size() > 0) {
+            asalSekolah1.setText(daftarSekolah.get(0).getNamaSekolah());
+            lblJumlahAsal1.setText(String.valueOf(daftarSekolah.get(0).getJumlahPendaftar()));
+        }
+        if (daftarSekolah.size() > 1) {
+            asalSekolah2.setText(daftarSekolah.get(1).getNamaSekolah());
+            lblJumlahAsal2.setText(String.valueOf(daftarSekolah.get(1).getJumlahPendaftar()));
+        }
+        if (daftarSekolah.size() > 2) {
+            asalSekolah3.setText(daftarSekolah.get(2).getNamaSekolah());
+            lblJumlahAsal3.setText(String.valueOf(daftarSekolah.get(2).getJumlahPendaftar()));
+        }
+    }
+
+    private void tampilPendaftarMingguan() {
+        List<modelDashboardPPDB> daftarMingguan = model.tampilPendaftarMingguan();
+
+        // array bar dan label
+        javax.swing.JProgressBar[] bars = {
+            barPendaftarHari1, barPendaftarHari2, barPendaftarHAri3,
+            barPendaftarHari4, barPendaftarHari5, barPendaftarHari6
+        };
+        javax.swing.JLabel[] labels = {
+            lblHari1, lblHari2, lblHari3, lblHari4, lblHari5, lblHari6
+        };
+
+        // cari nilai maksimum untuk normalisasi bar
+        int maxValue = 1;
+        for (modelDashboardPPDB data : daftarMingguan) {
+            if (data.getJumlahPendaftar() > maxValue) {
+                maxValue = data.getJumlahPendaftar();
+            }
+        }
+
+        // reset semua bar
+        for (int i = 0; i < bars.length; i++) {
+            bars[i].setValue(0);
+
+            // hitung tanggal untuk label
+            LocalDate tanggal = LocalDate.now().minusDays(5 - i);
+            labels[i].setText(tanggal.format(DateTimeFormatter.ofPattern("dd/MM")));
+        }
+
+        // isi data
+        for (modelDashboardPPDB data : daftarMingguan) {
+            int hari = data.getHari();
+            int idx = hari - 1; // weekday dimulai dari 1 (senin)
+
+            if (idx >= 0 && idx < bars.length) {
+                int percentage = (int) ((data.getJumlahPendaftar() * 100.0) / maxValue);
+                bars[idx].setValue(percentage);
+            }
+        }
+    }
+
+    private void tampilDistribusiStatus() {
+        List<modelDashboardPPDB> distribusi = model.tampilDistribusiStatus();
+
+        if (distribusi.isEmpty()) {
+            return;
+        }
+
+        modelDashboardPPDB data = distribusi.get(0);
+
+        int total = data.getTotalPendaftar();
+        int kuota = data.getKuota();
+        int sisaKuota = data.getSisaKuota();
+        int menunggu = data.getMenunggu();
+        int terverifikasi = data.getTerverifikasi();
+        int diterima = data.getDiterima();
+        int ditolak = data.getDitolak();
+
+        // label jumlah
+        lblJumlahMenunggu.setText(String.valueOf(menunggu));
+        lblJumlahTerverifikasi.setText(String.valueOf(terverifikasi));
+        lblJumlahDiterima.setText(String.valueOf(diterima));
+        lblJumlahDitolak.setText(String.valueOf(ditolak));
+        lblSisaKuota.setText(String.valueOf(sisaKuota)); // sesuaikan nama label
+
+        // bar status: proporsi dari total pendaftar (0-100)
+        setBar(progressMenunggu, menunggu, total);
+        setBar(progresTerverifikasi, terverifikasi, total);
+        setBar(progressDitolak, ditolak, total);
+
+        // bar diterima: terhadap kuota
+        progressDiterima.setMinimum(0);
+        progressDiterima.setMaximum(Math.max(kuota, 1)); // hindari max = 0
+        progressDiterima.setValue(Math.min(diterima, Math.max(kuota, 1)));
+
+    }
+
+// helper: hitung persen dengan aman
+    private void setBar(javax.swing.JProgressBar bar, int nilai, int total) {
+        bar.setMinimum(0);
+        bar.setMaximum(100);
+        int persen = (total == 0) ? 0 : (int) Math.round((nilai * 100.0) / total);
+        bar.setValue(Math.min(persen, 100));
+    }
+
+    private void tampilPendaftarTerbaru() {
+        List<modelDashboardPPDB> daftarLog = model.tampilLogPPDBTerbaru();
+        List<RecentComponent.Item> items = new ArrayList<>();
+
+        for (modelDashboardPPDB log : daftarLog) {
+            // ambil inisial nama
+            String nama = log.getNamaPendaftar();
+            String inisial = getInisial(nama);
+
+            // format detail
+            String detail = log.getNamaSekolah() + " · " + formatTanggal(log.getTanggalDaftar());
+
+            // konversi status
+            RecentComponent.Status status = konversiStatus(log.getStatus());
+
+            items.add(new RecentComponent.Item(inisial, nama, detail, status));
+        }
+
+        RecentComponent.populate(containerPendaftarTerbaru, items);
+    }
+
+    private void tampilJadwalPPDB() {
+        List<modelDashboardPPDB> jadwal = model.tampilJadwalPPDB();
+
+        // reset tampilan
+        namaTahap1.setText("-");
+        tglTahap1.setText("-");
+        namaTahap2.setText("-");
+        tglTahap2.setText("-");
+        namaTahap3.setText("-");
+        tglTahap3.setText("-");
+        namaTahap4.setText("-");
+        tglTahap4.setText("-");
+
+        // isi data (maksimal 4 tahap)
+        if (jadwal.size() > 0) {
+            namaTahap1.setText(jadwal.get(0).getKegiatan());
+            tglTahap1.setText(jadwal.get(0).getMulai() + " - " + jadwal.get(0).getSelesai());
+        }
+        if (jadwal.size() > 1) {
+            namaTahap2.setText(jadwal.get(1).getNamaSekolah());
+            tglTahap2.setText(jadwal.get(1).getTanggalDaftar() + " - " + jadwal.get(1).getWaktuUpdate());
+        }
+        if (jadwal.size() > 2) {
+            namaTahap3.setText(jadwal.get(2).getNamaSekolah());
+            tglTahap3.setText(jadwal.get(2).getTanggalDaftar() + " - " + jadwal.get(2).getWaktuUpdate());
+        }
+        if (jadwal.size() > 3) {
+            namaTahap4.setText(jadwal.get(3).getNamaSekolah());
+            tglTahap4.setText(jadwal.get(3).getTanggalDaftar() + " - " + jadwal.get(3).getWaktuUpdate());
+        }
+    }
+
+    private String getInisial(String namaLengkap) {
+        if (namaLengkap == null || namaLengkap.isEmpty()) {
+            return "?";
+        }
+
+        String[] parts = namaLengkap.trim().split("\\s+");
+        if (parts.length == 1) {
+            return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase();
+        } else {
+            return (parts[0].charAt(0) + "" + parts[1].charAt(0)).toUpperCase();
+        }
+    }
+
+    private String formatTanggal(String tanggal) {
+        if (tanggal == null) {
+            return "";
+        }
+
+        try {
+            // parsing dari format database (yyyy-mm-dd hh:mm:ss)
+            // DateTimeFormatter inputFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            DateTimeFormatter outputFormat = DateTimeFormatter.ofPattern("dd MMM yyyy");
+            LocalDate date = LocalDate.parse(tanggal.substring(0, 10), DateTimeFormatter.ISO_LOCAL_DATE);
+            return date.format(outputFormat);
+        } catch (Exception e) {
+            return tanggal;
+        }
+    }
+
+    private RecentComponent.Status konversiStatus(String status) {
+        switch (status) {
+            case "Menunggu":
+                return RecentComponent.Status.MENUNGGU_VERIFIKASI;
+            case "Terverifikasi":
+                return RecentComponent.Status.TERVERIFIKASI;
+            case "Diterima":
+                return RecentComponent.Status.DITERIMA;
+            case "Ditolak":
+                return RecentComponent.Status.DITOLAK;
+            default:
+                return RecentComponent.Status.MENUNGGU_VERIFIKASI;
+        }
+    }
+
+    public void refreshData() {
+        loadDashboardData();
+    }
+
+    private void stylePanel() {
+        javax.swing.JPanel[] jPanels = {jPanel3, jPanel4, jPanel5, jPanel6};
+        for (javax.swing.JPanel pnl : jPanels) {
             UiStyles.setRoundedPanel(pnl, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
-       }
+        }
 
-       javax.swing.JPanel[] jPanels2 = {jPanel12, jPanel13, jPanel14, jPanel15, jPanel9, jPanel10};
-       for (javax.swing.JPanel pnl : jPanels2) {
+        javax.swing.JPanel[] jPanels2 = {jPanel12, jPanel13, jPanel14, jPanel15, jPanel9, jPanel10};
+        for (javax.swing.JPanel pnl : jPanels2) {
             UiStyles.setRoundedPanel(pnl, 0, 0, 0, 0, 48, "#ECEDEB", 1f);
-       }
+        }
 
-       javax.swing.JPanel[] jPanels3 = {jPanel42, jPanel46, jPanel49, jPanel50};
-       for (javax.swing.JPanel pnl : jPanels3) {
+        javax.swing.JPanel[] jPanels3 = {cardTahap1, cardTahap2, cardTahap3, carTahap4};
+        for (javax.swing.JPanel pnl : jPanels3) {
             UiStyles.setRoundedPanel(pnl, 6, 16, 6, 16, 32, "#ECEDEB", 0f);
-       }
+        }
 
-       UiStyles.setRoundedPanel(jPanel40, 0, 8, 0, 8, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel40, 0, 8, 0, 8, 32, "#ECEDEB", 1f);
     }
-     private void stylebBar() {
+
+    private void stylebBar() {
         // atur bentuk bar di dashboard
-        javax.swing.JProgressBar[] progressBars = {jProgressBar1, jProgressBar2, jProgressBar3, 
-            jProgressBar4, jProgressBar5, jProgressBar6, hadirBar, 
-            jProgressBar7, jProgressBar8, jProgressBar9, jProgressBar10};
+        javax.swing.JProgressBar[] progressBars = {barPendaftarHari1, barPendaftarHari2, barPendaftarHAri3,
+            barPendaftarHari4, barPendaftarHari5, barPendaftarHari6, progressTerisi,
+            progressMenunggu, progresTerverifikasi, progressDiterima, progressDitolak};
 
         for (javax.swing.JProgressBar bar : progressBars) {
             bar.putClientProperty("FlatLaf.style", "arc: 100");
@@ -82,26 +354,26 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel36 = new javax.swing.JPanel();
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
-        lblHeader1 = new javax.swing.JLabel();
+        infoPPDB = new javax.swing.JLabel();
         btnUnduhLapPPDB = new javax.swing.JButton();
         btnVerifPendaftar = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
+        lblPerbandinganMingguLalu = new javax.swing.JLabel();
+        lblTotalPendaftar = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
+        lblMenunggu = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
         jPanel5 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
-        jLabel8 = new javax.swing.JLabel();
-        jLabel9 = new javax.swing.JLabel();
+        lblDiterima = new javax.swing.JLabel();
+        lblSIsaKuota = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jLabel10 = new javax.swing.JLabel();
-        jLabel11 = new javax.swing.JLabel();
+        lblDitolak = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
         jPanel7 = new javax.swing.JPanel();
@@ -110,64 +382,64 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel31 = new javax.swing.JPanel();
         jPanel32 = new javax.swing.JPanel();
         jPanel33 = new javax.swing.JPanel();
-        jLabel25 = new javax.swing.JLabel();
+        lblPersenTerisi = new javax.swing.JLabel();
         jLabel24 = new javax.swing.JLabel();
         jPanel34 = new javax.swing.JPanel();
         jPanel35 = new javax.swing.JPanel();
-        hadirBar = new javax.swing.JProgressBar();
+        progressTerisi = new javax.swing.JProgressBar();
         pnlPresKehadiran = new javax.swing.JPanel();
-        jLabel13 = new javax.swing.JLabel();
-        jLabel14 = new javax.swing.JLabel();
+        lblJumalhDiterima = new javax.swing.JLabel();
+        lblSisaKuota = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         jLabel26 = new javax.swing.JLabel();
         jPanel43 = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
         jPanel48 = new javax.swing.JPanel();
         jPanel44 = new javax.swing.JPanel();
-        jLabel33 = new javax.swing.JLabel();
-        jLabel34 = new javax.swing.JLabel();
+        asalSekolah1 = new javax.swing.JLabel();
+        lblJumlahAsal1 = new javax.swing.JLabel();
         jPanel51 = new javax.swing.JPanel();
-        jLabel35 = new javax.swing.JLabel();
-        jLabel36 = new javax.swing.JLabel();
+        asalSekolah2 = new javax.swing.JLabel();
+        lblJumlahAsal2 = new javax.swing.JLabel();
         jPanel52 = new javax.swing.JPanel();
-        jLabel41 = new javax.swing.JLabel();
-        jLabel42 = new javax.swing.JLabel();
+        asalSekolah3 = new javax.swing.JLabel();
+        lblJumlahAsal3 = new javax.swing.JLabel();
         jPanel11 = new javax.swing.JPanel();
         jPanel12 = new javax.swing.JPanel();
         jLabel16 = new javax.swing.JLabel();
         jPanel16 = new javax.swing.JPanel();
         jPanel17 = new javax.swing.JPanel();
         jPanel18 = new javax.swing.JPanel();
-        jLabel17 = new javax.swing.JLabel();
+        lblHari1 = new javax.swing.JLabel();
         jPanel21 = new javax.swing.JPanel();
-        jProgressBar1 = new javax.swing.JProgressBar();
+        barPendaftarHari1 = new javax.swing.JProgressBar();
         jPanel19 = new javax.swing.JPanel();
-        jLabel18 = new javax.swing.JLabel();
+        lblHari2 = new javax.swing.JLabel();
         jPanel22 = new javax.swing.JPanel();
-        jProgressBar2 = new javax.swing.JProgressBar();
+        barPendaftarHari2 = new javax.swing.JProgressBar();
         jPanel20 = new javax.swing.JPanel();
-        jLabel19 = new javax.swing.JLabel();
+        lblHari3 = new javax.swing.JLabel();
         jPanel23 = new javax.swing.JPanel();
-        jProgressBar3 = new javax.swing.JProgressBar();
+        barPendaftarHAri3 = new javax.swing.JProgressBar();
         jPanel24 = new javax.swing.JPanel();
-        jLabel20 = new javax.swing.JLabel();
+        lblHari4 = new javax.swing.JLabel();
         jPanel25 = new javax.swing.JPanel();
-        jProgressBar4 = new javax.swing.JProgressBar();
+        barPendaftarHari4 = new javax.swing.JProgressBar();
         jPanel26 = new javax.swing.JPanel();
-        jLabel21 = new javax.swing.JLabel();
+        lblHari5 = new javax.swing.JLabel();
         jPanel27 = new javax.swing.JPanel();
-        jProgressBar5 = new javax.swing.JProgressBar();
+        barPendaftarHari5 = new javax.swing.JProgressBar();
         jPanel28 = new javax.swing.JPanel();
-        jLabel22 = new javax.swing.JLabel();
+        lblHari6 = new javax.swing.JLabel();
         jPanel29 = new javax.swing.JPanel();
-        jProgressBar6 = new javax.swing.JProgressBar();
+        barPendaftarHari6 = new javax.swing.JProgressBar();
         jPanel13 = new javax.swing.JPanel();
         jPanel37 = new javax.swing.JPanel();
         jLabel61 = new javax.swing.JLabel();
         btnLhtsemua = new javax.swing.JButton();
         jPanel39 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jPanel30 = new javax.swing.JPanel();
+        containerPendaftarTerbaru = new javax.swing.JPanel();
         recentComponent2 = new views.component.RecentComponent();
         jPanel14 = new javax.swing.JPanel();
         jLabel28 = new javax.swing.JLabel();
@@ -175,42 +447,42 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel53 = new javax.swing.JPanel();
         jPanel47 = new javax.swing.JPanel();
         jLabel43 = new javax.swing.JLabel();
-        jLabel44 = new javax.swing.JLabel();
+        lblJumlahMenunggu = new javax.swing.JLabel();
         jPanel54 = new javax.swing.JPanel();
-        jProgressBar7 = new javax.swing.JProgressBar();
+        progressMenunggu = new javax.swing.JProgressBar();
         jPanel55 = new javax.swing.JPanel();
         jLabel45 = new javax.swing.JLabel();
-        jLabel46 = new javax.swing.JLabel();
+        lblJumlahTerverifikasi = new javax.swing.JLabel();
         jPanel56 = new javax.swing.JPanel();
-        jProgressBar8 = new javax.swing.JProgressBar();
+        progresTerverifikasi = new javax.swing.JProgressBar();
         jPanel57 = new javax.swing.JPanel();
         jLabel47 = new javax.swing.JLabel();
-        jLabel48 = new javax.swing.JLabel();
+        lblJumlahDiterima = new javax.swing.JLabel();
         jPanel58 = new javax.swing.JPanel();
-        jProgressBar9 = new javax.swing.JProgressBar();
+        progressDiterima = new javax.swing.JProgressBar();
         jPanel59 = new javax.swing.JPanel();
         jLabel49 = new javax.swing.JLabel();
-        jLabel50 = new javax.swing.JLabel();
+        lblJumlahDitolak = new javax.swing.JLabel();
         jPanel60 = new javax.swing.JPanel();
-        jProgressBar10 = new javax.swing.JProgressBar();
+        progressDitolak = new javax.swing.JProgressBar();
         jPanel15 = new javax.swing.JPanel();
         jPanel38 = new javax.swing.JPanel();
         jLabel27 = new javax.swing.JLabel();
         jPanel40 = new javax.swing.JPanel();
         jLabel15 = new javax.swing.JLabel();
         jPanel41 = new javax.swing.JPanel();
-        jPanel42 = new javax.swing.JPanel();
-        jLabel29 = new javax.swing.JLabel();
-        jLabel30 = new javax.swing.JLabel();
-        jPanel46 = new javax.swing.JPanel();
-        jLabel31 = new javax.swing.JLabel();
-        jLabel32 = new javax.swing.JLabel();
-        jPanel49 = new javax.swing.JPanel();
-        jLabel37 = new javax.swing.JLabel();
-        jLabel38 = new javax.swing.JLabel();
-        jPanel50 = new javax.swing.JPanel();
-        jLabel39 = new javax.swing.JLabel();
-        jLabel40 = new javax.swing.JLabel();
+        cardTahap1 = new javax.swing.JPanel();
+        tglTahap1 = new javax.swing.JLabel();
+        namaTahap1 = new javax.swing.JLabel();
+        cardTahap2 = new javax.swing.JPanel();
+        tglTahap2 = new javax.swing.JLabel();
+        namaTahap2 = new javax.swing.JLabel();
+        cardTahap3 = new javax.swing.JPanel();
+        tglTahap3 = new javax.swing.JLabel();
+        namaTahap3 = new javax.swing.JLabel();
+        carTahap4 = new javax.swing.JPanel();
+        tglTahap4 = new javax.swing.JLabel();
+        namaTahap4 = new javax.swing.JLabel();
 
         setOpaque(false);
         setPreferredSize(new java.awt.Dimension(958, 582));
@@ -235,14 +507,14 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         lblHeader.setMinimumSize(new java.awt.Dimension(627, 25));
         lblHeader.setPreferredSize(new java.awt.Dimension(627, 25));
 
-        lblHeader1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        lblHeader1.setForeground(new java.awt.Color(102, 112, 107));
-        lblHeader1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        lblHeader1.setText("Penerimaan Peserta Didik Baru — Tahun Pelajaran 2026/2027");
-        lblHeader1.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 0, 0));
-        lblHeader1.setMaximumSize(new java.awt.Dimension(627, 28));
-        lblHeader1.setMinimumSize(new java.awt.Dimension(627, 28));
-        lblHeader1.setPreferredSize(new java.awt.Dimension(627, 28));
+        infoPPDB.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        infoPPDB.setForeground(new java.awt.Color(102, 112, 107));
+        infoPPDB.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        infoPPDB.setText("Penerimaan Peserta Didik Baru — Tahun Pelajaran 2026/2027");
+        infoPPDB.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 0, 0));
+        infoPPDB.setMaximumSize(new java.awt.Dimension(627, 28));
+        infoPPDB.setMinimumSize(new java.awt.Dimension(627, 28));
+        infoPPDB.setPreferredSize(new java.awt.Dimension(627, 28));
 
         btnUnduhLapPPDB.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         btnUnduhLapPPDB.setForeground(new java.awt.Color(20, 77, 50));
@@ -274,7 +546,7 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
             .addGroup(pnlHeaderLayout.createSequentialGroup()
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, 465, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblHeader1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
+                    .addComponent(infoPPDB, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 142, Short.MAX_VALUE)
                 .addComponent(btnVerifPendaftar, javax.swing.GroupLayout.PREFERRED_SIZE, 188, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(8, 8, 8)
@@ -290,7 +562,7 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
                     .addGroup(pnlHeaderLayout.createSequentialGroup()
                         .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, 0)
-                        .addComponent(lblHeader1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(infoPPDB, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
@@ -318,17 +590,17 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jLabel1.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel3.add(jLabel1, java.awt.BorderLayout.PAGE_START);
 
-        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel2.setText("+9 dari minggu lalu");
-        jLabel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel3.add(jLabel2, java.awt.BorderLayout.PAGE_END);
+        lblPerbandinganMingguLalu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblPerbandinganMingguLalu.setForeground(new java.awt.Color(255, 255, 255));
+        lblPerbandinganMingguLalu.setText("+9 dari minggu lalu");
+        lblPerbandinganMingguLalu.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel3.add(lblPerbandinganMingguLalu, java.awt.BorderLayout.PAGE_END);
 
-        jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
-        jLabel3.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel3.setText("72");
-        jLabel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel3.add(jLabel3, java.awt.BorderLayout.CENTER);
+        lblTotalPendaftar.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
+        lblTotalPendaftar.setForeground(new java.awt.Color(255, 255, 255));
+        lblTotalPendaftar.setText("72");
+        lblTotalPendaftar.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel3.add(lblTotalPendaftar, java.awt.BorderLayout.CENTER);
 
         jPanel2.add(jPanel3);
 
@@ -345,11 +617,11 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jLabel4.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel4.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
-        jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
-        jLabel5.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel5.setText("18");
-        jLabel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel4.add(jLabel5, java.awt.BorderLayout.CENTER);
+        lblMenunggu.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
+        lblMenunggu.setForeground(new java.awt.Color(22, 32, 27));
+        lblMenunggu.setText("18");
+        lblMenunggu.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel4.add(lblMenunggu, java.awt.BorderLayout.CENTER);
 
         jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel6.setForeground(new java.awt.Color(34, 118, 75));
@@ -372,17 +644,17 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jLabel7.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel5.add(jLabel7, java.awt.BorderLayout.PAGE_START);
 
-        jLabel8.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
-        jLabel8.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel8.setText("27");
-        jLabel8.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel5.add(jLabel8, java.awt.BorderLayout.CENTER);
+        lblDiterima.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
+        lblDiterima.setForeground(new java.awt.Color(22, 32, 27));
+        lblDiterima.setText("27");
+        lblDiterima.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel5.add(lblDiterima, java.awt.BorderLayout.CENTER);
 
-        jLabel9.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel9.setForeground(new java.awt.Color(34, 118, 75));
-        jLabel9.setText("Sisa kuota 93 kursi");
-        jLabel9.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel5.add(jLabel9, java.awt.BorderLayout.PAGE_END);
+        lblSIsaKuota.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblSIsaKuota.setForeground(new java.awt.Color(34, 118, 75));
+        lblSIsaKuota.setText("Sisa kuota 93 kursi");
+        lblSIsaKuota.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel5.add(lblSIsaKuota, java.awt.BorderLayout.PAGE_END);
 
         jPanel2.add(jPanel5);
 
@@ -399,15 +671,15 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jLabel10.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel6.add(jLabel10, java.awt.BorderLayout.PAGE_START);
 
-        jLabel11.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
-        jLabel11.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel11.setText("3");
-        jLabel11.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel6.add(jLabel11, java.awt.BorderLayout.CENTER);
+        lblDitolak.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
+        lblDitolak.setForeground(new java.awt.Color(22, 32, 27));
+        lblDitolak.setText("3");
+        lblDitolak.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel6.add(lblDitolak, java.awt.BorderLayout.CENTER);
 
         jLabel12.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel12.setForeground(new java.awt.Color(34, 118, 75));
-        jLabel12.setText("Berkas tidak lengkap");
+        jLabel12.setText("Data Tidak Valid");
         jLabel12.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
         jPanel6.add(jLabel12, java.awt.BorderLayout.PAGE_END);
 
@@ -445,9 +717,9 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel33.setPreferredSize(new java.awt.Dimension(260, 32));
         jPanel33.setLayout(new java.awt.BorderLayout(8, 16));
 
-        jLabel25.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 28)); // NOI18N
-        jLabel25.setText("100%");
-        jPanel33.add(jLabel25, java.awt.BorderLayout.LINE_START);
+        lblPersenTerisi.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 28)); // NOI18N
+        lblPersenTerisi.setText("100%");
+        jPanel33.add(lblPersenTerisi, java.awt.BorderLayout.LINE_START);
 
         jLabel24.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         jLabel24.setForeground(new java.awt.Color(102, 112, 107));
@@ -463,12 +735,12 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel35.setPreferredSize(new java.awt.Dimension(146, 16));
         jPanel35.setLayout(new java.awt.CardLayout());
 
-        hadirBar.setBackground(new java.awt.Color(246, 247, 245));
-        hadirBar.setForeground(new java.awt.Color(20, 77, 50));
-        hadirBar.setValue(50);
-        hadirBar.setBorderPainted(false);
-        hadirBar.setPreferredSize(new java.awt.Dimension(146, 24));
-        jPanel35.add(hadirBar, "card2");
+        progressTerisi.setBackground(new java.awt.Color(246, 247, 245));
+        progressTerisi.setForeground(new java.awt.Color(20, 77, 50));
+        progressTerisi.setValue(50);
+        progressTerisi.setBorderPainted(false);
+        progressTerisi.setPreferredSize(new java.awt.Dimension(146, 24));
+        jPanel35.add(progressTerisi, "card2");
 
         javax.swing.GroupLayout jPanel34Layout = new javax.swing.GroupLayout(jPanel34);
         jPanel34.setLayout(jPanel34Layout);
@@ -498,34 +770,34 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         pnlPresKehadiran.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
         pnlPresKehadiran.setOpaque(false);
 
-        jLabel13.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel13.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel13.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsGreen.png"))); // NOI18N
-        jLabel13.setText("Diterima 100");
-        jLabel13.setIconTextGap(8);
+        lblJumalhDiterima.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblJumalhDiterima.setForeground(new java.awt.Color(22, 32, 27));
+        lblJumalhDiterima.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsGreen.png"))); // NOI18N
+        lblJumalhDiterima.setText("Diterima 100");
+        lblJumalhDiterima.setIconTextGap(8);
 
-        jLabel14.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel14.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel14.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel14.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsGrey.png"))); // NOI18N
-        jLabel14.setText("sisa 100");
-        jLabel14.setToolTipText("");
-        jLabel14.setIconTextGap(8);
+        lblSisaKuota.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblSisaKuota.setForeground(new java.awt.Color(102, 112, 107));
+        lblSisaKuota.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblSisaKuota.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/dotsGrey.png"))); // NOI18N
+        lblSisaKuota.setText("sisa 100");
+        lblSisaKuota.setToolTipText("");
+        lblSisaKuota.setIconTextGap(8);
 
         javax.swing.GroupLayout pnlPresKehadiranLayout = new javax.swing.GroupLayout(pnlPresKehadiran);
         pnlPresKehadiran.setLayout(pnlPresKehadiranLayout);
         pnlPresKehadiranLayout.setHorizontalGroup(
             pnlPresKehadiranLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlPresKehadiranLayout.createSequentialGroup()
-                .addComponent(jLabel13, javax.swing.GroupLayout.DEFAULT_SIZE, 98, Short.MAX_VALUE)
+                .addComponent(lblJumalhDiterima, javax.swing.GroupLayout.DEFAULT_SIZE, 98, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblSisaKuota, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, 0))
         );
         pnlPresKehadiranLayout.setVerticalGroup(
             pnlPresKehadiranLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel13, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(lblJumalhDiterima, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(lblSisaKuota, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
         );
 
         jPanel31.add(pnlPresKehadiran, java.awt.BorderLayout.CENTER);
@@ -558,43 +830,43 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel44.setOpaque(false);
         jPanel44.setLayout(new java.awt.BorderLayout());
 
-        jLabel33.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel33.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel33.setText("SDN Kepel II");
-        jLabel33.setToolTipText("");
-        jLabel33.setPreferredSize(new java.awt.Dimension(112, 16));
-        jPanel44.add(jLabel33, java.awt.BorderLayout.LINE_START);
+        asalSekolah1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        asalSekolah1.setForeground(new java.awt.Color(102, 112, 107));
+        asalSekolah1.setText("SDN Kepel II");
+        asalSekolah1.setToolTipText("");
+        asalSekolah1.setPreferredSize(new java.awt.Dimension(112, 16));
+        jPanel44.add(asalSekolah1, java.awt.BorderLayout.LINE_START);
 
-        jLabel34.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
-        jLabel34.setText("999");
-        jLabel34.setToolTipText("");
-        jPanel44.add(jLabel34, java.awt.BorderLayout.LINE_END);
+        lblJumlahAsal1.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
+        lblJumlahAsal1.setText("999");
+        lblJumlahAsal1.setToolTipText("");
+        jPanel44.add(lblJumlahAsal1, java.awt.BorderLayout.LINE_END);
 
         jPanel51.setOpaque(false);
         jPanel51.setLayout(new java.awt.BorderLayout());
 
-        jLabel35.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel35.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel35.setText("SDN Kepel II");
-        jLabel35.setPreferredSize(new java.awt.Dimension(112, 16));
-        jPanel51.add(jLabel35, java.awt.BorderLayout.LINE_START);
+        asalSekolah2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        asalSekolah2.setForeground(new java.awt.Color(102, 112, 107));
+        asalSekolah2.setText("SDN Kepel II");
+        asalSekolah2.setPreferredSize(new java.awt.Dimension(112, 16));
+        jPanel51.add(asalSekolah2, java.awt.BorderLayout.LINE_START);
 
-        jLabel36.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
-        jLabel36.setText("999");
-        jPanel51.add(jLabel36, java.awt.BorderLayout.LINE_END);
+        lblJumlahAsal2.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
+        lblJumlahAsal2.setText("999");
+        jPanel51.add(lblJumlahAsal2, java.awt.BorderLayout.LINE_END);
 
         jPanel52.setOpaque(false);
         jPanel52.setLayout(new java.awt.BorderLayout());
 
-        jLabel41.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel41.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel41.setText("SDN Kepel II");
-        jLabel41.setPreferredSize(new java.awt.Dimension(112, 16));
-        jPanel52.add(jLabel41, java.awt.BorderLayout.LINE_START);
+        asalSekolah3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        asalSekolah3.setForeground(new java.awt.Color(102, 112, 107));
+        asalSekolah3.setText("SDN Kepel II");
+        asalSekolah3.setPreferredSize(new java.awt.Dimension(112, 16));
+        jPanel52.add(asalSekolah3, java.awt.BorderLayout.LINE_START);
 
-        jLabel42.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
-        jLabel42.setText("999");
-        jPanel52.add(jLabel42, java.awt.BorderLayout.LINE_END);
+        lblJumlahAsal3.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
+        lblJumlahAsal3.setText("999");
+        jPanel52.add(lblJumlahAsal3, java.awt.BorderLayout.LINE_END);
 
         javax.swing.GroupLayout jPanel48Layout = new javax.swing.GroupLayout(jPanel48);
         jPanel48.setLayout(jPanel48Layout);
@@ -650,19 +922,19 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel18.setOpaque(false);
         jPanel18.setLayout(new java.awt.BorderLayout(0, 8));
 
-        jLabel17.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel17.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel17.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel17.setText("30/12");
-        jPanel18.add(jLabel17, java.awt.BorderLayout.PAGE_END);
+        lblHari1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblHari1.setForeground(new java.awt.Color(102, 112, 107));
+        lblHari1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblHari1.setText("30/12");
+        jPanel18.add(lblHari1, java.awt.BorderLayout.PAGE_END);
 
         jPanel21.setBackground(new java.awt.Color(20, 77, 50));
         jPanel21.setOpaque(false);
 
-        jProgressBar1.setBackground(new java.awt.Color(255, 255, 255));
-        jProgressBar1.setForeground(new java.awt.Color(20, 77, 50));
-        jProgressBar1.setOrientation(1);
-        jProgressBar1.setValue(100);
+        barPendaftarHari1.setBackground(new java.awt.Color(255, 255, 255));
+        barPendaftarHari1.setForeground(new java.awt.Color(20, 77, 50));
+        barPendaftarHari1.setOrientation(1);
+        barPendaftarHari1.setValue(100);
 
         javax.swing.GroupLayout jPanel21Layout = new javax.swing.GroupLayout(jPanel21);
         jPanel21.setLayout(jPanel21Layout);
@@ -670,12 +942,12 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
             jPanel21Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel21Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jProgressBar1, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(barPendaftarHari1, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel21Layout.setVerticalGroup(
             jPanel21Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jProgressBar1, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)
+            .addComponent(barPendaftarHari1, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)
         );
 
         jPanel18.add(jPanel21, java.awt.BorderLayout.CENTER);
@@ -685,19 +957,19 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel19.setOpaque(false);
         jPanel19.setLayout(new java.awt.BorderLayout(0, 8));
 
-        jLabel18.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel18.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel18.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel18.setText("30/12");
-        jPanel19.add(jLabel18, java.awt.BorderLayout.PAGE_END);
+        lblHari2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblHari2.setForeground(new java.awt.Color(102, 112, 107));
+        lblHari2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblHari2.setText("30/12");
+        jPanel19.add(lblHari2, java.awt.BorderLayout.PAGE_END);
 
         jPanel22.setBackground(new java.awt.Color(20, 77, 50));
         jPanel22.setOpaque(false);
 
-        jProgressBar2.setBackground(new java.awt.Color(255, 255, 255));
-        jProgressBar2.setForeground(new java.awt.Color(20, 77, 50));
-        jProgressBar2.setOrientation(1);
-        jProgressBar2.setValue(20);
+        barPendaftarHari2.setBackground(new java.awt.Color(255, 255, 255));
+        barPendaftarHari2.setForeground(new java.awt.Color(20, 77, 50));
+        barPendaftarHari2.setOrientation(1);
+        barPendaftarHari2.setValue(20);
 
         javax.swing.GroupLayout jPanel22Layout = new javax.swing.GroupLayout(jPanel22);
         jPanel22.setLayout(jPanel22Layout);
@@ -705,12 +977,12 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
             jPanel22Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel22Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jProgressBar2, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(barPendaftarHari2, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel22Layout.setVerticalGroup(
             jPanel22Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jProgressBar2, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)
+            .addComponent(barPendaftarHari2, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)
         );
 
         jPanel19.add(jPanel22, java.awt.BorderLayout.CENTER);
@@ -720,19 +992,19 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel20.setOpaque(false);
         jPanel20.setLayout(new java.awt.BorderLayout(0, 8));
 
-        jLabel19.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel19.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel19.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel19.setText("30/12");
-        jPanel20.add(jLabel19, java.awt.BorderLayout.PAGE_END);
+        lblHari3.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblHari3.setForeground(new java.awt.Color(102, 112, 107));
+        lblHari3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblHari3.setText("30/12");
+        jPanel20.add(lblHari3, java.awt.BorderLayout.PAGE_END);
 
         jPanel23.setBackground(new java.awt.Color(20, 77, 50));
         jPanel23.setOpaque(false);
 
-        jProgressBar3.setBackground(new java.awt.Color(255, 255, 255));
-        jProgressBar3.setForeground(new java.awt.Color(20, 77, 50));
-        jProgressBar3.setOrientation(1);
-        jProgressBar3.setValue(50);
+        barPendaftarHAri3.setBackground(new java.awt.Color(255, 255, 255));
+        barPendaftarHAri3.setForeground(new java.awt.Color(20, 77, 50));
+        barPendaftarHAri3.setOrientation(1);
+        barPendaftarHAri3.setValue(50);
 
         javax.swing.GroupLayout jPanel23Layout = new javax.swing.GroupLayout(jPanel23);
         jPanel23.setLayout(jPanel23Layout);
@@ -740,12 +1012,12 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
             jPanel23Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel23Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jProgressBar3, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(barPendaftarHAri3, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel23Layout.setVerticalGroup(
             jPanel23Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jProgressBar3, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)
+            .addComponent(barPendaftarHAri3, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)
         );
 
         jPanel20.add(jPanel23, java.awt.BorderLayout.CENTER);
@@ -755,19 +1027,19 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel24.setOpaque(false);
         jPanel24.setLayout(new java.awt.BorderLayout(0, 8));
 
-        jLabel20.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel20.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel20.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel20.setText("30/12");
-        jPanel24.add(jLabel20, java.awt.BorderLayout.PAGE_END);
+        lblHari4.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblHari4.setForeground(new java.awt.Color(102, 112, 107));
+        lblHari4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblHari4.setText("30/12");
+        jPanel24.add(lblHari4, java.awt.BorderLayout.PAGE_END);
 
         jPanel25.setBackground(new java.awt.Color(20, 77, 50));
         jPanel25.setOpaque(false);
 
-        jProgressBar4.setBackground(new java.awt.Color(255, 255, 255));
-        jProgressBar4.setForeground(new java.awt.Color(20, 77, 50));
-        jProgressBar4.setOrientation(1);
-        jProgressBar4.setValue(50);
+        barPendaftarHari4.setBackground(new java.awt.Color(255, 255, 255));
+        barPendaftarHari4.setForeground(new java.awt.Color(20, 77, 50));
+        barPendaftarHari4.setOrientation(1);
+        barPendaftarHari4.setValue(50);
 
         javax.swing.GroupLayout jPanel25Layout = new javax.swing.GroupLayout(jPanel25);
         jPanel25.setLayout(jPanel25Layout);
@@ -775,12 +1047,12 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
             jPanel25Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel25Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jProgressBar4, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(barPendaftarHari4, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel25Layout.setVerticalGroup(
             jPanel25Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jProgressBar4, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)
+            .addComponent(barPendaftarHari4, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)
         );
 
         jPanel24.add(jPanel25, java.awt.BorderLayout.CENTER);
@@ -790,19 +1062,19 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel26.setOpaque(false);
         jPanel26.setLayout(new java.awt.BorderLayout(0, 8));
 
-        jLabel21.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel21.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel21.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel21.setText("30/12");
-        jPanel26.add(jLabel21, java.awt.BorderLayout.PAGE_END);
+        lblHari5.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblHari5.setForeground(new java.awt.Color(102, 112, 107));
+        lblHari5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblHari5.setText("30/12");
+        jPanel26.add(lblHari5, java.awt.BorderLayout.PAGE_END);
 
         jPanel27.setBackground(new java.awt.Color(20, 77, 50));
         jPanel27.setOpaque(false);
 
-        jProgressBar5.setBackground(new java.awt.Color(255, 255, 255));
-        jProgressBar5.setForeground(new java.awt.Color(20, 77, 50));
-        jProgressBar5.setOrientation(1);
-        jProgressBar5.setValue(50);
+        barPendaftarHari5.setBackground(new java.awt.Color(255, 255, 255));
+        barPendaftarHari5.setForeground(new java.awt.Color(20, 77, 50));
+        barPendaftarHari5.setOrientation(1);
+        barPendaftarHari5.setValue(50);
 
         javax.swing.GroupLayout jPanel27Layout = new javax.swing.GroupLayout(jPanel27);
         jPanel27.setLayout(jPanel27Layout);
@@ -810,12 +1082,12 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
             jPanel27Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel27Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jProgressBar5, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(barPendaftarHari5, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel27Layout.setVerticalGroup(
             jPanel27Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jProgressBar5, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)
+            .addComponent(barPendaftarHari5, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)
         );
 
         jPanel26.add(jPanel27, java.awt.BorderLayout.CENTER);
@@ -825,19 +1097,19 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel28.setOpaque(false);
         jPanel28.setLayout(new java.awt.BorderLayout(0, 8));
 
-        jLabel22.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        jLabel22.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel22.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel22.setText("30/12");
-        jPanel28.add(jLabel22, java.awt.BorderLayout.PAGE_END);
+        lblHari6.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
+        lblHari6.setForeground(new java.awt.Color(102, 112, 107));
+        lblHari6.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblHari6.setText("30/12");
+        jPanel28.add(lblHari6, java.awt.BorderLayout.PAGE_END);
 
         jPanel29.setBackground(new java.awt.Color(20, 77, 50));
         jPanel29.setOpaque(false);
 
-        jProgressBar6.setBackground(new java.awt.Color(255, 255, 255));
-        jProgressBar6.setForeground(new java.awt.Color(20, 77, 50));
-        jProgressBar6.setOrientation(1);
-        jProgressBar6.setValue(50);
+        barPendaftarHari6.setBackground(new java.awt.Color(255, 255, 255));
+        barPendaftarHari6.setForeground(new java.awt.Color(20, 77, 50));
+        barPendaftarHari6.setOrientation(1);
+        barPendaftarHari6.setValue(50);
 
         javax.swing.GroupLayout jPanel29Layout = new javax.swing.GroupLayout(jPanel29);
         jPanel29.setLayout(jPanel29Layout);
@@ -845,12 +1117,12 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
             jPanel29Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel29Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jProgressBar6, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(barPendaftarHari6, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel29Layout.setVerticalGroup(
             jPanel29Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jProgressBar6, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)
+            .addComponent(barPendaftarHari6, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)
         );
 
         jPanel28.add(jPanel29, java.awt.BorderLayout.CENTER);
@@ -883,6 +1155,7 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         btnLhtsemua.setText("Lihat Semua");
         btnLhtsemua.setMargin(new java.awt.Insets(0, 0, 0, 0));
         btnLhtsemua.setPreferredSize(new java.awt.Dimension(114, 23));
+        btnLhtsemua.addActionListener(this::btnLhtsemuaActionPerformed);
         jPanel37.add(btnLhtsemua, java.awt.BorderLayout.LINE_END);
 
         jPanel13.add(jPanel37, java.awt.BorderLayout.PAGE_START);
@@ -894,24 +1167,24 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jScrollPane1.setBorder(null);
         jScrollPane1.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
-        jPanel30.setBackground(new java.awt.Color(255, 255, 255));
+        containerPendaftarTerbaru.setBackground(new java.awt.Color(255, 255, 255));
 
-        javax.swing.GroupLayout jPanel30Layout = new javax.swing.GroupLayout(jPanel30);
-        jPanel30.setLayout(jPanel30Layout);
-        jPanel30Layout.setHorizontalGroup(
-            jPanel30Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel30Layout.createSequentialGroup()
+        javax.swing.GroupLayout containerPendaftarTerbaruLayout = new javax.swing.GroupLayout(containerPendaftarTerbaru);
+        containerPendaftarTerbaru.setLayout(containerPendaftarTerbaruLayout);
+        containerPendaftarTerbaruLayout.setHorizontalGroup(
+            containerPendaftarTerbaruLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(containerPendaftarTerbaruLayout.createSequentialGroup()
                 .addComponent(recentComponent2, javax.swing.GroupLayout.DEFAULT_SIZE, 301, Short.MAX_VALUE)
                 .addGap(0, 0, 0))
         );
-        jPanel30Layout.setVerticalGroup(
-            jPanel30Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel30Layout.createSequentialGroup()
+        containerPendaftarTerbaruLayout.setVerticalGroup(
+            containerPendaftarTerbaruLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(containerPendaftarTerbaruLayout.createSequentialGroup()
                 .addComponent(recentComponent2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
-        jScrollPane1.setViewportView(jPanel30);
+        jScrollPane1.setViewportView(containerPendaftarTerbaru);
 
         jPanel39.add(jScrollPane1, "card2");
 
@@ -946,19 +1219,19 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jLabel43.setPreferredSize(new java.awt.Dimension(112, 16));
         jPanel47.add(jLabel43, java.awt.BorderLayout.LINE_START);
 
-        jLabel44.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
-        jLabel44.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel44.setText("999");
-        jLabel44.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
-        jLabel44.setPreferredSize(new java.awt.Dimension(44, 19));
-        jPanel47.add(jLabel44, java.awt.BorderLayout.LINE_END);
+        lblJumlahMenunggu.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
+        lblJumlahMenunggu.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblJumlahMenunggu.setText("999");
+        lblJumlahMenunggu.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        lblJumlahMenunggu.setPreferredSize(new java.awt.Dimension(44, 19));
+        jPanel47.add(lblJumlahMenunggu, java.awt.BorderLayout.LINE_END);
 
         jPanel54.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 0, 6, 0));
         jPanel54.setOpaque(false);
         jPanel54.setLayout(new java.awt.CardLayout());
 
-        jProgressBar7.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel54.add(jProgressBar7, "card2");
+        progressMenunggu.setBackground(new java.awt.Color(246, 247, 245));
+        jPanel54.add(progressMenunggu, "card2");
 
         jPanel47.add(jPanel54, java.awt.BorderLayout.CENTER);
 
@@ -973,19 +1246,19 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jLabel45.setPreferredSize(new java.awt.Dimension(112, 16));
         jPanel55.add(jLabel45, java.awt.BorderLayout.LINE_START);
 
-        jLabel46.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
-        jLabel46.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel46.setText("999");
-        jLabel46.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
-        jLabel46.setPreferredSize(new java.awt.Dimension(44, 19));
-        jPanel55.add(jLabel46, java.awt.BorderLayout.LINE_END);
+        lblJumlahTerverifikasi.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
+        lblJumlahTerverifikasi.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblJumlahTerverifikasi.setText("999");
+        lblJumlahTerverifikasi.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        lblJumlahTerverifikasi.setPreferredSize(new java.awt.Dimension(44, 19));
+        jPanel55.add(lblJumlahTerverifikasi, java.awt.BorderLayout.LINE_END);
 
         jPanel56.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 0, 6, 0));
         jPanel56.setOpaque(false);
         jPanel56.setLayout(new java.awt.CardLayout());
 
-        jProgressBar8.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel56.add(jProgressBar8, "card2");
+        progresTerverifikasi.setBackground(new java.awt.Color(246, 247, 245));
+        jPanel56.add(progresTerverifikasi, "card2");
 
         jPanel55.add(jPanel56, java.awt.BorderLayout.CENTER);
 
@@ -1000,19 +1273,19 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jLabel47.setPreferredSize(new java.awt.Dimension(112, 16));
         jPanel57.add(jLabel47, java.awt.BorderLayout.LINE_START);
 
-        jLabel48.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
-        jLabel48.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel48.setText("999");
-        jLabel48.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
-        jLabel48.setPreferredSize(new java.awt.Dimension(44, 19));
-        jPanel57.add(jLabel48, java.awt.BorderLayout.LINE_END);
+        lblJumlahDiterima.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
+        lblJumlahDiterima.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblJumlahDiterima.setText("999");
+        lblJumlahDiterima.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        lblJumlahDiterima.setPreferredSize(new java.awt.Dimension(44, 19));
+        jPanel57.add(lblJumlahDiterima, java.awt.BorderLayout.LINE_END);
 
         jPanel58.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 0, 6, 0));
         jPanel58.setOpaque(false);
         jPanel58.setLayout(new java.awt.CardLayout());
 
-        jProgressBar9.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel58.add(jProgressBar9, "card2");
+        progressDiterima.setBackground(new java.awt.Color(246, 247, 245));
+        jPanel58.add(progressDiterima, "card2");
 
         jPanel57.add(jPanel58, java.awt.BorderLayout.CENTER);
 
@@ -1027,19 +1300,19 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jLabel49.setPreferredSize(new java.awt.Dimension(112, 16));
         jPanel59.add(jLabel49, java.awt.BorderLayout.LINE_START);
 
-        jLabel50.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
-        jLabel50.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel50.setText("999");
-        jLabel50.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
-        jLabel50.setPreferredSize(new java.awt.Dimension(44, 19));
-        jPanel59.add(jLabel50, java.awt.BorderLayout.LINE_END);
+        lblJumlahDitolak.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
+        lblJumlahDitolak.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblJumlahDitolak.setText("999");
+        lblJumlahDitolak.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        lblJumlahDitolak.setPreferredSize(new java.awt.Dimension(44, 19));
+        jPanel59.add(lblJumlahDitolak, java.awt.BorderLayout.LINE_END);
 
         jPanel60.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 0, 6, 0));
         jPanel60.setOpaque(false);
         jPanel60.setLayout(new java.awt.CardLayout());
 
-        jProgressBar10.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel60.add(jProgressBar10, "card2");
+        progressDitolak.setBackground(new java.awt.Color(246, 247, 245));
+        jPanel60.add(progressDitolak, "card2");
 
         jPanel59.add(jPanel60, java.awt.BorderLayout.CENTER);
 
@@ -1084,69 +1357,69 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel41.setOpaque(false);
         jPanel41.setLayout(new java.awt.GridLayout(2, 2, 8, 8));
 
-        jPanel42.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel42.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 16, 6, 16));
-        jPanel42.setLayout(new java.awt.GridLayout(2, 0));
+        cardTahap1.setBackground(new java.awt.Color(246, 247, 245));
+        cardTahap1.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 16, 6, 16));
+        cardTahap1.setLayout(new java.awt.GridLayout(2, 0));
 
-        jLabel29.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
-        jLabel29.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel29.setText("1 - 30 Sep");
-        jPanel42.add(jLabel29);
+        tglTahap1.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
+        tglTahap1.setForeground(new java.awt.Color(102, 112, 107));
+        tglTahap1.setText("1 - 30 Sep");
+        cardTahap1.add(tglTahap1);
 
-        jLabel30.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 12)); // NOI18N
-        jLabel30.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel30.setText("Pendaftaran online");
-        jPanel42.add(jLabel30);
+        namaTahap1.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 12)); // NOI18N
+        namaTahap1.setForeground(new java.awt.Color(22, 32, 27));
+        namaTahap1.setText("Pendaftaran online");
+        cardTahap1.add(namaTahap1);
 
-        jPanel41.add(jPanel42);
+        jPanel41.add(cardTahap1);
 
-        jPanel46.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel46.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 16, 6, 16));
-        jPanel46.setLayout(new java.awt.GridLayout(2, 0));
+        cardTahap2.setBackground(new java.awt.Color(246, 247, 245));
+        cardTahap2.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 16, 6, 16));
+        cardTahap2.setLayout(new java.awt.GridLayout(2, 0));
 
-        jLabel31.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
-        jLabel31.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel31.setText("1 - 30 Sep");
-        jPanel46.add(jLabel31);
+        tglTahap2.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
+        tglTahap2.setForeground(new java.awt.Color(102, 112, 107));
+        tglTahap2.setText("1 - 30 Sep");
+        cardTahap2.add(tglTahap2);
 
-        jLabel32.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 12)); // NOI18N
-        jLabel32.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel32.setText("Verifikasi Berkas");
-        jPanel46.add(jLabel32);
+        namaTahap2.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 12)); // NOI18N
+        namaTahap2.setForeground(new java.awt.Color(22, 32, 27));
+        namaTahap2.setText("Verifikasi Berkas");
+        cardTahap2.add(namaTahap2);
 
-        jPanel41.add(jPanel46);
+        jPanel41.add(cardTahap2);
 
-        jPanel49.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel49.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 16, 6, 16));
-        jPanel49.setLayout(new java.awt.GridLayout(2, 0));
+        cardTahap3.setBackground(new java.awt.Color(246, 247, 245));
+        cardTahap3.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 16, 6, 16));
+        cardTahap3.setLayout(new java.awt.GridLayout(2, 0));
 
-        jLabel37.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
-        jLabel37.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel37.setText("1 - 30 Sep");
-        jPanel49.add(jLabel37);
+        tglTahap3.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
+        tglTahap3.setForeground(new java.awt.Color(102, 112, 107));
+        tglTahap3.setText("1 - 30 Sep");
+        cardTahap3.add(tglTahap3);
 
-        jLabel38.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 12)); // NOI18N
-        jLabel38.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel38.setText("Pengumuman");
-        jPanel49.add(jLabel38);
+        namaTahap3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 12)); // NOI18N
+        namaTahap3.setForeground(new java.awt.Color(22, 32, 27));
+        namaTahap3.setText("Pengumuman");
+        cardTahap3.add(namaTahap3);
 
-        jPanel41.add(jPanel49);
+        jPanel41.add(cardTahap3);
 
-        jPanel50.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel50.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 16, 6, 16));
-        jPanel50.setLayout(new java.awt.GridLayout(2, 0));
+        carTahap4.setBackground(new java.awt.Color(246, 247, 245));
+        carTahap4.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 16, 6, 16));
+        carTahap4.setLayout(new java.awt.GridLayout(2, 0));
 
-        jLabel39.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
-        jLabel39.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel39.setText("1 - 30 Sep");
-        jPanel50.add(jLabel39);
+        tglTahap4.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
+        tglTahap4.setForeground(new java.awt.Color(102, 112, 107));
+        tglTahap4.setText("1 - 30 Sep");
+        carTahap4.add(tglTahap4);
 
-        jLabel40.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 12)); // NOI18N
-        jLabel40.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel40.setText("Daftar Ulang");
-        jPanel50.add(jLabel40);
+        namaTahap4.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 12)); // NOI18N
+        namaTahap4.setForeground(new java.awt.Color(22, 32, 27));
+        namaTahap4.setText("Daftar Ulang");
+        carTahap4.add(namaTahap4);
 
-        jPanel41.add(jPanel50);
+        jPanel41.add(carTahap4);
 
         jPanel15.add(jPanel41, java.awt.BorderLayout.CENTER);
 
@@ -1171,63 +1444,48 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_btnVerifPendaftarActionPerformed
 
+    private void btnLhtsemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLhtsemuaActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnLhtsemuaActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel asalSekolah1;
+    private javax.swing.JLabel asalSekolah2;
+    private javax.swing.JLabel asalSekolah3;
+    private javax.swing.JProgressBar barPendaftarHAri3;
+    private javax.swing.JProgressBar barPendaftarHari1;
+    private javax.swing.JProgressBar barPendaftarHari2;
+    private javax.swing.JProgressBar barPendaftarHari4;
+    private javax.swing.JProgressBar barPendaftarHari5;
+    private javax.swing.JProgressBar barPendaftarHari6;
     private javax.swing.JButton btnLhtsemua;
     private javax.swing.JButton btnUnduhLapPPDB;
     private javax.swing.JButton btnVerifPendaftar;
-    private javax.swing.JProgressBar hadirBar;
+    private javax.swing.JPanel carTahap4;
+    private javax.swing.JPanel cardTahap1;
+    private javax.swing.JPanel cardTahap2;
+    private javax.swing.JPanel cardTahap3;
+    private javax.swing.JPanel containerPendaftarTerbaru;
+    private javax.swing.JLabel infoPPDB;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel13;
-    private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
-    private javax.swing.JLabel jLabel17;
-    private javax.swing.JLabel jLabel18;
-    private javax.swing.JLabel jLabel19;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel20;
-    private javax.swing.JLabel jLabel21;
-    private javax.swing.JLabel jLabel22;
     private javax.swing.JLabel jLabel23;
     private javax.swing.JLabel jLabel24;
-    private javax.swing.JLabel jLabel25;
     private javax.swing.JLabel jLabel26;
     private javax.swing.JLabel jLabel27;
     private javax.swing.JLabel jLabel28;
-    private javax.swing.JLabel jLabel29;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel30;
-    private javax.swing.JLabel jLabel31;
-    private javax.swing.JLabel jLabel32;
-    private javax.swing.JLabel jLabel33;
-    private javax.swing.JLabel jLabel34;
-    private javax.swing.JLabel jLabel35;
-    private javax.swing.JLabel jLabel36;
-    private javax.swing.JLabel jLabel37;
-    private javax.swing.JLabel jLabel38;
-    private javax.swing.JLabel jLabel39;
     private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel40;
-    private javax.swing.JLabel jLabel41;
-    private javax.swing.JLabel jLabel42;
     private javax.swing.JLabel jLabel43;
-    private javax.swing.JLabel jLabel44;
     private javax.swing.JLabel jLabel45;
-    private javax.swing.JLabel jLabel46;
     private javax.swing.JLabel jLabel47;
-    private javax.swing.JLabel jLabel48;
     private javax.swing.JLabel jLabel49;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel50;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel61;
     private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
@@ -1251,7 +1509,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel28;
     private javax.swing.JPanel jPanel29;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JPanel jPanel30;
     private javax.swing.JPanel jPanel31;
     private javax.swing.JPanel jPanel32;
     private javax.swing.JPanel jPanel33;
@@ -1264,16 +1521,12 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel40;
     private javax.swing.JPanel jPanel41;
-    private javax.swing.JPanel jPanel42;
     private javax.swing.JPanel jPanel43;
     private javax.swing.JPanel jPanel44;
     private javax.swing.JPanel jPanel45;
-    private javax.swing.JPanel jPanel46;
     private javax.swing.JPanel jPanel47;
     private javax.swing.JPanel jPanel48;
-    private javax.swing.JPanel jPanel49;
     private javax.swing.JPanel jPanel5;
-    private javax.swing.JPanel jPanel50;
     private javax.swing.JPanel jPanel51;
     private javax.swing.JPanel jPanel52;
     private javax.swing.JPanel jPanel53;
@@ -1288,23 +1541,47 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JProgressBar jProgressBar1;
-    private javax.swing.JProgressBar jProgressBar10;
-    private javax.swing.JProgressBar jProgressBar2;
-    private javax.swing.JProgressBar jProgressBar3;
-    private javax.swing.JProgressBar jProgressBar4;
-    private javax.swing.JProgressBar jProgressBar5;
-    private javax.swing.JProgressBar jProgressBar6;
-    private javax.swing.JProgressBar jProgressBar7;
-    private javax.swing.JProgressBar jProgressBar8;
-    private javax.swing.JProgressBar jProgressBar9;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JLabel lblDiterima;
+    private javax.swing.JLabel lblDitolak;
+    private javax.swing.JLabel lblHari1;
+    private javax.swing.JLabel lblHari2;
+    private javax.swing.JLabel lblHari3;
+    private javax.swing.JLabel lblHari4;
+    private javax.swing.JLabel lblHari5;
+    private javax.swing.JLabel lblHari6;
     private javax.swing.JLabel lblHeader;
-    private javax.swing.JLabel lblHeader1;
+    private javax.swing.JLabel lblJumalhDiterima;
+    private javax.swing.JLabel lblJumlahAsal1;
+    private javax.swing.JLabel lblJumlahAsal2;
+    private javax.swing.JLabel lblJumlahAsal3;
+    private javax.swing.JLabel lblJumlahDiterima;
+    private javax.swing.JLabel lblJumlahDitolak;
+    private javax.swing.JLabel lblJumlahMenunggu;
+    private javax.swing.JLabel lblJumlahTerverifikasi;
+    private javax.swing.JLabel lblMenunggu;
+    private javax.swing.JLabel lblPerbandinganMingguLalu;
+    private javax.swing.JLabel lblPersenTerisi;
+    private javax.swing.JLabel lblSIsaKuota;
+    private javax.swing.JLabel lblSisaKuota;
+    private javax.swing.JLabel lblTotalPendaftar;
+    private javax.swing.JLabel namaTahap1;
+    private javax.swing.JLabel namaTahap2;
+    private javax.swing.JLabel namaTahap3;
+    private javax.swing.JLabel namaTahap4;
     private javax.swing.JPanel pnlHeader;
     private javax.swing.JPanel pnlPresKehadiran;
+    private javax.swing.JProgressBar progresTerverifikasi;
+    private javax.swing.JProgressBar progressDiterima;
+    private javax.swing.JProgressBar progressDitolak;
+    private javax.swing.JProgressBar progressMenunggu;
+    private javax.swing.JProgressBar progressTerisi;
     private views.component.RecentComponent recentComponent2;
     private javax.swing.JScrollPane scrolldashab;
+    private javax.swing.JLabel tglTahap1;
+    private javax.swing.JLabel tglTahap2;
+    private javax.swing.JLabel tglTahap3;
+    private javax.swing.JLabel tglTahap4;
     // End of variables declaration//GEN-END:variables
 }

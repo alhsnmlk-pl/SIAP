@@ -34,28 +34,36 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
 
         StyleTabel.pasang(jPanel11, tblPendaftar, 130, 270, 170, 90, 110);
         UiStyles.setRoundedPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel7, 8, 16, 8, 16,32, "#ECEDEB", 1f);
     }
 
-    // Kosongkan tabel, lalu tampilkan semua data atau data dengan status terpilih.
-    private void tampilkanDataPendaftar() {
-        DefaultTableModel tabelPendaftar = (DefaultTableModel) tblPendaftar.getModel();
-        tabelPendaftar.setRowCount(0);
+    void tampilkanDataPendaftar() {
         String statusDipilih = cStatus.getSelectedItem().toString();
 
-        for (String[] dataPendaftar : dataPendaftarGoogleForms) {
-            if (statusDipilih.equals("Semua Status")
-                    || statusDipilih.equals(dataPendaftar[1])) {
-                tabelPendaftar.addRow(new Object[]{
-                    dataPendaftar[0],
-                    dataPendaftar[4],
-                    dataPendaftar[22],
-                    dataPendaftar[3],
-                    dataPendaftar[1]
-                });
+        DefaultTableModel tabel = new DefaultTableModel();
+        tabel.addColumn("Id Pendaftar");
+        tabel.addColumn("Tanggal Lahir");
+        tabel.addColumn("Asal Sekolah");
+        tabel.addColumn("Nama Lengkap");
+        tabel.addColumn("Status");
+
+        for (int i = 0; i < dataPendaftarGoogleForms.size(); i++) {
+            String[] data = dataPendaftarGoogleForms.get(i);
+
+            String idPendaftar = data[0];
+            String status = data[1];
+            String nama = data[3];
+            String tanggalLahir = data[4];
+            String asalSekolah = data[22];
+
+            if (statusDipilih.equals("Semua Status") || statusDipilih.equals(status)) {
+                Object[] baris = {idPendaftar, tanggalLahir, asalSekolah, nama, status};
+                tabel.addRow(baris);
             }
         }
 
-        lblJumlahPendaftar.setText("Daftar Pendaftar (" + tabelPendaftar.getRowCount() + ")");
+        tblPendaftar.setModel(tabel);
+        lblJumlahPendaftar.setText("Daftar Pendaftar (" + tabel.getRowCount() + ")");
     }
 
     // Perbarui data pada daftar lokal setelah status dan catatan tersimpan.
@@ -209,9 +217,7 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         jPanel8.setLayout(new java.awt.BorderLayout(8, 8));
 
         cStatus.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] {
-            "Semua Status", "Menunggu", "Terverifikasi", "Diterima", "Ditolak"
-        }));
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua Status", "Menunggu", "Terverifikasi", "Diterima", "Ditolak" }));
         cStatus.setPreferredSize(new java.awt.Dimension(144, 22));
         cStatus.addActionListener(this::cStatusActionPerformed);
         jPanel8.add(cStatus, java.awt.BorderLayout.LINE_END);

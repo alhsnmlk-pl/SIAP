@@ -25,8 +25,8 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
     
-        UiStyles.setComboBoxStyle(cDaftarSiswa);
-        UiStyles.setComboBoxStyle(cSesiAbsensi);
+        UiStyles.setComboBoxStyle(cJenisLaporan);
+        UiStyles.setComboBoxStyle(cSiswa);
         UiStyles.setComboBoxStyle(cKelas);
         UiStyles.setPrimaryButton(btnTampilPritinjau);
         UiStyles.setSecondaryButton(btnCetakPDF);
@@ -55,10 +55,10 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         jPanel13 = new javax.swing.JPanel();
         jPanel18 = new javax.swing.JPanel();
         jPanel14 = new javax.swing.JPanel();
-        cDaftarSiswa = new javax.swing.JComboBox<>();
+        cJenisLaporan = new javax.swing.JComboBox<>();
         jLabel2 = new javax.swing.JLabel();
         jPanel15 = new javax.swing.JPanel();
-        cSesiAbsensi = new javax.swing.JComboBox<>();
+        cSiswa = new javax.swing.JComboBox<>();
         jLabel3 = new javax.swing.JLabel();
         jPanel20 = new javax.swing.JPanel();
         cKelas = new javax.swing.JComboBox<>();
@@ -86,7 +86,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         tblLaporanAbsensi = new javax.swing.JTable();
         jPanel11 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
-        jLabel9 = new javax.swing.JLabel();
+        lblKepalaSekolah = new javax.swing.JLabel();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -166,10 +166,10 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         jPanel14.setOpaque(false);
         jPanel14.setLayout(new java.awt.BorderLayout(8, 8));
 
-        cDaftarSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cDaftarSiswa.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Daftar Siswa Diterima" }));
-        cDaftarSiswa.addActionListener(this::cDaftarSiswaActionPerformed);
-        jPanel14.add(cDaftarSiswa, java.awt.BorderLayout.CENTER);
+        cJenisLaporan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cJenisLaporan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Rekap Bulanan", "Rekap Harian", "Per Kelas", "Per Siswa" }));
+        cJenisLaporan.addActionListener(this::cJenisLaporanActionPerformed);
+        jPanel14.add(cJenisLaporan, java.awt.BorderLayout.CENTER);
 
         jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(102, 112, 107));
@@ -182,14 +182,14 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         jPanel15.setOpaque(false);
         jPanel15.setLayout(new java.awt.BorderLayout(8, 8));
 
-        cSesiAbsensi.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cSesiAbsensi.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Diterima", "Ditolak" }));
-        cSesiAbsensi.addActionListener(this::cSesiAbsensiActionPerformed);
-        jPanel15.add(cSesiAbsensi, java.awt.BorderLayout.CENTER);
+        cSiswa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cSiswa.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Berangkat & Pulang", "Berangkat Saja" }));
+        cSiswa.addActionListener(this::cSiswaActionPerformed);
+        jPanel15.add(cSiswa, java.awt.BorderLayout.CENTER);
 
         jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel3.setText("Sesi Absensi");
+        jLabel3.setText("Nama Siswa");
         jLabel3.setPreferredSize(new java.awt.Dimension(32, 24));
         jPanel15.add(jLabel3, java.awt.BorderLayout.PAGE_START);
 
@@ -199,7 +199,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         jPanel20.setLayout(new java.awt.BorderLayout(8, 8));
 
         cKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Diterima", "Ditolak" }));
+        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih Kelas" }));
         cKelas.addActionListener(this::cKelasActionPerformed);
         jPanel20.add(cKelas, java.awt.BorderLayout.CENTER);
 
@@ -335,9 +335,9 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         jLabel8.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel8.setText("Kepala Madrasah");
 
-        jLabel9.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 14)); // NOI18N
-        jLabel9.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel9.setText("Fajar Anhari");
+        lblKepalaSekolah.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 14)); // NOI18N
+        lblKepalaSekolah.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblKepalaSekolah.setText("Fajar Anhari");
 
         javax.swing.GroupLayout jPanel11Layout = new javax.swing.GroupLayout(jPanel11);
         jPanel11.setLayout(jPanel11Layout);
@@ -347,7 +347,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
                 .addContainerGap(433, Short.MAX_VALUE)
                 .addGroup(jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(jLabel8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(lblKepalaSekolah, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(48, 48, 48))
         );
         jPanel11Layout.setVerticalGroup(
@@ -356,7 +356,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
                 .addGap(8, 8, 8)
                 .addComponent(jLabel8)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 41, Short.MAX_VALUE)
-                .addComponent(jLabel9))
+                .addComponent(lblKepalaSekolah))
         );
 
         jPanel8.add(jPanel11, java.awt.BorderLayout.PAGE_END);
@@ -368,13 +368,13 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void cDaftarSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cDaftarSiswaActionPerformed
+    private void cJenisLaporanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cJenisLaporanActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_cDaftarSiswaActionPerformed
+    }//GEN-LAST:event_cJenisLaporanActionPerformed
 
-    private void cSesiAbsensiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cSesiAbsensiActionPerformed
+    private void cSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cSiswaActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_cSesiAbsensiActionPerformed
+    }//GEN-LAST:event_cSiswaActionPerformed
 
     private void btnTampilPritinjauActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTampilPritinjauActionPerformed
         // TODO add your handling code here:
@@ -392,9 +392,9 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCetakPDF;
     private javax.swing.JButton btnTampilPritinjau;
-    private javax.swing.JComboBox<String> cDaftarSiswa;
+    private javax.swing.JComboBox<String> cJenisLaporan;
     private javax.swing.JComboBox<String> cKelas;
-    private javax.swing.JComboBox<String> cSesiAbsensi;
+    private javax.swing.JComboBox<String> cSiswa;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
@@ -405,7 +405,6 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
@@ -429,6 +428,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
+    private javax.swing.JLabel lblKepalaSekolah;
     private javax.swing.JPanel pnlHeader;
     private javax.swing.JTable tblLaporanAbsensi;
     private com.toedter.calendar.JDateChooser tgglDariTanggal;

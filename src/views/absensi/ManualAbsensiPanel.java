@@ -258,6 +258,7 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
             } else {
                 cStatus.setEnabled(true);
             }
+            updatePreview();
         }
     }
 
@@ -374,6 +375,11 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         tglBerangkat.setText("Berangkat");
         tglBerangkat.setFocusPainted(false);
         tglBerangkat.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        tglBerangkat.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                tglBerangkatActionPerformed(evt);
+            }
+        });
         jPanel14.add(tglBerangkat);
 
         tglPulang.setBackground(new java.awt.Color(241, 245, 249));
@@ -382,6 +388,11 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         tglPulang.setText("Pulang");
         tglPulang.setFocusPainted(false);
         tglPulang.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        tglPulang.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                tglPulangActionPerformed(evt);
+            }
+        });
         jPanel14.add(tglPulang);
 
         jPanel9.add(jPanel14);
@@ -728,17 +739,13 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_cStatusActionPerformed
 
-    private void tflberangkatStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_tflberangkatStateChanged
-        if (tglBerangkat.isSelected()) {
-            setModeAbsensi("Berangkat");
-        }
-    }//GEN-LAST:event_tflberangkatStateChanged
+    private void tglBerangkatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglBerangkatActionPerformed
+        setModeAbsensi("Berangkat");
+    }//GEN-LAST:event_tglBerangkatActionPerformed
 
-    private void tglPulangStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_tglPulangStateChanged
-        if (tglPulang.isSelected()) {
-            setModeAbsensi("Pulang");
-        }
-    }//GEN-LAST:event_tglPulangStateChanged
+    private void tglPulangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglPulangActionPerformed
+        setModeAbsensi("Pulang");
+    }//GEN-LAST:event_tglPulangActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

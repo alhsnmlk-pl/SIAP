@@ -9,7 +9,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -97,12 +96,11 @@ public class modelJadwalPpdb {
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idJadwal);
             ps.setString(2, kegiatan);
-            ps.setDate(3, Date.valueOf(mulai));
-            ps.setDate(4, Date.valueOf(selesai));
+            ps.setString(3, mulai);
+            ps.setString(4, selesai);
             ps.setString(5, idPeriode);
-            ps.executeUpdate();
-            return true;
-        } catch (SQLException | IllegalArgumentException e) {
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah jadwal PPDB: " + e.getMessage());
             return false;
         }
@@ -115,11 +113,11 @@ public class modelJadwalPpdb {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, kegiatan);
-            ps.setDate(2, Date.valueOf(mulai));
-            ps.setDate(3, Date.valueOf(selesai));
+            ps.setString(2, mulai);
+            ps.setString(3, selesai);
             ps.setString(4, idJadwal);
             return ps.executeUpdate() > 0;
-        } catch (SQLException | IllegalArgumentException e) {
+        } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah jadwal PPDB: " + e.getMessage());
             return false;
         }
