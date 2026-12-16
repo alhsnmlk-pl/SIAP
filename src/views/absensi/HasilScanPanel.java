@@ -39,7 +39,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel6, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel18, 8, 16, 8, 16, 48, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel8, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
-        StyleTabel.pasang(jPanel19, tblHasilScan, 160, 270, 63, 150, 100, 150);
+        StyleTabel.pasang(jPanel19, tblHasilScan, 130, 210, 100, 110, 110, 110, 130);
 
         tTanggal.setDate(new Date());
         tTanggal.addPropertyChangeListener("date", this::tTanggalPropertyChange);
@@ -127,7 +127,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
         }
         tblHasilScan.setModel(model);
         tblHasilScan.removeColumn(tblHasilScan.getColumnModel().getColumn(0));
-        StyleTabel.pasang(jPanel19, tblHasilScan, 100, 210, 100, 120, 120, 110, 220);
+        StyleTabel.pasang(jPanel19, tblHasilScan, 130, 210, 100, 110, 110, 110, 130);
     }
     
     private void loadStatistik() {

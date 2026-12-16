@@ -223,8 +223,29 @@ public class MainFrame extends javax.swing.JFrame {
     public void tampilkanDetailVerifikasi() {
         tampilkanPanel("detailVerifikasi");
     }
+
     public void tampilkanScanQRPanel() {
+        // buka submenu cuma kalau masih tertutup
+        if (!pnlChildAbsensiQR.isVisible()) {
+            sidebarController.toggleSatuSubmenu(pnlChildAbsensiQR, chevronAbsensiQR,
+                    new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
+                    new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan});
+        }
+        sidebarController.setActiveMenu(btnChildScanQR1);
         tampilkanPanel("scanQR");
+        aturTinggiIsiNavigasi();
+    }
+    
+    public void tampilkanHasilScan(){
+        if (!pnlChildAbsensiQR.isVisible()) {
+            sidebarController.toggleSatuSubmenu(pnlChildAbsensiQR, chevronAbsensiQR,
+                    new javax.swing.JPanel[]{pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi, pnlChildRekapLaporanPPDB, pnlChildPengaturan},
+                    new javax.swing.JLabel[]{chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan});
+        }
+        sidebarController.setActiveMenu(btnChildHasilScan1);
+        tampilkanPanel("hasilScan");
+        aturTinggiIsiNavigasi();
+        
     }
 
     public void tampilkanDetailVerifikasi(String[] dataPendaftar) {

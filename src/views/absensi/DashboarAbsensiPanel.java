@@ -1180,6 +1180,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jButton1.setText("Lihat Semua");
         jButton1.setMargin(new java.awt.Insets(0, 8, 0, 8));
         jButton1.setPreferredSize(new java.awt.Dimension(114, 23));
+        jButton1.addActionListener(this::jButton1ActionPerformed);
         jPanel37.add(jButton1, java.awt.BorderLayout.LINE_END);
 
         jPanel15.add(jPanel37, java.awt.BorderLayout.PAGE_START);
@@ -1259,6 +1260,14 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
             ((views.MainFrame) window).tampilkanScanQRPanel();
         }
     }//GEN-LAST:event_btnMulaiScanActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // TODO add your handling code here:
+          java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(this);
+        if (window instanceof views.MainFrame) {
+            ((views.MainFrame) window).tampilkanHasilScan();
+        }
+    }//GEN-LAST:event_jButton1ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
