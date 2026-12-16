@@ -15,6 +15,7 @@ import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import views.util.UiStyles;
 import views.util.SidebarController;
+import models.session;
 import models.modelPengguna;
 
 /**
@@ -47,6 +48,23 @@ public class MainFrame extends javax.swing.JFrame {
         sidebarController.setActiveMenu(btnDashboardAbsensi1);
         tampilkanRolePengguna(); //hamdan
         tampilkanProfilLogin(); //athoil
+        
+         System.out.println(session.role);
+        if (session.isLogin()) {
+            if ("Kepala Madrasah".equals(session.role)) {
+                btnSubDataMaster1.setVisible(false);
+                btnSubAbsensiQR1.setVisible(false);
+                btnChildSiswa1.setVisible(false);
+                btnSubAbsensiQR1.setVisible(false);
+                btnDataPendaftar1.setVisible(false);
+                btnSubPengaturan1.setVisible(false);
+                btnPenempatan1.setVisible(false);
+                btnKenaikan.setVisible(false);
+               
+                
+            }
+            
+        }
     }
     
     private void startClock() {
