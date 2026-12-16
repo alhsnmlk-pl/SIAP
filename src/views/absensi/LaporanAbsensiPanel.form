@@ -302,9 +302,11 @@
                                   <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                 </Property>
                                 <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                                  <StringArray count="2">
+                                  <StringArray count="4">
                                     <StringItem index="0" value="Berangkat &amp; Pulang"/>
                                     <StringItem index="1" value="Berangkat Saja"/>
+                                    <StringItem index="2" value="pulang Saja"/>
+                                    <StringItem index="3" value=" "/>
                                   </StringArray>
                                 </Property>
                               </Properties>
@@ -328,7 +330,7 @@
                                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                   <Color blue="6b" green="70" red="66" type="rgb"/>
                                 </Property>
-                                <Property name="text" type="java.lang.String" value="Nama Siswa"/>
+                                <Property name="text" type="java.lang.String" value="Sesi Absensi"/>
                                 <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
                                   <Dimension value="[32, 24]"/>
                                 </Property>
@@ -357,8 +359,14 @@
                                   <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                 </Property>
                                 <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                                  <StringArray count="1">
-                                    <StringItem index="0" value="Pilih Kelas"/>
+                                  <StringArray count="7">
+                                    <StringItem index="0" value="Semua Kelas"/>
+                                    <StringItem index="1" value="7A"/>
+                                    <StringItem index="2" value="7B"/>
+                                    <StringItem index="3" value="8A"/>
+                                    <StringItem index="4" value="8B"/>
+                                    <StringItem index="5" value="9A"/>
+                                    <StringItem index="6" value=" "/>
                                   </StringArray>
                                 </Property>
                               </Properties>
@@ -780,7 +788,7 @@
                           <Font name="Plus Jakarta Sans SemiBold" size="14" style="1"/>
                         </Property>
                         <Property name="horizontalAlignment" type="int" value="0"/>
-                        <Property name="text" type="java.lang.String" value="Fajar Anhari"/>
+                        <Property name="text" type="java.lang.String" value="Bu Zumar"/>
                       </Properties>
                     </Component>
                   </SubComponents>
