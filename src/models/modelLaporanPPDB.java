@@ -2,10 +2,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-/**
- *
- * @author kazuk
- */
 package models;
 
 import config.koneksi;
@@ -13,20 +9,34 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ *
+ * @author Al
+ */
 public class modelLaporanPPDB {
 
-    private String noDaftar, nisn, namaLengkap, jenisKelamin, namaSekolah, status, tanggalDaftar;
+    private String idPendaftar;
+    private String nisn;
+    private String namaLengkap;
+    private String jenisKelamin;
+    private String namaSekolah;
+    private String status;
+    private Timestamp tanggalDaftar;
+    
+    // untuk rekap status
+    private int jumlah;
 
     public modelLaporanPPDB() {
     }
 
-    public modelLaporanPPDB(String noDaftar, String nisn, String namaLengkap, String jenisKelamin,
-            String namaSekolah, String status, String tanggalDaftar) {
-
-        this.noDaftar = noDaftar;
+    // constructor untuk daftar pendaftar
+    public modelLaporanPPDB(String idPendaftar, String nisn, String namaLengkap, 
+            String jenisKelamin, String namaSekolah, String status, Timestamp tanggalDaftar) {
+        this.idPendaftar = idPendaftar;
         this.nisn = nisn;
         this.namaLengkap = namaLengkap;
         this.jenisKelamin = jenisKelamin;
@@ -34,9 +44,15 @@ public class modelLaporanPPDB {
         this.status = status;
         this.tanggalDaftar = tanggalDaftar;
     }
+    
+    // constructor untuk rekap status
+    public modelLaporanPPDB(String status, int jumlah) {
+        this.status = status;
+        this.jumlah = jumlah;
+    }
 
-    public String getNoDaftar() {
-        return noDaftar;
+    public String getIdPendaftar() {
+        return idPendaftar;
     }
 
     public String getNisn() {
@@ -59,147 +75,135 @@ public class modelLaporanPPDB {
         return status;
     }
 
-    public String getTanggalDaftar() {
+    public Timestamp getTanggalDaftar() {
         return tanggalDaftar;
     }
-
-    // Mengambil nama tahun pelajaran
-    public String ambilNamaTahun(int tahun) {
-
-        String sql = "SELECT nama_tahun FROM tahun_pelajaran WHERE nama_tahun LIKE ? "
-                + "ORDER BY nama_tahun DESC LIMIT 1";
-
-        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setString(1, tahun + "/%");
-
-            try (ResultSet rs = ps.executeQuery()) {
-
-                if (rs.next()) {
-                    return rs.getString("nama_tahun");
-                }
-            }
-
-        } catch (SQLException e) {
-
-            throw new RuntimeException(
-                    "Gagal mengambil tahun pelajaran: "
-                    + e.getMessage(), e
-            );
-        }
-
-        return null;
+    
+    public int getJumlah() {
+        return jumlah;
     }
 
-    // Mengambil data laporan PPDB
-    public List<Object[]> tampilLaporan(String jenisLaporan,String status,int tahun) {
-        List<Object[]> daftar = new ArrayList<>();
+    // method untuk laporan daftar pendaftar (semua/diterima dengan filter status)
+    public List<modelLaporanPPDB> laporanDaftarPendaftar(String idPeriode, String filterStatus) {
+        List<modelLaporanPPDB> daftar = new ArrayList<>();
         StringBuilder sql = new StringBuilder();
-
-        // Laporan rekap berdasarkan status
-        if ("Rekap Status".equals(jenisLaporan)) {
-
-            sql.append(
-                    "SELECT p.status, COUNT(*) AS jumlah "
-                    + "FROM pendaftar p "
-                    + "JOIN periode_ppdb pp "
-                    + "ON pp.id_periode = p.id_periode "
-                    + "JOIN tahun_pelajaran tp "
-                    + "ON tp.id_tahun = pp.id_tahun "
-                    + "WHERE tp.nama_tahun LIKE ? "
-            );
-
-            if (!"Semua Status".equals(status)) {
-                sql.append("AND p.status = ? ");
-            }
-
-            sql.append("GROUP BY p.status ORDER BY p.status");
-
-        } else {
-
-            sql.append(
-                    "SELECT p.no_daftar, p.nisn, "
-                    + "p.nama_lengkap, p.jenis_kelamin, "
-                    + "p.nama_sekolah, p.status, "
-                    + "p.tanggal_daftar "
-                    + "FROM pendaftar p "
-                    + "JOIN periode_ppdb pp "
-                    + "ON pp.id_periode = p.id_periode "
-                    + "JOIN tahun_pelajaran tp "
-                    + "ON tp.id_tahun = pp.id_tahun "
-                    + "WHERE tp.nama_tahun LIKE ? "
-            );
-
-            if ("Daftar Siswa Diterima".equals(jenisLaporan)) {
-                sql.append("AND p.status = 'Diterima' ");
-            } else if (!"Semua Status".equals(status)) {
-                sql.append("AND p.status = ? ");
-            }
-
-            sql.append("ORDER BY p.nama_lengkap ASC");
+        
+        sql.append("SELECT p.id_pendaftar, p.nisn, p.nama_lengkap, p.jenis_kelamin, ");
+        sql.append("p.nama_sekolah, p.status, p.tanggal_daftar ");
+        sql.append("FROM pendaftar p ");
+        sql.append("WHERE p.id_periode = ? ");
+        
+        // filter status jika bukan "Semua Status"
+        if (!"Semua Status".equals(filterStatus)) {
+            sql.append("AND p.status = ? ");
         }
-
-        try (Connection conn = koneksi.getConnection(); PreparedStatement ps = conn.prepareStatement(sql.toString())) {
-
-            if (conn == null) {
-                throw new SQLException(
-                        "Koneksi database tidak tersedia."
+        
+        sql.append("ORDER BY p.tanggal_daftar DESC");
+        
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql.toString());
+            ps.setString(1, idPeriode);
+            
+            if (!"Semua Status".equals(filterStatus)) {
+                ps.setString(2, filterStatus);
+            }
+            
+            ResultSet rs = ps.executeQuery();
+            
+            while (rs.next()) {
+                modelLaporanPPDB lap = new modelLaporanPPDB(
+                    rs.getString("id_pendaftar"),
+                    rs.getString("nisn"),
+                    rs.getString("nama_lengkap"),
+                    rs.getString("jenis_kelamin"),
+                    rs.getString("nama_sekolah"),
+                    rs.getString("status"),
+                    rs.getTimestamp("tanggal_daftar")
                 );
+                daftar.add(lap);
             }
-
-            ps.setString(1, tahun + "/%");
-
-            // Parameter status untuk query yang menggunakan tanda ?
-            if (!"Rekap Status".equals(jenisLaporan)
-                    && !"Daftar Siswa Diterima".equals(jenisLaporan)
-                    && !"Semua Status".equals(status)) {
-
-                ps.setString(2, status);
-
-            } else if ("Rekap Status".equals(jenisLaporan)
-                    && !"Semua Status".equals(status)) {
-
-                ps.setString(2, status);
-            }
-
-            try (ResultSet rs = ps.executeQuery()) {
-
-                while (rs.next()) {
-
-                    if ("Rekap Status".equals(jenisLaporan)) {
-
-                        Object[] data = {
-                            rs.getString("status"),
-                            rs.getInt("jumlah")
-                        };
-
-                        daftar.add(data);
-
-                    } else {
-
-                        Object[] data = {
-                            rs.getString("no_daftar"),
-                            rs.getString("nisn"),
-                            rs.getString("nama_lengkap"),
-                            rs.getString("jenis_kelamin"),
-                            rs.getString("nama_sekolah"),
-                            rs.getString("status"),
-                            rs.getTimestamp("tanggal_daftar")
-                        };
-
-                        daftar.add(data);
-                    }
-                }
-            }
-
         } catch (SQLException e) {
-
-            throw new RuntimeException(
-                    "Gagal mengambil laporan PPDB: "
-                    + e.getMessage(), e
-            );
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
+                "Gagal mengambil laporan pendaftar: " + e.getMessage());
         }
+        return daftar;
+    }
 
+    // method untuk laporan rekap status per periode
+    public List<modelLaporanPPDB> laporanRekapStatus(String idPeriode) {
+        List<modelLaporanPPDB> daftar = new ArrayList<>();
+        
+        String sql = "SELECT status, COUNT(*) as jumlah " +
+                     "FROM pendaftar " +
+                     "WHERE id_periode = ? " +
+                     "GROUP BY status " +
+                     "ORDER BY status";
+        
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idPeriode);
+            ResultSet rs = ps.executeQuery();
+            
+            while (rs.next()) {
+                modelLaporanPPDB lap = new modelLaporanPPDB(
+                    rs.getString("status"),
+                    rs.getInt("jumlah")
+                );
+                daftar.add(lap);
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
+                "Gagal mengambil rekap status: " + e.getMessage());
+        }
+        return daftar;
+    }
+    
+    // method untuk ambil nama tahun ajaran berdasarkan id periode
+    public String ambilNamaTahunByPeriode(String idPeriode) {
+        String namaTahun = null;
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(
+                "SELECT tp.nama_tahun FROM periode_ppdb pp " +
+                "JOIN tahun_pelajaran tp ON pp.id_tahun = tp.id_tahun " +
+                "WHERE pp.id_periode = ?");
+            ps.setString(1, idPeriode);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                namaTahun = rs.getString("nama_tahun");
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
+                "Gagal mengambil tahun ajaran: " + e.getMessage());
+        }
+        return namaTahun;
+    }
+    
+    // method untuk ambil semua periode PPDB
+    public List<Object[]> ambilSemuaPeriode() {
+        List<Object[]> daftar = new ArrayList<>();
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(
+                "SELECT pp.id_periode, tp.nama_tahun, pp.status " +
+                "FROM periode_ppdb pp " +
+                "JOIN tahun_pelajaran tp ON pp.id_tahun = tp.id_tahun " +
+                "ORDER BY tp.nama_tahun DESC");
+            ResultSet rs = ps.executeQuery();
+            
+            while (rs.next()) {
+                Object[] periode = {
+                    rs.getString("id_periode"),
+                    "PPDB " + rs.getString("nama_tahun") + " (" + rs.getString("status") + ")"
+                };
+                daftar.add(periode);
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
+                "Gagal mengambil periode PPDB: " + e.getMessage());
+        }
         return daftar;
     }
 }
