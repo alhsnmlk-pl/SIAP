@@ -73,22 +73,20 @@ public final class UiStyles {
 
         // mengambil panel yang membungkus kolom pencarian
         if (kolomPencarian.getParent() instanceof JPanel) {
-            JPanel panelPencarian = (JPanel) kolomPencarian.getParent();
+            final JPanel panelPencarian = (JPanel) kolomPencarian.getParent();
             // menyimpan jarak dalam panel sebelum border diubah
-            Insets jarakDalamPanel = panelPencarian.getInsets();
+            final Insets jarakDalamPanel = panelPencarian.getInsets();
 
             // menjalankan perubahan border saat fokus berpindah
             kolomPencarian.addFocusListener(new java.awt.event.FocusListener() {
                 @Override
-                public void focusGained(FocusEvent peristiwaFokus) {
-                    // memberi border hijau saat kolom pencarian dipilih
+                public void focusGained(java.awt.event.FocusEvent evt) {
                     ubahWarnaBorderPanelPencarian(
                             panelPencarian, jarakDalamPanel, true);
                 }
 
                 @Override
-                public void focusLost(FocusEvent peristiwaFokus) {
-                    // menghilangkan border hijau saat kolom pencarian tidak dipilih
+                public void focusLost(java.awt.event.FocusEvent evt) {
                     ubahWarnaBorderPanelPencarian(
                             panelPencarian, jarakDalamPanel, false);
                 }

@@ -373,6 +373,7 @@ public class MainFrame extends javax.swing.JFrame {
 
         // Mengambil nama pengguna dari session
         String nama = models.session.namalengkap;
+        String email = models.session.email;
 
         // Jika nama kosong, gunakan username
         if (nama == null || nama.trim().isEmpty()) {
@@ -383,6 +384,12 @@ public class MainFrame extends javax.swing.JFrame {
         if (nama == null || nama.trim().isEmpty()) {
             nama = "Pengguna";
         }
+        
+        if (email == null) {
+            email = "-";
+        }
+        
+        lblUserEmail.setText(email);
 
         // Menampilkan nama lengkap
         lblUserName.setText(nama);

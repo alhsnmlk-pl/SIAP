@@ -264,7 +264,10 @@ public class modelDashboardPPDB {
 
     public List<modelDashboardPPDB> tampilAsalSekolah() {
         List<modelDashboardPPDB> daftar = new ArrayList<>();
-        String sql = "{CALL sp_get_asal_sekolah(10)}";
+        String sql = "SELECT nama_sekolah, jumlah_pendaftar " +
+                "FROM view_dashboard_ppdb_asal_sekolah " +
+                "ORDER BY jumlah_pendaftar DESC " +
+                "LIMIT 10";
 
         try {
             Connection conn = koneksi.getConnection();

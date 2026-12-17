@@ -6,11 +6,13 @@ package models;
 
 import config.koneksi;
 
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Date;
+import java.sql.Time;
 import java.sql.Timestamp;
 
 import java.util.ArrayList;
@@ -22,273 +24,239 @@ import java.util.List;
  */
 public class modelLaporanAbsensi {
     
-    private String idAbsensi;
-    private Date tanggal;
-    private String status;
-
-    private Timestamp berangkatPada;
-    private Timestamp pulangPada;
-
-    private String metodeBerangkat;
-    private String metodePulang;
-    private String catatan;
-
-    private String idRiwayat;
-    private String idSiswa;
     private String nis;
     private String namaLengkap;
-
-    private String idKelas;
     private String namaKelas;
+    
+    // untuk rekap harian
+    private Time berangkat;
+    private Time pulang;
+    
+    // untuk rekap bulanan & per kelas
+    private int hadir;
+    private int terlambat;
+    private int sakit;
+    private int izin;
+    private int alpa;
+    
+    // untuk per siswa
+    private Date tanggal;
+    private String keterangan;
 
     public modelLaporanAbsensi() {
     }
-    public modelLaporanAbsensi(
-            String idAbsensi, Date tanggal,String status, Timestamp berangkatPada, Timestamp pulangPada, String metodeBerangkat, String metodePulang, String catatan,String idRiwayat, String idSiswa, String nis, 
-            String namaLengkap, String idKelas, String namaKelas) {
- 
-        this.idAbsensi = idAbsensi;
-        this.tanggal = tanggal;
-        this.status = status;
-        this.berangkatPada = berangkatPada;
-        this.pulangPada = pulangPada;
-        this.metodeBerangkat = metodeBerangkat;
-        this.metodePulang = metodePulang;
-        this.catatan = catatan;
-        this.idRiwayat = idRiwayat;
-        this.idSiswa = idSiswa;
+    
+    // constructor rekap harian
+    public modelLaporanAbsensi(String nis, String namaLengkap, String namaKelas, Time berangkat, Time pulang) {
         this.nis = nis;
         this.namaLengkap = namaLengkap;
-        this.idKelas = idKelas;
         this.namaKelas = namaKelas;
+        this.berangkat = berangkat;
+        this.pulang = pulang;
     }
-
-
-    public String getIdAbsensi() {
-        return idAbsensi;
+    
+    // constructor rekap bulanan & per kelas
+    public modelLaporanAbsensi(String nis, String namaLengkap, String namaKelas, 
+            int hadir, int terlambat, int sakit, int izin, int alpa) {
+        this.nis = nis;
+        this.namaLengkap = namaLengkap;
+        this.namaKelas = namaKelas;
+        this.hadir = hadir;
+        this.terlambat = terlambat;
+        this.sakit = sakit;
+        this.izin = izin;
+        this.alpa = alpa;
     }
-
-    public void setIdAbsensi(String idAbsensi) {
-        this.idAbsensi = idAbsensi;
-    }
-
-    public Date getTanggal() {
-        return tanggal;
-    }
-
-    public void setTanggal(Date tanggal) {
+    
+    // constructor per siswa
+    public modelLaporanAbsensi(Date tanggal, Time berangkat, Time pulang, String keterangan) {
         this.tanggal = tanggal;
+        this.berangkat = berangkat;
+        this.pulang = pulang;
+        this.keterangan = keterangan;
     }
 
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public Timestamp getBerangkatPada() {
-        return berangkatPada;
-    }
-
-    public void setBerangkatPada(Timestamp berangkatPada) {
-        this.berangkatPada = berangkatPada;
-    }
-
-    public Timestamp getPulangPada() {
-        return pulangPada;
-    }
-
-    public void setPulangPada(Timestamp pulangPada) {
-        this.pulangPada = pulangPada;
-    }
-
-    public String getMetodeBerangkat() {
-        return metodeBerangkat;
-    }
-
-    public void setMetodeBerangkat(String metodeBerangkat) {
-        this.metodeBerangkat = metodeBerangkat;
-    }
-
-    public String getMetodePulang() {
-        return metodePulang;
-    }
-
-    public void setMetodePulang(String metodePulang) {
-        this.metodePulang = metodePulang;
-    }
-
-    public String getCatatan() {
-        return catatan;
-    }
-
-    public void setCatatan(String catatan) {
-        this.catatan = catatan;
-    }
-
-    public String getIdRiwayat() {
-        return idRiwayat;
-    }
-
-    public void setIdRiwayat(String idRiwayat) {
-        this.idRiwayat = idRiwayat;
-    }
-
-    public String getIdSiswa() {
-        return idSiswa;
-    }
-
-    public void setIdSiswa(String idSiswa) {
-        this.idSiswa = idSiswa;
-    }
 
     public String getNis() {
         return nis;
-    }
-
-    public void setNis(String nis) {
-        this.nis = nis;
     }
 
     public String getNamaLengkap() {
         return namaLengkap;
     }
 
-    public void setNamaLengkap(String namaLengkap) {
-        this.namaLengkap = namaLengkap;
-    }
-
-    public String getIdKelas() {
-        return idKelas;
-    }
-
-    public void setIdKelas(String idKelas) {
-        this.idKelas = idKelas;
-    }
-
     public String getNamaKelas() {
         return namaKelas;
     }
 
-    public void setNamaKelas(String namaKelas) {
-        this.namaKelas = namaKelas;
+    public Time getBerangkat() {
+        return berangkat;
     }
 
-    public List<modelLaporanAbsensi> tampilSemua(
-            Date tanggalDari,
-            Date tanggalSampai,
-            String idKelas,
-            String idSiswa) {
+    public Time getPulang() {
+        return pulang;
+    }
 
+    public int getHadir() {
+        return hadir;
+    }
+
+    public int getTerlambat() {
+        return terlambat;
+    }
+
+    public int getSakit() {
+        return sakit;
+    }
+
+    public int getIzin() {
+        return izin;
+    }
+
+    public int getAlpa() {
+        return alpa;
+    }
+
+    public Date getTanggal() {
+        return tanggal;
+    }
+
+    public String getKeterangan() {
+        return keterangan;
+    }
+
+    // method untuk panggil stored procedure
+    public List<modelLaporanAbsensi> laporanRekapHarian(Date tanggal, String sesi) {
         List<modelLaporanAbsensi> daftar = new ArrayList<>();
-
-        StringBuilder sql = new StringBuilder();
-
-        sql.append(
-                "SELECT "
-                + "a.id_absensi, "
-                + "a.tanggal, "
-                + "a.status, "
-                + "a.berangkat_pada, "
-                + "a.pulang_pada, "
-                + "a.metode_berangkat, "
-                + "a.metode_pulang, "
-                + "a.catatan, "
-                + "a.id_riwayat, "
-                + "s.id_siswa, "
-                + "s.nis, "
-                + "s.nama_lengkap, "
-                + "k.id_kelas, "
-                + "k.nama_kelas "
-                + "FROM absensi a "
-                + "JOIN riwayat_kelas rk "
-                + "ON rk.id_riwayat = a.id_riwayat "
-                + "JOIN siswa s "
-                + "ON s.id_siswa = rk.id_siswa "
-                + "LEFT JOIN kelas k "
-                + "ON k.id_kelas = rk.id_kelas "
-                + "WHERE 1=1 "
-        );
-
-        if (tanggalDari != null && tanggalSampai != null) {
-            sql.append("AND a.tanggal BETWEEN ? AND ? ");
-        }
-
-        if (idKelas != null && !idKelas.isEmpty()) {
-            sql.append("AND k.id_kelas = ? ");
-        }
-
-        if (idSiswa != null && !idSiswa.isEmpty()) {
-            sql.append("AND s.id_siswa = ? ");
-        }
-
-        sql.append("ORDER BY a.tanggal DESC, s.nama_lengkap ASC"
-        );
-        
-    
-        try (Connection conn = koneksi.getConnection()) {
-             if (conn == null) {
-                throw new SQLException(
-                        "Koneksi database tidak tersedia."
-                );
-            }
-            try (PreparedStatement ps =
-                    conn.prepareStatement(sql.toString())) {
-
-            int parameter = 1;
-
-            if (tanggalDari != null && tanggalSampai != null) {
-                ps.setDate(parameter++, tanggalDari);
-                ps.setDate(parameter++, tanggalSampai);
-            }
-
-            if (idKelas != null && !idKelas.isEmpty()) {
-                ps.setString(parameter++, idKelas);
-            }
-
-            if (idSiswa != null && !idSiswa.isEmpty()) {
-                ps.setString(parameter++, idSiswa);
-            }
-
-            try (ResultSet rs = ps.executeQuery()) {
-                
+        try {
+            Connection conn = koneksi.getConnection();
+            CallableStatement cs = conn.prepareCall("{CALL sp_laporan_absensi_rekap_harian(?, ?)}");
+            cs.setDate(1, tanggal);
+            cs.setString(2, sesi);
+            ResultSet rs = cs.executeQuery();
             
-
             while (rs.next()) {
-
-                modelLaporanAbsensi a = new modelLaporanAbsensi(
-                        rs.getString("id_absensi"),
-                        rs.getDate("tanggal"),
-                        rs.getString("status"),
-                        rs.getTimestamp("berangkat_pada"),
-                        rs.getTimestamp("pulang_pada"),
-                        rs.getString("metode_berangkat"),
-                        rs.getString("metode_pulang"),
-                        rs.getString("catatan"),
-                        rs.getString("id_riwayat"),
-                        rs.getString("id_siswa"),
-                        rs.getString("nis"),
-                        rs.getString("nama_lengkap"),
-                        rs.getString("id_kelas"),
-                        rs.getString("nama_kelas")
+                modelLaporanAbsensi lap = new modelLaporanAbsensi(
+                    rs.getString("nis"),
+                    rs.getString("nama_lengkap"),
+                    rs.getString("nama_kelas"),
+                    rs.getTime("berangkat"),
+                    rs.getTime("pulang")
                 );
-
-                daftar.add(a);
+                daftar.add(lap);
             }
-            }
-            }
-
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(
-                    null,
-                    "Gagal",
-                    "Gagal menampilkan laporan absensi: " + e.getMessage()
-            );
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
+                "Gagal mengambil laporan harian: " + e.getMessage());
         }
+        return daftar;
+    }
 
-        return daftar;               
+    public List<modelLaporanAbsensi> laporanRekapBulanan(int bulan, int tahun, String sesi) {
+        List<modelLaporanAbsensi> daftar = new ArrayList<>();
+        try {
+            Connection conn = koneksi.getConnection();
+            CallableStatement cs = conn.prepareCall("{CALL sp_laporan_absensi_rekap_bulanan(?, ?, ?)}");
+            cs.setInt(1, bulan);
+            cs.setInt(2, tahun);
+            cs.setString(3, sesi);
+            ResultSet rs = cs.executeQuery();
+            
+            while (rs.next()) {
+                modelLaporanAbsensi lap = new modelLaporanAbsensi(
+                    rs.getString("nis"),
+                    rs.getString("nama_lengkap"),
+                    rs.getString("nama_kelas"),
+                    rs.getInt("hadir"),
+                    rs.getInt("terlambat"),
+                    rs.getInt("sakit"),
+                    rs.getInt("izin"),
+                    rs.getInt("alpa")
+                );
+                daftar.add(lap);
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
+                "Gagal mengambil laporan bulanan: " + e.getMessage());
+        }
+        return daftar;
+    }
+
+    public List<modelLaporanAbsensi> laporanPerKelas(String idKelas, Date tanggalDari, 
+            Date tanggalSampai, String sesi) {
+        List<modelLaporanAbsensi> daftar = new ArrayList<>();
+        try {
+            Connection conn = koneksi.getConnection();
+            CallableStatement cs = conn.prepareCall("{CALL sp_laporan_absensi_per_kelas(?, ?, ?, ?)}");
+            cs.setString(1, idKelas);
+            cs.setDate(2, tanggalDari);
+            cs.setDate(3, tanggalSampai);
+            cs.setString(4, sesi);
+            ResultSet rs = cs.executeQuery();
+            
+            while (rs.next()) {
+                modelLaporanAbsensi lap = new modelLaporanAbsensi(
+                    rs.getString("nis"),
+                    rs.getString("nama_lengkap"),
+                    rs.getString("nama_kelas"),
+                    rs.getInt("hadir"),
+                    rs.getInt("terlambat"),
+                    rs.getInt("sakit"),
+                    rs.getInt("izin"),
+                    rs.getInt("alpa")
+                );
+                daftar.add(lap);
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
+                "Gagal mengambil laporan per kelas: " + e.getMessage());
+        }
+        return daftar;
+    }
+
+    public List<modelLaporanAbsensi> laporanPerSiswa(String idSiswa, Date tanggalDari, 
+            Date tanggalSampai, String sesi) {
+        List<modelLaporanAbsensi> daftar = new ArrayList<>();
+        try {
+            Connection conn = koneksi.getConnection();
+            CallableStatement cs = conn.prepareCall("{CALL sp_laporan_absensi_per_siswa(?, ?, ?, ?)}");
+            cs.setString(1, idSiswa);
+            cs.setDate(2, tanggalDari);
+            cs.setDate(3, tanggalSampai);
+            cs.setString(4, sesi);
+            ResultSet rs = cs.executeQuery();
+            
+            while (rs.next()) {
+                modelLaporanAbsensi lap = new modelLaporanAbsensi(
+                    rs.getDate("tanggal"),
+                    rs.getTime("berangkat"),
+                    rs.getTime("pulang"),
+                    rs.getString("keterangan")
+                );
+                daftar.add(lap);
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
+                "Gagal mengambil laporan per siswa: " + e.getMessage());
+        }
+        return daftar;
+    }
+    
+    public String ambilNamaTahunAktif() {
+        String namaTahun = null;
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(
+                "SELECT nama_tahun FROM tahun_pelajaran WHERE status = 'Aktif' LIMIT 1");
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                namaTahun = rs.getString("nama_tahun");
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
+                "Gagal mengambil tahun ajaran: " + e.getMessage());
+        }
+        return namaTahun;
     }
 }
 

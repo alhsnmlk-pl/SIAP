@@ -183,9 +183,19 @@ public class modelDashboardAbsensi {
         this.jumlahScan = jumlahScan;
     }
 
-    // mengambil ringkasan harian dan statistik status menggunakan stored procedure
+    // mengambil ringkasan harian dan statistik status dari view
     public modelDashboardAbsensi tampilRingkasanHariIni() {
-        String sql = "{CALL sp_get_ringkasan_absensi_hari_ini()}";
+        String sql = "SELECT " +
+                "COALESCE(SUM(total_siswa), 0) AS total_siswa, " +
+                "COUNT(DISTINCT CASE WHEN total_siswa > 0 THEN id_kelas END) AS jumlah_kelas, " +
+                "COALESCE(SUM(jumlah_hadir), 0) AS jumlah_hadir, " +
+                "COALESCE(SUM(jumlah_terlambat), 0) AS jumlah_terlambat, " +
+                "COALESCE(SUM(jumlah_pulang), 0) AS jumlah_pulang, " +
+                "COALESCE(SUM(belum_pulang), 0) AS belum_pulang, " +
+                "COALESCE(SUM(jumlah_sakit), 0) AS jumlah_sakit, " +
+                "COALESCE(SUM(jumlah_izin), 0) AS jumlah_izin, " +
+                "COALESCE(SUM(jumlah_alpa), 0) AS jumlah_alpa " +
+                "FROM view_dashboard_absensi_harian";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -211,10 +221,13 @@ public class modelDashboardAbsensi {
         return new modelDashboardAbsensi();
     }
 
-    // mengambil data kehadiran tiap kelas hari ini menggunakan stored procedure
+    // mengambil data kehadiran tiap kelas hari ini dari view
     public List<modelDashboardAbsensi> tampilKehadiranPerKelas() {
         List<modelDashboardAbsensi> daftar = new ArrayList<>();
-        String sql = "{CALL sp_get_kehadiran_per_kelas()}";
+        String sql = "SELECT nama_kelas, total_siswa, jumlah_hadir, jumlah_terlambat, " +
+                "jumlah_pulang, belum_pulang, jumlah_sakit, jumlah_izin, jumlah_alpa " +
+                "FROM view_dashboard_absensi_harian " +
+                "ORDER BY nama_kelas ASC";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -240,10 +253,12 @@ public class modelDashboardAbsensi {
         return daftar;
     }
 
-    // mengambil statistik hari aktif pada minggu berjalan menggunakan stored procedure
+    // mengambil statistik hari aktif pada minggu berjalan dari view
     public List<modelDashboardAbsensi> tampilKehadiranMingguan() {
         List<modelDashboardAbsensi> daftar = new ArrayList<>();
-        String sql = "{CALL sp_get_kehadiran_mingguan()}";
+        String sql = "SELECT hari, jumlah_scan " +
+                "FROM view_dashboard_absensi_mingguan " +
+                "ORDER BY hari ASC";
 
         try {
             Connection conn = koneksi.getConnection();

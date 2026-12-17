@@ -215,9 +215,22 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         boolean berhasil = false;
         
         if (modeAbsensi.equals("Berangkat")) {
-            berhasil = model.simpanBerangkat(idSiswa, tanggalHariIni, status, waktu, "Manual", "Absensi manual", dicatatOleh);
+            // Cek duplikasi absensi berangkat
+            if (model.cekSudahAbsen(idSiswa, tanggalHariIni)) {
+                views.dialog.info.ModalWarning.showWarning(this, "Peringatan", 
+                        "Absensi berangkat siswa ini sudah tercatat pada tanggal " + tanggalHariIni);
+                return;
+            }
+            
+            berhasil = model.tambahBerangkat(idSiswa, tanggalHariIni, status, waktu, "Manual", "Absensi manual", dicatatOleh);
         } else {
-            berhasil = model.simpanPulang(idSiswa, tanggalHariIni, waktu, "Manual");
+            berhasil = model.updatePulang(idSiswa, tanggalHariIni, waktu, "Manual");
+            
+            if (!berhasil) {
+                views.dialog.info.ModalWarning.showWarning(this, "Peringatan", 
+                        "Absensi berangkat tidak ada atau absensi pulang sudah tercatat");
+                return;
+            }
         }
         
         if (berhasil) {
@@ -513,7 +526,7 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         jLabel22.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel53.add(jLabel22, java.awt.BorderLayout.PAGE_START);
 
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Hadir", "Sakit", "Izin", "Alpha", "Terlambat" }));
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Hadir", "Sakit", "Izin", "Alpa", "Terlambat" }));
         cStatus.addActionListener(this::cStatusActionPerformed);
         jPanel53.add(cStatus, java.awt.BorderLayout.CENTER);
 

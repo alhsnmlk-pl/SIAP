@@ -132,6 +132,37 @@ public class modelSemester {
         }
     }
 
+    // Nonaktifkan semester lainnya
+    public boolean nonaktifkanLainnya() {
+        String sql = "UPDATE semester SET status = 'Tidak Aktif' WHERE id_semester <> ?";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idSemester);
+            return ps.executeUpdate() >= 0;
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menonaktifkan semester lain: " + e.getMessage());
+            return false;
+        }
+    }
+    
+    // Method untuk memastikan hanya ada 1 semester aktif sebelum aktivasi
+    private boolean validasiSemesterAktif() {
+        String sql = "SELECT COUNT(*) AS jumlah FROM semester WHERE status = 'Aktif' AND id_semester <> ?";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idSemester);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt("jumlah") == 0;
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal validasi semester: " + e.getMessage());
+        }
+        return false;
+    }
+
     // Hapus
     public boolean hapus() {
         String sql = "DELETE FROM semester WHERE id_semester = ?";

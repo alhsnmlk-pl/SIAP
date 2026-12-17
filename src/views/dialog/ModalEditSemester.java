@@ -56,7 +56,7 @@ public class ModalEditSemester extends javax.swing.JDialog {
             }
         });
 
-        this.setSize(512, 324);
+        this.setSize(512, 344);
         this.setResizable(false);
         setLocationRelativeTo(parent);
     }
@@ -128,7 +128,8 @@ public class ModalEditSemester extends javax.swing.JDialog {
         jLabel1 = new javax.swing.JLabel();
         btnClose = new javax.swing.JLabel();
 
-        setMinimumSize(new java.awt.Dimension(512, 324));
+        setMinimumSize(new java.awt.Dimension(512, 344));
+        setPreferredSize(new java.awt.Dimension(448, 344));
         setResizable(false);
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosing(java.awt.event.WindowEvent evt) {
@@ -155,6 +156,7 @@ public class ModalEditSemester extends javax.swing.JDialog {
         jLabel5.setPreferredSize(new java.awt.Dimension(39, 32));
         jPanel7.add(jLabel5, java.awt.BorderLayout.PAGE_START);
 
+        cTahunPelajaran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         cTahunPelajaran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "2026/2027" }));
         jPanel7.add(cTahunPelajaran, java.awt.BorderLayout.CENTER);
 

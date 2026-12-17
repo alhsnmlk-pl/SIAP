@@ -583,7 +583,54 @@ public class HasilScanPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnEksporActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEksporActionPerformed
-        views.dialog.info.ModalWarning.showWarning(this, "Belum Tersedia", "Fitur ekspor belum tersedia");
+        // pilih lokasi save file
+        javax.swing.JFileChooser fileChooser = new javax.swing.JFileChooser();
+        fileChooser.setDialogTitle("Simpan Laporan Excel");
+        fileChooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Excel Files", "xlsx"));
+        fileChooser.setSelectedFile(new java.io.File("Hasil_Scan_Absensi.xlsx"));
+        
+        if (fileChooser.showSaveDialog(this) == javax.swing.JFileChooser.APPROVE_OPTION) {
+            String filePath = fileChooser.getSelectedFile().getAbsolutePath();
+            if (!filePath.endsWith(".xlsx")) {
+                filePath += ".xlsx";
+            }
+            
+            // siapkan info header
+            java.util.Map<String, String> infoLaporan = new java.util.HashMap<>();
+            
+            SimpleDateFormat sdf = new SimpleDateFormat("dd MMMM yyyy");
+            Date tanggalDipilih = tTanggal.getDate();
+            if (tanggalDipilih == null) {
+                tanggalDipilih = new Date();
+            }
+            infoLaporan.put("Tanggal", sdf.format(tanggalDipilih));
+            
+            String kelasInfo = cKelas.getSelectedItem() != null ? 
+                cKelas.getSelectedItem().toString() : "Semua Kelas";
+            infoLaporan.put("Kelas", kelasInfo);
+            
+            // siapkan info footer
+            java.util.Map<String, String> footerInfo = new java.util.HashMap<>();
+            footerInfo.put("Total Siswa", jumlahSIswa.getText());
+            footerInfo.put("Jumlah Hadir", jumlahHadir.getText());
+            footerInfo.put("Jumlah Terlambat", jumlahTerlambat.getText());
+            footerInfo.put("Sudah Pulang", jumlahSudahPulang.getText());
+            footerInfo.put("Persentase Kehadiran", persenKehadiran.getText());
+            
+            // export ke excel
+            boolean sukses = views.util.CetakExcel.exportToExcel(
+                tblHasilScan,
+                filePath,
+                "Laporan Hasil Scan Absensi",
+                infoLaporan,
+                footerInfo
+            );
+            
+            if (sukses) {
+                views.dialog.info.ModalInformasi.showMessage(this, "Berhasil",
+                    "Laporan Excel berhasil disimpan ke:\n" + filePath);
+            }
+        }
     }//GEN-LAST:event_btnEksporActionPerformed
 
     private void cKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasActionPerformed

@@ -19,19 +19,28 @@ import java.util.UUID;
  */
 public class modelAturanAbsensi {
 
-    private String idAturan, hariAktif, mulaiBerangkat, batasMasuk, tutupBerangkat, jamPulang, tutupPulang;
+    private String idAturan, idSemester, hariAktif, mulaiBerangkat, batasMasuk, tutupBerangkat, jamPulang, tutupPulang;
 
     public modelAturanAbsensi() {
     }
 
-    public modelAturanAbsensi(String idAturan, String hariAktif, String mulaiBerangkat, String batasMasuk, String tutupBerangkat, String jamPulang, String tutupPulang) {
+    public modelAturanAbsensi(String idAturan, String idSemester, String hariAktif, String mulaiBerangkat, String batasMasuk, String tutupBerangkat, String jamPulang, String tutupPulang) {
         this.idAturan = idAturan;
+        this.idSemester = idSemester;
         this.hariAktif = hariAktif;
         this.mulaiBerangkat = mulaiBerangkat;
         this.batasMasuk = batasMasuk;
         this.tutupBerangkat = tutupBerangkat;
         this.jamPulang = jamPulang;
         this.tutupPulang = tutupPulang;
+    }
+
+    public String getIdSemester() {
+        return idSemester;
+    }
+
+    public void setIdSemester(String idSemester) {
+        this.idSemester = idSemester;
     }
 
     public String getIdAturan() {
@@ -100,7 +109,6 @@ public class modelAturanAbsensi {
 
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, hariAktif);
-            System.out.println(hariAktif);
             ps.setString(2, mulaiBerangkat);
             ps.setString(3, batasMasuk);
             ps.setString(4, tutupBerangkat);
@@ -117,7 +125,7 @@ public class modelAturanAbsensi {
 
     public List<modelAturanAbsensi> tampilSemua() {
         List<modelAturanAbsensi> daftarAturan = new ArrayList<>();
-        String sql = "SELECT id_aturan, hari_aktif, mulai_berangkat, batas_masuk, "
+        String sql = "SELECT id_aturan, id_semester, hari_aktif, mulai_berangkat, batas_masuk, "
                 + "tutup_berangkat, jam_pulang, tutup_pulang FROM aturan_absensi";
         try {
             Connection conn = koneksi.getConnection();
@@ -126,6 +134,7 @@ public class modelAturanAbsensi {
             while (rs.next()) {
                 modelAturanAbsensi aturan = new modelAturanAbsensi(
                         rs.getString("id_aturan"),
+                        rs.getString("id_semester"),
                         rs.getString("hari_aktif"),
                         rs.getString("mulai_berangkat"),
                         rs.getString("batas_masuk"),
@@ -139,5 +148,34 @@ public class modelAturanAbsensi {
                     "Gagal menampilkan pengaturan absensi: " + e.getMessage());
         }
         return daftarAturan;
+    }
+    
+    public modelAturanAbsensi ambilAturanSemesterAktif() {
+        modelAturanAbsensi aturan = null;
+        String sql = "SELECT aa.id_aturan, aa.id_semester, aa.hari_aktif, aa.mulai_berangkat, "
+                + "aa.batas_masuk, aa.tutup_berangkat, aa.jam_pulang, aa.tutup_pulang "
+                + "FROM aturan_absensi aa "
+                + "JOIN semester s ON aa.id_semester = s.id_semester "
+                + "WHERE s.status = 'Aktif' LIMIT 1";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                aturan = new modelAturanAbsensi(
+                        rs.getString("id_aturan"),
+                        rs.getString("id_semester"),
+                        rs.getString("hari_aktif"),
+                        rs.getString("mulai_berangkat"),
+                        rs.getString("batas_masuk"),
+                        rs.getString("tutup_berangkat"),
+                        rs.getString("jam_pulang"),
+                        rs.getString("tutup_pulang"));
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                    "Gagal mengambil aturan absensi: " + e.getMessage());
+        }
+        return aturan;
     }
 }

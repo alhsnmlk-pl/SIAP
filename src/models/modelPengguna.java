@@ -17,21 +17,22 @@ import java.util.UUID;
  *
  * @author Al
  */
-public class modelPengguna {
+public class modelPengguna extends Orang {
 
-    private String idPengguna, username, password, namaLengkap, email, noTelepon, role, status, dibuatPada;
+    private String idPengguna, username, password, namaLengkap, email, role, status, dibuatPada;
     private String terakhirMasuk;
 
     public modelPengguna() {
+        super();
     }
 
     public modelPengguna(String idPengguna, String username, String password, String namaLengkap, String email, String noTelepon, String role, String status, String dibuatPada) {
+        super(idPengguna, namaLengkap, null, noTelepon);
         this.idPengguna = idPengguna;
         this.username = username;
         this.password = password;
         this.namaLengkap = namaLengkap;
         this.email = email;
-        this.noTelepon = noTelepon;
         this.role = role;
         this.status = status;
         this.dibuatPada = dibuatPada;
@@ -43,6 +44,7 @@ public class modelPengguna {
 
     public void setIdPengguna() {
         this.idPengguna = UUID.randomUUID().toString();
+        this.id = this.idPengguna;
     }
 
     public String getUsername() {
@@ -67,6 +69,7 @@ public class modelPengguna {
 
     public void setNamaLengkap(String namaLengkap) {
         this.namaLengkap = namaLengkap;
+        this.nama = namaLengkap;
     }
 
     public String getEmail() {
@@ -75,14 +78,6 @@ public class modelPengguna {
 
     public void setEmail(String email) {
         this.email = email;
-    }
-
-    public String getNoTelepon() {
-        return noTelepon;
-    }
-
-    public void setNoTelepon(String noTelepon) {
-        this.noTelepon = noTelepon;
     }
 
     public String getRole() {
@@ -115,6 +110,31 @@ public class modelPengguna {
 
     public void setTerakhirMasuk(String terakhirMasuk) {
         this.terakhirMasuk = terakhirMasuk;
+    }
+    
+    // getter dan setter untuk atribut dari parent yang digunakan langsung
+    public String getNoTelepon() {
+        return noTelepon;
+    }
+    
+    public void setNoTelepon(String noTelepon) {
+        this.noTelepon = noTelepon;
+        super.setNoTelepon(noTelepon);
+    }
+    
+    // override method abstract dari class Orang
+    @Override
+    public String getInfoLengkap() {
+        return "pengguna " + namaLengkap + " dengan role " + role;
+    }
+    
+    // override method abstract validasi
+    @Override
+    public boolean validasiData() {
+        return username != null && !username.isEmpty()
+                && namaLengkap != null && !namaLengkap.isEmpty()
+                && email != null && !email.isEmpty()
+                && role != null && !role.isEmpty();
     }
 
     // CRUD

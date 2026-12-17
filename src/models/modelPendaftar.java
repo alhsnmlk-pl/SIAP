@@ -13,15 +13,16 @@ import java.util.UUID;
  *
  * @author Al
  */
-public class modelPendaftar {
+public class modelPendaftar extends Orang {
 
-    private String idPendaftar, tanggalDaftar, nisn, namaLengkap, jenisKelamin,
+    private String idPendaftar, tanggalDaftar, nisn, namaLengkap,
             tempatLahir, tanggalLahir, agama, anakKe, jumlahSaudara,
             alamat, status, catatanVerifikasi, idPeriode, namaSekolah,
             alamatSekolah, namaIbu, namaBapak, pendidikanIbu, pendidikanBapak,
             pekerjaanIbu, pekerjaanBapak, penghasilan, noTeleponOrangTua, alamatOrangTua;
 
     public modelPendaftar() {
+        super();
     }
 
     public modelPendaftar(String idPendaftar, String tanggalDaftar, String nisn, String namaLengkap,
@@ -31,11 +32,11 @@ public class modelPendaftar {
             String namaIbu, String namaBapak, String pendidikanIbu, String pendidikanBapak,
             String pekerjaanIbu, String pekerjaanBapak, String penghasilan, String noTeleponOrangTua,
             String alamatOrangTua) {
+        super(idPendaftar, namaLengkap, jenisKelamin, noTeleponOrangTua);
         this.idPendaftar = idPendaftar;
         this.tanggalDaftar = tanggalDaftar;
         this.nisn = nisn;
         this.namaLengkap = namaLengkap;
-        this.jenisKelamin = jenisKelamin;
         this.tempatLahir = tempatLahir;
         this.tanggalLahir = tanggalLahir;
         this.agama = agama;
@@ -61,6 +62,7 @@ public class modelPendaftar {
     // membuat id baru secara acak
     public void setIdPendaftar() {
         this.idPendaftar = UUID.randomUUID().toString();
+        this.id = this.idPendaftar;
     }
 
     public String getIdPendaftar() {
@@ -93,14 +95,17 @@ public class modelPendaftar {
 
     public void setNamaLengkap(String namaLengkap) {
         this.namaLengkap = namaLengkap;
+        this.nama = namaLengkap;
     }
 
+    // getter dan setter untuk atribut dari parent yang digunakan langsung
     public String getJenisKelamin() {
         return jenisKelamin;
     }
 
     public void setJenisKelamin(String jenisKelamin) {
         this.jenisKelamin = jenisKelamin;
+        super.setJenisKelamin(jenisKelamin);
     }
 
     public String getTempatLahir() {
@@ -261,6 +266,21 @@ public class modelPendaftar {
 
     public void setAlamatOrangTua(String alamatOrangTua) {
         this.alamatOrangTua = alamatOrangTua;
+    }
+    
+    // override method abstract dari class Orang
+    @Override
+    public String getInfoLengkap() {
+        return "pendaftar " + namaLengkap + " nisn " + nisn + " status " + status;
+    }
+    
+    // override method abstract validasi
+    @Override
+    public boolean validasiData() {
+        return namaLengkap != null && !namaLengkap.isEmpty()
+                && nisn != null && !nisn.isEmpty()
+                && jenisKelamin != null && !jenisKelamin.isEmpty()
+                && namaIbu != null && !namaIbu.isEmpty();
     }
 
     // CRUD

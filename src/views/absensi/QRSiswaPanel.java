@@ -966,21 +966,8 @@ public class QRSiswaPanel extends javax.swing.JPanel {
 
         modelSiswa siswaTerpilih = ambilSiswaTerpilih();
         perbaruiPratinjauSiswa(siswaTerpilih);
-        if (siswaTerpilih == null) {
-            return;
-        }
-
-        try {
-            BufferedImage gambarQr = buatGambarQrSiswa(siswaTerpilih);
-            if (gambarQr != null) {
-                gambarQrYangSedangDitampilkan = gambarQr;
-                lblKartuQR.setIcon(new ImageIcon(gambarQr));
-                lblKartuQR.setText(null);
-            }
-        } catch (WriterException e) {
-            views.dialog.info.ModalGagal.showGagal(
-                    this, "Gagal Membuat Pratinjau QR", e.getMessage());
-        }
+        // QR tidak langsung dibuat, hanya menampilkan data siswa
+        // User harus klik tombol Generate untuk membuat QR
     }//GEN-LAST:event_cSiswaActionPerformed
 
     private void btnUnduhPNGActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUnduhPNGActionPerformed

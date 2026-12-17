@@ -66,18 +66,14 @@ public class modelTahunPelajaran {
             ps.setString(2, namaTahun);
             ps.setString(3, aktif);
 
-            boolean berhasil = ps.executeUpdate() > 0;
-            if (berhasil && "Aktif".equals(aktif)) {
-                siapkanTahunAktif();
-            }
-            return berhasil;
+            return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah tahun pelajaran: " + e.getMessage());
             return false;
         }
     }
 
-// Ubah
+    // Ubah
     public boolean ubah() {
         String sql = "UPDATE tahun_pelajaran SET nama_tahun = ?, status = ? WHERE id_tahun = ?";
         try {
@@ -88,38 +84,57 @@ public class modelTahunPelajaran {
             ps.setString(2, aktif);
             ps.setString(3, idTahun);
 
-            boolean berhasil = ps.executeUpdate() > 0;
-            if (berhasil && "Aktif".equals(aktif)) {
-                siapkanTahunAktif();
-            }
-            return berhasil;
+            return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah tahun pelajaran: " + e.getMessage());
             return false;
         }
     }
 
-// Khusus saat tahun pelajaran diaktifkan
-    private void siapkanTahunAktif() {
-        String[] daftarSql = {
-            "UPDATE tahun_pelajaran SET status = 'Tidak Aktif' WHERE id_tahun <> ?",
-            "UPDATE periode_ppdb SET status = 'Tutup' WHERE id_tahun <> ?",
-            "INSERT INTO periode_ppdb (id_periode, kuota, status, id_tahun) "
-            + "SELECT UUID(), 0, 'Tutup', t.id_tahun FROM tahun_pelajaran t "
-            + "WHERE t.id_tahun = ? AND NOT EXISTS "
-            + "(SELECT 1 FROM periode_ppdb p WHERE p.id_tahun = t.id_tahun)"
-        };
 
+    
+    // Nonaktifkan tahun pelajaran lain
+    public boolean nonaktifkanLainnya() {
+        String sql = "UPDATE tahun_pelajaran SET status = 'Tidak Aktif' WHERE id_tahun <> ?";
         try {
             Connection conn = koneksi.getConnection();
-            for (String sql : daftarSql) {
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ps.setString(1, idTahun);
-                ps.executeUpdate();
-            }
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idTahun);
+            return ps.executeUpdate() >= 0;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menyiapkan periode PPDB: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menonaktifkan tahun pelajaran lain: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Tutup periode PPDB tahun lain
+    public boolean tutupPeriodeLainnya() {
+        String sql = "UPDATE periode_ppdb SET status = 'Tutup' WHERE id_tahun <> ?";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idTahun);
+            return ps.executeUpdate() >= 0;
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menutup periode PPDB: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Buat periode PPDB jika belum ada
+    public boolean buatPeriodePPDB() {
+        String sql = "INSERT INTO periode_ppdb (id_periode, kuota, status, id_tahun) "
+                + "SELECT UUID(), 0, 'Tutup', ? FROM DUAL "
+                + "WHERE NOT EXISTS (SELECT 1 FROM periode_ppdb WHERE id_tahun = ?)";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idTahun);
+            ps.setString(2, idTahun);
+            return ps.executeUpdate() >= 0;
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal membuat periode PPDB: " + e.getMessage());
+            return false;
         }
     }
 

@@ -17,20 +17,20 @@ import java.util.UUID;
  *
  * @author Al
  */
-public class modelGuru {
+public class modelGuru extends Orang {
 
-    private String idGuru, nip, namaGuru, jenisKelamin, mataPelajaran, noTelepon;
+    private String idGuru, nip, namaGuru, mataPelajaran;
 
     public modelGuru() {
+        super();
     }
 
     public modelGuru(String idGuru, String nip, String namaGuru, String jenisKelamin, String mataPelajaran, String noTelepon) {
+        super(idGuru, namaGuru, jenisKelamin, noTelepon);
         this.idGuru = idGuru;
         this.nip = nip;
         this.namaGuru = namaGuru;
-        this.jenisKelamin = jenisKelamin;
         this.mataPelajaran = mataPelajaran;
-        this.noTelepon = noTelepon;
     }
 
     public String getIdGuru() {
@@ -39,6 +39,7 @@ public class modelGuru {
 
     public void setIdGuru() {
         this.idGuru = UUID.randomUUID().toString();
+        this.id = this.idGuru;
     }
 
     public String getNip() {
@@ -55,14 +56,7 @@ public class modelGuru {
 
     public void setNamaGuru(String namaGuru) {
         this.namaGuru = namaGuru;
-    }
-
-    public String getJenisKelamin() {
-        return jenisKelamin;
-    }
-
-    public void setJenisKelamin(String jenisKelamin) {
-        this.jenisKelamin = jenisKelamin;
+        this.nama = namaGuru;
     }
 
     public String getMataPelajaran() {
@@ -72,13 +66,38 @@ public class modelGuru {
     public void setMataPelajaran(String mataPelajaran) {
         this.mataPelajaran = mataPelajaran;
     }
-
+    
+    // getter dan setter untuk atribut dari parent yang digunakan langsung
+    public String getJenisKelamin() {
+        return jenisKelamin;
+    }
+    
+    public void setJenisKelamin(String jenisKelamin) {
+        this.jenisKelamin = jenisKelamin;
+        super.setJenisKelamin(jenisKelamin);
+    }
+    
     public String getNoTelepon() {
         return noTelepon;
     }
-
+    
     public void setNoTelepon(String noTelepon) {
         this.noTelepon = noTelepon;
+        super.setNoTelepon(noTelepon);
+    }
+    
+    // override method abstract dari class Orang
+    @Override
+    public String getInfoLengkap() {
+        return "guru " + namaGuru + " mengajar " + mataPelajaran;
+    }
+    
+    // override method abstract validasi
+    @Override
+    public boolean validasiData() {
+        return namaGuru != null && !namaGuru.isEmpty() 
+                && nip != null && !nip.isEmpty()
+                && mataPelajaran != null && !mataPelajaran.isEmpty();
     }
 
     // CRUD 

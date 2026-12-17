@@ -17,21 +17,22 @@ import java.util.UUID;
  *
  * @author Al
  */
-public class modelSiswa {
+public class modelSiswa extends Orang {
 
-    private String idSiswa, nis, namaLengkap, jenisKelamin, namaWali, alamat, statusSiswa, idPendaftar, kelas, namaKelas;
+    private String idSiswa, nis, namaLengkap, namaWali, alamat, statusSiswa, idPendaftar, kelas, namaKelas;
 
     public modelSiswa() {
+        super();
     }
 
     public modelSiswa(String idSiswa, String nis, String namaLengkap,
             String jenisKelamin, String namaWali, String alamat,
             String statusSiswa, String idPendaftar, String kelas,
             String namaKelas) {
+        super(idSiswa, namaLengkap, jenisKelamin, null);
         this.idSiswa = idSiswa;
         this.nis = nis;
         this.namaLengkap = namaLengkap;
-        this.jenisKelamin = jenisKelamin;
         this.namaWali = namaWali;
         this.alamat = alamat;
         this.statusSiswa = statusSiswa;
@@ -46,6 +47,7 @@ public class modelSiswa {
 
     public void setIdSiswa() {
         this.idSiswa = UUID.randomUUID().toString();
+        this.id = this.idSiswa;
     }
 
     public String getNis() {
@@ -62,14 +64,7 @@ public class modelSiswa {
 
     public void setNamaLengkap(String namaLengkap) {
         this.namaLengkap = namaLengkap;
-    }
-
-    public String getJenisKelamin() {
-        return jenisKelamin;
-    }
-
-    public void setJenisKelamin(String jenisKelamin) {
-        this.jenisKelamin = jenisKelamin;
+        this.nama = namaLengkap;
     }
 
     public String getNamaWali() {
@@ -119,6 +114,30 @@ public class modelSiswa {
     public void setNamaKelas(String namaKelas) {
         this.namaKelas = namaKelas;
     }
+    
+    // getter dan setter untuk atribut dari parent yang digunakan langsung
+    public String getJenisKelamin() {
+        return jenisKelamin;
+    }
+    
+    public void setJenisKelamin(String jenisKelamin) {
+        this.jenisKelamin = jenisKelamin;
+        super.setJenisKelamin(jenisKelamin);
+    }
+    
+    // override method abstract dari class Orang
+    @Override
+    public String getInfoLengkap() {
+        return "siswa " + namaLengkap + " kelas " + namaKelas + " status " + statusSiswa;
+    }
+    
+    // override method abstract validasi
+    @Override
+    public boolean validasiData() {
+        return namaLengkap != null && !namaLengkap.isEmpty()
+                && nis != null && !nis.isEmpty()
+                && namaWali != null && !namaWali.isEmpty();
+    }
 
     // CRUD 
     // Tambah Siswa
@@ -127,8 +146,8 @@ public class modelSiswa {
                 + "(id_siswa, nis, nama_lengkap, jenis_kelamin, nama_wali, alamat, "
                 + "status_siswa, id_pendaftar) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        String sqlKelas = "INSERT INTO riwayat_kelas (id_riwayat, id_siswa, id_kelas) "
-                + "VALUES (?, ?, ?)";
+        String sqlKelas = "INSERT INTO riwayat_kelas (id_riwayat, id_siswa, id_kelas, id_semester) "
+                + "VALUES (?, ?, ?, (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1))";
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement psSiswa = conn.prepareStatement(sqlSiswa);
@@ -189,7 +208,8 @@ public class modelSiswa {
             }
 
             if (idRiwayat == null) {
-                String sqlTambahRiwayat = "INSERT INTO riwayat_kelas (id_riwayat, id_siswa, id_kelas) VALUES (?, ?, ?)";
+                String sqlTambahRiwayat = "INSERT INTO riwayat_kelas (id_riwayat, id_siswa, id_kelas, id_semester) "
+                        + "VALUES (?, ?, ?, (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1))";
                 PreparedStatement psTambahRiwayat = conn.prepareStatement(sqlTambahRiwayat);
                 psTambahRiwayat.setString(1, UUID.randomUUID().toString());
                 psTambahRiwayat.setString(2, idSiswa);
@@ -267,6 +287,7 @@ public class modelSiswa {
         List<modelSiswa> daftar = new ArrayList<>();
         String sql = "SELECT * FROM view_data_siswa "
                 + "WHERE id_kelas = ? AND status_siswa = 'Aktif' "
+                + "AND id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1) "
                 + "ORDER BY nama_lengkap ASC";
 
         try {
@@ -307,7 +328,8 @@ public class modelSiswa {
     public List<modelSiswa> cariSiswa(String keyword, String idKelas) {
         List<modelSiswa> daftar = new ArrayList<>();
         String sql = "SELECT * FROM view_data_siswa "
-                + "WHERE (nis LIKE ? OR nama_lengkap LIKE ?) ";
+                + "WHERE (nis LIKE ? OR nama_lengkap LIKE ?) "
+                + "AND id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1) ";
         if (idKelas != null) {
             sql += "AND id_kelas = ? AND status_siswa = 'Aktif' ";
         }
@@ -316,7 +338,7 @@ public class modelSiswa {
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            String pola = keyword.trim() + "%";
+            String pola = "%" + keyword.trim() + "%";
             ps.setString(1, pola);
             ps.setString(2, pola);
             if (idKelas != null) {
@@ -345,10 +367,11 @@ public class modelSiswa {
         return daftar;
     }
 
-    // Memindahkan siswa terpilih ke kelas tujuan.
+    // Memindahkan siswa terpilih ke kelas tujuan di semester yang sama
     public boolean naikkanKelas(List<String> daftarIdSiswa, String idKelasAsal, String idKelasTujuan) {
         String sql = "UPDATE riwayat_kelas SET id_kelas = ? "
-                + "WHERE id_siswa = ? AND id_kelas = ?";
+                + "WHERE id_siswa = ? AND id_kelas = ? "
+                + "AND id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1)";
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
@@ -368,12 +391,13 @@ public class modelSiswa {
         }
     }
 
-    // Meluluskan siswa kelas IX dan menghapus relasi kelasnya.
+    // Meluluskan siswa kelas IX dan menghapus relasi kelasnya di semester aktif.
     public boolean luluskanSiswa(List<String> daftarIdSiswa, String idKelasAsal) {
         String sqlNonaktifkan = "UPDATE siswa SET status_siswa = 'Tidak Aktif' "
                 + "WHERE id_siswa = ? AND status_siswa = 'Aktif'";
         String sqlHapusKelas = "DELETE FROM riwayat_kelas "
-                + "WHERE id_siswa = ? AND id_kelas = ?";
+                + "WHERE id_siswa = ? AND id_kelas = ? "
+                + "AND id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1)";
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement psNonaktifkan = conn.prepareStatement(sqlNonaktifkan);

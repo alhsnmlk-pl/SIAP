@@ -43,13 +43,26 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         daftarPeriode.clear();
         daftarPeriode.addAll(new modelPeriodePPDB().tampilsemua());
         cTahunPelajaran.removeAllItems();
+        
+        // Cari index periode yang sedang dibuka
+        int indexPeriodeBuka = -1;
         for (int i = 0; i < daftarPeriode.size(); i++) {
             String namaTahun = daftarPeriode.get(i).getNamaTahun();
             cTahunPelajaran.addItem(namaTahun);
+            
+            // Cek apakah periode ini sedang dibuka
+            if ("Buka".equalsIgnoreCase(daftarPeriode.get(i).getStatus())) {
+                indexPeriodeBuka = i;
+            }
         }
+        
         sedangMemuat = false;
+        
         if (!daftarPeriode.isEmpty()) {
-            tampilkanPengaturanPeriode(0);
+            // Prioritas: select periode yang buka, jika tidak ada select index 0
+            int indexTerpilih = indexPeriodeBuka >= 0 ? indexPeriodeBuka : 0;
+            cTahunPelajaran.setSelectedIndex(indexTerpilih);
+            tampilkanPengaturanPeriode(indexTerpilih);
         } else {
             tKuotaSiswa.setText("");
             tLinkSpreadsheetJawaban.setText("");
@@ -499,18 +512,81 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
                     "Kuota harus berupa bilangan bulat lebih dari nol.");
             return;
         }
+        
         List<modelJadwalPpdb> jadwalBaru = kumpulkanJadwal();
         if (jadwalBaru == null) {
             return;
         }
+        
         modelPeriodePPDB periode = daftarPeriode.get(indexPeriode);
+        
+        // Validasi: Jika user mau membuka periode ini, cek apakah ada periode lain yang sudah dibuka
+        if (tglBukaTutupPPDB.isSelected() && !"Buka".equalsIgnoreCase(periode.getStatus())) {
+            // Cek apakah ada periode lain yang dibuka
+            boolean adaPeriodeLainDibuka = false;
+            String namaTahunDibuka = "";
+            for (modelPeriodePPDB p : daftarPeriode) {
+                if (!p.getIdPeriode().equals(periode.getIdPeriode()) 
+                        && "Buka".equalsIgnoreCase(p.getStatus())) {
+                    adaPeriodeLainDibuka = true;
+                    namaTahunDibuka = p.getNamaTahun();
+                    break;
+                }
+            }
+            
+            if (adaPeriodeLainDibuka) {
+                views.dialog.info.ModalWarning.showWarning(this, "Tidak Bisa Membuka Periode",
+                        "Hanya boleh ada 1 periode PPDB yang dibuka.\n"
+                        + "Periode " + namaTahunDibuka + " sedang dibuka.\n"
+                        + "Tutup periode tersebut terlebih dahulu.");
+                return;
+            }
+        }
+        
         periode.setKuota(kuota);
         periode.setStatus(tglBukaTutupPPDB.isSelected() ? "Buka" : "Tutup");
         periode.setLinkSpreadsheet(tLinkSpreadsheetJawaban.getText().trim());
 
-        if (!periode.simpanDenganJadwal(jadwalBaru, daftarJadwalPeriode)) {
+        // Update periode PPDB
+        if (!periode.ubah()) {
             return;
         }
+        
+        // Simpan jadwal: insert baru, update yang ada, hapus yang dihapus
+        java.util.Set<String> idJadwalDipertahankan = new java.util.HashSet<>();
+        
+        for (modelJadwalPpdb jadwal : jadwalBaru) {
+            if (jadwal.getIdJadwal() == null || jadwal.getIdJadwal().trim().isEmpty()) {
+                // Jadwal baru - tambah
+                jadwal.setIdJadwal();
+                jadwal.setIdPeriode(periode.getIdPeriode());
+                if (!jadwal.tambah()) {
+                    views.dialog.info.ModalGagal.showGagal(this, "Gagal", 
+                            "Gagal menambah jadwal: " + jadwal.getKegiatan());
+                    return;
+                }
+            } else {
+                // Jadwal sudah ada - ubah
+                if (!jadwal.ubah()) {
+                    views.dialog.info.ModalGagal.showGagal(this, "Gagal", 
+                            "Gagal mengubah jadwal: " + jadwal.getKegiatan());
+                    return;
+                }
+            }
+            idJadwalDipertahankan.add(jadwal.getIdJadwal());
+        }
+        
+        // Hapus jadwal yang tidak ada di jadwalBaru
+        for (modelJadwalPpdb jadwal : daftarJadwalPeriode) {
+            if (!idJadwalDipertahankan.contains(jadwal.getIdJadwal())) {
+                if (!jadwal.hapus()) {
+                    views.dialog.info.ModalGagal.showGagal(this, "Gagal", 
+                            "Gagal menghapus jadwal: " + jadwal.getKegiatan());
+                    return;
+                }
+            }
+        }
+        
         views.dialog.info.ModalInformasi.showMessage(this, "Berhasil",
                 "Pengaturan PPDB berhasil disimpan.");
         loadPengaturanPPDB();

@@ -10,9 +10,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -155,63 +153,6 @@ public class modelPeriodePPDB {
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah pengaturan PPDB: " + e.getMessage());
-            return false;
-        }
-    }
-
-    public boolean simpanDenganJadwal(List<modelJadwalPpdb> jadwalBaru, List<modelJadwalPpdb> jadwalLama) {
-        String sqlUpdatePeriode = "UPDATE periode_ppdb SET kuota = ?, status = ?, link_spreadsheet = ? WHERE id_periode = ?";
-        String sqlInsertJadwal = "INSERT INTO jadwal_ppdb (id_jadwal, kegiatan, mulai, selesai, id_periode) VALUES (?, ?, ?, ?, ?)";
-        String sqlUpdateJadwal = "UPDATE jadwal_ppdb SET kegiatan = ?, mulai = ?, selesai = ? WHERE id_jadwal = ? AND id_periode = ?";
-        String sqlDeleteJadwal = "DELETE FROM jadwal_ppdb WHERE id_jadwal = ? AND id_periode = ?";
-        
-        try {
-            Connection conn = koneksi.getConnection();
-            Set<String> idJadwalDipertahankan = new HashSet<>();
-            
-            PreparedStatement psUpdatePeriode = conn.prepareStatement(sqlUpdatePeriode);
-            psUpdatePeriode.setInt(1, kuota);
-            psUpdatePeriode.setString(2, status);
-            psUpdatePeriode.setString(3, linkSpreadsheet);
-            psUpdatePeriode.setString(4, idPeriode);
-            psUpdatePeriode.executeUpdate();
-
-            PreparedStatement psInsertJadwal = conn.prepareStatement(sqlInsertJadwal);
-            PreparedStatement psUpdateJadwal = conn.prepareStatement(sqlUpdateJadwal);
-            
-            for (modelJadwalPpdb jadwal : jadwalBaru) {
-                if (jadwal.getIdJadwal() == null || jadwal.getIdJadwal().trim().isEmpty()) {
-                    jadwal.setIdJadwal();
-                    psInsertJadwal.setString(1, jadwal.getIdJadwal());
-                    psInsertJadwal.setString(2, jadwal.getKegiatan());
-                    psInsertJadwal.setString(3, jadwal.getMulai());
-                    psInsertJadwal.setString(4, jadwal.getSelesai());
-                    psInsertJadwal.setString(5, idPeriode);
-                    psInsertJadwal.executeUpdate();
-                } else {
-                    psUpdateJadwal.setString(1, jadwal.getKegiatan());
-                    psUpdateJadwal.setString(2, jadwal.getMulai());
-                    psUpdateJadwal.setString(3, jadwal.getSelesai());
-                    psUpdateJadwal.setString(4, jadwal.getIdJadwal());
-                    psUpdateJadwal.setString(5, idPeriode);
-                    psUpdateJadwal.executeUpdate();
-                }
-                idJadwalDipertahankan.add(jadwal.getIdJadwal());
-            }
-
-            PreparedStatement psDeleteJadwal = conn.prepareStatement(sqlDeleteJadwal);
-            for (modelJadwalPpdb jadwal : jadwalLama) {
-                if (!idJadwalDipertahankan.contains(jadwal.getIdJadwal())) {
-                    psDeleteJadwal.setString(1, jadwal.getIdJadwal());
-                    psDeleteJadwal.setString(2, idPeriode);
-                    psDeleteJadwal.executeUpdate();
-                }
-            }
-            
-            return true;
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menyimpan pengaturan PPDB: " + e.getMessage());
             return false;
         }
     }

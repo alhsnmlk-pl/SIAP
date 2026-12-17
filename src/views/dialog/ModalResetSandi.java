@@ -106,8 +106,6 @@ public class ModalResetSandi extends javax.swing.JDialog {
         jLabel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel5.setPreferredSize(new java.awt.Dimension(39, 32));
         jPanel3.add(jLabel5, java.awt.BorderLayout.PAGE_START);
-
-        tSandiBaru.setText("jPasswordField1");
         jPanel3.add(tSandiBaru, java.awt.BorderLayout.CENTER);
 
         getContentPane().add(jPanel3, java.awt.BorderLayout.CENTER);
