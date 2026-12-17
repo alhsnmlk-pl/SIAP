@@ -23,7 +23,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
     private String kelasFilter = "";
     private List<modelKelas> daftarKelas = new ArrayList<>();
     private List<modelAbsensi> daftarAbsensi = new ArrayList<>();
-    
+
     public HasilScanPanel() {
         initComponents();
         UiStyles.setSvgIcon(jLabel1, "IconStudents.svg");
@@ -31,7 +31,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         UiStyles.setSvgIcon(jLabel7, "IconClock.svg");
         UiStyles.setSvgIcon(jLabel10, "IconCheckBlue.svg");
         UiStyles.setComboBoxStyle(cKelas);
-        UiStyles.setSecondaryButton(btnEkspor);
         UiStyles.setDangerButton(btnHapusAbsensi);
         UiStyles.setRoundedPanel(jPanel3, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel4, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
@@ -48,7 +47,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
         loadTable();
         loadStatistik();
     }
-    
+
     private void loadKelas() {
         cKelas.removeAllItems();
         cKelas.addItem("Semua Kelas");
@@ -58,7 +57,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
         }
         cKelas.setSelectedIndex(0);
     }
-    
+
     private void loadTable() {
         SimpleDateFormat formatTanggal = new SimpleDateFormat("yyyy-MM-dd");
         Date tanggalDipilih = tTanggal.getDate();
@@ -91,10 +90,10 @@ public class HasilScanPanel extends javax.swing.JPanel {
         model.addColumn("Status");
         model.addColumn("Keterangan");
         clearDetail();
-        
+
         for (int i = 0; i < daftarAbsensi.size(); i++) {
             modelAbsensi absensi = daftarAbsensi.get(i);
-            
+
             String nis = absensi.getNis();
             String nama = absensi.getNamaSiswa();
             String kelas = absensi.getNamaKelas();
@@ -102,15 +101,15 @@ public class HasilScanPanel extends javax.swing.JPanel {
             String pulang = "-";
             String status = absensi.getStatus();
             String keterangan = "";
-            
+
             if (absensi.getBerangkatPada() != null && absensi.getBerangkatPada().isEmpty() == false) {
                 berangkat = tampilkanWaktu(absensi.getBerangkatPada());
             }
-            
+
             if (absensi.getPulangPada() != null && absensi.getPulangPada().isEmpty() == false) {
                 pulang = tampilkanWaktu(absensi.getPulangPada());
             }
-            
+
             if (berangkat.equals("-") == false && pulang.equals("-") == false) {
                 keterangan = "Lengkap";
             } else if (berangkat.equals("-") == false && pulang.equals("-")) {
@@ -120,7 +119,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
             } else {
                 keterangan = "Belum Absen";
             }
-            
+
             Object[] row = {absensi.getIdAbsensi(), nis, nama, kelas,
                 berangkat, pulang, status, keterangan};
             model.addRow(row);
@@ -129,7 +128,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
         tblHasilScan.removeColumn(tblHasilScan.getColumnModel().getColumn(0));
         StyleTabel.pasang(jPanel19, tblHasilScan, 130, 210, 100, 110, 110, 110, 130);
     }
-    
+
     private void loadStatistik() {
         int totalSiswa = 0;
         models.modelSiswa dataSiswa = new models.modelSiswa();
@@ -146,47 +145,46 @@ public class HasilScanPanel extends javax.swing.JPanel {
         int hitungTerlambat = 0;
         int hitungSudahPulang = 0;
         int hitungSudahBerangkat = 0;
-        
+
         for (int i = 0; i < daftarAbsensi.size(); i++) {
             modelAbsensi absensi = daftarAbsensi.get(i);
-            
-            
+
             // Hitung jumlah hadir (status Hadir)
             if (absensi.getStatus() != null && absensi.getStatus().equals("Hadir")) {
                 hitungHadir = hitungHadir + 1;
             }
-            
+
             // Hitung jumlah terlambat (status Terlambat)
             if (absensi.getStatus() != null && absensi.getStatus().equals("Terlambat")) {
                 hitungTerlambat = hitungTerlambat + 1;
             }
-            
+
             // Hitung yang sudah berangkat (Hadir atau Terlambat yang sudah scan berangkat)
             if (absensi.getBerangkatPada() != null && absensi.getBerangkatPada().isEmpty() == false) {
                 hitungSudahBerangkat = hitungSudahBerangkat + 1;
             }
-            
+
             // Hitung yang sudah pulang (sudah scan pulang)
             if (absensi.getPulangPada() != null && absensi.getPulangPada().isEmpty() == false) {
                 hitungSudahPulang = hitungSudahPulang + 1;
             }
         }
-        
+
         // Hitung total kehadiran (Hadir + Terlambat)
         int totalKehadiran = hitungHadir + hitungTerlambat;
-        
+
         // Hitung persentase kehadiran berdasarkan total siswa
         double persenHadir = 0.0;
         if (totalSiswa > 0) {
             persenHadir = (double) totalKehadiran / (double) totalSiswa * 100.0;
         }
-        
+
         // Hitung yang belum pulang (sudah berangkat tapi belum pulang)
         int belumPulang = hitungSudahBerangkat - hitungSudahPulang;
         if (belumPulang < 0) {
             belumPulang = 0;
         }
-        
+
         // Update UI
         jumlahSIswa.setText(String.valueOf(totalSiswa));
         jumlahHadir.setText(String.valueOf(totalKehadiran));
@@ -218,7 +216,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
         tketerangan.setText("-");
         btnHapusAbsensi.setEnabled(false);
     }
-    
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -241,7 +239,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         lblHeader = new javax.swing.JLabel();
         lblInfoHariIni = new javax.swing.JLabel();
         jPanel13 = new javax.swing.JPanel();
-        btnEkspor = new javax.swing.JButton();
         cKelas = new javax.swing.JComboBox<>();
         tTanggal = new com.toedter.calendar.JDateChooser();
         jPanel1 = new javax.swing.JPanel();
@@ -318,14 +315,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         jPanel13.setPreferredSize(new java.awt.Dimension(417, 44));
         jPanel13.setLayout(new java.awt.BorderLayout(8, 8));
 
-        btnEkspor.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnEkspor.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconDownload.png"))); // NOI18N
-        btnEkspor.setText("Ekspor");
-        btnEkspor.setMargin(new java.awt.Insets(0, 16, 0, 16));
-        btnEkspor.setPreferredSize(new java.awt.Dimension(107, 21));
-        btnEkspor.addActionListener(this::btnEksporActionPerformed);
-        jPanel13.add(btnEkspor, java.awt.BorderLayout.LINE_END);
-
         cKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua Kelas", "Kelas 8A", "Kelas 9A", "Kelas 9B" }));
         cKelas.setPreferredSize(new java.awt.Dimension(150, 22));
@@ -345,8 +334,8 @@ public class HasilScanPanel extends javax.swing.JPanel {
                         .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 239, Short.MAX_VALUE))
                     .addComponent(lblInfoHariIni, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
-                .addGap(208, 208, 208)
-                .addComponent(jPanel13, javax.swing.GroupLayout.PREFERRED_SIZE, 407, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(342, 342, 342)
+                .addComponent(jPanel13, javax.swing.GroupLayout.PREFERRED_SIZE, 273, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         pnlHeaderLayout.setVerticalGroup(
             pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -582,57 +571,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnEksporActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEksporActionPerformed
-        // pilih lokasi save file
-        javax.swing.JFileChooser fileChooser = new javax.swing.JFileChooser();
-        fileChooser.setDialogTitle("Simpan Laporan Excel");
-        fileChooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Excel Files", "xlsx"));
-        fileChooser.setSelectedFile(new java.io.File("Hasil_Scan_Absensi.xlsx"));
-        
-        if (fileChooser.showSaveDialog(this) == javax.swing.JFileChooser.APPROVE_OPTION) {
-            String filePath = fileChooser.getSelectedFile().getAbsolutePath();
-            if (!filePath.endsWith(".xlsx")) {
-                filePath += ".xlsx";
-            }
-            
-            // siapkan info header
-            java.util.Map<String, String> infoLaporan = new java.util.HashMap<>();
-            
-            SimpleDateFormat sdf = new SimpleDateFormat("dd MMMM yyyy");
-            Date tanggalDipilih = tTanggal.getDate();
-            if (tanggalDipilih == null) {
-                tanggalDipilih = new Date();
-            }
-            infoLaporan.put("Tanggal", sdf.format(tanggalDipilih));
-            
-            String kelasInfo = cKelas.getSelectedItem() != null ? 
-                cKelas.getSelectedItem().toString() : "Semua Kelas";
-            infoLaporan.put("Kelas", kelasInfo);
-            
-            // siapkan info footer
-            java.util.Map<String, String> footerInfo = new java.util.HashMap<>();
-            footerInfo.put("Total Siswa", jumlahSIswa.getText());
-            footerInfo.put("Jumlah Hadir", jumlahHadir.getText());
-            footerInfo.put("Jumlah Terlambat", jumlahTerlambat.getText());
-            footerInfo.put("Sudah Pulang", jumlahSudahPulang.getText());
-            footerInfo.put("Persentase Kehadiran", persenKehadiran.getText());
-            
-            // export ke excel
-            boolean sukses = views.util.CetakExcel.exportToExcel(
-                tblHasilScan,
-                filePath,
-                "Laporan Hasil Scan Absensi",
-                infoLaporan,
-                footerInfo
-            );
-            
-            if (sukses) {
-                views.dialog.info.ModalInformasi.showMessage(this, "Berhasil",
-                    "Laporan Excel berhasil disimpan ke:\n" + filePath);
-            }
-        }
-    }//GEN-LAST:event_btnEksporActionPerformed
-
     private void cKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasActionPerformed
         Object pilihanKelas = cKelas.getSelectedItem();
         if (pilihanKelas == null) {
@@ -662,7 +600,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
         if (baris < 0) {
             return;
         }
-        
+
         int barisModel = tblHasilScan.convertRowIndexToModel(baris);
         javax.swing.table.TableModel model = tblHasilScan.getModel();
         String idAbsensi = model.getValueAt(barisModel, 0).toString();
@@ -727,10 +665,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnHapusAbsensiActionPerformed
 
 
-
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnEkspor;
     private javax.swing.JButton btnHapusAbsensi;
     private javax.swing.JComboBox<String> cKelas;
     private javax.swing.JLabel jLabel1;

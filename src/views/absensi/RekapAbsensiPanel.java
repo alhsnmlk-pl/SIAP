@@ -435,7 +435,62 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_cKelasActionPerformed
 
     private void btnEksporActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEksporActionPerformed
-        // Fitur ekspor belum tersedia.
+        Date tanggalDipilih = tTanggal.getDate();
+
+        if (tanggalDipilih == null) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
+                    "Pilih tanggal terlebih dahulu.");
+        } else if (tblRekapAbsensi.getRowCount() == 0) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
+                    "Tidak ada data untuk diekspor.");
+        } else {
+            String kelasInfo;
+            if (cKelas.getSelectedItem() != null) {
+                kelasInfo = cKelas.getSelectedItem().toString();
+            } else {
+                kelasInfo = "Semua";
+            }
+
+            // nama file sesuai tanggal dan kelas
+            String namaFile = "Rekap_Absensi_"
+                    + new SimpleDateFormat("yyyy-MM-dd").format(tanggalDipilih)
+                    + "_" + kelasInfo;
+            namaFile = namaFile.replaceAll("[\\\\/:*?\"<>|]", "-").replace(" ", "_") + ".xlsx";
+
+            javax.swing.JFileChooser fileChooser = new javax.swing.JFileChooser();
+            fileChooser.setDialogTitle("Simpan Rekap Absensi");
+            fileChooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Excel Files", "xlsx"));
+            fileChooser.setSelectedFile(new java.io.File(namaFile));
+
+            if (fileChooser.showSaveDialog(this) == javax.swing.JFileChooser.APPROVE_OPTION) {
+                String filePath = fileChooser.getSelectedFile().getAbsolutePath();
+                if (!filePath.toLowerCase().endsWith(".xlsx")) {
+                    filePath += ".xlsx";
+                }
+
+                // info header
+                java.util.Map<String, String> infoLaporan = new java.util.LinkedHashMap<>();
+                infoLaporan.put("Tanggal", new SimpleDateFormat("dd MMMM yyyy",
+                        new java.util.Locale("id", "ID")).format(tanggalDipilih));
+                infoLaporan.put("Kelas", kelasInfo);
+
+                // ringkasan di bawah tabel
+                java.util.Map<String, String> footerInfo = new java.util.LinkedHashMap<>();
+                footerInfo.put("Absen Berangkat", lblAbsenBerangkat.getText());
+                footerInfo.put("Terlambat", lblTerlmabat.getText());
+                footerInfo.put("Absen Pulang", lblPulang.getText());
+                footerInfo.put("Tidak Absen Pulang", lblTidakAbsenPulang.getText());
+
+                boolean sukses = views.util.CetakExcel.exportToExcel(
+                        tblRekapAbsensi, filePath, "Laporan Rekap Absensi",
+                        infoLaporan, footerInfo);
+
+                if (sukses) {
+                    views.dialog.info.ModalInformasi.showMessage(this, "Berhasil",
+                            "Rekap absensi berhasil disimpan ke:\n" + filePath);
+                }
+            }
+        }
     }//GEN-LAST:event_btnEksporActionPerformed
 
     private void tTanggalPropertyChange(java.beans.PropertyChangeEvent evt) {

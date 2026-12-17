@@ -66,6 +66,8 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         
         tglPerKelas.setSelected(true);
         UiStyles.setRoundedPanel(jPanel14, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel3, 16, 24, 16, 24, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel2, 16, 24, 16, 24, 32, "#ECEDEB", 1f);
         UiStyles.setGreenTextToggle(tglPerKelas);
         UiStyles.setGreenTextToggle(tglPerSiswa);
         

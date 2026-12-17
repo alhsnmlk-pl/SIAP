@@ -38,7 +38,7 @@ public class CetakPDF {
             document.add(namaSekolah);
             
             // alamat sekolah
-            Paragraph alamat = new Paragraph("Jl. Raya Kepel, Kec. Kepel, Kab. Madrasah", FONT_SMALL);
+            Paragraph alamat = new Paragraph("Ds. Kepel, Kec. Ngetos, Kab. Nganjuk", FONT_SMALL);
             alamat.setAlignment(Element.ALIGN_CENTER);
             alamat.setSpacingAfter(10);
             document.add(alamat);

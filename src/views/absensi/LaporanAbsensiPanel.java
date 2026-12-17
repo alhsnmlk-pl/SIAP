@@ -16,7 +16,6 @@ import java.util.Date;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
 
-
 /**
  *
  * @author Al
@@ -57,33 +56,33 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         UiStyles.setSecondaryButton(btnCetakPDF);
 
         btnCetakPDF.setEnabled(false);
-        
+
         // hapus item kosong dari cSesiAbsensi
         cSesiAbsensi.removeAllItems();
         cSesiAbsensi.addItem("Berangkat & Pulang");
         cSesiAbsensi.addItem("Berangkat Saja");
         cSesiAbsensi.addItem("Pulang Saja");
-        
+
         // ambil tahun aktif
         namaTahunAktif = new modelLaporanAbsensi().ambilNamaTahunAktif();
         if (namaTahunAktif == null) {
             namaTahunAktif = "2025/2026";
         }
-        
+
         // set tanggal default hari ini
         tgglDariTanggal.setDate(new Date());
         tgglSampai.setDate(new Date());
-        
+
         // load combo
         muatDaftarKelas();
         muatDaftarSiswa();
         muatDaftarBulan();
-        
+
         // set default jenis laporan
         cJenisLaporan1.setSelectedIndex(0);
         aturKomponen();
     }
-    
+
     private void muatDaftarKelas() {
         memuatFilter = true;
         try {
@@ -92,7 +91,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             memuatFilter = false;
         }
     }
-    
+
     private void muatDaftarSiswa() {
         memuatFilter = true;
         try {
@@ -101,7 +100,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             memuatFilter = false;
         }
     }
-    
+
     private void muatDaftarBulan() {
         memuatFilter = true;
         try {
@@ -117,22 +116,22 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             memuatFilter = false;
         }
     }
-    
+
     private void aturKomponen() {
         String jenis = cJenisLaporan1.getSelectedItem().toString();
-        
+
         if ("Rekap Bulanan".equals(jenis)) {
             lblSiswaKelasBulan.setText("Bulan");
             muatDaftarBulan();
             cSiswaKelasBulan.setEnabled(true);
             tgglDariTanggal.setEnabled(false);
             tgglSampai.setEnabled(false);
-            
+
         } else if ("Rekap Harian".equals(jenis)) {
             cSiswaKelasBulan.setEnabled(false);
             tgglDariTanggal.setEnabled(true);
             tgglSampai.setEnabled(false);
-            
+
         } else if ("Per Kelas".equals(jenis)) {
             lblSiswaKelasBulan.setText("Kelas");
             memuatFilter = true;
@@ -147,7 +146,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             cSiswaKelasBulan.setEnabled(true);
             tgglDariTanggal.setEnabled(true);
             tgglSampai.setEnabled(true);
-            
+
         } else if ("Per Siswa".equals(jenis)) {
             lblSiswaKelasBulan.setText("Nama Siswa");
             memuatFilter = true;
@@ -163,31 +162,31 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             tgglDariTanggal.setEnabled(true);
             tgglSampai.setEnabled(true);
         }
-        
+
         btnCetakPDF.setEnabled(false);
     }
-    
+
     private void loadTable() {
         String jenis = cJenisLaporan1.getSelectedItem().toString();
         String sesi = cSesiAbsensi.getSelectedItem().toString();
         modelLaporanAbsensi model = new modelLaporanAbsensi();
-        
+
         if ("Rekap Harian".equals(jenis)) {
             if (tgglDariTanggal.getDate() == null) {
-                views.dialog.info.ModalGagal.showGagal(this, "Validasi", 
-                    "Pilih tanggal terlebih dahulu");
+                views.dialog.info.ModalGagal.showGagal(this, "Validasi",
+                        "Pilih tanggal terlebih dahulu");
                 return;
             }
-            
+
             Date tanggal = tgglDariTanggal.getDate();
             daftarLaporan = model.laporanRekapHarian(
-                new java.sql.Date(tanggal.getTime()), sesi);
-            
+                    new java.sql.Date(tanggal.getTime()), sesi);
+
             DefaultTableModel tabel = new DefaultTableModel();
             tabel.addColumn("NIS");
             tabel.addColumn("Nama");
             tabel.addColumn("Kelas");
-            
+
             if (sesi.equals("Berangkat & Pulang")) {
                 tabel.addColumn("Berangkat");
                 tabel.addColumn("Pulang");
@@ -196,38 +195,38 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             } else {
                 tabel.addColumn("Pulang");
             }
-            
+
             for (modelLaporanAbsensi lap : daftarLaporan) {
                 Object[] baris;
                 if (sesi.equals("Berangkat & Pulang")) {
-                    baris = new Object[]{lap.getNis(), lap.getNamaLengkap(), 
-                        lap.getNamaKelas(), 
+                    baris = new Object[]{lap.getNis(), lap.getNamaLengkap(),
+                        lap.getNamaKelas(),
                         lap.getBerangkat() != null ? lap.getBerangkat().toString() : "-",
                         lap.getPulang() != null ? lap.getPulang().toString() : "-"};
                 } else if (sesi.equals("Berangkat Saja")) {
-                    baris = new Object[]{lap.getNis(), lap.getNamaLengkap(), 
-                        lap.getNamaKelas(), 
+                    baris = new Object[]{lap.getNis(), lap.getNamaLengkap(),
+                        lap.getNamaKelas(),
                         lap.getBerangkat() != null ? lap.getBerangkat().toString() : "-"};
                 } else {
-                    baris = new Object[]{lap.getNis(), lap.getNamaLengkap(), 
-                        lap.getNamaKelas(), 
+                    baris = new Object[]{lap.getNis(), lap.getNamaLengkap(),
+                        lap.getNamaKelas(),
                         lap.getPulang() != null ? lap.getPulang().toString() : "-"};
                 }
                 tabel.addRow(baris);
             }
-            
+
             tblLaporanAbsensi.setModel(tabel);
             StyleTabel.pasang(jPanel10, tblLaporanAbsensi, 100, 220, 150, 160);
-            
+
             String tglStr = new SimpleDateFormat("dd MMMM yyyy").format(tanggal);
             jLabel7.setText("Laporan Kehadiran Siswa (" + sesi + ") · " + tglStr);
-            
+
         } else if ("Rekap Bulanan".equals(jenis)) {
             int bulan = cSiswaKelasBulan.getSelectedIndex() + 1;
             int tahun = Integer.parseInt(namaTahunAktif.split("/")[0]);
-            
+
             daftarLaporan = model.laporanRekapBulanan(bulan, tahun, sesi);
-            
+
             DefaultTableModel tabel = new DefaultTableModel();
             tabel.addColumn("NIS");
             tabel.addColumn("Nama");
@@ -237,38 +236,38 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             tabel.addColumn("Sakit");
             tabel.addColumn("Izin");
             tabel.addColumn("Alpa");
-            
+
             for (modelLaporanAbsensi lap : daftarLaporan) {
                 Object[] baris = {lap.getNis(), lap.getNamaLengkap(), lap.getNamaKelas(),
-                    lap.getHadir(), lap.getTerlambat(), lap.getSakit(), 
+                    lap.getHadir(), lap.getTerlambat(), lap.getSakit(),
                     lap.getIzin(), lap.getAlpa()};
                 tabel.addRow(baris);
             }
-            
+
             tblLaporanAbsensi.setModel(tabel);
             StyleTabel.pasang(jPanel10, tblLaporanAbsensi, 100, 220, 100, 80, 80, 80, 80, 80);
-            
+
             String[] namaBulan = {"Januari", "Februari", "Maret", "April", "Mei", "Juni",
                 "Juli", "Agustus", "September", "Oktober", "November", "Desember"};
-            jLabel7.setText("Laporan Rekap Bulanan (" + sesi + ") · " + 
-                namaBulan[bulan - 1] + " " + tahun);
-            
+            jLabel7.setText("Laporan Rekap Bulanan (" + sesi + ") · "
+                    + namaBulan[bulan - 1] + " " + tahun);
+
         } else if ("Per Kelas".equals(jenis)) {
-            if (cSiswaKelasBulan.getSelectedIndex() < 0 || 
-                tgglDariTanggal.getDate() == null || tgglSampai.getDate() == null) {
-                views.dialog.info.ModalGagal.showGagal(this, "Validasi", 
-                    "Pilih kelas dan rentang tanggal terlebih dahulu");
+            if (cSiswaKelasBulan.getSelectedIndex() < 0
+                    || tgglDariTanggal.getDate() == null || tgglSampai.getDate() == null) {
+                views.dialog.info.ModalGagal.showGagal(this, "Validasi",
+                        "Pilih kelas dan rentang tanggal terlebih dahulu");
                 return;
             }
-            
+
             String idKelas = daftarKelas.get(cSiswaKelasBulan.getSelectedIndex()).getIdKelas();
             Date dari = tgglDariTanggal.getDate();
             Date sampai = tgglSampai.getDate();
-            
-            daftarLaporan = model.laporanPerKelas(idKelas, 
-                new java.sql.Date(dari.getTime()), 
-                new java.sql.Date(sampai.getTime()), sesi);
-            
+
+            daftarLaporan = model.laporanPerKelas(idKelas,
+                    new java.sql.Date(dari.getTime()),
+                    new java.sql.Date(sampai.getTime()), sesi);
+
             DefaultTableModel tabel = new DefaultTableModel();
             tabel.addColumn("NIS");
             tabel.addColumn("Nama");
@@ -278,41 +277,41 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             tabel.addColumn("Sakit");
             tabel.addColumn("Izin");
             tabel.addColumn("Alpa");
-            
+
             for (modelLaporanAbsensi lap : daftarLaporan) {
                 Object[] baris = {lap.getNis(), lap.getNamaLengkap(), lap.getNamaKelas(),
-                    lap.getHadir(), lap.getTerlambat(), lap.getSakit(), 
+                    lap.getHadir(), lap.getTerlambat(), lap.getSakit(),
                     lap.getIzin(), lap.getAlpa()};
                 tabel.addRow(baris);
             }
-            
+
             tblLaporanAbsensi.setModel(tabel);
             StyleTabel.pasang(jPanel10, tblLaporanAbsensi, 100, 220, 100, 80, 80, 80, 80, 80);
-            
+
             String dariStr = new SimpleDateFormat("dd/MM/yyyy").format(dari);
             String sampaiStr = new SimpleDateFormat("dd/MM/yyyy").format(sampai);
-            jLabel7.setText("Laporan Per Kelas (" + sesi + ") · " + 
-                cSiswaKelasBulan.getSelectedItem() + " · " + dariStr + " - " + sampaiStr);
-            
+            jLabel7.setText("Laporan Per Kelas (" + sesi + ") · "
+                    + cSiswaKelasBulan.getSelectedItem() + " · " + dariStr + " - " + sampaiStr);
+
         } else if ("Per Siswa".equals(jenis)) {
-            if (cSiswaKelasBulan.getSelectedIndex() < 0 || 
-                tgglDariTanggal.getDate() == null || tgglSampai.getDate() == null) {
-                views.dialog.info.ModalGagal.showGagal(this, "Validasi", 
-                    "Pilih siswa dan rentang tanggal terlebih dahulu");
+            if (cSiswaKelasBulan.getSelectedIndex() < 0
+                    || tgglDariTanggal.getDate() == null || tgglSampai.getDate() == null) {
+                views.dialog.info.ModalGagal.showGagal(this, "Validasi",
+                        "Pilih siswa dan rentang tanggal terlebih dahulu");
                 return;
             }
-            
+
             String idSiswa = daftarSiswa.get(cSiswaKelasBulan.getSelectedIndex()).getIdSiswa();
             Date dari = tgglDariTanggal.getDate();
             Date sampai = tgglSampai.getDate();
-            
-            daftarLaporan = model.laporanPerSiswa(idSiswa, 
-                new java.sql.Date(dari.getTime()), 
-                new java.sql.Date(sampai.getTime()), sesi);
-            
+
+            daftarLaporan = model.laporanPerSiswa(idSiswa,
+                    new java.sql.Date(dari.getTime()),
+                    new java.sql.Date(sampai.getTime()), sesi);
+
             DefaultTableModel tabel = new DefaultTableModel();
             tabel.addColumn("Tanggal");
-            
+
             if (sesi.equals("Berangkat & Pulang")) {
                 tabel.addColumn("Berangkat");
                 tabel.addColumn("Pulang");
@@ -322,36 +321,36 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
                 tabel.addColumn("Pulang");
             }
             tabel.addColumn("Keterangan");
-            
+
             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
             for (modelLaporanAbsensi lap : daftarLaporan) {
                 Object[] baris;
                 if (sesi.equals("Berangkat & Pulang")) {
-                    baris = new Object[]{sdf.format(lap.getTanggal()), 
+                    baris = new Object[]{sdf.format(lap.getTanggal()),
                         lap.getBerangkat() != null ? lap.getBerangkat().toString() : "-",
                         lap.getPulang() != null ? lap.getPulang().toString() : "-",
                         lap.getKeterangan()};
                 } else if (sesi.equals("Berangkat Saja")) {
-                    baris = new Object[]{sdf.format(lap.getTanggal()), 
+                    baris = new Object[]{sdf.format(lap.getTanggal()),
                         lap.getBerangkat() != null ? lap.getBerangkat().toString() : "-",
                         lap.getKeterangan()};
                 } else {
-                    baris = new Object[]{sdf.format(lap.getTanggal()), 
+                    baris = new Object[]{sdf.format(lap.getTanggal()),
                         lap.getPulang() != null ? lap.getPulang().toString() : "-",
                         lap.getKeterangan()};
                 }
                 tabel.addRow(baris);
             }
-            
+
             tblLaporanAbsensi.setModel(tabel);
             StyleTabel.pasang(jPanel10, tblLaporanAbsensi, 120, 120, 120, 150);
-            
+
             String dariStr = new SimpleDateFormat("dd/MM/yyyy").format(dari);
             String sampaiStr = new SimpleDateFormat("dd/MM/yyyy").format(sampai);
-            jLabel7.setText("Laporan Per Siswa (" + sesi + ") · " + 
-                cSiswaKelasBulan.getSelectedItem() + " · " + dariStr + " - " + sampaiStr);
+            jLabel7.setText("Laporan Per Siswa (" + sesi + ") · "
+                    + cSiswaKelasBulan.getSelectedItem() + " · " + dariStr + " - " + sampaiStr);
         }
-        
+
         btnCetakPDF.setEnabled(daftarLaporan.size() > 0);
         tblLaporanAbsensi.clearSelection();
     }
@@ -706,60 +705,72 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnTampilPritinjauActionPerformed
 
     private void btnCetakPDFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCetakPDFActionPerformed
-        // pilih lokasi save file
+        String jenis = cJenisLaporan1.getSelectedItem().toString();
+        String sesi = cSesiAbsensi.getSelectedItem().toString();
+
+        // info header
+        java.util.Map<String, String> infoLaporan = new java.util.LinkedHashMap<>();
+        infoLaporan.put("Tahun Pelajaran", namaTahunAktif != null ? namaTahunAktif : "-");
+        infoLaporan.put("Jenis Laporan", jenis);
+        infoLaporan.put("Sesi Absensi", sesi);
+
+        SimpleDateFormat formatPeriode = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formatFile = new SimpleDateFormat("yyyy-MM-dd");
+        String detailFile = "";
+
+        // info tambahan dan detail nama file sesuai jenis laporan
+        if ("Rekap Bulanan".equals(jenis)) {
+            String bulan = cSiswaKelasBulan.getSelectedItem().toString();
+            infoLaporan.put("Bulan", bulan);
+            detailFile = bulan;
+
+        } else if ("Rekap Harian".equals(jenis)) {
+            Date tanggal = tgglDariTanggal.getDate();
+            infoLaporan.put("Tanggal", new SimpleDateFormat("dd MMMM yyyy",
+                    new java.util.Locale("id", "ID")).format(tanggal));
+            detailFile = formatFile.format(tanggal);
+
+        } else if ("Per Kelas".equals(jenis) || "Per Siswa".equals(jenis)) {
+            String pilihan = cSiswaKelasBulan.getSelectedItem().toString();
+            Date dari = tgglDariTanggal.getDate();
+            Date sampai = tgglSampai.getDate();
+
+            if ("Per Kelas".equals(jenis)) {
+                infoLaporan.put("Kelas", pilihan);
+            } else {
+                infoLaporan.put("Nama Siswa", pilihan);
+            }
+            infoLaporan.put("Periode", formatPeriode.format(dari)
+                    + " - " + formatPeriode.format(sampai));
+            detailFile = pilihan + "_" + formatFile.format(dari)
+                    + "_sd_" + formatFile.format(sampai);
+        }
+
+        // susun nama file, buang karakter yang tidak boleh dipakai
+        String namaFile = "Laporan_Absensi_" + jenis + "_" + detailFile + "_" + sesi;
+        namaFile = namaFile.replaceAll("[\\\\/:*?\"<>|]", "-").replace(" ", "_") + ".pdf";
+
         javax.swing.JFileChooser fileChooser = new javax.swing.JFileChooser();
         fileChooser.setDialogTitle("Simpan Laporan PDF");
         fileChooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("PDF Files", "pdf"));
-        fileChooser.setSelectedFile(new java.io.File("Laporan_Absensi.pdf"));
-        
+        fileChooser.setSelectedFile(new java.io.File(namaFile));
+
         if (fileChooser.showSaveDialog(this) == javax.swing.JFileChooser.APPROVE_OPTION) {
             String filePath = fileChooser.getSelectedFile().getAbsolutePath();
-            if (!filePath.endsWith(".pdf")) {
+            if (!filePath.toLowerCase().endsWith(".pdf")) {
                 filePath += ".pdf";
             }
-            
-            // siapkan info header
-            java.util.Map<String, String> infoLaporan = new java.util.HashMap<>();
-            infoLaporan.put("Tahun Pelajaran", namaTahunAktif != null ? namaTahunAktif : "-");
-            
-            String jenis = cJenisLaporan1.getSelectedItem().toString();
-            infoLaporan.put("Jenis Laporan", jenis);
-            infoLaporan.put("Sesi Absensi", cSesiAbsensi.getSelectedItem().toString());
-            
-            // tambahkan info sesuai jenis laporan
-            if ("Rekap Bulanan".equals(jenis)) {
-                infoLaporan.put("Bulan", cSiswaKelasBulan.getSelectedItem().toString());
-            } else if ("Rekap Harian".equals(jenis)) {
-                SimpleDateFormat sdf = new SimpleDateFormat("dd MMMM yyyy");
-                infoLaporan.put("Tanggal", sdf.format(tgglDariTanggal.getDate()));
-            } else if ("Per Kelas".equals(jenis)) {
-                infoLaporan.put("Kelas", cSiswaKelasBulan.getSelectedItem().toString());
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-                infoLaporan.put("Periode", sdf.format(tgglDariTanggal.getDate()) + 
-                    " - " + sdf.format(tgglSampai.getDate()));
-            } else if ("Per Siswa".equals(jenis)) {
-                infoLaporan.put("Nama Siswa", cSiswaKelasBulan.getSelectedItem().toString());
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-                infoLaporan.put("Periode", sdf.format(tgglDariTanggal.getDate()) + 
-                    " - " + sdf.format(tgglSampai.getDate()));
-            }
-            
-            // siapkan info footer
-            java.util.Map<String, String> footerInfo = new java.util.HashMap<>();
-            footerInfo.put("Total Data", String.valueOf(tblLaporanAbsensi.getRowCount()) + " baris");
-            
-            // export ke pdf
+
+            java.util.Map<String, String> footerInfo = new java.util.LinkedHashMap<>();
+            footerInfo.put("Total Data", tblLaporanAbsensi.getRowCount() + " baris");
+
             boolean sukses = views.util.CetakPDF.exportToPDF(
-                tblLaporanAbsensi,
-                filePath,
-                "Laporan Absensi Siswa",
-                infoLaporan,
-                footerInfo
-            );
-            
+                    tblLaporanAbsensi, filePath, "Laporan Absensi Siswa",
+                    infoLaporan, footerInfo);
+
             if (sukses) {
                 views.dialog.info.ModalInformasi.showMessage(this, "Berhasil",
-                    "Laporan PDF berhasil disimpan ke:\n" + filePath);
+                        "Laporan PDF berhasil disimpan ke:\n" + filePath);
             }
         }
     }//GEN-LAST:event_btnCetakPDFActionPerformed

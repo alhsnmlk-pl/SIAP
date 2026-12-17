@@ -88,7 +88,7 @@ public class CetakExcel {
             // alamat
             Row rowAlamat = sheet.createRow(rowNum++);
             Cell cellAlamat = rowAlamat.createCell(0);
-            cellAlamat.setCellValue("Jl. Raya Kepel, Kec. Kepel, Kab. Madrasah");
+            cellAlamat.setCellValue("Ds. Kepel, Kec. Ngetos, Kab. Nganjuk");
             CellStyle styleAlamat = workbook.createCellStyle();
             styleAlamat.setAlignment(HorizontalAlignment.CENTER);
             cellAlamat.setCellStyle(styleAlamat);
