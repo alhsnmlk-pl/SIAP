@@ -201,7 +201,7 @@ public class modelGuru extends Orang {
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            String pola = keyword.trim() + "%";
+            String pola = "%" + keyword.trim() + "%";
             ps.setString(1, pola);
             ps.setString(2, pola);
 

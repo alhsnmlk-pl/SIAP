@@ -234,7 +234,7 @@ public class modelSiswa extends Orang {
     // CREATE OR REPLACE VIEW view_data_siswa AS
     // SELECT s.id_siswa, s.nis, s.nama_lengkap, s.jenis_kelamin,
     //        s.nama_wali, s.alamat, s.status_siswa, s.id_pendaftar,
-    //        rk.id_kelas, k.nama_kelas
+    //        rk.id_kelas, k.nama_kelas, rk.id_semester
     // FROM siswa s
     // LEFT JOIN riwayat_kelas rk ON rk.id_siswa = s.id_siswa
     // LEFT JOIN kelas k ON k.id_kelas = rk.id_kelas;
@@ -242,6 +242,41 @@ public class modelSiswa extends Orang {
     public List<modelSiswa> tampilsemua() {
         List<modelSiswa> daftar = new ArrayList<>();
         String sql = "SELECT * FROM view_data_siswa ORDER BY nama_lengkap ASC";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                modelSiswa siswa = new modelSiswa(
+                        rs.getString("id_siswa"),
+                        rs.getString("nis"),
+                        rs.getString("nama_lengkap"),
+                        rs.getString("jenis_kelamin"),
+                        rs.getString("nama_wali"),
+                        rs.getString("alamat"),
+                        rs.getString("status_siswa"),
+                        rs.getString("id_pendaftar"),
+                        rs.getString("id_kelas"),
+                        rs.getString("nama_kelas")
+                );
+                daftar.add(siswa);
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan siswa: " + e.getMessage());
+        }
+        return daftar;
+    }
+
+    // Tampil Semua Siswa yang memiliki kelas di semester aktif
+    public List<modelSiswa> tampilSemuaSiswaYangMemilikiKelas() {
+        List<modelSiswa> daftar = new ArrayList<>();
+        String sql = "SELECT * FROM view_data_siswa "
+                + "WHERE id_kelas IS NOT NULL "
+                + "AND status_siswa = 'Aktif' "
+                + "AND id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1) "
+                + "ORDER BY nama_lengkap ASC";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -332,6 +367,45 @@ public class modelSiswa extends Orang {
             if (idKelas != null) {
                 ps.setString(3, idKelas);
             }
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                modelSiswa siswa = new modelSiswa(
+                        rs.getString("id_siswa"),
+                        rs.getString("nis"),
+                        rs.getString("nama_lengkap"),
+                        rs.getString("jenis_kelamin"),
+                        rs.getString("nama_wali"),
+                        rs.getString("alamat"),
+                        rs.getString("status_siswa"),
+                        rs.getString("id_pendaftar"),
+                        rs.getString("id_kelas"),
+                        rs.getString("nama_kelas")
+                );
+                daftar.add(siswa);
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mencari siswa: " + e.getMessage());
+        }
+        return daftar;
+    }
+
+    // Method cari siswa yang memiliki kelas (untuk filter "Semua Kelas")
+    public List<modelSiswa> cariSiswaYangMemilikiKelas(String keyword) {
+        List<modelSiswa> daftar = new ArrayList<>();
+        String sql = "SELECT * FROM view_data_siswa "
+                + "WHERE (nis LIKE ? OR nama_lengkap LIKE ?) "
+                + "AND id_kelas IS NOT NULL "
+                + "AND status_siswa = 'Aktif' "
+                + "AND id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1) "
+                + "ORDER BY nama_lengkap ASC";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            String pola = "%" + keyword.trim() + "%";
+            ps.setString(1, pola);
+            ps.setString(2, pola);
 
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {

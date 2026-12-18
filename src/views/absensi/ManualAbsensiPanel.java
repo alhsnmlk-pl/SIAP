@@ -92,12 +92,14 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         
         modelSiswa model = new modelSiswa();
         if (kelasFilter == null) {
+            // Semua Kelas: hanya tampilkan siswa yang memiliki kelas di semester aktif
             if (kataKunci.isEmpty()) {
-                daftarSiswa = model.tampilsemua();
+                daftarSiswa = model.tampilSemuaSiswaYangMemilikiKelas();
             } else {
-                daftarSiswa = model.cariSiswa(kataKunci);
+                daftarSiswa = model.cariSiswaYangMemilikiKelas(kataKunci);
             }
         } else {
+            // Kelas spesifik
             if (kataKunci.isEmpty()) {
                 daftarSiswa = model.tampilBerdasarkanKelas(kelasFilter.getIdKelas());
             } else {

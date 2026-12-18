@@ -88,11 +88,20 @@ public class modelSemester {
             setIdSemester();
         }
 
-        String sql = "INSERT INTO semester "
-                + "(id_semester, id_tahun, nama_semester, tanggal_mulai, tanggal_selesai, status) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
         try {
             Connection conn = koneksi.getConnection();
+            
+            // Jika semester baru berstatus Aktif, nonaktifkan semua semester lainnya
+            if ("Aktif".equals(status)) {
+                String sqlNonaktifkan = "UPDATE semester SET status = 'Tidak Aktif'";
+                PreparedStatement psNonaktifkan = conn.prepareStatement(sqlNonaktifkan);
+                psNonaktifkan.executeUpdate();
+            }
+            
+            // Tambahkan semester baru
+            String sql = "INSERT INTO semester "
+                    + "(id_semester, id_tahun, nama_semester, tanggal_mulai, tanggal_selesai, status) "
+                    + "VALUES (?, ?, ?, ?, ?, ?)";
             PreparedStatement ps = conn.prepareStatement(sql);
 
             ps.setString(1, idSemester);
@@ -111,11 +120,20 @@ public class modelSemester {
 
     // Ubah
     public boolean ubah() {
-        String sql = "UPDATE semester SET id_tahun = ?, nama_semester = ?, tanggal_mulai = ?, "
-                + "tanggal_selesai = ?, status = ? WHERE id_semester = ?";
-
         try {
             Connection conn = koneksi.getConnection();
+            
+            // Jika diubah menjadi Aktif, nonaktifkan semua semester lainnya
+            if ("Aktif".equals(status)) {
+                String sqlNonaktifkan = "UPDATE semester SET status = 'Tidak Aktif' WHERE id_semester <> ?";
+                PreparedStatement psNonaktifkan = conn.prepareStatement(sqlNonaktifkan);
+                psNonaktifkan.setString(1, idSemester);
+                psNonaktifkan.executeUpdate();
+            }
+            
+            // Ubah semester
+            String sql = "UPDATE semester SET id_tahun = ?, nama_semester = ?, tanggal_mulai = ?, "
+                    + "tanggal_selesai = ?, status = ? WHERE id_semester = ?";
             PreparedStatement ps = conn.prepareStatement(sql);
 
             ps.setString(1, idTahun);
@@ -130,37 +148,6 @@ public class modelSemester {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah semester: " + e.getMessage());
             return false;
         }
-    }
-
-    // Nonaktifkan semester lainnya
-    public boolean nonaktifkanLainnya() {
-        String sql = "UPDATE semester SET status = 'Tidak Aktif' WHERE id_semester <> ?";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, idSemester);
-            return ps.executeUpdate() >= 0;
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menonaktifkan semester lain: " + e.getMessage());
-            return false;
-        }
-    }
-    
-    // Method untuk memastikan hanya ada 1 semester aktif sebelum aktivasi
-    private boolean validasiSemesterAktif() {
-        String sql = "SELECT COUNT(*) AS jumlah FROM semester WHERE status = 'Aktif' AND id_semester <> ?";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, idSemester);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return rs.getInt("jumlah") == 0;
-            }
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal validasi semester: " + e.getMessage());
-        }
-        return false;
     }
 
     // Hapus

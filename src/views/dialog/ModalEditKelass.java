@@ -58,7 +58,7 @@ public class ModalEditKelass extends javax.swing.JDialog {
             }
         });
 
-        this.setSize(512, 324);
+        this.setSize(512, 334);
 
         this.setResizable(false);
     }

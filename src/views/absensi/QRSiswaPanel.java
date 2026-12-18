@@ -82,7 +82,6 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         
         UiStyles.setPrimaryButton(btnGnerateQR);
         UiStyles.setSecondaryButton(btnUnduhPNG);
-        UiStyles.setSecondaryButton(btnCetakPDF);
         
         UiStyles.setRoundedPanel(kartuDepan,  0, 0, 0, 0, 16, "#ECEDEB", 2f);
         UiStyles.setRoundedPanel(kartuBelakang,  0, 0, 0, 0, 16, "#ECEDEB", 2f);
@@ -395,9 +394,30 @@ public class QRSiswaPanel extends javax.swing.JPanel {
     // Membuat QR untuk seluruh siswa di kelas; setiap siswa tetap memakai token permanennya.
     private void buatDanSimpanQrSatuKelas() {
         int jumlahQrBerhasilDibuat = 0;
+        int jumlahQrSudahAda = 0;
 
         try {
             for (modelSiswa siswaDalamKelas : daftarSiswa) {
+                // Cek apakah QR sudah ada di file
+                modelQrSiswa qrSiswa = new modelQrSiswa();
+                qrSiswa.setIdSiswa(siswaDalamKelas.getIdSiswa());
+                boolean qrSudahAda = qrSiswa.cariBerdasarkanIdSiswa();
+                
+                if (qrSudahAda && qrSiswa.getTokenQr() != null) {
+                    File fileQrPermanen = new File(DIREKTORI_OUTPUT_QR, qrSiswa.getTokenQr() + ".png");
+                    if (fileQrPermanen.isFile()) {
+                        try {
+                            BufferedImage gambarTest = ImageIO.read(fileQrPermanen);
+                            if (gambarTest != null) {
+                                jumlahQrSudahAda++;
+                                continue; // Skip siswa ini, QR sudah valid
+                            }
+                        } catch (IOException e) {
+                            // File rusak, akan dibuat ulang
+                        }
+                    }
+                }
+                
                 BufferedImage gambarQr = buatGambarQrSiswa(siswaDalamKelas);
                 if (gambarQr == null) {
                     return;
@@ -423,10 +443,19 @@ public class QRSiswaPanel extends javax.swing.JPanel {
             lblKartuQR.setIcon(new ImageIcon(gambarQrPratinjau));
             lblKartuQR.setText(null);
 
+            String pesan = "";
+            if (jumlahQrBerhasilDibuat > 0) {
+                pesan += jumlahQrBerhasilDibuat + " QR baru dibuat.\n";
+            }
+            if (jumlahQrSudahAda > 0) {
+                pesan += jumlahQrSudahAda + " QR sudah tersedia (tidak dibuat ulang).\n";
+            }
+            pesan += "\nSemua QR tersimpan di folder output/qr.";
+            
             views.dialog.info.ModalInformasi.showMessage(
                     this,
-                    "QR Kelas Berhasil Dibuat",
-                    jumlahQrBerhasilDibuat + " QR siswa tersedia di folder output/qr."
+                    "QR Kelas Berhasil Diproses",
+                    pesan
             );
         } catch (WriterException | IOException e) {
             views.dialog.info.ModalGagal.showGagal(
@@ -602,7 +631,6 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         jPanel5 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
         btnUnduhPNG = new javax.swing.JButton();
-        btnCetakPDF = new javax.swing.JButton();
         jPanel11 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
@@ -786,20 +814,13 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         jPanel5.setLayout(new java.awt.BorderLayout());
 
         jPanel9.setOpaque(false);
-        jPanel9.setPreferredSize(new java.awt.Dimension(304, 40));
+        jPanel9.setPreferredSize(new java.awt.Dimension(150, 40));
         jPanel9.setLayout(new java.awt.GridLayout(1, 2, 16, 16));
 
         btnUnduhPNG.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         btnUnduhPNG.setText("Unduh PNG");
         btnUnduhPNG.addActionListener(this::btnUnduhPNGActionPerformed);
         jPanel9.add(btnUnduhPNG);
-
-        btnCetakPDF.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnCetakPDF.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconPrint.png"))); // NOI18N
-        btnCetakPDF.setText("Cetak PDF");
-        btnCetakPDF.setIconTextGap(8);
-        btnCetakPDF.addActionListener(this::btnCetakPDFActionPerformed);
-        jPanel9.add(btnCetakPDF);
 
         jPanel5.add(jPanel9, java.awt.BorderLayout.LINE_END);
 
@@ -1028,10 +1049,6 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         buatDanSimpanQrSatuKelas();
     }//GEN-LAST:event_btnGnerateQRActionPerformed
 
-    private void btnCetakPDFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCetakPDFActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnCetakPDFActionPerformed
-
     private void tglPerKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglPerKelasActionPerformed
         // TODO add your handling code here:
         aturModePerKelas();
@@ -1134,7 +1151,6 @@ public class QRSiswaPanel extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnCetakPDF;
     private javax.swing.JButton btnGnerateQR;
     private javax.swing.JButton btnUnduhPNG;
     private javax.swing.ButtonGroup buttonGroup1;

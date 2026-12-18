@@ -503,13 +503,6 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         modelTahunPelajaran baru = new modelTahunPelajaran(null, nama, status);
         
         if (baru.tambah()) {
-            // Jika diaktifkan, siapkan tahun aktif
-            if ("Aktif".equals(status)) {
-                baru.nonaktifkanLainnya();
-                baru.tutupPeriodeLainnya();
-                baru.buatPeriodePPDB();
-            }
-            
             views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Tahun pelajaran berhasil ditambahkan.");
             loadTable();
         }
@@ -556,13 +549,6 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
                 dialog.getStatusTahunPelajaran());
         
         if (ubah.ubah()) {
-            // Jika diaktifkan, siapkan tahun aktif
-            if ("Aktif".equals(dialog.getStatusTahunPelajaran())) {
-                ubah.nonaktifkanLainnya();
-                ubah.tutupPeriodeLainnya();
-                ubah.buatPeriodePPDB();
-            }
-            
             views.dialog.info.ModalInformasi.showMessage(
                     this, "Sukses", "Tahun pelajaran berhasil diubah.");
             loadTable();
@@ -723,11 +709,6 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
                 tIdTahunPelajaran.getText(), namaTahun, "Aktif");
         
         if (terpilih.ubah()) {
-            // Pastikan hanya 1 tahun yang aktif
-            terpilih.nonaktifkanLainnya();
-            terpilih.tutupPeriodeLainnya();
-            terpilih.buatPeriodePPDB();
-            
             views.dialog.info.ModalInformasi.showMessage(this, "Sukses",
                     "Tahun pelajaran " + namaTahun + " sekarang aktif. Tahun lainnya dinonaktifkan.");
             loadTable();
@@ -751,9 +732,6 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         );
         
         if (ubah.ubah()) {
-            // Pastikan hanya 1 semester yang aktif
-            ubah.nonaktifkanLainnya();
-            
             views.dialog.info.ModalInformasi.showMessage(this, "Sukses",
                     "Semester " + semester.getNamaSemester() + " sekarang aktif. Semester lainnya dinonaktifkan.");
             
@@ -842,9 +820,6 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
 
         // Menyimpan ke database
         if (baru.tambah()) {
-            // Pastikan hanya 1 semester yang aktif
-            baru.nonaktifkanLainnya();
-
             views.dialog.info.ModalInformasi.showMessage(
                     this, "Sukses",
                     "Semester berhasil ditambahkan dan diaktifkan. Semester lainnya dinonaktifkan."

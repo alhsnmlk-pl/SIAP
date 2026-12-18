@@ -56,12 +56,25 @@ public class modelTahunPelajaran {
 
     // Tambah
     public boolean tambah() {
-        String sql = "INSERT INTO tahun_pelajaran (id_tahun, nama_tahun, status) VALUES (?, ?, ?)";
         try {
             Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-
             idTahun = UUID.randomUUID().toString();
+            
+            // Jika tahun pelajaran baru berstatus Aktif, nonaktifkan semua tahun pelajaran lainnya
+            if ("Aktif".equals(aktif)) {
+                String sqlNonaktifkan = "UPDATE tahun_pelajaran SET status = 'Tidak Aktif'";
+                PreparedStatement psNonaktifkan = conn.prepareStatement(sqlNonaktifkan);
+                psNonaktifkan.executeUpdate();
+                
+                // Nonaktifkan semua semester
+                String sqlNonaktifkanSemester = "UPDATE semester SET status = 'Tidak Aktif'";
+                PreparedStatement psNonaktifkanSemester = conn.prepareStatement(sqlNonaktifkanSemester);
+                psNonaktifkanSemester.executeUpdate();
+            }
+            
+            // Tambahkan tahun pelajaran baru
+            String sql = "INSERT INTO tahun_pelajaran (id_tahun, nama_tahun, status) VALUES (?, ?, ?)";
+            PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idTahun);
             ps.setString(2, namaTahun);
             ps.setString(3, aktif);
@@ -75,11 +88,26 @@ public class modelTahunPelajaran {
 
     // Ubah
     public boolean ubah() {
-        String sql = "UPDATE tahun_pelajaran SET nama_tahun = ?, status = ? WHERE id_tahun = ?";
         try {
             Connection conn = koneksi.getConnection();
+            
+            // Jika diubah menjadi Aktif, nonaktifkan semua tahun pelajaran lainnya
+            if ("Aktif".equals(aktif)) {
+                String sqlNonaktifkan = "UPDATE tahun_pelajaran SET status = 'Tidak Aktif' WHERE id_tahun <> ?";
+                PreparedStatement psNonaktifkan = conn.prepareStatement(sqlNonaktifkan);
+                psNonaktifkan.setString(1, idTahun);
+                psNonaktifkan.executeUpdate();
+                
+                // Nonaktifkan semua semester dari tahun pelajaran lain
+                String sqlNonaktifkanSemester = "UPDATE semester SET status = 'Tidak Aktif' WHERE id_tahun <> ?";
+                PreparedStatement psNonaktifkanSemester = conn.prepareStatement(sqlNonaktifkanSemester);
+                psNonaktifkanSemester.setString(1, idTahun);
+                psNonaktifkanSemester.executeUpdate();
+            }
+            
+            // Ubah tahun pelajaran
+            String sql = "UPDATE tahun_pelajaran SET nama_tahun = ?, status = ? WHERE id_tahun = ?";
             PreparedStatement ps = conn.prepareStatement(sql);
-
             ps.setString(1, namaTahun);
             ps.setString(2, aktif);
             ps.setString(3, idTahun);
@@ -91,52 +119,6 @@ public class modelTahunPelajaran {
         }
     }
 
-
-    
-    // Nonaktifkan tahun pelajaran lain
-    public boolean nonaktifkanLainnya() {
-        String sql = "UPDATE tahun_pelajaran SET status = 'Tidak Aktif' WHERE id_tahun <> ?";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, idTahun);
-            return ps.executeUpdate() >= 0;
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menonaktifkan tahun pelajaran lain: " + e.getMessage());
-            return false;
-        }
-    }
-
-    // Tutup periode PPDB tahun lain
-    public boolean tutupPeriodeLainnya() {
-        String sql = "UPDATE periode_ppdb SET status = 'Tutup' WHERE id_tahun <> ?";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, idTahun);
-            return ps.executeUpdate() >= 0;
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menutup periode PPDB: " + e.getMessage());
-            return false;
-        }
-    }
-
-    // Buat periode PPDB jika belum ada
-    public boolean buatPeriodePPDB() {
-        String sql = "INSERT INTO periode_ppdb (id_periode, kuota, status, id_tahun) "
-                + "SELECT UUID(), 0, 'Tutup', ? FROM DUAL "
-                + "WHERE NOT EXISTS (SELECT 1 FROM periode_ppdb WHERE id_tahun = ?)";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, idTahun);
-            ps.setString(2, idTahun);
-            return ps.executeUpdate() >= 0;
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal membuat periode PPDB: " + e.getMessage());
-            return false;
-        }
-    }
 
     // Hapus
     public boolean hapus() {

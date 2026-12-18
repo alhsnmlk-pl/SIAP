@@ -132,6 +132,7 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
                 daftarHari.add(String.valueOf(i + 1));
             }
         }
+        // Sudah otomatis terurut karena iterasi dari i=0 hingga i=6
         return daftarHari;
     }
 
@@ -626,10 +627,30 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         LocalTime tutup = LocalTime.parse(tutupBerangkat);
         LocalTime pulang = LocalTime.parse(jamPulang);
         LocalTime tutupPulangWaktu = LocalTime.parse(tutupPulang);
-        if (batas.isBefore(mulai) || tutup.isBefore(batas)
-                || tutupPulangWaktu.isBefore(pulang)) {
+        
+        // Validasi urutan waktu berangkat: Mulai < Batas < Tutup
+        if (batas.isBefore(mulai) || batas.equals(mulai)) {
             views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
-                    "Urutan waktu tidak sesuai. Periksa kembali rentang waktu absensi.");
+                    "Batas Masuk harus setelah Mulai Scan.");
+            return;
+        }
+        if (tutup.isBefore(batas) || tutup.equals(batas)) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
+                    "Tutup Scan (berangkat) harus setelah Batas Masuk.");
+            return;
+        }
+        
+        // Validasi urutan waktu pulang: Jam Pulang < Tutup Pulang
+        if (tutupPulangWaktu.isBefore(pulang) || tutupPulangWaktu.equals(pulang)) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
+                    "Tutup Scan Pulang harus setelah Jam Pulang.");
+            return;
+        }
+        
+        // Validasi jam pulang setelah sesi berangkat
+        if (pulang.isBefore(tutup) || pulang.equals(tutup)) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
+                    "Jam Pulang harus setelah Tutup Scan berangkat.");
             return;
         }
 
