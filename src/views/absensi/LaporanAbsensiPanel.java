@@ -549,8 +549,8 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         jPanel13.setLayout(new java.awt.BorderLayout());
 
         jPanel18.setOpaque(false);
-        jPanel18.setPreferredSize(new java.awt.Dimension(170, 440));
-        jPanel18.setLayout(new java.awt.GridLayout(5, 0, 16, 16));
+        jPanel18.setPreferredSize(new java.awt.Dimension(160, 350));
+        jPanel18.setLayout(new java.awt.GridLayout(4, 0, 16, 16));
 
         jPanel22.setOpaque(false);
         jPanel22.setLayout(new java.awt.BorderLayout(8, 8));

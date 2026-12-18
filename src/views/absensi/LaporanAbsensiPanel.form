@@ -213,7 +213,7 @@
                       <Properties>
                         <Property name="opaque" type="boolean" value="false"/>
                         <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
-                          <Dimension value="[170, 440]"/>
+                          <Dimension value="[160, 350]"/>
                         </Property>
                       </Properties>
                       <Constraints>
@@ -225,7 +225,7 @@
                       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridLayout">
                         <Property name="columns" type="int" value="0"/>
                         <Property name="horizontalGap" type="int" value="16"/>
-                        <Property name="rows" type="int" value="5"/>
+                        <Property name="rows" type="int" value="4"/>
                         <Property name="verticalGap" type="int" value="16"/>
                       </Layout>
                       <SubComponents>
