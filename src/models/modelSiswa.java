@@ -241,7 +241,7 @@ public class modelSiswa extends Orang {
     // Tampil Semua Siswa
     public List<modelSiswa> tampilsemua() {
         List<modelSiswa> daftar = new ArrayList<>();
-        String sql = "SELECT * FROM view_data_siswa ORDER BY nama_lengkap ASC";
+        String sql = "SELECT * FROM view_data_siswa WHERE status_siswa = 'Aktif' ORDER BY nama_lengkap ASC";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -352,9 +352,10 @@ public class modelSiswa extends Orang {
         List<modelSiswa> daftar = new ArrayList<>();
         String sql = "SELECT * FROM view_data_siswa "
                 + "WHERE (nis LIKE ? OR nama_lengkap LIKE ?) "
+                + "AND status_siswa = 'Aktif' "
                 + "AND id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1) ";
         if (idKelas != null) {
-            sql += "AND id_kelas = ? AND status_siswa = 'Aktif' ";
+            sql += "AND id_kelas = ? ";
         }
         sql += "ORDER BY nama_lengkap ASC";
 

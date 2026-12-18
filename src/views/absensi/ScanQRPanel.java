@@ -95,14 +95,44 @@ public class ScanQRPanel extends javax.swing.JPanel {
         
         KeyAdapter scannerKeyListener = new KeyAdapter() {
             @Override
-            public void keyTyped(KeyEvent e) {
+            public void keyPressed(KeyEvent e) {
                 // hanya proses jika scanning sedang aktif
                 if (!scanningActive) return;
+                
+                // Consume event untuk mencegah propagasi ke komponen lain
+                // Ini mencegah shortcut tidak disengaja (seperti Ctrl+Q untuk logout)
+                if (e.isControlDown() || e.isAltDown() || e.isMetaDown()) {
+                    e.consume();
+                    return;
+                }
+                
+                // Block tombol-tombol khusus yang bisa memicu action tidak diinginkan
+                int keyCode = e.getKeyCode();
+                if (keyCode == KeyEvent.VK_ESCAPE || 
+                    keyCode == KeyEvent.VK_F1 || keyCode == KeyEvent.VK_F2 || 
+                    keyCode == KeyEvent.VK_F3 || keyCode == KeyEvent.VK_F4 ||
+                    keyCode == KeyEvent.VK_F5 || keyCode == KeyEvent.VK_F6 ||
+                    keyCode == KeyEvent.VK_F7 || keyCode == KeyEvent.VK_F8 ||
+                    keyCode == KeyEvent.VK_F9 || keyCode == KeyEvent.VK_F10 ||
+                    keyCode == KeyEvent.VK_F11 || keyCode == KeyEvent.VK_F12) {
+                    e.consume();
+                    return;
+                }
+            }
+            
+            @Override
+            public void keyTyped(KeyEvent e) {
+                // hanya proses jika scanning sedang aktif
+                if (!scanningActive) {
+                    e.consume();
+                    return;
+                }
                 
                 char keyChar = e.getKeyChar();
                 
                 // jika enter berarti scan selesai proses langsung
-                if (keyChar == KeyEvent.VK_ENTER) {
+                if (keyChar == KeyEvent.VK_ENTER || keyChar == '\n' || keyChar == '\r') {
+                    e.consume();
                     processScan();
                 } else if (!Character.isISOControl(keyChar)) {
                     // tambahkan karakter ke buffer scannedData
@@ -119,6 +149,11 @@ public class ScanQRPanel extends javax.swing.JPanel {
                     scanTimeout = new Timer(300, evt -> processScan());
                     scanTimeout.setRepeats(false);
                     scanTimeout.start();
+                    
+                    e.consume(); // Consume event agar tidak diproses komponen lain
+                } else {
+                    // Block semua control character lain
+                    e.consume();
                 }
             }
         };
@@ -127,11 +162,15 @@ public class ScanQRPanel extends javax.swing.JPanel {
         // agar bisa terima input keyboard dari mana saja
         this.addKeyListener(scannerKeyListener);
         this.setFocusable(true);
+        this.setFocusTraversalKeysEnabled(false); // Disable tab traversal
         
         pnlScanQR.addKeyListener(scannerKeyListener);
         pnlScanQR.setFocusable(true);
+        pnlScanQR.setFocusTraversalKeysEnabled(false);
+        
         jPanel11.addKeyListener(scannerKeyListener);
         jPanel11.setFocusable(true);
+        jPanel11.setFocusTraversalKeysEnabled(false);
         
         // set label initial text sebelum scan dimulai
         lblScannerInput.setText("Menunggu hasil scan...");
@@ -315,8 +354,8 @@ public class ScanQRPanel extends javax.swing.JPanel {
             }
         } else {
             // logika pulang lebih fleksibel
-            cStatus.setSelectedItem("Pulang");
-            cStatus.setEnabled(false); // pulang selalu Pulnag dan tidak bisa diubah
+            // Untuk pulang, kita tidak gunakan combo box, langsung set status "Pulang"
+            cStatus.setEnabled(false); // disable combo box saat mode pulang
             
             if (waktuSekarang.compareTo(aturan.jamPulang.toString()) < 0) {
                 // sebelum jam pulang dimulai
@@ -909,6 +948,19 @@ public class ScanQRPanel extends javax.swing.JPanel {
             return;
         }
         
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        String tanggal = dateFormat.format(new Date());
+        
+        // Validasi aturan absensi dan hari libur (hanya untuk berangkat)
+        if (modeAbsensi.equals("Berangkat")) {
+            modelAbsensi model = new modelAbsensi();
+            String pesanValidasi = model.validasiTanggalAbsensi(tanggal);
+            if (pesanValidasi != null) {
+                views.dialog.info.ModalWarning.showWarning(this, "Tidak Dapat Absen", pesanValidasi);
+                return;
+            }
+        }
+        
         // validasi waktu berdasarkan aturan
         modelScanQR.AturanAbsensi aturan = new modelScanQR().getAturanAbsensiAktif();
         if (aturan != null) {
@@ -950,7 +1002,16 @@ public class ScanQRPanel extends javax.swing.JPanel {
         // ambil data dari form
         String idSiswa = dataSiswa.getIdSiswa();
         String namaSiswa = dataSiswa.getNamaLengkap();
-        String status = cStatus.getSelectedItem().toString();
+        String status;
+        
+        // Untuk mode pulang, status selalu "Hadir" (tidak ada status khusus pulang)
+        // Untuk mode berangkat, ambil dari combo box
+        if (modeAbsensi.equals("Pulang")) {
+            status = "Hadir"; // Status pulang di database tetap "Hadir"
+        } else {
+            status = cStatus.getSelectedItem().toString();
+        }
+        
         String waktu = tWaktu.getText().replace(" WIB", "").trim();
         
         // konfirmasi
@@ -969,8 +1030,6 @@ public class ScanQRPanel extends javax.swing.JPanel {
         }
         
         // simpan absensi - sama seperti manual
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-        String tanggal = dateFormat.format(new Date());
         String dicatatOleh = session.idPengguna;
         modelAbsensi model = new modelAbsensi();
         boolean berhasil = false;

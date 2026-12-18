@@ -205,6 +205,7 @@ public class ModalAddPengguna extends javax.swing.JDialog {
         tglStatus.setFocusPainted(false);
         tglStatus.setRequestFocusEnabled(false);
         tglStatus.setRolloverEnabled(false);
+        tglStatus.addActionListener(this::tglStatusActionPerformed);
         jPanel12.add(tglStatus, java.awt.BorderLayout.LINE_START);
 
         jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
@@ -336,6 +337,10 @@ public class ModalAddPengguna extends javax.swing.JDialog {
 
         doClose(RET_OK);
     }//GEN-LAST:event_btnSimpanActionPerformed
+
+    private void tglStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglStatusActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tglStatusActionPerformed
     
     private void doClose(int retStatus) {
         returnStatus = retStatus;

@@ -198,6 +198,20 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
             status = cStatus.getSelectedItem().toString();
         }
         String waktu = tWaktu.getText().trim();
+        
+        SimpleDateFormat formatTanggal = new SimpleDateFormat("yyyy-MM-dd");
+        String tanggalHariIni = formatTanggal.format(new Date());
+        
+        // Validasi aturan absensi dan hari libur (hanya untuk berangkat)
+        if (modeAbsensi.equals("Berangkat")) {
+            modelAbsensi model = new modelAbsensi();
+            String pesanValidasi = model.validasiTanggalAbsensi(tanggalHariIni);
+            if (pesanValidasi != null) {
+                views.dialog.info.ModalWarning.showWarning(this, "Tidak Dapat Absen", pesanValidasi);
+                return;
+            }
+        }
+        
         String pesanKonfirmasi = "Waktu: " + waktu;
         if (modeAbsensi.equals("Berangkat")) {
             pesanKonfirmasi = "Status: " + status + " · Waktu: " + waktu;
@@ -210,8 +224,6 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
             return;
         }
         
-        SimpleDateFormat formatTanggal = new SimpleDateFormat("yyyy-MM-dd");
-        String tanggalHariIni = formatTanggal.format(new Date());
         String dicatatOleh = session.idPengguna;
         modelAbsensi model = new modelAbsensi();
         boolean berhasil = false;

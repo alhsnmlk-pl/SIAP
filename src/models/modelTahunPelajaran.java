@@ -56,8 +56,11 @@ public class modelTahunPelajaran {
 
     // Tambah
     public boolean tambah() {
+        Connection conn = null;
         try {
-            Connection conn = koneksi.getConnection();
+            conn = koneksi.getConnection();
+            conn.setAutoCommit(false); // Start transaction
+            
             idTahun = UUID.randomUUID().toString();
             
             // Jika tahun pelajaran baru berstatus Aktif, nonaktifkan semua tahun pelajaran lainnya
@@ -65,11 +68,13 @@ public class modelTahunPelajaran {
                 String sqlNonaktifkan = "UPDATE tahun_pelajaran SET status = 'Tidak Aktif'";
                 PreparedStatement psNonaktifkan = conn.prepareStatement(sqlNonaktifkan);
                 psNonaktifkan.executeUpdate();
+                psNonaktifkan.close();
                 
                 // Nonaktifkan semua semester
                 String sqlNonaktifkanSemester = "UPDATE semester SET status = 'Tidak Aktif'";
                 PreparedStatement psNonaktifkanSemester = conn.prepareStatement(sqlNonaktifkanSemester);
                 psNonaktifkanSemester.executeUpdate();
+                psNonaktifkanSemester.close();
             }
             
             // Tambahkan tahun pelajaran baru
@@ -79,17 +84,39 @@ public class modelTahunPelajaran {
             ps.setString(2, namaTahun);
             ps.setString(3, aktif);
 
-            return ps.executeUpdate() > 0;
+            int result = ps.executeUpdate();
+            ps.close();
+            
+            conn.commit(); // Commit transaction
+            return result > 0;
+            
         } catch (SQLException e) {
+            if (conn != null) {
+                try {
+                    conn.rollback(); // Rollback on error
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                }
+            }
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah tahun pelajaran: " + e.getMessage());
             return false;
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true); // Restore auto-commit
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
         }
     }
 
     // Ubah
     public boolean ubah() {
+        Connection conn = null;
         try {
-            Connection conn = koneksi.getConnection();
+            conn = koneksi.getConnection();
+            conn.setAutoCommit(false); // Start transaction
             
             // Jika diubah menjadi Aktif, nonaktifkan semua tahun pelajaran lainnya
             if ("Aktif".equals(aktif)) {
@@ -97,12 +124,14 @@ public class modelTahunPelajaran {
                 PreparedStatement psNonaktifkan = conn.prepareStatement(sqlNonaktifkan);
                 psNonaktifkan.setString(1, idTahun);
                 psNonaktifkan.executeUpdate();
+                psNonaktifkan.close();
                 
                 // Nonaktifkan semua semester dari tahun pelajaran lain
                 String sqlNonaktifkanSemester = "UPDATE semester SET status = 'Tidak Aktif' WHERE id_tahun <> ?";
                 PreparedStatement psNonaktifkanSemester = conn.prepareStatement(sqlNonaktifkanSemester);
                 psNonaktifkanSemester.setString(1, idTahun);
                 psNonaktifkanSemester.executeUpdate();
+                psNonaktifkanSemester.close();
             }
             
             // Ubah tahun pelajaran
@@ -112,10 +141,30 @@ public class modelTahunPelajaran {
             ps.setString(2, aktif);
             ps.setString(3, idTahun);
 
-            return ps.executeUpdate() > 0;
+            int result = ps.executeUpdate();
+            ps.close();
+            
+            conn.commit(); // Commit transaction
+            return result > 0;
+            
         } catch (SQLException e) {
+            if (conn != null) {
+                try {
+                    conn.rollback(); // Rollback on error
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                }
+            }
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah tahun pelajaran: " + e.getMessage());
             return false;
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true); // Restore auto-commit
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
         }
     }
 

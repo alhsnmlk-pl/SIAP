@@ -98,6 +98,31 @@ public class modelAturanAbsensi {
     public void setTutupPulang(String tutupPulang) {
         this.tutupPulang = tutupPulang;
     }
+    
+    public boolean tambah() {
+        String sql = "INSERT INTO aturan_absensi (id_aturan, id_semester, hari_aktif, mulai_berangkat, "
+                + "batas_masuk, tutup_berangkat, jam_pulang, tutup_pulang) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try {
+            Connection conn = koneksi.getConnection();
+
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idAturan);
+            ps.setString(2, idSemester);
+            ps.setString(3, hariAktif);
+            ps.setString(4, mulaiBerangkat);
+            ps.setString(5, batasMasuk);
+            ps.setString(6, tutupBerangkat);
+            ps.setString(7, jamPulang);
+            ps.setString(8, tutupPulang);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                    "Gagal menambah pengaturan absensi: " + e.getMessage());
+            return false;
+        }
+    }
 
     public boolean ubah() {
         String sql = "UPDATE aturan_absensi SET hari_aktif = ?, mulai_berangkat = ?, "
@@ -177,5 +202,21 @@ public class modelAturanAbsensi {
                     "Gagal mengambil aturan absensi: " + e.getMessage());
         }
         return aturan;
+    }
+    
+    // Mengecek apakah hari tertentu adalah hari aktif sesuai aturan
+    // Parameter hariIndex: 1=Senin, 2=Selasa, 3=Rabu, 4=Kamis, 5=Jumat, 6=Sabtu, 7=Minggu
+    public boolean isHariAktif(int hariIndex) {
+        if (hariAktif == null || hariAktif.trim().isEmpty()) {
+            return false;
+        }
+        
+        String[] daftarHari = hariAktif.split(",");
+        for (String hari : daftarHari) {
+            if (hari.trim().equals(String.valueOf(hariIndex))) {
+                return true;
+            }
+        }
+        return false;
     }
 }

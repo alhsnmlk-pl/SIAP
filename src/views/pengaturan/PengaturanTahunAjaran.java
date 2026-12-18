@@ -577,6 +577,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
             dialog.setTahunPelajaran(daftarTahunPelajaran.get(barisTahun).getNamaTahun());
             dialog.setTanggalMulai(format.parse(semester.getTanggalMulai()));
             dialog.setTanggalSelesai(format.parse(semester.getTanggalSelesai()));
+            dialog.setStatus(semester.getStatus());  // Set status dari semester yang dipilih
             dialog.setLocationRelativeTo(parent);
             dialog.setVisible(true);
 
@@ -600,10 +601,14 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
                     dialog.getSemester(),
                     format.format(dialog.getTanggalMulai()),
                     format.format(dialog.getTanggalSelesai()),
-                    semester.getStatus());
+                    dialog.getStatus());  // Ambil status dari dialog
             if (ubah.ubah()) {
+                String pesanSukses = "Data semester berhasil diubah.";
+                if ("Aktif".equals(dialog.getStatus())) {
+                    pesanSukses += " Semester lainnya dinonaktifkan.";
+                }
                 views.dialog.info.ModalInformasi.showMessage(
-                        this, "Sukses", "Data semester berhasil diubah.");
+                        this, "Sukses", pesanSukses);
                 loadTableSemesterUntukTahun(semester.getIdTahun());
             } else {
                 views.dialog.info.ModalGagal.showGagal(
@@ -815,14 +820,18 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
                 dialog.getSemester(),
                 format.format(dialog.getTanggalMulai()),
                 format.format(dialog.getTanggalSelesai()),
-                "Aktif"
+                dialog.getStatus()  // Ambil status dari dialog (Aktif/Tidak Aktif)
         );
 
         // Menyimpan ke database
         if (baru.tambah()) {
+            String pesanSukses = "Semester berhasil ditambahkan.";
+            if ("Aktif".equals(dialog.getStatus())) {
+                pesanSukses += " Semester lainnya dinonaktifkan.";
+            }
+            
             views.dialog.info.ModalInformasi.showMessage(
-                    this, "Sukses",
-                    "Semester berhasil ditambahkan dan diaktifkan. Semester lainnya dinonaktifkan."
+                    this, "Sukses", pesanSukses
             );
 
             // Memuat ulang data semester

@@ -313,7 +313,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
             UiStyles.setRoundedPanel(pnl, 6, 16, 6, 16, 32, "#ECEDEB", 0f);
         }
 
-        UiStyles.setRoundedPanel(jPanel40, 0, 8, 0, 8, 32, "#ECEDEB", 1f);
     }
 
     private void stylebBar() {
@@ -454,8 +453,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel15 = new javax.swing.JPanel();
         jPanel38 = new javax.swing.JPanel();
         jLabel27 = new javax.swing.JLabel();
-        jPanel40 = new javax.swing.JPanel();
-        jLabel15 = new javax.swing.JLabel();
         jPanel41 = new javax.swing.JPanel();
         cardTahap1 = new javax.swing.JPanel();
         tglTahap1 = new javax.swing.JLabel();
@@ -1309,18 +1306,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jLabel27.setPreferredSize(new java.awt.Dimension(91, 40));
         jPanel38.add(jLabel27, java.awt.BorderLayout.LINE_START);
 
-        jPanel40.setBackground(new java.awt.Color(20, 77, 50));
-        jPanel40.setPreferredSize(new java.awt.Dimension(150, 24));
-        jPanel40.setLayout(new java.awt.CardLayout());
-
-        jLabel15.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 12)); // NOI18N
-        jLabel15.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel15.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel15.setText("Ditutup 0 hari lagi");
-        jPanel40.add(jLabel15, "card2");
-
-        jPanel38.add(jPanel40, java.awt.BorderLayout.LINE_END);
-
         jPanel15.add(jPanel38, java.awt.BorderLayout.PAGE_START);
 
         jPanel41.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 24, 20, 24));
@@ -1436,7 +1421,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel23;
     private javax.swing.JLabel jLabel24;
@@ -1484,7 +1468,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel38;
     private javax.swing.JPanel jPanel39;
     private javax.swing.JPanel jPanel4;
-    private javax.swing.JPanel jPanel40;
     private javax.swing.JPanel jPanel41;
     private javax.swing.JPanel jPanel43;
     private javax.swing.JPanel jPanel44;

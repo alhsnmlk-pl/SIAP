@@ -43,6 +43,7 @@ public class ModalEditSemester extends javax.swing.JDialog {
         UiStyles.setComboBoxStyle(cTahunPelajaran);
         UiStyles.setPrimaryButton(btnSimpan);
         UiStyles.setSecondaryButton(btnBatal);
+        UiStyles.setSvgIcon(tglStatus, "checkBoxNonaktif.svg", "checkBoxAktif.svg");
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";
@@ -56,7 +57,7 @@ public class ModalEditSemester extends javax.swing.JDialog {
             }
         });
 
-        this.setSize(512, 344);
+        this.setSize(512, 364);
         this.setResizable(false);
         setLocationRelativeTo(parent);
     }
@@ -94,6 +95,14 @@ public class ModalEditSemester extends javax.swing.JDialog {
     public java.util.Date getTanggalSelesai() {
         return jttglSelesai.getDate();
     }
+    
+    public void setStatus(String status) {
+        tglStatus.setSelected("Aktif".equals(status));
+    }
+    
+    public String getStatus() {
+        return tglStatus.isSelected() ? "Aktif" : "Tidak Aktif";
+    }
     /**
      * @return the return status of this dialog - one of RET_OK or RET_CANCEL
      */
@@ -120,6 +129,9 @@ public class ModalEditSemester extends javax.swing.JDialog {
         jPanel10 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
         jttglSelesai = new com.toedter.calendar.JDateChooser();
+        jPanel11 = new javax.swing.JPanel();
+        tglStatus = new javax.swing.JToggleButton();
+        jLabel6 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         btnBatal = new javax.swing.JButton();
@@ -141,7 +153,7 @@ public class ModalEditSemester extends javax.swing.JDialog {
         jPanel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 16, 24));
         jPanel3.setFocusable(false);
         jPanel3.setPreferredSize(new java.awt.Dimension(448, 113));
-        jPanel3.setLayout(new java.awt.CardLayout());
+        jPanel3.setLayout(new java.awt.BorderLayout(8, 8));
 
         jPanel5.setOpaque(false);
         jPanel5.setLayout(new java.awt.GridLayout(2, 2, 16, 16));
@@ -205,7 +217,24 @@ public class ModalEditSemester extends javax.swing.JDialog {
 
         jPanel5.add(jPanel10);
 
-        jPanel3.add(jPanel5, "card2");
+        jPanel3.add(jPanel5, java.awt.BorderLayout.CENTER);
+
+        jPanel11.setOpaque(false);
+        jPanel11.setPreferredSize(new java.awt.Dimension(464, 24));
+        jPanel11.setLayout(new java.awt.BorderLayout(8, 8));
+
+        tglStatus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Checkbox.png"))); // NOI18N
+        tglStatus.setBorder(null);
+        tglStatus.setContentAreaFilled(false);
+        tglStatus.setFocusPainted(false);
+        tglStatus.addActionListener(this::tglStatusActionPerformed);
+        jPanel11.add(tglStatus, java.awt.BorderLayout.LINE_START);
+
+        jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        jLabel6.setText("Aktif");
+        jPanel11.add(jLabel6, java.awt.BorderLayout.CENTER);
+
+        jPanel3.add(jPanel11, java.awt.BorderLayout.PAGE_END);
 
         getContentPane().add(jPanel3, java.awt.BorderLayout.CENTER);
 
@@ -258,7 +287,7 @@ public class ModalEditSemester extends javax.swing.JDialog {
 
         getContentPane().add(jPanel6, java.awt.BorderLayout.PAGE_START);
 
-        setSize(new java.awt.Dimension(512, 324));
+        setSize(new java.awt.Dimension(512, 378));
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
@@ -283,6 +312,10 @@ public class ModalEditSemester extends javax.swing.JDialog {
         // TODO add your handling code here:
          doClose(RET_CANCEL);
     }//GEN-LAST:event_btnCloseMouseClicked
+
+    private void tglStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglStatusActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tglStatusActionPerformed
     
     private void doClose(int retStatus) {
         returnStatus = retStatus;
@@ -338,7 +371,9 @@ public class ModalEditSemester extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel10;
+    private javax.swing.JPanel jPanel11;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
@@ -349,6 +384,7 @@ public class ModalEditSemester extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel9;
     private com.toedter.calendar.JDateChooser jttglMulai;
     private com.toedter.calendar.JDateChooser jttglSelesai;
+    private javax.swing.JToggleButton tglStatus;
     // End of variables declaration//GEN-END:variables
 
     private int returnStatus = RET_CANCEL;

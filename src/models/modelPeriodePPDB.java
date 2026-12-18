@@ -181,4 +181,35 @@ public class modelPeriodePPDB {
             return false;
         }
     }
+    
+    // Mengambil data periode berdasarkan ID
+    public modelPeriodePPDB ambilPeriodeById(String idPeriode) {
+        modelPeriodePPDB periode = null;
+        String sql = "SELECT pp.id_periode, pp.kuota, pp.status, pp.link_spreadsheet, "
+                + "pp.id_tahun, tp.nama_tahun FROM periode_ppdb pp "
+                + "JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun "
+                + "WHERE pp.id_periode = ?";
+        
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idPeriode);
+            ResultSet rs = ps.executeQuery();
+            
+            if (rs.next()) {
+                periode = new modelPeriodePPDB(
+                        rs.getString("id_periode"),
+                        rs.getInt("kuota"),
+                        rs.getString("status"),
+                        rs.getString("link_spreadsheet"),
+                        rs.getString("id_tahun"));
+                periode.setNamaTahun(rs.getString("nama_tahun"));
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                    "Gagal mengambil data periode PPDB: " + e.getMessage());
+        }
+        
+        return periode;
+    }
 }

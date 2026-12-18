@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 import models.modelPendaftar;
+import models.modelPeriodePPDB;
 import views.util.UiStyles;
 
 /**
@@ -182,6 +183,39 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         }
 
         modelPendaftar data = ambilDataPendaftar();
+        
+        // Validasi kuota jika status adalah "Diterima"
+        if ("Diterima".equals(data.getStatus())) {
+            // Ambil data periode PPDB
+            modelPeriodePPDB periode = new modelPeriodePPDB().ambilPeriodeById(data.getIdPeriode());
+            if (periode == null) {
+                views.dialog.info.ModalWarning.showWarning(
+                        this, "Peringatan", "Data periode PPDB tidak ditemukan");
+                return;
+            }
+            
+            // Hitung jumlah pendaftar yang sudah diterima
+            int jumlahDiterima = new modelPendaftar().hitungJumlahDiterima(data.getIdPeriode());
+            int kuota = periode.getKuota();
+            
+            // Cek apakah kuota sudah penuh
+            if (jumlahDiterima >= kuota) {
+                views.dialog.info.ModalWarning.showWarning(
+                        this, "Kuota Penuh", 
+                        "Kuota PPDB sudah penuh (" + jumlahDiterima + "/" + kuota + "). " +
+                        "Tidak dapat menerima pendaftar baru.");
+                return;
+            }
+            
+            // Peringatan jika mendekati kuota penuh
+            if (jumlahDiterima >= kuota - 5) {
+                int sisa = kuota - jumlahDiterima;
+                views.dialog.info.ModalWarning.showWarning(
+                        this, "Peringatan Kuota", 
+                        "Kuota hampir penuh! Sisa kuota: " + sisa + " dari " + kuota);
+            }
+        }
+        
         if (data.tambah()) {
             perbaruiSetelahSimpan(data);
         }
@@ -196,6 +230,41 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         }
 
         modelPendaftar data = ambilDataPendaftar();
+        String statusLama = dataPendaftarTerpilih[0];
+        String statusBaru = data.getStatus();
+        
+        // Validasi kuota jika status diubah menjadi "Diterima" (dari status lain)
+        if ("Diterima".equals(statusBaru) && !"Diterima".equals(statusLama)) {
+            // Ambil data periode PPDB
+            modelPeriodePPDB periode = new modelPeriodePPDB().ambilPeriodeById(data.getIdPeriode());
+            if (periode == null) {
+                views.dialog.info.ModalWarning.showWarning(
+                        this, "Peringatan", "Data periode PPDB tidak ditemukan");
+                return;
+            }
+            
+            // Hitung jumlah pendaftar yang sudah diterima
+            int jumlahDiterima = new modelPendaftar().hitungJumlahDiterima(data.getIdPeriode());
+            int kuota = periode.getKuota();
+            
+            // Cek apakah kuota sudah penuh
+            if (jumlahDiterima >= kuota) {
+                views.dialog.info.ModalWarning.showWarning(
+                        this, "Kuota Penuh", 
+                        "Kuota PPDB sudah penuh (" + jumlahDiterima + "/" + kuota + "). " +
+                        "Tidak dapat menerima pendaftar baru.");
+                return;
+            }
+            
+            // Peringatan jika mendekati kuota penuh
+            if (jumlahDiterima >= kuota - 5) {
+                int sisa = kuota - jumlahDiterima;
+                views.dialog.info.ModalWarning.showWarning(
+                        this, "Peringatan Kuota", 
+                        "Kuota hampir penuh! Sisa kuota: " + sisa + " dari " + kuota);
+            }
+        }
+        
         if (data.ubah()) {
             perbaruiSetelahSimpan(data);
         }

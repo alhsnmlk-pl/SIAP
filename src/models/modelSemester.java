@@ -88,14 +88,17 @@ public class modelSemester {
             setIdSemester();
         }
 
+        Connection conn = null;
         try {
-            Connection conn = koneksi.getConnection();
+            conn = koneksi.getConnection();
+            conn.setAutoCommit(false); // Start transaction
             
             // Jika semester baru berstatus Aktif, nonaktifkan semua semester lainnya
             if ("Aktif".equals(status)) {
                 String sqlNonaktifkan = "UPDATE semester SET status = 'Tidak Aktif'";
                 PreparedStatement psNonaktifkan = conn.prepareStatement(sqlNonaktifkan);
                 psNonaktifkan.executeUpdate();
+                psNonaktifkan.close();
             }
             
             // Tambahkan semester baru
@@ -111,17 +114,39 @@ public class modelSemester {
             ps.setString(5, tanggalSelesai);
             ps.setString(6, status);
 
-            return ps.executeUpdate() > 0;
+            int result = ps.executeUpdate();
+            ps.close();
+            
+            conn.commit(); // Commit transaction
+            return result > 0;
+            
         } catch (SQLException e) {
+            if (conn != null) {
+                try {
+                    conn.rollback(); // Rollback on error
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                }
+            }
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah semester: " + e.getMessage());
             return false;
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true); // Restore auto-commit
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
         }
     }
 
     // Ubah
     public boolean ubah() {
+        Connection conn = null;
         try {
-            Connection conn = koneksi.getConnection();
+            conn = koneksi.getConnection();
+            conn.setAutoCommit(false); // Start transaction
             
             // Jika diubah menjadi Aktif, nonaktifkan semua semester lainnya
             if ("Aktif".equals(status)) {
@@ -129,6 +154,7 @@ public class modelSemester {
                 PreparedStatement psNonaktifkan = conn.prepareStatement(sqlNonaktifkan);
                 psNonaktifkan.setString(1, idSemester);
                 psNonaktifkan.executeUpdate();
+                psNonaktifkan.close();
             }
             
             // Ubah semester
@@ -143,10 +169,30 @@ public class modelSemester {
             ps.setString(5, status);
             ps.setString(6, idSemester);
 
-            return ps.executeUpdate() > 0;
+            int result = ps.executeUpdate();
+            ps.close();
+            
+            conn.commit(); // Commit transaction
+            return result > 0;
+            
         } catch (SQLException e) {
+            if (conn != null) {
+                try {
+                    conn.rollback(); // Rollback on error
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                }
+            }
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah semester: " + e.getMessage());
             return false;
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true); // Restore auto-commit
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
         }
     }
 
@@ -192,5 +238,31 @@ public class modelSemester {
         }
 
         return daftar;
+    }
+    
+    // Untuk mengambil semester aktif
+    public modelSemester ambilSemesterAktif() {
+        modelSemester semester = null;
+        String sql = "SELECT id_semester, id_tahun, nama_semester, tanggal_mulai, "
+                + "tanggal_selesai, status FROM semester WHERE status = 'Aktif' LIMIT 1";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                semester = new modelSemester(
+                        rs.getString("id_semester"),
+                        rs.getString("id_tahun"),
+                        rs.getString("nama_semester"),
+                        rs.getString("tanggal_mulai"),
+                        rs.getString("tanggal_selesai"),
+                        rs.getString("status"));
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengambil semester aktif: " + e.getMessage());
+        }
+
+        return semester;
     }
 }

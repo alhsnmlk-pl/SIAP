@@ -10,6 +10,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import models.modelAturanAbsensi;
+import models.modelSemester;
 import views.util.UiStyles;
 
 /**
@@ -26,7 +27,7 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         // siapin tampilan panel pengaturan absensi
         initComponents();
 
-        UiStyles.setPrimaryButton(btnMulaiScan);
+        UiStyles.setPrimaryButton(btnSimpan);
 
         UiStyles.setRoundedPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
@@ -157,7 +158,7 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
-        btnMulaiScan = new javax.swing.JButton();
+        btnSimpan = new javax.swing.JButton();
         jPanel23 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
@@ -241,17 +242,17 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         lblHeader1.setMinimumSize(new java.awt.Dimension(627, 28));
         lblHeader1.setPreferredSize(new java.awt.Dimension(627, 28));
 
-        btnMulaiScan.setBackground(new java.awt.Color(20, 77, 50));
-        btnMulaiScan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnMulaiScan.setForeground(new java.awt.Color(255, 255, 255));
-        btnMulaiScan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/imgNajwa_IconCheck.png"))); // NOI18N
-        btnMulaiScan.setText("Simpan Pengaturan");
-        btnMulaiScan.setIconTextGap(8);
-        btnMulaiScan.setMargin(new java.awt.Insets(0, 16, 0, 16));
-        btnMulaiScan.setMaximumSize(new java.awt.Dimension(130, 40));
-        btnMulaiScan.setMinimumSize(new java.awt.Dimension(130, 40));
-        btnMulaiScan.setPreferredSize(new java.awt.Dimension(130, 40));
-        btnMulaiScan.addActionListener(this::btnMulaiScanActionPerformed);
+        btnSimpan.setBackground(new java.awt.Color(20, 77, 50));
+        btnSimpan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnSimpan.setForeground(new java.awt.Color(255, 255, 255));
+        btnSimpan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/imgNajwa_IconCheck.png"))); // NOI18N
+        btnSimpan.setText("Simpan Pengaturan");
+        btnSimpan.setIconTextGap(8);
+        btnSimpan.setMargin(new java.awt.Insets(0, 16, 0, 16));
+        btnSimpan.setMaximumSize(new java.awt.Dimension(130, 40));
+        btnSimpan.setMinimumSize(new java.awt.Dimension(130, 40));
+        btnSimpan.setPreferredSize(new java.awt.Dimension(130, 40));
+        btnSimpan.addActionListener(this::btnSimpanActionPerformed);
 
         javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
         pnlHeader.setLayout(pnlHeaderLayout);
@@ -262,13 +263,13 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
                     .addComponent(lblHeader1, javax.swing.GroupLayout.DEFAULT_SIZE, 984, Short.MAX_VALUE)
                     .addComponent(lblHeader, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnMulaiScan, javax.swing.GroupLayout.PREFERRED_SIZE, 206, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(btnSimpan, javax.swing.GroupLayout.PREFERRED_SIZE, 206, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         pnlHeaderLayout.setVerticalGroup(
             pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlHeaderLayout.createSequentialGroup()
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(btnMulaiScan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSimpan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(pnlHeaderLayout.createSequentialGroup()
                         .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, 0)
@@ -592,13 +593,8 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         add(jPanel23, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnMulaiScanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMulaiScanActionPerformed
-        if (daftarAturanAbsensi.isEmpty()) {
-            views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
-                    "Data aturan absensi belum tersedia di database.");
-            return;
-        }
-
+    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
+        // Validasi hari aktif
         List<String> hariAktif = ambilHariAktif();
         if (hariAktif.isEmpty()) {
             views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
@@ -606,6 +602,7 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
             return;
         }
 
+        // Validasi dan format waktu
         String mulaiBerangkat;
         String batasMasuk;
         String tutupBerangkat;
@@ -654,20 +651,49 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
             return;
         }
 
-        modelAturanAbsensi aturanAbsensi = daftarAturanAbsensi.get(0);
-        aturanAbsensi.setHariAktif(String.join(",", hariAktif));
-        System.out.println(String.join(",", hariAktif));
-        aturanAbsensi.setMulaiBerangkat(mulaiBerangkat);
-        aturanAbsensi.setBatasMasuk(batasMasuk);
-        aturanAbsensi.setTutupBerangkat(tutupBerangkat);
-        aturanAbsensi.setJamPulang(jamPulang);
-        aturanAbsensi.setTutupPulang(tutupPulang);
-        if (aturanAbsensi.ubah()) {
-            perbaruiRingkasan();
-            views.dialog.info.ModalInformasi.showMessage(this, "Sukses",
-                    "Pengaturan absensi berhasil disimpan.");
+        // Jika aturan masih kosong, tambahkan aturan baru
+        if (daftarAturanAbsensi.isEmpty()) {
+            // Ambil semester aktif
+            modelSemester semesterAktif = new modelSemester().ambilSemesterAktif();
+            if (semesterAktif == null) {
+                views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
+                        "Tidak ada semester aktif. Silakan aktifkan semester terlebih dahulu.");
+                return;
+            }
+            
+            modelAturanAbsensi aturanBaru = new modelAturanAbsensi();
+            aturanBaru.setIdAturan();
+            aturanBaru.setIdSemester(semesterAktif.getIdSemester());
+            aturanBaru.setHariAktif(String.join(",", hariAktif));
+            aturanBaru.setMulaiBerangkat(mulaiBerangkat);
+            aturanBaru.setBatasMasuk(batasMasuk);
+            aturanBaru.setTutupBerangkat(tutupBerangkat);
+            aturanBaru.setJamPulang(jamPulang);
+            aturanBaru.setTutupPulang(tutupPulang);
+            
+            if (aturanBaru.tambah()) {
+                loadPengaturanAbsensi();
+                perbaruiRingkasan();
+                views.dialog.info.ModalInformasi.showMessage(this, "Sukses",
+                        "Pengaturan absensi berhasil ditambahkan.");
+            }
+        } else {
+            // Jika aturan sudah ada, update aturan yang ada
+            modelAturanAbsensi aturanAbsensi = daftarAturanAbsensi.get(0);
+            aturanAbsensi.setHariAktif(String.join(",", hariAktif));
+            aturanAbsensi.setMulaiBerangkat(mulaiBerangkat);
+            aturanAbsensi.setBatasMasuk(batasMasuk);
+            aturanAbsensi.setTutupBerangkat(tutupBerangkat);
+            aturanAbsensi.setJamPulang(jamPulang);
+            aturanAbsensi.setTutupPulang(tutupPulang);
+            
+            if (aturanAbsensi.ubah()) {
+                perbaruiRingkasan();
+                views.dialog.info.ModalInformasi.showMessage(this, "Sukses",
+                        "Pengaturan absensi berhasil disimpan.");
+            }
         }
-    }//GEN-LAST:event_btnMulaiScanActionPerformed
+    }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void tMulaiScanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tMulaiScanActionPerformed
         perbaruiRingkasan();
@@ -694,11 +720,11 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JToggleButton btnJumat;
     private javax.swing.JToggleButton btnKamis;
     private javax.swing.JToggleButton btnMinggu;
-    private javax.swing.JButton btnMulaiScan;
     private javax.swing.JToggleButton btnRabu;
     private javax.swing.JToggleButton btnSabtu;
     private javax.swing.JToggleButton btnSelasa;
     private javax.swing.JToggleButton btnSenin;
+    private javax.swing.JButton btnSimpan;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;

@@ -176,6 +176,58 @@ public class modelAbsensi {
             return false;
         }
     }
+    
+    // Validasi apakah tanggal boleh untuk absen berdasarkan aturan absensi
+    // Return: null jika boleh, pesan error jika tidak boleh
+    public String validasiTanggalAbsensi(String tanggal) {
+        try {
+            // Parse tanggal untuk mendapatkan hari
+            java.time.LocalDate localDate = java.time.LocalDate.parse(tanggal);
+            int dayOfWeek = localDate.getDayOfWeek().getValue(); // 1=Monday, 7=Sunday
+            
+            // Ambil aturan absensi aktif
+            modelAturanAbsensi aturan = new modelAturanAbsensi().ambilAturanSemesterAktif();
+            if (aturan == null) {
+                return "Tidak ada aturan absensi aktif. Hubungi administrator.";
+            }
+            
+            // Cek apakah hari ini termasuk hari aktif
+            if (!aturan.isHariAktif(dayOfWeek)) {
+                String[] namaHari = {"", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"};
+                return "Hari " + namaHari[dayOfWeek] + " bukan hari aktif absensi sesuai aturan yang berlaku.";
+            }
+            
+            // Cek apakah tanggal ini adalah hari libur (cek di database jika ada tabel libur)
+            if (cekHariLibur(tanggal)) {
+                return "Tanggal " + tanggal + " adalah hari libur. Tidak dapat melakukan absensi.";
+            }
+            
+            return null; // Validasi lolos
+        } catch (Exception e) {
+            return "Gagal validasi tanggal: " + e.getMessage();
+        }
+    }
+    
+    // Mengecek apakah tanggal tertentu adalah hari libur
+    private boolean cekHariLibur(String tanggal) {
+        String sql = "SELECT COUNT(*) as jumlah FROM hari_libur WHERE tanggal = ?";
+        
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, tanggal);
+            ResultSet rs = ps.executeQuery();
+            
+            if (rs.next()) {
+                return rs.getInt("jumlah") > 0;
+            }
+        } catch (SQLException e) {
+            // Jika tabel tidak ada, abaikan error dan return false
+            // System.out.println("Tabel hari_libur tidak ditemukan atau error: " + e.getMessage());
+        }
+        
+        return false;
+    }
 
     // Update Absensi Pulang
     public boolean updatePulang(String idSiswa, String tanggal, String waktu, String metode) {

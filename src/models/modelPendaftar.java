@@ -414,4 +414,26 @@ public class modelPendaftar extends Orang {
 
         return daftar;
     }
+    
+    // Menghitung jumlah pendaftar dengan status "Diterima" pada periode tertentu
+    public int hitungJumlahDiterima(String idPeriode) {
+        String sql = "SELECT COUNT(*) as jumlah FROM pendaftar "
+                + "WHERE id_periode = ? AND status = 'Diterima'";
+        
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idPeriode);
+            ResultSet rs = ps.executeQuery();
+            
+            if (rs.next()) {
+                return rs.getInt("jumlah");
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
+                    "Gagal menghitung jumlah pendaftar diterima: " + e.getMessage());
+        }
+        
+        return 0;
+    }
 }
