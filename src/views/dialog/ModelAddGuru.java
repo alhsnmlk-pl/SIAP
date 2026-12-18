@@ -138,7 +138,6 @@ public class ModelAddGuru extends javax.swing.JDialog {
         btnSimpan = new javax.swing.JButton();
         jPanel6 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        btnClose = new javax.swing.JLabel();
 
         jLabel7.setText("jLabel7");
 
@@ -305,14 +304,6 @@ public class ModelAddGuru extends javax.swing.JDialog {
         jLabel1.setText("Tambah Data Guru");
         jPanel6.add(jLabel1, java.awt.BorderLayout.LINE_START);
 
-        btnClose.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Button - Tutup.png"))); // NOI18N
-        btnClose.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                btnCloseMouseClicked(evt);
-            }
-        });
-        jPanel6.add(btnClose, java.awt.BorderLayout.LINE_END);
-
         getContentPane().add(jPanel6, java.awt.BorderLayout.PAGE_START);
 
         setSize(new java.awt.Dimension(512, 540));
@@ -336,11 +327,6 @@ public class ModelAddGuru extends javax.swing.JDialog {
 
         doClose(RET_OK);
     }//GEN-LAST:event_btnSimpanActionPerformed
-
-    private void btnCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCloseMouseClicked
-        // TODO add your handling code here:
-         doClose(RET_CANCEL);
-    }//GEN-LAST:event_btnCloseMouseClicked
 
     private void jComboBox2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox2ActionPerformed
         // TODO add your handling code here:
@@ -391,7 +377,6 @@ public class ModelAddGuru extends javax.swing.JDialog {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatal;
-    private javax.swing.JLabel btnClose;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JComboBox<String> cJenisKelamin;
     private javax.swing.JComboBox<String> jComboBox2;

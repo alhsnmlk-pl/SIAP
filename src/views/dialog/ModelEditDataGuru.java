@@ -135,7 +135,6 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
 
         jPanel6 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        btnClose = new javax.swing.JLabel();
         jPanel5 = new javax.swing.JPanel();
         jPanel7 = new javax.swing.JPanel();
         jPanel11 = new javax.swing.JPanel();
@@ -177,14 +176,6 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         jLabel1.setForeground(new java.awt.Color(13, 59, 38));
         jLabel1.setText("Ubah Data Guru");
         jPanel6.add(jLabel1, java.awt.BorderLayout.LINE_START);
-
-        btnClose.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Button - Tutup.png"))); // NOI18N
-        btnClose.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                btnCloseMouseClicked(evt);
-            }
-        });
-        jPanel6.add(btnClose, java.awt.BorderLayout.LINE_END);
 
         getContentPane().add(jPanel6, java.awt.BorderLayout.PAGE_START);
 
@@ -333,11 +324,6 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         // TODO add your handling code here:
         doClose(RET_OK);
     }//GEN-LAST:event_btnSimpanActionPerformed
-
-    private void btnCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCloseMouseClicked
-        // TODO add your handling code here:
-        doClose(RET_CANCEL);
-    }//GEN-LAST:event_btnCloseMouseClicked
     
     private void doClose(int retStatus) {
         returnStatus = retStatus;
@@ -384,7 +370,6 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatal;
-    private javax.swing.JLabel btnClose;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JComboBox<String> cJenisKelamin;
     private javax.swing.JLabel jLabel1;
