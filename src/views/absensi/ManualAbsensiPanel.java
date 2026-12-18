@@ -236,7 +236,13 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
                 return;
             }
             
-            berhasil = model.tambahBerangkat(idSiswa, tanggalHariIni, status, waktu, "Manual", "Absensi manual", dicatatOleh);
+            // Untuk status Sakit/Izin/Alpa gunakan tambahManual (tanpa waktu scan)
+            // Untuk status Hadir/Terlambat gunakan tambahBerangkat (dengan waktu scan)
+            if (status.equals("Sakit") || status.equals("Izin") || status.equals("Alpa")) {
+                berhasil = model.tambahManual(idSiswa, tanggalHariIni, status, "Absensi manual", dicatatOleh);
+            } else {
+                berhasil = model.tambahBerangkat(idSiswa, tanggalHariIni, status, waktu, "Manual", "Absensi manual", dicatatOleh);
+            }
         } else {
             berhasil = model.updatePulang(idSiswa, tanggalHariIni, waktu, "Manual");
             

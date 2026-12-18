@@ -82,7 +82,8 @@ public class modelRekapAbsensi {
         this.tidakAbsenPulang = tidakAbsenPulang;
     }
 
-    // Query pembuatan view di database:
+    // Menggunakan view: view_data_rekap_absensi
+    //
     // CREATE OR REPLACE VIEW view_data_rekap_absensi AS
     // SELECT a.tanggal, rk.id_kelas, k.nama_kelas,
     //        COUNT(a.id_absensi) AS jumlah_tercatat,

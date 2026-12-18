@@ -124,11 +124,31 @@ public class modelLaporanAbsensi {
         return keterangan;
     }
 
-    // laporan rekap absensi harian
-    // menggunakan stored procedure: sp_laporan_absensi_rekap_harian
-    // call sp_laporan_absensi_rekap_harian(tanggal, sesi)
-    // parameter: tanggal (DATE), sesi (VARCHAR 'Berangkat'/'Pulang')
-    // return: nis, nama_lengkap, nama_kelas, berangkat, pulang
+    // Laporan rekap absensi harian
+    // Menggunakan stored procedure: sp_laporan_absensi_rekap_harian
+    //
+    // CREATE PROCEDURE sp_laporan_absensi_rekap_harian(
+    //     IN p_tanggal DATE, 
+    //     IN p_sesi VARCHAR(20)
+    // )
+    // BEGIN
+    //     SELECT s.nis, s.nama_lengkap, IFNULL(k.nama_kelas, '-') AS nama_kelas,
+    //            TIME(a.berangkat_pada) AS berangkat, TIME(a.pulang_pada) AS pulang
+    //     FROM siswa s
+    //     LEFT JOIN riwayat_kelas rk ON s.id_siswa = rk.id_siswa 
+    //       AND rk.id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1)
+    //     LEFT JOIN kelas k ON rk.id_kelas = k.id_kelas
+    //     LEFT JOIN absensi a ON a.id_riwayat = rk.id_riwayat AND a.tanggal = p_tanggal
+    //       AND (p_sesi IS NULL OR p_sesi = '' OR a.status IN ('Sakit', 'Izin', 'Alpa')
+    //            OR (p_sesi = 'Berangkat & Pulang' AND a.berangkat_pada IS NOT NULL AND a.pulang_pada IS NOT NULL)
+    //            OR (p_sesi = 'Berangkat Saja' AND a.berangkat_pada IS NOT NULL)
+    //            OR (p_sesi = 'Pulang Saja' AND a.pulang_pada IS NOT NULL))
+    //     WHERE s.status_siswa = 'Aktif'
+    //     ORDER BY k.nama_kelas ASC, s.nama_lengkap ASC;
+    // END
+    //
+    // Parameter: tanggal (DATE), sesi (VARCHAR 'Berangkat & Pulang'/'Berangkat Saja'/'Pulang Saja')
+    // Return: nis, nama_lengkap, nama_kelas, berangkat (TIME), pulang (TIME)
     public List<modelLaporanAbsensi> laporanRekapHarian(Date tanggal, String sesi) {
         List<modelLaporanAbsensi> daftar = new ArrayList<>();
         try {
@@ -155,11 +175,38 @@ public class modelLaporanAbsensi {
         return daftar;
     }
 
-    // laporan rekap absensi bulanan
-    // menggunakan stored procedure: sp_laporan_absensi_rekap_bulanan
-    // call sp_laporan_absensi_rekap_bulanan(bulan, tahun, sesi)
-    // parameter: bulan (INT 1-12), tahun (INT), sesi (VARCHAR 'Berangkat'/'Pulang')
-    // return: nis, nama_lengkap, nama_kelas, hadir, terlambat, sakit, izin, alpa
+    // Laporan rekap absensi bulanan
+    // Menggunakan stored procedure: sp_laporan_absensi_rekap_bulanan
+    //
+    // CREATE PROCEDURE sp_laporan_absensi_rekap_bulanan(
+    //     IN p_bulan INT, 
+    //     IN p_tahun INT, 
+    //     IN p_sesi VARCHAR(20)
+    // )
+    // BEGIN
+    //     SELECT s.nis, s.nama_lengkap, IFNULL(k.nama_kelas, '-') AS nama_kelas,
+    //            IFNULL(SUM(CASE WHEN a.status = 'Hadir' THEN 1 ELSE 0 END), 0) AS hadir,
+    //            IFNULL(SUM(CASE WHEN a.status = 'Terlambat' THEN 1 ELSE 0 END), 0) AS terlambat,
+    //            IFNULL(SUM(CASE WHEN a.status = 'Sakit' THEN 1 ELSE 0 END), 0) AS sakit,
+    //            IFNULL(SUM(CASE WHEN a.status = 'Izin' THEN 1 ELSE 0 END), 0) AS izin,
+    //            IFNULL(SUM(CASE WHEN a.status = 'Alpa' THEN 1 ELSE 0 END), 0) AS alpa
+    //     FROM siswa s
+    //     LEFT JOIN riwayat_kelas rk ON s.id_siswa = rk.id_siswa 
+    //       AND rk.id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1)
+    //     LEFT JOIN kelas k ON rk.id_kelas = k.id_kelas
+    //     LEFT JOIN absensi a ON a.id_riwayat = rk.id_riwayat
+    //       AND MONTH(a.tanggal) = p_bulan AND YEAR(a.tanggal) = p_tahun
+    //       AND (p_sesi IS NULL OR p_sesi = '' OR a.status IN ('Sakit', 'Izin', 'Alpa')
+    //            OR (p_sesi = 'Berangkat & Pulang' AND a.berangkat_pada IS NOT NULL AND a.pulang_pada IS NOT NULL)
+    //            OR (p_sesi = 'Berangkat Saja' AND a.berangkat_pada IS NOT NULL)
+    //            OR (p_sesi = 'Pulang Saja' AND a.pulang_pada IS NOT NULL))
+    //     WHERE s.status_siswa = 'Aktif'
+    //     GROUP BY s.id_siswa, s.nis, s.nama_lengkap, k.nama_kelas
+    //     ORDER BY k.nama_kelas ASC, s.nama_lengkap ASC;
+    // END
+    //
+    // Parameter: bulan (INT 1-12), tahun (INT), sesi (VARCHAR 'Berangkat & Pulang'/'Berangkat Saja'/'Pulang Saja')
+    // Return: nis, nama_lengkap, nama_kelas, hadir, terlambat, sakit, izin, alpa
     public List<modelLaporanAbsensi> laporanRekapBulanan(int bulan, int tahun, String sesi) {
         List<modelLaporanAbsensi> daftar = new ArrayList<>();
         try {
@@ -190,11 +237,39 @@ public class modelLaporanAbsensi {
         return daftar;
     }
 
-    // laporan absensi per kelas dalam rentang tanggal
-    // menggunakan stored procedure: sp_laporan_absensi_per_kelas
-    // call sp_laporan_absensi_per_kelas(id_kelas, tanggal_dari, tanggal_sampai, sesi)
-    // parameter: id_kelas (VARCHAR), tanggal_dari (DATE), tanggal_sampai (DATE), sesi (VARCHAR)
-    // return: nis, nama_lengkap, nama_kelas, hadir, terlambat, sakit, izin, alpa
+    // Laporan absensi per kelas dalam rentang tanggal
+    // Menggunakan stored procedure: sp_laporan_absensi_per_kelas
+    //
+    // CREATE PROCEDURE sp_laporan_absensi_per_kelas(
+    //     IN p_id_kelas VARCHAR(36), 
+    //     IN p_tanggal_dari DATE, 
+    //     IN p_tanggal_sampai DATE, 
+    //     IN p_sesi VARCHAR(20)
+    // )
+    // BEGIN
+    //     SELECT s.nis, s.nama_lengkap, k.nama_kelas,
+    //            IFNULL(SUM(CASE WHEN a.status = 'Hadir' THEN 1 ELSE 0 END), 0) AS hadir,
+    //            IFNULL(SUM(CASE WHEN a.status = 'Terlambat' THEN 1 ELSE 0 END), 0) AS terlambat,
+    //            IFNULL(SUM(CASE WHEN a.status = 'Sakit' THEN 1 ELSE 0 END), 0) AS sakit,
+    //            IFNULL(SUM(CASE WHEN a.status = 'Izin' THEN 1 ELSE 0 END), 0) AS izin,
+    //            IFNULL(SUM(CASE WHEN a.status = 'Alpa' THEN 1 ELSE 0 END), 0) AS alpa
+    //     FROM siswa s
+    //     JOIN riwayat_kelas rk ON s.id_siswa = rk.id_siswa 
+    //       AND rk.id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1)
+    //     JOIN kelas k ON rk.id_kelas = k.id_kelas
+    //     LEFT JOIN absensi a ON a.id_riwayat = rk.id_riwayat
+    //       AND a.tanggal BETWEEN p_tanggal_dari AND p_tanggal_sampai
+    //       AND (p_sesi IS NULL OR p_sesi = '' OR a.status IN ('Sakit', 'Izin', 'Alpa')
+    //            OR (p_sesi = 'Berangkat & Pulang' AND a.berangkat_pada IS NOT NULL AND a.pulang_pada IS NOT NULL)
+    //            OR (p_sesi = 'Berangkat Saja' AND a.berangkat_pada IS NOT NULL)
+    //            OR (p_sesi = 'Pulang Saja' AND a.pulang_pada IS NOT NULL))
+    //     WHERE s.status_siswa = 'Aktif' AND k.id_kelas = p_id_kelas
+    //     GROUP BY s.id_siswa, s.nis, s.nama_lengkap, k.nama_kelas
+    //     ORDER BY s.nama_lengkap ASC;
+    // END
+    //
+    // Parameter: id_kelas (VARCHAR), tanggal_dari (DATE), tanggal_sampai (DATE), sesi (VARCHAR)
+    // Return: nis, nama_lengkap, nama_kelas, hadir, terlambat, sakit, izin, alpa
     public List<modelLaporanAbsensi> laporanPerKelas(String idKelas, Date tanggalDari, 
             Date tanggalSampai, String sesi) {
         List<modelLaporanAbsensi> daftar = new ArrayList<>();
@@ -227,11 +302,31 @@ public class modelLaporanAbsensi {
         return daftar;
     }
 
-    // laporan absensi per siswa dalam rentang tanggal
-    // menggunakan stored procedure: sp_laporan_absensi_per_siswa
-    // call sp_laporan_absensi_per_siswa(id_siswa, tanggal_dari, tanggal_sampai, sesi)
-    // parameter: id_siswa (VARCHAR), tanggal_dari (DATE), tanggal_sampai (DATE), sesi (VARCHAR)
-    // return: tanggal, berangkat, pulang, keterangan
+    // Laporan absensi per siswa dalam rentang tanggal
+    // Menggunakan stored procedure: sp_laporan_absensi_per_siswa
+    //
+    // CREATE PROCEDURE sp_laporan_absensi_per_siswa(
+    //     IN p_id_siswa VARCHAR(36), 
+    //     IN p_tanggal_dari DATE, 
+    //     IN p_tanggal_sampai DATE, 
+    //     IN p_sesi VARCHAR(20)
+    // )
+    // BEGIN
+    //     SELECT a.tanggal, TIME(a.berangkat_pada) AS berangkat, TIME(a.pulang_pada) AS pulang, a.status AS keterangan
+    //     FROM absensi a
+    //     JOIN riwayat_kelas rk ON a.id_riwayat = rk.id_riwayat 
+    //       AND rk.id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1)
+    //     WHERE rk.id_siswa = p_id_siswa
+    //       AND a.tanggal BETWEEN p_tanggal_dari AND p_tanggal_sampai
+    //       AND (p_sesi IS NULL OR p_sesi = '' OR a.status IN ('Sakit', 'Izin', 'Alpa')
+    //            OR (p_sesi = 'Berangkat & Pulang' AND a.berangkat_pada IS NOT NULL AND a.pulang_pada IS NOT NULL)
+    //            OR (p_sesi = 'Berangkat Saja' AND a.berangkat_pada IS NOT NULL)
+    //            OR (p_sesi = 'Pulang Saja' AND a.pulang_pada IS NOT NULL))
+    //     ORDER BY a.tanggal DESC;
+    // END
+    //
+    // Parameter: id_siswa (VARCHAR), tanggal_dari (DATE), tanggal_sampai (DATE), sesi (VARCHAR)
+    // Return: tanggal, berangkat (TIME), pulang (TIME), keterangan
     public List<modelLaporanAbsensi> laporanPerSiswa(String idSiswa, Date tanggalDari, 
             Date tanggalSampai, String sesi) {
         List<modelLaporanAbsensi> daftar = new ArrayList<>();
@@ -308,10 +403,37 @@ public class modelLaporanAbsensi {
         return daftar;
     }
     
-    // laporan absensi per siswa dalam satu semester
-    // menggunakan stored procedure: sp_laporan_absensi_per_siswa_semester
-    // call sp_laporan_absensi_per_siswa_semester(id_semester, id_kelas)
-    // parameter: id_semester (VARCHAR), id_kelas (VARCHAR nullable - NULL untuk semua kelas)
+    // Laporan absensi per siswa dalam satu semester
+    // Menggunakan stored procedure: sp_laporan_absensi_per_siswa_semester
+    //
+    // CREATE PROCEDURE sp_laporan_absensi_per_siswa_semester(
+    //     IN p_id_semester VARCHAR(36),
+    //     IN p_id_kelas VARCHAR(36)
+    // )
+    // BEGIN
+    //     SELECT s.nis, s.nama_lengkap, s.jenis_kelamin, IFNULL(k.nama_kelas, '-') AS nama_kelas,
+    //            sem.nama_semester, tp.nama_tahun,
+    //            COUNT(DISTINCT a.tanggal) AS total_hari,
+    //            SUM(CASE WHEN a.status = 'Hadir' THEN 1 ELSE 0 END) AS total_hadir,
+    //            SUM(CASE WHEN a.status = 'Terlambat' THEN 1 ELSE 0 END) AS total_terlambat,
+    //            SUM(CASE WHEN a.status = 'Sakit' THEN 1 ELSE 0 END) AS total_sakit,
+    //            SUM(CASE WHEN a.status = 'Izin' THEN 1 ELSE 0 END) AS total_izin,
+    //            SUM(CASE WHEN a.status = 'Alpa' THEN 1 ELSE 0 END) AS total_alpa,
+    //            ROUND((SUM(CASE WHEN a.status = 'Hadir' THEN 1 ELSE 0 END) * 100.0) / NULLIF(COUNT(DISTINCT a.tanggal), 0), 2) AS persentase_hadir
+    //     FROM siswa s
+    //     LEFT JOIN riwayat_kelas rk ON s.id_siswa = rk.id_siswa AND rk.id_semester = p_id_semester
+    //     LEFT JOIN kelas k ON rk.id_kelas = k.id_kelas
+    //     LEFT JOIN absensi a ON a.id_riwayat = rk.id_riwayat
+    //     LEFT JOIN semester sem ON rk.id_semester = sem.id_semester
+    //     LEFT JOIN tahun_pelajaran tp ON sem.id_tahun = tp.id_tahun
+    //     WHERE s.status_siswa = 'Aktif' AND (p_id_kelas IS NULL OR rk.id_kelas = p_id_kelas)
+    //     GROUP BY s.id_siswa, s.nis, s.nama_lengkap, s.jenis_kelamin, k.nama_kelas, sem.nama_semester, tp.nama_tahun
+    //     ORDER BY k.nama_kelas ASC, s.nama_lengkap ASC;
+    // END
+    //
+    // Parameter: id_semester (VARCHAR), id_kelas (VARCHAR nullable - NULL untuk semua kelas)
+    // Return: nis, nama_lengkap, jenis_kelamin, nama_kelas, nama_semester, nama_tahun,
+    //         total_hari, total_hadir, total_terlambat, total_sakit, total_izin, total_alpa, persentase_hadir
     public List<Object[]> laporanPerSemester(String idSemester) {
         List<Object[]> daftar = new ArrayList<>();
         String sql = "{CALL sp_laporan_absensi_per_siswa_semester(?, ?)}";

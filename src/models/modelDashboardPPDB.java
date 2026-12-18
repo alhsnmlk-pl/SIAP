@@ -203,10 +203,59 @@ public class modelDashboardPPDB {
     
     // Mengambil ringkasan dashboard PPDB
     // Menggunakan stored procedure: sp_get_dashboard_ringkasan
-    // CALL sp_get_dashboard_ringkasan()
+    //
+    // CREATE PROCEDURE sp_get_dashboard_ringkasan()
+    // BEGIN
+    //     SELECT pp.id_periode, tp.nama_tahun, pp.kuota,
+    //            COUNT(p.id_pendaftar) AS total_pendaftar,
+    //            SUM(CASE WHEN p.status = 'Menunggu' THEN 1 ELSE 0 END) AS menunggu,
+    //            SUM(CASE WHEN p.status = 'Terverifikasi' THEN 1 ELSE 0 END) AS terverifikasi,
+    //            SUM(CASE WHEN p.status = 'Diterima' THEN 1 ELSE 0 END) AS diterima,
+    //            SUM(CASE WHEN p.status = 'Ditolak' THEN 1 ELSE 0 END) AS ditolak,
+    //            ROUND(IFNULL((SUM(CASE WHEN p.status = 'Diterima' THEN 1 ELSE 0 END) / NULLIF(pp.kuota, 0)) * 100, 0), 2) AS persentase_terisi,
+    //            GREATEST(pp.kuota - SUM(CASE WHEN p.status = 'Diterima' THEN 1 ELSE 0 END), 0) AS sisa_kuota,
+    //            fn_get_perbandingan_minggu_lalu() AS perbandingan_minggu_lalu
+    //     FROM periode_ppdb pp
+    //     JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun
+    //     LEFT JOIN pendaftar p ON p.id_periode = pp.id_periode
+    //     WHERE pp.status = 'Buka' AND tp.status = 'Aktif'
+    //     GROUP BY pp.id_periode, tp.nama_tahun, pp.kuota
+    //     LIMIT 1;
+    // END
+    //
+    // Menggunakan function: fn_get_perbandingan_minggu_lalu()
+    //
+    // CREATE FUNCTION fn_get_perbandingan_minggu_lalu() RETURNS INT
+    // NOT DETERMINISTIC READS SQL DATA
+    // BEGIN
+    //     DECLARE total_sekarang INT;
+    //     DECLARE total_minggu_lalu INT;
+    //     DECLARE hari_offset INT;
+    //     SET hari_offset = WEEKDAY(CURDATE());
+    //     
+    //     -- Hitung total pendaftar dari Senin minggu ini sampai hari ini
+    //     SELECT COUNT(*) INTO total_sekarang
+    //     FROM pendaftar p
+    //     JOIN periode_ppdb pp ON pp.id_periode = p.id_periode
+    //     JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun
+    //     WHERE pp.status = 'Buka' AND tp.status = 'Aktif'
+    //       AND DATE(p.tanggal_daftar) BETWEEN DATE_SUB(CURDATE(), INTERVAL hari_offset DAY) AND CURDATE();
+    //     
+    //     -- Hitung total pendaftar dari Senin minggu lalu sampai hari yang sama minggu lalu
+    //     SELECT COUNT(*) INTO total_minggu_lalu
+    //     FROM pendaftar p
+    //     JOIN periode_ppdb pp ON pp.id_periode = p.id_periode
+    //     JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun
+    //     WHERE pp.status = 'Buka' AND tp.status = 'Aktif'
+    //       AND DATE(p.tanggal_daftar) BETWEEN DATE_SUB(CURDATE(), INTERVAL (7 + hari_offset) DAY)
+    //                                      AND DATE_SUB(CURDATE(), INTERVAL 7 DAY);
+    //     
+    //     RETURN total_sekarang - total_minggu_lalu;
+    // END
+    //
     // Parameter: tidak ada
     // Return: nama_tahun, total_pendaftar, kuota, menunggu, terverifikasi, diterima, ditolak,
-    //         persentase_terisi, Sisa_kuota, perbandingan_minggu_lalu
+    //         persentase_terisi, sisa_kuota, perbandingan_minggu_lalu
     public modelDashboardPPDB tampilRingkasanPPDB() {
         String sql = "{CALL sp_get_dashboard_ringkasan()}";
 
@@ -266,6 +315,24 @@ public class modelDashboardPPDB {
     return daftar;
 }
 
+    // Mengambil distribusi pendaftar berdasarkan asal sekolah
+    // Menggunakan view: view_dashboard_ppdb_asal_sekolah
+    //
+    // CREATE OR REPLACE VIEW view_dashboard_ppdb_asal_sekolah AS
+    // SELECT p.nama_sekolah,
+    //        COUNT(*) AS jumlah_pendaftar,
+    //        SUM(CASE WHEN p.status = 'Diterima' THEN 1 ELSE 0 END) AS diterima,
+    //        SUM(CASE WHEN p.status = 'Ditolak' THEN 1 ELSE 0 END) AS ditolak,
+    //        SUM(CASE WHEN p.status = 'Menunggu' THEN 1 ELSE 0 END) AS menunggu,
+    //        SUM(CASE WHEN p.status = 'Terverifikasi' THEN 1 ELSE 0 END) AS terverifikasi
+    // FROM pendaftar p
+    // JOIN periode_ppdb pp ON pp.id_periode = p.id_periode
+    // JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun
+    // WHERE pp.status = 'Buka' AND tp.status = 'Aktif'
+    // GROUP BY p.nama_sekolah
+    // ORDER BY COUNT(*) DESC;
+    //
+    // Return: nama_sekolah, jumlah_pendaftar (top 10)
     public List<modelDashboardPPDB> tampilAsalSekolah() {
         List<modelDashboardPPDB> daftar = new ArrayList<>();
         String sql = "SELECT nama_sekolah, jumlah_pendaftar " +
@@ -291,6 +358,25 @@ public class modelDashboardPPDB {
         return daftar;
     }
 
+    // Mengambil distribusi status pendaftar dari view
+    // Menggunakan view: view_dashboard_ppdb_ringkasan
+    //
+    // CREATE OR REPLACE VIEW view_dashboard_ppdb_ringkasan AS
+    // SELECT pp.id_periode, tp.nama_tahun, pp.kuota,
+    //        COUNT(p.id_pendaftar) AS total_pendaftar,
+    //        SUM(CASE WHEN p.status = 'Menunggu' THEN 1 ELSE 0 END) AS menunggu,
+    //        SUM(CASE WHEN p.status = 'Terverifikasi' THEN 1 ELSE 0 END) AS terverifikasi,
+    //        SUM(CASE WHEN p.status = 'Diterima' THEN 1 ELSE 0 END) AS diterima,
+    //        SUM(CASE WHEN p.status = 'Ditolak' THEN 1 ELSE 0 END) AS ditolak,
+    //        ROUND(IFNULL(SUM(CASE WHEN p.status = 'Diterima' THEN 1 ELSE 0 END) / NULLIF(pp.kuota, 0) * 100, 0), 2) AS persentase_terisi,
+    //        GREATEST(pp.kuota - SUM(CASE WHEN p.status = 'Diterima' THEN 1 ELSE 0 END), 0) AS sisa_kuota
+    // FROM periode_ppdb pp
+    // JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun
+    // LEFT JOIN pendaftar p ON p.id_periode = pp.id_periode
+    // WHERE pp.status = 'Buka' AND tp.status = 'Aktif'
+    // GROUP BY pp.id_periode, tp.nama_tahun, pp.kuota;
+    //
+    // Return: menunggu, terverifikasi, diterima, ditolak, total_pendaftar, kuota, sisa_kuota
     public List<modelDashboardPPDB> tampilDistribusiStatus() {
     List<modelDashboardPPDB> daftar = new ArrayList<>();
     String sql = "SELECT menunggu, terverifikasi, diterima, ditolak, "

@@ -318,14 +318,54 @@ public class modelPendaftar extends Orang {
 
     // Ubah (pendaftar dicari memakai nisn dan id periode)
     public boolean ubah() {
-        String sql = "UPDATE pendaftar "
-                + "SET status = ?, catatan_verifikasi = ? "
-                + "WHERE nisn = ? AND id_periode = ?";
-
         try {
             Connection conn = koneksi.getConnection();
+            
+            // Jika status diubah menjadi 'Diterima', cek kuota terlebih dahulu
+            if ("Diterima".equals(status)) {
+                // Ambil status lama pendaftar
+                String sqlCekStatus = "SELECT status FROM pendaftar WHERE nisn = ? AND id_periode = ?";
+                PreparedStatement psCek = conn.prepareStatement(sqlCekStatus);
+                psCek.setString(1, nisn);
+                psCek.setString(2, idPeriode);
+                ResultSet rsCek = psCek.executeQuery();
+                
+                String statusLama = null;
+                if (rsCek.next()) {
+                    statusLama = rsCek.getString("status");
+                }
+                
+                // Hanya cek kuota jika status lama bukan 'Diterima' (mencegah double count)
+                if (statusLama != null && !"Diterima".equals(statusLama)) {
+                    // Ambil kuota periode
+                    String sqlKuota = "SELECT kuota FROM periode_ppdb WHERE id_periode = ?";
+                    PreparedStatement psKuota = conn.prepareStatement(sqlKuota);
+                    psKuota.setString(1, idPeriode);
+                    ResultSet rsKuota = psKuota.executeQuery();
+                    
+                    int kuota = 0;
+                    if (rsKuota.next()) {
+                        kuota = rsKuota.getInt("kuota");
+                    }
+                    
+                    // Hitung jumlah yang sudah diterima
+                    int jumlahDiterima = hitungJumlahDiterima(idPeriode);
+                    
+                    // Validasi kuota
+                    if (jumlahDiterima >= kuota) {
+                        views.dialog.info.ModalWarning.showWarning(null, "Kuota Penuh", 
+                                "Kuota penerimaan periode ini sudah penuh (" + jumlahDiterima + "/" + kuota + ").");
+                        return false;
+                    }
+                }
+            }
+            
+            // Lakukan update jika validasi lolos
+            String sql = "UPDATE pendaftar "
+                    + "SET status = ?, catatan_verifikasi = ? "
+                    + "WHERE nisn = ? AND id_periode = ?";
+            
             PreparedStatement ps = conn.prepareStatement(sql);
-
             ps.setString(1, status);
             ps.setString(2, catatanVerifikasi);
             ps.setString(3, nisn);

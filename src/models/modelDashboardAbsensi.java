@@ -183,7 +183,25 @@ public class modelDashboardAbsensi {
         this.jumlahScan = jumlahScan;
     }
 
-    // mengambil ringkasan harian dan statistik status dari view
+    // Mengambil ringkasan harian dan statistik status dari view
+    // Menggunakan view: view_dashboard_absensi_harian
+    //
+    // CREATE OR REPLACE VIEW view_dashboard_absensi_harian AS
+    // SELECT k.id_kelas, k.nama_kelas,
+    //        COUNT(DISTINCT CASE WHEN s.status_siswa = 'Aktif' THEN s.id_siswa END) AS total_siswa,
+    //        SUM(CASE WHEN a.status = 'Hadir' AND CAST(a.berangkat_pada AS DATE) = CURDATE() THEN 1 ELSE 0 END) AS jumlah_hadir,
+    //        SUM(CASE WHEN a.status = 'Terlambat' AND CAST(a.berangkat_pada AS DATE) = CURDATE() THEN 1 ELSE 0 END) AS jumlah_terlambat,
+    //        SUM(CASE WHEN a.pulang_pada IS NOT NULL AND CAST(a.pulang_pada AS DATE) = CURDATE() THEN 1 ELSE 0 END) AS jumlah_pulang,
+    //        SUM(CASE WHEN a.berangkat_pada IS NOT NULL AND a.pulang_pada IS NULL AND CAST(a.berangkat_pada AS DATE) = CURDATE() THEN 1 ELSE 0 END) AS belum_pulang,
+    //        SUM(CASE WHEN a.status = 'Sakit' AND a.tanggal = CURDATE() THEN 1 ELSE 0 END) AS jumlah_sakit,
+    //        SUM(CASE WHEN a.status = 'Izin' AND a.tanggal = CURDATE() THEN 1 ELSE 0 END) AS jumlah_izin,
+    //        SUM(CASE WHEN a.status = 'Alpa' AND a.tanggal = CURDATE() THEN 1 ELSE 0 END) AS jumlah_alpa
+    // FROM kelas k
+    // LEFT JOIN riwayat_kelas rk ON rk.id_kelas = k.id_kelas 
+    //   AND rk.id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1)
+    // LEFT JOIN siswa s ON s.id_siswa = rk.id_siswa
+    // LEFT JOIN absensi a ON a.id_riwayat = rk.id_riwayat AND a.tanggal = CURDATE()
+    // GROUP BY k.id_kelas, k.nama_kelas;
     public modelDashboardAbsensi tampilRingkasanHariIni() {
         String sql = "SELECT " +
                 "COALESCE(SUM(total_siswa), 0) AS total_siswa, " +
@@ -221,7 +239,8 @@ public class modelDashboardAbsensi {
         return new modelDashboardAbsensi();
     }
 
-    // mengambil data kehadiran tiap kelas hari ini dari view
+    // Mengambil data kehadiran tiap kelas hari ini dari view
+    // Menggunakan view: view_dashboard_absensi_harian (definisi sama seperti di atas)
     public List<modelDashboardAbsensi> tampilKehadiranPerKelas() {
         List<modelDashboardAbsensi> daftar = new ArrayList<>();
         String sql = "SELECT nama_kelas, total_siswa, jumlah_hadir, jumlah_terlambat, " +
@@ -253,7 +272,18 @@ public class modelDashboardAbsensi {
         return daftar;
     }
 
-    // mengambil statistik hari aktif pada minggu berjalan dari view
+    // Mengambil statistik hari aktif pada minggu berjalan dari view
+    // Menggunakan view: view_dashboard_absensi_mingguan
+    //
+    // CREATE OR REPLACE VIEW view_dashboard_absensi_mingguan AS
+    // SELECT WEEKDAY(la.waktu_scan) + 1 AS hari,
+    //        COUNT(*) AS jumlah_scan
+    // FROM log_absensi la
+    // WHERE la.waktu_scan >= CURDATE() - INTERVAL 6 DAY
+    //   AND la.waktu_scan < CURDATE() + INTERVAL 1 DAY
+    //   AND la.jenis_scan = 'Berangkat'
+    // GROUP BY WEEKDAY(la.waktu_scan)
+    // ORDER BY WEEKDAY(la.waktu_scan);
     public List<modelDashboardAbsensi> tampilKehadiranMingguan() {
         List<modelDashboardAbsensi> daftar = new ArrayList<>();
         String sql = "SELECT hari, jumlah_scan " +

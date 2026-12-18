@@ -135,18 +135,17 @@ public class modelKelas {
         }
     }
 
-    // Query pembuatan view di database:
+    // Menggunakan view: view_data_kelas
+    //
     // CREATE OR REPLACE VIEW view_data_kelas AS
-    // SELECT k.id_kelas, k.nama_kelas, k.tingkat, k.ruang,
-    //        k.id_wali_guru, g.nama_guru,
-    //        COUNT(s.id_siswa) AS jumlah_siswa
+    // SELECT k.id_kelas, k.nama_kelas, k.tingkat, k.ruang, k.id_wali_guru, g.nama_guru,
+    //        COUNT(DISTINCT CASE WHEN s.status_siswa = 'Aktif' AND sm.status = 'Aktif' THEN s.id_siswa END) AS jumlah_siswa
     // FROM kelas k
     // LEFT JOIN guru g ON g.id_guru = k.id_wali_guru
     // LEFT JOIN riwayat_kelas rk ON rk.id_kelas = k.id_kelas
     // LEFT JOIN siswa s ON s.id_siswa = rk.id_siswa
-    //                      AND s.status_siswa = 'Aktif'
-    // GROUP BY k.id_kelas, k.nama_kelas, k.tingkat, k.ruang,
-    //          k.id_wali_guru, g.nama_guru;
+    // LEFT JOIN semester sm ON sm.id_semester = rk.id_semester
+    // GROUP BY k.id_kelas, k.nama_kelas, k.tingkat, k.ruang, k.id_wali_guru, g.nama_guru;
     public List<modelKelas> tampilSemua() {
 
         List<modelKelas> daftar = new ArrayList<>();

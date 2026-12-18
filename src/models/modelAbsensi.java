@@ -177,6 +177,46 @@ public class modelAbsensi {
             return false;
         }
     }
+
+    // Tambah absensi manual untuk status Sakit, Izin, Alpa (tanpa waktu scan)
+    // berangkat_pada dan pulang_pada akan NULL sehingga trigger log tidak jalan
+    public boolean tambahManual(String idSiswa, String tanggal, String status, String catatan, String dicatatOleh) {
+        // Validasi status harus Sakit, Izin, atau Alpa
+        if (!status.equals("Sakit") && !status.equals("Izin") && !status.equals("Alpa")) {
+            views.dialog.info.ModalGagal.showGagal(null, "Validasi Gagal", 
+                    "Status manual hanya untuk Sakit, Izin, atau Alpa");
+            return false;
+        }
+        
+        String sql = "INSERT INTO absensi "
+                + "(id_absensi, tanggal, status, berangkat_pada, pulang_pada, "
+                + "metode_berangkat, metode_pulang, catatan, id_riwayat, id_aturan, dicatat_oleh) "
+                + "SELECT ?, ?, ?, NULL, NULL, 'Manual', NULL, ?, rk.id_riwayat, aa.id_aturan, ? "
+                + "FROM riwayat_kelas rk "
+                + "JOIN siswa s ON s.id_siswa = rk.id_siswa "
+                + "JOIN aturan_absensi aa ON aa.id_semester = rk.id_semester "
+                + "WHERE rk.id_siswa = ? AND s.status_siswa = 'Aktif' "
+                + "AND rk.id_semester = (SELECT id_semester FROM semester WHERE status='Aktif' LIMIT 1) "
+                + "LIMIT 1";
+        
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            
+            ps.setString(1, UUID.randomUUID().toString());
+            ps.setString(2, tanggal);
+            ps.setString(3, status);
+            ps.setString(4, catatan);
+            ps.setString(5, dicatatOleh);
+            ps.setString(6, idSiswa);
+            
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
+                    "Gagal menyimpan absensi manual: " + e.getMessage());
+            return false;
+        }
+    }
     
     // Validasi apakah tanggal boleh untuk absen berdasarkan aturan absensi
     // Return: null jika boleh, pesan error jika tidak boleh
@@ -303,16 +343,19 @@ public class modelAbsensi {
         }
     }
 
-    // Query pembuatan view di database:
+    // Menggunakan view: view_data_absensi
+    //
     // CREATE OR REPLACE VIEW view_data_absensi AS
-    // SELECT a.id_absensi, a.tanggal, a.status, a.berangkat_pada,
-    //        a.pulang_pada, a.metode_berangkat, a.metode_pulang,
-    //        a.catatan, a.id_riwayat, a.id_aturan, a.dicatat_oleh,
-    //        rk.id_siswa, s.nis, s.nama_lengkap, rk.id_kelas, k.nama_kelas
+    // SELECT a.id_absensi, a.tanggal, a.status, a.berangkat_pada, a.pulang_pada,
+    //        a.metode_berangkat, a.metode_pulang, a.catatan, a.id_riwayat, a.id_aturan, a.dicatat_oleh,
+    //        s.id_siswa, s.nis, s.nama_lengkap, s.jenis_kelamin,
+    //        k.id_kelas, k.nama_kelas, rk.id_semester, sm.nama_semester, aa.batas_masuk
     // FROM absensi a
-    // INNER JOIN riwayat_kelas rk ON rk.id_riwayat = a.id_riwayat
-    // INNER JOIN siswa s ON s.id_siswa = rk.id_siswa
-    // INNER JOIN kelas k ON k.id_kelas = rk.id_kelas;
+    // JOIN riwayat_kelas rk ON a.id_riwayat = rk.id_riwayat
+    // JOIN siswa s ON rk.id_siswa = s.id_siswa
+    // LEFT JOIN kelas k ON rk.id_kelas = k.id_kelas
+    // LEFT JOIN semester sm ON rk.id_semester = sm.id_semester
+    // LEFT JOIN aturan_absensi aa ON a.id_aturan = aa.id_aturan;
     //
     // Tampil Semua Absensi
     public List<modelAbsensi> tampilsemua() {

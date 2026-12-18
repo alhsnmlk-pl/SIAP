@@ -231,14 +231,16 @@ public class modelSiswa extends Orang {
         }
     }
 
-    // Query pembuatan view di database:
+    // Menggunakan view: view_data_siswa
+    //
     // CREATE OR REPLACE VIEW view_data_siswa AS
-    // SELECT s.id_siswa, s.nis, s.nama_lengkap, s.jenis_kelamin,
-    //        s.nama_wali, s.alamat, s.status_siswa, s.id_pendaftar,
-    //        rk.id_kelas, k.nama_kelas, rk.id_semester
+    // SELECT s.id_siswa, s.nis, s.nama_lengkap, s.jenis_kelamin, s.nama_wali, s.alamat,
+    //        s.status_siswa, s.id_pendaftar, rk.id_kelas, k.nama_kelas, rk.id_semester
     // FROM siswa s
     // LEFT JOIN riwayat_kelas rk ON rk.id_siswa = s.id_siswa
+    //   AND rk.id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1)
     // LEFT JOIN kelas k ON k.id_kelas = rk.id_kelas;
+    //
     // Tampil Semua Siswa
     public List<modelSiswa> tampilsemua() {
         List<modelSiswa> daftar = new ArrayList<>();
