@@ -165,28 +165,34 @@ public class modelLaporanPPDB {
         return namaTahun;
     }
     
-    // method untuk ambil semua periode PPDB
+    // method untuk ambil semua tahun pelajaran (tidak tergantung periode_ppdb)
     public List<Object[]> ambilSemuaPeriode() {
         List<Object[]> daftar = new ArrayList<>();
         try {
             Connection conn = koneksi.getConnection();
+            
+            // Langsung ambil dari tahun_pelajaran
             PreparedStatement ps = conn.prepareStatement(
-                "SELECT pp.id_periode, tp.nama_tahun, pp.status " +
-                "FROM periode_ppdb pp " +
-                "JOIN tahun_pelajaran tp ON pp.id_tahun = tp.id_tahun " +
-                "ORDER BY tp.nama_tahun DESC");
+                "SELECT id_tahun, nama_tahun, status FROM tahun_pelajaran ORDER BY nama_tahun DESC");
             ResultSet rs = ps.executeQuery();
             
             while (rs.next()) {
                 Object[] periode = {
-                    rs.getString("id_periode"),
-                    "PPDB " + rs.getString("nama_tahun") + " (" + rs.getString("status") + ")"
+                    rs.getString("id_tahun"),
+                    rs.getString("nama_tahun") + " (" + rs.getString("status") + ")"
                 };
                 daftar.add(periode);
             }
+            
+            // Jika tahun pelajaran juga kosong
+            if (daftar.isEmpty()) {
+                Object[] periode = {null, "Belum ada data tahun pelajaran"};
+                daftar.add(periode);
+            }
+            
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
-                "Gagal mengambil periode PPDB: " + e.getMessage());
+                "Gagal mengambil tahun pelajaran: " + e.getMessage());
         }
         return daftar;
     }

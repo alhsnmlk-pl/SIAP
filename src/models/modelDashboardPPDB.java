@@ -319,28 +319,26 @@ public class modelDashboardPPDB {
     return daftar;
 }
 
+    // Mengambil log PPDB terbaru
+    // Menggunakan model log yang otomatis terisi oleh database trigger
     public List<modelDashboardPPDB> tampilLogPPDBTerbaru() {
         List<modelDashboardPPDB> daftar = new ArrayList<>();
-        String sql = "SELECT * FROM log_ppdb";
-
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                modelDashboardPPDB data = new modelDashboardPPDB();
-                data.setNamaPendaftar(rs.getString("nama_lengkap"));
-                data.setNamaSekolah(rs.getString("nama_sekolah"));
-                data.setTanggalDaftar(rs.getString("tanggal_daftar"));
-                data.setStatus(rs.getString("status"));
-                data.setWaktuUpdate(rs.getString("tanggal_update"));
-                daftar.add(data);
-            }
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan log ppdb terbaru: " + e.getMessage());
-
+        
+        // Gunakan modelLogPPDB untuk ambil data dari trigger
+        modelLogPPDB logModel = new modelLogPPDB();
+        List<modelLogPPDB> logList = logModel.tampilLogTerbaru(3); // Ambil 5 log terbaru
+        
+        // Convert ke modelDashboardPPDB
+        for (modelLogPPDB log : logList) {
+            modelDashboardPPDB data = new modelDashboardPPDB();
+            data.setNamaPendaftar(log.getNamaLengkap());
+            data.setNamaSekolah(log.getNamaSekolah());
+            data.setTanggalDaftar(log.getTanggalDaftar());
+            data.setStatus(log.getStatus());
+            data.setWaktuUpdate(log.getTanggalUpdate());
+            daftar.add(data);
         }
+        
         return daftar;
     }
 

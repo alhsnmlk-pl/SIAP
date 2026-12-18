@@ -278,33 +278,27 @@ public class modelDashboardAbsensi {
     }
 
     // Mengambil log absensi terbaru (scan terbaru)
-    // Menggunakan stored procedure: sp_get_log_absensi_terbaru
-    // CALL sp_get_log_absensi_terbaru(limit_rows)
-    // Parameter: limit_rows (INT) - jumlah baris yang diambil (default 2)
-    // Return: nis, nama_lengkap, nama_kelas, jenis_scan, waktu_scan, metode_scan, status
+    // Menggunakan model log yang otomatis terisi oleh database trigger
     public List<modelDashboardAbsensi> tampilLogAbsensiTerbaru() {
         List<modelDashboardAbsensi> daftar = new ArrayList<>();
-        String sql = "{CALL sp_get_log_absensi_terbaru(2)}";
-
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                modelDashboardAbsensi data = new modelDashboardAbsensi();
-                data.setNis(rs.getString("nis"));
-                data.setNamaSiswa(rs.getString("nama_lengkap"));
-                data.setNamaKelas(rs.getString("nama_kelas"));
-                data.setJenisScan(rs.getString("jenis_scan"));
-                data.setWaktuScan(rs.getString("waktu_scan"));
-                data.setMetodeScan(rs.getString("metode_scan"));
-                data.setStatus(rs.getString("status"));
-                daftar.add(data);
-            }
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan log absensi terbaru: " + e.getMessage());
+        
+        // Gunakan modelLogAbsensi untuk ambil data dari trigger
+        modelLogAbsensi logModel = new modelLogAbsensi();
+        List<modelLogAbsensi> logList = logModel.tampilLogTerbaru(2);
+        
+        // Convert ke modelDashboardAbsensi
+        for (modelLogAbsensi log : logList) {
+            modelDashboardAbsensi data = new modelDashboardAbsensi();
+            data.setNis(log.getNis());
+            data.setNamaSiswa(log.getNamaLengkap());
+            data.setNamaKelas(log.getNamaKelas());
+            data.setJenisScan(log.getJenisScan());
+            data.setWaktuScan(log.getWaktuScan());
+            data.setMetodeScan(log.getMetodeScan());
+            data.setStatus(log.getStatus());
+            daftar.add(data); // FIXED: add data, not log
         }
+        
         return daftar;
     }
 }

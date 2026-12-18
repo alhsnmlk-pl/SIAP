@@ -37,8 +37,7 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         UiStyles.setSvgIcon(jLabel10, "IconX.svg");
         stylePanel();
         stylebBar();
-        UiStyles.setSecondaryButton(btnUnduhLapPPDB);
-        UiStyles.setSecondaryButton(btnLhtsemua);
+
 
         // load data dashboard
         loadDashboardData();
@@ -73,7 +72,7 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         }
 
         // menunggu
-        lblMenunggu.setText(String.valueOf(ringkasan.getMenunggu()));
+        lblTerverifikasi.setText(String.valueOf(ringkasan.getMenunggu()));
 
         // diterima
         lblDiterima.setText(String.valueOf(ringkasan.getDiterima()));
@@ -168,19 +167,17 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         modelDashboardPPDB data = distribusi.get(0);
 
         int total = data.getTotalPendaftar();
-        int menunggu = data.getMenunggu();
         int terverifikasi = data.getTerverifikasi();
         int diterima = data.getDiterima();
         int ditolak = data.getDitolak();
 
         // label jumlah
-        lblJumlahMenunggu.setText(String.valueOf(menunggu));
+        lblTerverifikasi.setText(String.valueOf(terverifikasi));
         lblJumlahTerverifikasi.setText(String.valueOf(terverifikasi));
         lblJumlahDiterima.setText(String.valueOf(diterima));
         lblJumlahDitolak.setText(String.valueOf(ditolak));
 
         // bar status: proporsi dari total pendaftar (0-100)
-        setBar(progressMenunggu, menunggu, total);
         setBar(progresTerverifikasi, terverifikasi, total);
         setBar(progressDitolak, ditolak, total);
 
@@ -236,16 +233,16 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
             tglTahap1.setText(jadwal.get(0).getMulai() + " - " + jadwal.get(0).getSelesai());
         }
         if (jadwal.size() > 1) {
-            namaTahap2.setText(jadwal.get(1).getNamaSekolah());
-            tglTahap2.setText(jadwal.get(1).getTanggalDaftar() + " - " + jadwal.get(1).getWaktuUpdate());
+            namaTahap2.setText(jadwal.get(1).getKegiatan());
+            tglTahap2.setText(jadwal.get(1).getMulai() + " - " + jadwal.get(1).getSelesai());
         }
         if (jadwal.size() > 2) {
-            namaTahap3.setText(jadwal.get(2).getNamaSekolah());
-            tglTahap3.setText(jadwal.get(2).getTanggalDaftar() + " - " + jadwal.get(2).getWaktuUpdate());
+            namaTahap3.setText(jadwal.get(2).getKegiatan());
+            tglTahap3.setText(jadwal.get(2).getMulai() + " - " + jadwal.get(2).getSelesai());
         }
         if (jadwal.size() > 3) {
-            namaTahap4.setText(jadwal.get(3).getNamaSekolah());
-            tglTahap4.setText(jadwal.get(3).getTanggalDaftar() + " - " + jadwal.get(3).getWaktuUpdate());
+            namaTahap4.setText(jadwal.get(3).getKegiatan());
+            tglTahap4.setText(jadwal.get(3).getMulai() + " - " + jadwal.get(3).getSelesai());
         }
     }
 
@@ -280,8 +277,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
 
     private RecentComponent.Status konversiStatus(String status) {
         switch (status) {
-            case "Menunggu":
-                return RecentComponent.Status.MENUNGGU_VERIFIKASI;
             case "Terverifikasi":
                 return RecentComponent.Status.TERVERIFIKASI;
             case "Diterima":
@@ -319,7 +314,7 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         // atur bentuk bar di dashboard
         javax.swing.JProgressBar[] progressBars = {barPendaftarHari1, barPendaftarHari2, barPendaftarHAri3,
             barPendaftarHari4, barPendaftarHari5, barPendaftarHari6, progressTerisi,
-            progressMenunggu, progresTerverifikasi, progressDiterima, progressDitolak};
+             progresTerverifikasi, progressDiterima, progressDitolak};
 
         for (javax.swing.JProgressBar bar : progressBars) {
             bar.putClientProperty("FlatLaf.style", "arc: 100");
@@ -341,7 +336,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         infoPPDB = new javax.swing.JLabel();
-        btnUnduhLapPPDB = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
@@ -350,7 +344,7 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         lblTotalPendaftar = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        lblMenunggu = new javax.swing.JLabel();
+        lblTerverifikasi = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
         jPanel5 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
@@ -421,7 +415,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jPanel13 = new javax.swing.JPanel();
         jPanel37 = new javax.swing.JPanel();
         jLabel61 = new javax.swing.JLabel();
-        btnLhtsemua = new javax.swing.JButton();
         jPanel39 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         containerPendaftarTerbaru = new javax.swing.JPanel();
@@ -430,11 +423,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jLabel28 = new javax.swing.JLabel();
         jPanel45 = new javax.swing.JPanel();
         jPanel53 = new javax.swing.JPanel();
-        jPanel47 = new javax.swing.JPanel();
-        jLabel43 = new javax.swing.JLabel();
-        lblJumlahMenunggu = new javax.swing.JLabel();
-        jPanel54 = new javax.swing.JPanel();
-        progressMenunggu = new javax.swing.JProgressBar();
         jPanel55 = new javax.swing.JPanel();
         jLabel45 = new javax.swing.JLabel();
         lblJumlahTerverifikasi = new javax.swing.JLabel();
@@ -499,17 +487,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         infoPPDB.setMinimumSize(new java.awt.Dimension(627, 28));
         infoPPDB.setPreferredSize(new java.awt.Dimension(627, 28));
 
-        btnUnduhLapPPDB.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnUnduhLapPPDB.setForeground(new java.awt.Color(20, 77, 50));
-        btnUnduhLapPPDB.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconDownload.png"))); // NOI18N
-        btnUnduhLapPPDB.setText("Laporan PPDB");
-        btnUnduhLapPPDB.setIconTextGap(8);
-        btnUnduhLapPPDB.setMargin(new java.awt.Insets(0, 16, 0, 16));
-        btnUnduhLapPPDB.setMaximumSize(new java.awt.Dimension(130, 40));
-        btnUnduhLapPPDB.setMinimumSize(new java.awt.Dimension(130, 40));
-        btnUnduhLapPPDB.setPreferredSize(new java.awt.Dimension(130, 40));
-        btnUnduhLapPPDB.addActionListener(this::btnUnduhLapPPDBActionPerformed);
-
         javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
         pnlHeader.setLayout(pnlHeaderLayout);
         pnlHeaderLayout.setHorizontalGroup(
@@ -518,18 +495,14 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, 465, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(infoPPDB, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 338, Short.MAX_VALUE)
-                .addComponent(btnUnduhLapPPDB, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(493, Short.MAX_VALUE))
         );
         pnlHeaderLayout.setVerticalGroup(
             pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlHeaderLayout.createSequentialGroup()
-                .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(btnUnduhLapPPDB, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(pnlHeaderLayout.createSequentialGroup()
-                        .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, 0)
-                        .addComponent(infoPPDB, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, 0)
+                .addComponent(infoPPDB, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
@@ -578,21 +551,21 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(22, 32, 27));
         jLabel4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconResult.png"))); // NOI18N
-        jLabel4.setText("Menunggu");
+        jLabel4.setText("Terverifikasi");
         jLabel4.setIconTextGap(8);
         jLabel4.setMinimumSize(new java.awt.Dimension(37, 24));
         jLabel4.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel4.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
-        lblMenunggu.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
-        lblMenunggu.setForeground(new java.awt.Color(22, 32, 27));
-        lblMenunggu.setText("18");
-        lblMenunggu.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        jPanel4.add(lblMenunggu, java.awt.BorderLayout.CENTER);
+        lblTerverifikasi.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 28)); // NOI18N
+        lblTerverifikasi.setForeground(new java.awt.Color(22, 32, 27));
+        lblTerverifikasi.setText("18");
+        lblTerverifikasi.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        jPanel4.add(lblTerverifikasi, java.awt.BorderLayout.CENTER);
 
         jLabel6.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel6.setForeground(new java.awt.Color(34, 118, 75));
-        jLabel6.setText("perlu dicek berkasnya");
+        jLabel6.setText("Siap untuk diterima");
         jLabel6.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
         jPanel4.add(jLabel6, java.awt.BorderLayout.PAGE_END);
 
@@ -1117,14 +1090,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         jLabel61.setPreferredSize(new java.awt.Dimension(159, 40));
         jPanel37.add(jLabel61, java.awt.BorderLayout.LINE_START);
 
-        btnLhtsemua.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnLhtsemua.setForeground(new java.awt.Color(13, 59, 38));
-        btnLhtsemua.setText("Lihat Semua");
-        btnLhtsemua.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnLhtsemua.setPreferredSize(new java.awt.Dimension(114, 23));
-        btnLhtsemua.addActionListener(this::btnLhtsemuaActionPerformed);
-        jPanel37.add(btnLhtsemua, java.awt.BorderLayout.LINE_END);
-
         jPanel13.add(jPanel37, java.awt.BorderLayout.PAGE_START);
 
         jPanel39.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 24, 16, 24));
@@ -1176,33 +1141,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
 
         jPanel53.setBackground(new java.awt.Color(255, 255, 255));
         jPanel53.setLayout(new java.awt.GridLayout(4, 0));
-
-        jPanel47.setOpaque(false);
-        jPanel47.setLayout(new java.awt.BorderLayout());
-
-        jLabel43.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel43.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel43.setText("Menunggu");
-        jLabel43.setPreferredSize(new java.awt.Dimension(112, 16));
-        jPanel47.add(jLabel43, java.awt.BorderLayout.LINE_START);
-
-        lblJumlahMenunggu.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
-        lblJumlahMenunggu.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lblJumlahMenunggu.setText("999");
-        lblJumlahMenunggu.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
-        lblJumlahMenunggu.setPreferredSize(new java.awt.Dimension(44, 19));
-        jPanel47.add(lblJumlahMenunggu, java.awt.BorderLayout.LINE_END);
-
-        jPanel54.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 0, 6, 0));
-        jPanel54.setOpaque(false);
-        jPanel54.setLayout(new java.awt.CardLayout());
-
-        progressMenunggu.setBackground(new java.awt.Color(246, 247, 245));
-        jPanel54.add(progressMenunggu, "card2");
-
-        jPanel47.add(jPanel54, java.awt.BorderLayout.CENTER);
-
-        jPanel53.add(jPanel47);
 
         jPanel55.setOpaque(false);
         jPanel55.setLayout(new java.awt.BorderLayout());
@@ -1391,14 +1329,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         add(scrolldashab, "card2");
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnUnduhLapPPDBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUnduhLapPPDBActionPerformed
-        // aksi tombol mulai scan
-    }//GEN-LAST:event_btnUnduhLapPPDBActionPerformed
-
-    private void btnLhtsemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLhtsemuaActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnLhtsemuaActionPerformed
-
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel asalSekolah1;
@@ -1410,8 +1340,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JProgressBar barPendaftarHari4;
     private javax.swing.JProgressBar barPendaftarHari5;
     private javax.swing.JProgressBar barPendaftarHari6;
-    private javax.swing.JButton btnLhtsemua;
-    private javax.swing.JButton btnUnduhLapPPDB;
     private javax.swing.JPanel carTahap4;
     private javax.swing.JPanel cardTahap1;
     private javax.swing.JPanel cardTahap2;
@@ -1428,7 +1356,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel27;
     private javax.swing.JLabel jLabel28;
     private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel43;
     private javax.swing.JLabel jLabel45;
     private javax.swing.JLabel jLabel47;
     private javax.swing.JLabel jLabel49;
@@ -1472,13 +1399,11 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel43;
     private javax.swing.JPanel jPanel44;
     private javax.swing.JPanel jPanel45;
-    private javax.swing.JPanel jPanel47;
     private javax.swing.JPanel jPanel48;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel51;
     private javax.swing.JPanel jPanel52;
     private javax.swing.JPanel jPanel53;
-    private javax.swing.JPanel jPanel54;
     private javax.swing.JPanel jPanel55;
     private javax.swing.JPanel jPanel56;
     private javax.swing.JPanel jPanel57;
@@ -1506,13 +1431,12 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblJumlahAsal3;
     private javax.swing.JLabel lblJumlahDiterima;
     private javax.swing.JLabel lblJumlahDitolak;
-    private javax.swing.JLabel lblJumlahMenunggu;
     private javax.swing.JLabel lblJumlahTerverifikasi;
-    private javax.swing.JLabel lblMenunggu;
     private javax.swing.JLabel lblPerbandinganMingguLalu;
     private javax.swing.JLabel lblPersenTerisi;
     private javax.swing.JLabel lblSIsaKuota;
     private javax.swing.JLabel lblSisaKuota;
+    private javax.swing.JLabel lblTerverifikasi;
     private javax.swing.JLabel lblTotalPendaftar;
     private javax.swing.JLabel namaTahap1;
     private javax.swing.JLabel namaTahap2;
@@ -1523,7 +1447,6 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JProgressBar progresTerverifikasi;
     private javax.swing.JProgressBar progressDiterima;
     private javax.swing.JProgressBar progressDitolak;
-    private javax.swing.JProgressBar progressMenunggu;
     private javax.swing.JProgressBar progressTerisi;
     private views.component.RecentComponent recentComponent2;
     private javax.swing.JScrollPane scrolldashab;

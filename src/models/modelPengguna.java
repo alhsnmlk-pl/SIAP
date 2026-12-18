@@ -279,6 +279,20 @@ public class modelPengguna extends Orang {
         return daftar;
     }
 
+    // ==================================================================================
+    // LOGIN - Log otomatis via Database Trigger (100% Automatic)
+    // ==================================================================================
+    // Proses:
+    // 1. Java: UPDATE pengguna SET last_login = NOW()
+    // 2. Trigger: trg_after_update_pengguna_login (AFTER UPDATE pengguna)
+    // 3. Trigger otomatis: INSERT INTO log_login (id_log_login, id_pengguna, waktu_login)
+    //    - id_log_login: Auto UUID() oleh trigger
+    //    - id_pengguna: Dari NEW.id_pengguna
+    //    - waktu_login: Dari NEW.last_login
+    // 
+    // TIDAK ADA INSERT MANUAL KE log_login!
+    // Semua logging 100% otomatis oleh database trigger.
+    // ==================================================================================
     public boolean login() {
         String sql = "SELECT * FROM pengguna WHERE username = ? AND password = md5(?) AND role = ? AND status = 'aktif'";
 
@@ -287,7 +301,7 @@ public class modelPengguna extends Orang {
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, username);
             ps.setString(2, password);
-            ps.setString(3, role); // tambahan by hamdan
+            ps.setString(3, role);
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
@@ -301,11 +315,16 @@ public class modelPengguna extends Orang {
                 session.status = (rs.getString("status"));
                 session.dibuatPada = (rs.getString("dibuat_pada"));
 
-                String sqlLog = "INSERT INTO log_login (id_log_login, id_pengguna) VALUES (?, ?)";
-                try (PreparedStatement psLog = conn.prepareStatement(sqlLog)) {
-                    psLog.setString(1, UUID.randomUUID().toString());
-                    psLog.setString(2, session.idPengguna);
-                    psLog.executeUpdate();
+                // UPDATE last_login → Trigger OTOMATIS catat log_login
+                // Trigger: trg_after_update_pengguna_login
+                // TIDAK ADA INSERT manual ke log_login!
+                String sqlUpdateLogin = "UPDATE pengguna SET last_login = NOW() WHERE id_pengguna = ?";
+                try (PreparedStatement psUpdate = conn.prepareStatement(sqlUpdateLogin)) {
+                    psUpdate.setString(1, session.idPengguna);
+                    psUpdate.executeUpdate();
+                    // Setelah UPDATE ini, trigger otomatis INSERT ke log_login
+                } catch (SQLException e) {
+                    System.err.println("Warning: Gagal update last_login: " + e.getMessage());
                 }
 
                 return true;

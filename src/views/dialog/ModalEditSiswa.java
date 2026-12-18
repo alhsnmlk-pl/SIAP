@@ -41,9 +41,7 @@ public class ModalEditSiswa extends javax.swing.JDialog {
     initComponents();
         loadDaftarKelas();
         UiStyles.setComboBoxStyle(cJenisKelamin);
-        UiStyles.setComboBoxStyle(cNamaWali);
         UiStyles.setComboBoxStyle(cKelas);
-        cNamaWali.setEditable(true);
         UiStyles.setPrimaryButton(btnSimpan);
         UiStyles.setSecondaryButton(btnBatal);
 
@@ -143,15 +141,15 @@ public class ModalEditSiswa extends javax.swing.JDialog {
     }
 
     public void setNamaWali(String value) {
-        cNamaWali.setSelectedItem(value == null ? "" : value);
+         if (value == null) {
+            tNamaWali.setText("");
+        } else {
+            tNamaWali.setText(value);
+        }
     }
 
     public String getNamaWali() {
-        Object item = cNamaWali.getSelectedItem();
-        if (item == null) {
-            return "";
-        }
-        return item.toString().trim();
+         return tNamaWali.getText().trim();
     }
 
     public void setAlamat(String value) {
@@ -201,8 +199,8 @@ public class ModalEditSiswa extends javax.swing.JDialog {
         jLabel7 = new javax.swing.JLabel();
         cKelas = new javax.swing.JComboBox<>();
         jPanel16 = new javax.swing.JPanel();
-        cNamaWali = new javax.swing.JComboBox<>();
         jLabel4 = new javax.swing.JLabel();
+        tNamaWali = new javax.swing.JTextField();
         jPanel10 = new javax.swing.JPanel();
         tAlamat = new javax.swing.JTextField();
         jLabel8 = new javax.swing.JLabel();
@@ -327,17 +325,15 @@ public class ModalEditSiswa extends javax.swing.JDialog {
         jPanel16.setOpaque(false);
         jPanel16.setLayout(new java.awt.BorderLayout());
 
-        cNamaWali.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cNamaWali.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Bpk-", " " }));
-        cNamaWali.addActionListener(this::cNamaWaliActionPerformed);
-        jPanel16.add(cNamaWali, java.awt.BorderLayout.CENTER);
-
         jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(102, 112, 107));
         jLabel4.setText("Nama Wali");
         jLabel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel4.setPreferredSize(new java.awt.Dimension(64, 32));
         jPanel16.add(jLabel4, java.awt.BorderLayout.PAGE_START);
+
+        tNamaWali.setText("jTextField1");
+        jPanel16.add(tNamaWali, java.awt.BorderLayout.CENTER);
 
         jPanel9.add(jPanel16);
 
@@ -392,10 +388,6 @@ public class ModalEditSiswa extends javax.swing.JDialog {
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
         doClose(RET_OK);
     }//GEN-LAST:event_btnSimpanActionPerformed
-
-    private void cNamaWaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cNamaWaliActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_cNamaWaliActionPerformed
 
     private void tNISActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tNISActionPerformed
         // TODO add your handling code here:
@@ -455,7 +447,6 @@ public class ModalEditSiswa extends javax.swing.JDialog {
     private javax.swing.JButton btnSimpan;
     private javax.swing.JComboBox<String> cJenisKelamin;
     private javax.swing.JComboBox<String> cKelas;
-    private javax.swing.JComboBox<String> cNamaWali;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
@@ -478,6 +469,7 @@ public class ModalEditSiswa extends javax.swing.JDialog {
     private javax.swing.JTextField tAlamat;
     private javax.swing.JTextField tNIS;
     private javax.swing.JTextField tNamaLengkap;
+    private javax.swing.JTextField tNamaWali;
     // End of variables declaration//GEN-END:variables
 
     private int returnStatus = RET_CANCEL;

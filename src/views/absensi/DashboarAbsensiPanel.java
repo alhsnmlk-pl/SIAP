@@ -64,8 +64,10 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         modelDashboardAbsensi ringkasan = ringkasanDashboard;
         int jumlahHadir = ringkasan.getJumlahHadir();
         int jumlahTerlambat = ringkasan.getJumlahTerlambat();
-        int jumlahTidakHadir = Math.max(0,
-                ringkasan.getTotalSiswa() - jumlahHadir - jumlahTerlambat);
+        
+        // PERBAIKAN: Tidak hadir = sakit + izin + alpa (bukan totalSiswa - hadir - terlambat)
+        int jumlahTidakHadir = ringkasan.getJumlahSakit() + ringkasan.getJumlahIzin() + ringkasan.getJumlahAlpa();
+        
         int jumlahHadirTotal = jumlahHadir + jumlahTerlambat;
         double persenHadir = ringkasan.getTotalSiswa() > 0
                 ? jumlahHadirTotal * 100.0 / ringkasan.getTotalSiswa() : 0;
@@ -128,7 +130,9 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         int izin = ringkasan.getJumlahIzin();
         int alpa = ringkasan.getJumlahAlpa();
         int totalHadir = hadir + terlambat;
-        int tidakHadir = Math.max(0, totalSiswa - totalHadir);
+        
+        // PERBAIKAN: Tidak hadir = sakit + izin + alpa (bukan totalSiswa - totalHadir)
+        int tidakHadir = sakit + izin + alpa;
 
         lblJumlahHadir.setText(String.valueOf(hadir));
         lblJumlahSakit.setText(String.valueOf(sakit));

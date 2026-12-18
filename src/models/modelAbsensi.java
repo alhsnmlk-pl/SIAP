@@ -142,7 +142,7 @@ public class modelAbsensi {
         this.namaKelas = namaKelas;
     }
 
-    // Tambah Absensi Berangkat
+
     public boolean tambahBerangkat(String idSiswa, String tanggal, String status, 
             String waktu, String metode, String catatan, String dicatatOleh) {
         
@@ -281,8 +281,8 @@ public class modelAbsensi {
     }
 
     // Hapus data absensi berdasarkan id_absensi.
+    // Log absensi akan otomatis dihapus oleh database trigger
     public boolean hapus() {
-        String sqlHapusLog = "DELETE FROM log_absensi WHERE id_absensi = ?";
         String sqlHapusAbsensi = "DELETE FROM absensi WHERE id_absensi = ?";
 
         try (Connection conn = koneksi.getConnection()) {
@@ -290,23 +290,10 @@ public class modelAbsensi {
                 return false;
             }
 
-            conn.setAutoCommit(false);
-            try (PreparedStatement psLog = conn.prepareStatement(sqlHapusLog); PreparedStatement psAbsensi = conn.prepareStatement(sqlHapusAbsensi)) {
-                psLog.setString(1, idAbsensi);
-                psLog.executeUpdate();
-
+            try (PreparedStatement psAbsensi = conn.prepareStatement(sqlHapusAbsensi)) {
                 psAbsensi.setString(1, idAbsensi);
                 int jumlahDihapus = psAbsensi.executeUpdate();
-                if (jumlahDihapus == 0) {
-                    conn.rollback();
-                    return false;
-                }
-
-                conn.commit();
-                return true;
-            } catch (SQLException e) {
-                conn.rollback();
-                throw e;
+                return jumlahDihapus > 0;
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",

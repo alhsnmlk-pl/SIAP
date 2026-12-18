@@ -39,356 +39,336 @@ import views.util.UiStyles;
 public class QRSiswaPanel extends javax.swing.JPanel {
     
     // ukuran qr code dalam pixel untuk ditampilkan di kartu
-    private static final int UKURAN_QR_PIXEL = 136;
-
+    private static final int UKURAN_QR_PIXEL = 136; // konstanta ukuran qr 136x136 pixel
     // ukuran kartu cetak dalam pixel (85.6 x 53.98 mm pada 300 dpi)
-    private static final int LEBAR_KARTU_PIXEL = 1011;
-    private static final int TINGGI_KARTU_PIXEL = 638;
-
+    private static final int LEBAR_KARTU_PIXEL = 1011; // lebar kartu standar id card dalam pixel
+    private static final int TINGGI_KARTU_PIXEL = 638; // tinggi kartu standar id card dalam pixel
     // direktori output untuk menyimpan qr code permanen setiap siswa
-    private static final File DIREKTORI_OUTPUT_QR = new File("output", "qr");
-    
+    private static final File DIREKTORI_OUTPUT_QR = new File("output", "qr"); // folder penyimpanan qr permanen
     // flag untuk mencegah event handler dipanggil saat loading data
-    private boolean sedangMemuatPilihan;
-
+    private boolean sedangMemuatPilihan; // flag mencegah event saat memuat data combo box
     // list untuk menyimpan objek model kelas dan siswa dari database
-    private final List<modelKelas> daftarKelas = new ArrayList<>();
-    private final List<modelSiswa> daftarSiswa = new ArrayList<>();
+    private final List<modelKelas> daftarKelas = new ArrayList<>(); // list cache data kelas
+    private final List<modelSiswa> daftarSiswa = new ArrayList<>(); // list cache data siswa
 
     /**
      * Creates new form FormDataQR
      */
     public QRSiswaPanel() {
-        initComponents();
-        
+        initComponents(); 
         // styling komponen ui dengan rounded panel dan custom style
-        UiStyles.setRoundedPanel(jPanel14, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
-        UiStyles.setRoundedPanel(jPanel3, 16, 24, 16, 24, 32, "#ECEDEB", 1f);
-        UiStyles.setRoundedPanel(jPanel2, 16, 24, 16, 24, 32, "#ECEDEB", 1f);
-        UiStyles.setGreenTextToggle(tglPerKelas);
-        UiStyles.setGreenTextToggle(tglPerSiswa);
-        
-        UiStyles.setComboBoxStyle(cKelas);
-        UiStyles.setComboBoxStyle(cSiswa);
-        
+        UiStyles.setRoundedPanel(jPanel14, 4, 4, 4, 4, 100, "#ECEDEB", 1f); 
+        UiStyles.setRoundedPanel(jPanel3, 16, 24, 16, 24, 32, "#ECEDEB", 1f); 
+        UiStyles.setRoundedPanel(jPanel2, 16, 24, 16, 24, 32, "#ECEDEB", 1f); 
+        UiStyles.setGreenTextToggle(tglPerKelas); 
+        UiStyles.setGreenTextToggle(tglPerSiswa); 
+        UiStyles.setComboBoxStyle(cKelas); 
+        UiStyles.setComboBoxStyle(cSiswa); 
         UiStyles.setPrimaryButton(btnGnerateQR);
-        UiStyles.setSecondaryButton(btnUnduhPNG);
-        
-        UiStyles.setRoundedPanel(kartuDepan,  0, 0, 0, 0, 16, "#ECEDEB", 2f);
-        UiStyles.setRoundedPanel(kartuBelakang,  0, 0, 0, 0, 16, "#ECEDEB", 2f);
-        
-        // set button group untuk toggle buttons agar mutually exclusive
-        buttonGroup1.add(tglPerKelas);
-        buttonGroup1.add(tglPerSiswa);
-        
-        // set default mode per kelas saat panel dibuka
+        UiStyles.setSecondaryButton(btnUnduhPNG); 
+        UiStyles.setRoundedPanel(kartuDepan,  0, 0, 0, 0, 16, "#ECEDEB", 2f); 
+        UiStyles.setRoundedPanel(kartuBelakang,  0, 0, 0, 0, 16, "#ECEDEB", 2f); 
+        buttonGroup1.add(tglPerKelas); 
+        buttonGroup1.add(tglPerSiswa); 
         tglPerKelas.setSelected(true);
-        
-        // load data kelas dari database dan atur mode per kelas
-        muatDaftarKelas();
-        aturModePerKelas();
+        muatDaftarKelas(); // ambil data kelas dari database ke combo box
+        aturModePerKelas(); // atur ui sesuai mode per kelas
     }
     
     // load semua data kelas dari database ke list dan tampilkan di combobox
     private void muatDaftarKelas() {
         // set flag agar tidak trigger event handler saat loading
-        sedangMemuatPilihan = true;
-        
+        sedangMemuatPilihan = true; // aktifkan flag untuk skip event handler
         // reset combobox kelas dan list
-        cKelas.removeAllItems();
-        daftarKelas.clear();
-        cKelas.addItem("-- Pilih Kelas --");
-
+        cKelas.removeAllItems(); // hapus semua item di combo box kelas
+        daftarKelas.clear(); // kosongkan list kelas
+        cKelas.addItem("-- Pilih Kelas --"); // tambahkan item default
         // ambil data kelas dari database menggunakan model
-        modelKelas modelKelas = new modelKelas();
-        List<modelKelas> hasilPencarianKelas = modelKelas.tampilSemua();
-
+        modelKelas modelKelas = new modelKelas(); // buat instance model kelas
+        List<modelKelas> hasilPencarianKelas = modelKelas.tampilSemua(); // ambil semua data kelas dari database
         // tambahkan setiap kelas ke list dan combobox
-        for (modelKelas dataKelas : hasilPencarianKelas) {
-            daftarKelas.add(dataKelas);
-            cKelas.addItem(dataKelas.getNamaKelas());
+        for (modelKelas dataKelas : hasilPencarianKelas) { // loop setiap kelas hasil query
+            daftarKelas.add(dataKelas); // tambahkan ke list cache
+            cKelas.addItem(dataKelas.getNamaKelas()); // tambahkan nama kelas ke combo box
         }
-
         // reset flag dan load siswa berdasarkan kelas yang dipilih
-        sedangMemuatPilihan = false;
-        muatDaftarSiswaBerdasarkanKelas();
+        sedangMemuatPilihan = false; // nonaktifkan flag agar event handler bisa jalan
+        muatDaftarSiswaBerdasarkanKelas(); // load siswa untuk kelas yang dipilih
     }
 
     // load data siswa aktif berdasarkan kelas yang dipilih dari combobox
     private void muatDaftarSiswaBerdasarkanKelas() {
         // set flag agar tidak trigger event handler saat loading
-        sedangMemuatPilihan = true;
-        
+        sedangMemuatPilihan = true; // aktifkan flag untuk skip event handler
         // reset list siswa dan combobox siswa
-        daftarSiswa.clear();
-        cSiswa.removeAllItems();
-        cSiswa.addItem("-- Pilih Siswa --");
-
+        daftarSiswa.clear(); // kosongkan list siswa
+        cSiswa.removeAllItems(); // hapus semua item di combo box siswa
+        cSiswa.addItem("-- Pilih Siswa --"); // tambahkan item default
         // cek apakah ada kelas yang dipilih
-        int indeksPilihanComboKelas = cKelas.getSelectedIndex();
-        if (indeksPilihanComboKelas <= 0
-                || indeksPilihanComboKelas > daftarKelas.size()) {
-            sedangMemuatPilihan = false;
-            perbaruiPratinjauSiswa(null);
-            return;
+        int indeksPilihanComboKelas = cKelas.getSelectedIndex(); // ambil index kelas yang dipilih
+        if (indeksPilihanComboKelas <= 0 // validasi apakah index valid
+                || indeksPilihanComboKelas > daftarKelas.size()) { // pastikan index tidak melebihi ukuran list
+            sedangMemuatPilihan = false; // nonaktifkan flag
+            perbaruiPratinjauSiswa(null); // kosongkan pratinjau kartu
+            return; // keluar jika tidak ada kelas dipilih
         }
-
         // ambil kelas yang dipilih dari list berdasarkan index combobox
-        int indeksDaftarKelas = indeksPilihanComboKelas - 1;
-        modelKelas kelasTerpilih = daftarKelas.get(indeksDaftarKelas);
-        
+        int indeksDaftarKelas = indeksPilihanComboKelas - 1; // kurangi 1 karena index 0 adalah "-- pilih kelas --"
+        modelKelas kelasTerpilih = daftarKelas.get(indeksDaftarKelas); // ambil objek kelas dari list cache
         // load siswa berdasarkan id kelas yang dipilih
-        modelSiswa modelSiswa = new modelSiswa();
+        modelSiswa modelSiswa = new modelSiswa(); // buat instance model siswa
         List<modelSiswa> hasilPencarianSiswa
-                = modelSiswa.tampilBerdasarkanKelas(kelasTerpilih.getIdKelas());
-
+                = modelSiswa.tampilBerdasarkanKelas(kelasTerpilih.getIdKelas()); // query siswa berdasarkan id kelas
         // tambahkan setiap siswa ke list dan combobox dengan format nama (nis)
-        for (modelSiswa dataSiswa : hasilPencarianSiswa) {
-            daftarSiswa.add(dataSiswa);
+        for (modelSiswa dataSiswa : hasilPencarianSiswa) { // loop setiap siswa hasil query
+            daftarSiswa.add(dataSiswa); // tambahkan ke list cache
             String teksSiswa = dataSiswa.getNamaLengkap()
-                    + " (" + dataSiswa.getNis() + ")";
-            cSiswa.addItem(teksSiswa);
+                    + " (" + dataSiswa.getNis() + ")"; // format: nama lengkap (nis)
+            cSiswa.addItem(teksSiswa); // tambahkan ke combo box
         }
-
         // reset flag dan perbarui pratinjau kartu
-        sedangMemuatPilihan = false;
-        perbaruiPratinjauSiswa(null);
+        sedangMemuatPilihan = false; // nonaktifkan flag agar event handler bisa jalan
+        perbaruiPratinjauSiswa(null); // reset pratinjau kartu ke default
     }
 
     // atur tampilan untuk mode per kelas: generate qr untuk seluruh siswa di kelas
     private void aturModePerKelas() {
-        if (!tglPerKelas.isSelected()) {
-            return;
+        if (!tglPerKelas.isSelected()) { // cek apakah toggle per kelas aktif
+            return; // keluar jika tidak aktif
         }
-
         // aktifkan combobox siswa untuk pilih siswa yang akan ditampilkan pratinjau
-        cSiswa.setEnabled(true);
-        jLabel3.setText("Siswa Untuk Pratinjau");
-        perbaruiPratinjauSiswa(ambilSiswaTerpilih());
+        cSiswa.setEnabled(true); // enable combo box siswa
+        jLabel3.setText("Siswa Untuk Pratinjau"); // ubah label menjadi untuk pratinjau
+        perbaruiPratinjauSiswa(ambilSiswaTerpilih()); // update pratinjau dengan siswa yang dipilih
     }
 
     // atur tampilan untuk mode per siswa: generate qr hanya untuk satu siswa
     private void aturModePerSiswa() {
-        if (!tglPerSiswa.isSelected()) {
-            return;
+        if (!tglPerSiswa.isSelected()) { // cek apakah toggle per siswa aktif
+            return; // keluar jika tidak aktif
         }
-
         // aktifkan combobox siswa untuk pilih siswa yang akan dicetak
-        cSiswa.setEnabled(true);
-        jLabel3.setText("Pilih Siswa yang Akan Dicetak");
-        perbaruiPratinjauSiswa(ambilSiswaTerpilih());
+        cSiswa.setEnabled(true); // enable combo box siswa
+        jLabel3.setText("Pilih Siswa yang Akan Dicetak"); // ubah label untuk mode per siswa
+        perbaruiPratinjauSiswa(ambilSiswaTerpilih()); // update pratinjau dengan siswa yang dipilih
     }
 
     // ambil objek siswa berdasarkan pilihan di combobox siswa
     private modelSiswa ambilSiswaTerpilih() {
         // cek apakah ada siswa yang dipilih
-        int indeksPilihanComboSiswa = cSiswa.getSelectedIndex();
-        if (indeksPilihanComboSiswa <= 0) {
-            return null;
+        int indeksPilihanComboSiswa = cSiswa.getSelectedIndex(); // ambil index siswa yang dipilih
+        if (indeksPilihanComboSiswa <= 0) { // validasi apakah index valid
+            return null; // return null jika tidak ada dipilih
         }
-
         // ambil siswa dari list berdasarkan index combobox
-        int indeksDaftarSiswa = indeksPilihanComboSiswa - 1;
-        if (indeksDaftarSiswa >= daftarSiswa.size()) {
-            return null;
+        int indeksDaftarSiswa = indeksPilihanComboSiswa - 1; // kurangi 1 karena index 0 adalah "-- pilih siswa --"
+        if (indeksDaftarSiswa >= daftarSiswa.size()) { // pastikan index tidak melebihi ukuran list
+            return null; // return null jika index tidak valid
         }
-
-        return daftarSiswa.get(indeksDaftarSiswa);
+        return daftarSiswa.get(indeksDaftarSiswa); // return objek siswa dari list cache
     }
 
     // tampilkan identitas siswa pada kartu depan dan hapus qr pratinjau sebelumnya
     private void perbaruiPratinjauSiswa(modelSiswa siswa) {
-        lblKartuQR.setIcon(null);
-
-        if (siswa == null) {
-            lblKartuNamaSiswa.setText("Nama Siswa");
-            lblKartuKelas.setText("-");
-            lblKartuNisSiswa.setText("-");
-            jLabel17.setText("-");
-            return;
+        lblKartuQR.setIcon(null); // hapus icon qr dari label
+        if (siswa == null) { // cek apakah siswa ada
+            lblKartuNamaSiswa.setText("Nama Siswa"); // set default text untuk nama
+            lblKartuKelas.setText("-"); // set default text untuk kelas
+            lblKartuNisSiswa.setText("-"); // set default text untuk nis pada kartu depan
+            jLabel17.setText("-"); // set default text untuk nis pada kartu belakang
+            return; // keluar jika siswa null
         }
-
-        lblKartuNamaSiswa.setText(siswa.getNamaLengkap());
-        String namaKelasSiswa = siswa.getNamaKelas();
-        if (namaKelasSiswa == null || namaKelasSiswa.trim().isEmpty()) {
-            namaKelasSiswa = "-";
+        lblKartuNamaSiswa.setText(siswa.getNamaLengkap()); // tampilkan nama lengkap siswa
+        String namaKelasSiswa = siswa.getNamaKelas(); // ambil nama kelas siswa
+        if (namaKelasSiswa == null || namaKelasSiswa.trim().isEmpty()) { // validasi nama kelas
+            namaKelasSiswa = "-"; // set default jika kelas kosong
         }
-
-        lblKartuKelas.setText(namaKelasSiswa);
-        lblKartuNisSiswa.setText(siswa.getNis());
-        jLabel17.setText(siswa.getNis());
+        lblKartuKelas.setText(namaKelasSiswa); // tampilkan nama kelas
+        lblKartuNisSiswa.setText(siswa.getNis()); // tampilkan nis pada kartu depan
+        jLabel17.setText(siswa.getNis()); // tampilkan nis pada kartu belakang
     }
 
     // Mengambil QR siswa dari database atau menyimpannya satu kali jika belum tersedia.
     private BufferedImage buatGambarQrSiswa(modelSiswa siswa) throws WriterException {
-        modelQrSiswa qrSiswa = new modelQrSiswa();
-        qrSiswa.setIdSiswa(siswa.getIdSiswa());
-
-        boolean qrSudahTersimpan = qrSiswa.cariBerdasarkanIdSiswa();
-        if (!qrSudahTersimpan) {
-            boolean qrBerhasilDitambahkan = qrSiswa.tambah();
-            if (!qrBerhasilDitambahkan) {
-                throw new WriterException("Gagal menyimpan token QR ke database");
+        modelQrSiswa qrSiswa = new modelQrSiswa(); // buat instance model qr siswa
+        qrSiswa.setIdSiswa(siswa.getIdSiswa()); // set id siswa untuk query
+        boolean qrSudahTersimpan = qrSiswa.cariBerdasarkanIdSiswa(); // cek apakah qr sudah ada di database
+        if (!qrSudahTersimpan) { // jika qr belum ada
+            boolean qrBerhasilDitambahkan = qrSiswa.tambah(); // insert qr baru ke database
+            if (!qrBerhasilDitambahkan) { // validasi insert berhasil
+                throw new WriterException("Gagal menyimpan token QR ke database"); // throw exception jika gagal
             }
             // setelah tambah, ambil lagi untuk dapat token yang baru dibuat
-            qrSiswa.cariBerdasarkanIdSiswa();
+            qrSiswa.cariBerdasarkanIdSiswa(); // query ulang untuk dapat token yang di generate database
         }
-
         // pastikan token QR tidak null
-        if (qrSiswa.getTokenQr() == null || qrSiswa.getTokenQr().trim().isEmpty()) {
-            throw new WriterException("Token QR tidak valid");
+        if (qrSiswa.getTokenQr() == null || qrSiswa.getTokenQr().trim().isEmpty()) { // validasi token qr
+            throw new WriterException("Token QR tidak valid"); // throw exception jika token kosong
         }
-
         // cek apakah file QR sudah ada
-        File folderQr = new File("output", "qr");
-        File fileQrPermanen = new File(folderQr, qrSiswa.getTokenQr() + ".png");
-        
-        if (fileQrPermanen.isFile()) {
+        File folderQr = new File("output", "qr"); // referensi folder qr
+        File fileQrPermanen = new File(folderQr, qrSiswa.getTokenQr() + ".png"); // path file qr dengan nama token
+        if (fileQrPermanen.isFile()) { // cek apakah file sudah ada
             try {
-                BufferedImage gambarQrTersimpan = ImageIO.read(fileQrPermanen);
-                if (gambarQrTersimpan != null) {
-                    return gambarQrTersimpan;
+                BufferedImage gambarQrTersimpan = ImageIO.read(fileQrPermanen); // baca file qr yang sudah ada
+                if (gambarQrTersimpan != null) { // validasi gambar berhasil dibaca
+                    return gambarQrTersimpan; // return gambar yang sudah ada
                 }
             } catch (IOException e) {
                 // Jika gambar lama rusak, gambar dibuat ulang dengan token database yang sama.
             }
         }
-
         // buat QR code baru
-        Map<EncodeHintType, Object> pengaturanQr = new HashMap<>();
-        pengaturanQr.put(EncodeHintType.MARGIN, 1);
-        BitMatrix matriksQr = new MultiFormatWriter().encode(
-                qrSiswa.getTokenQr(),
-                BarcodeFormat.QR_CODE,
-                UKURAN_QR_PIXEL,
-                UKURAN_QR_PIXEL,
-                pengaturanQr
+        Map<EncodeHintType, Object> pengaturanQr = new HashMap<>(); // map untuk konfigurasi qr
+        pengaturanQr.put(EncodeHintType.MARGIN, 1); // set margin qr menjadi 1
+        BitMatrix matriksQr = new MultiFormatWriter().encode( // encode token menjadi matrix qr
+                qrSiswa.getTokenQr(), // data yang akan di encode
+                BarcodeFormat.QR_CODE, // format barcode qr code
+                UKURAN_QR_PIXEL, // lebar qr
+                UKURAN_QR_PIXEL, // tinggi qr
+                pengaturanQr // konfigurasi tambahan
         );
-
-        return MatrixToImageWriter.toBufferedImage(matriksQr);
+        return MatrixToImageWriter.toBufferedImage(matriksQr); // convert matrix ke buffered image
     }
 
     // Menyimpan file QR permanen di output/qr tanpa menimpa file yang sudah ada.
     private File simpanQrPermanen(modelSiswa siswa, BufferedImage gambarQr)
             throws IOException {
-        if (!DIREKTORI_OUTPUT_QR.exists() && !DIREKTORI_OUTPUT_QR.mkdirs()) {
-            throw new IOException("Folder output/qr tidak dapat dibuat.");
+        if (!DIREKTORI_OUTPUT_QR.exists() && !DIREKTORI_OUTPUT_QR.mkdirs()) { // cek folder exists, buat jika belum
+            throw new IOException("Folder output/qr tidak dapat dibuat."); // throw jika gagal buat folder
         }
-
-        if (!DIREKTORI_OUTPUT_QR.isDirectory()) {
-            throw new IOException("Lokasi output/qr bukan folder.");
+        if (!DIREKTORI_OUTPUT_QR.isDirectory()) { // validasi path adalah directory
+            throw new IOException("Lokasi output/qr bukan folder."); // throw jika bukan folder
         }
-
         // ambil token QR dari database
-        modelQrSiswa qrSiswa = new modelQrSiswa();
-        qrSiswa.setIdSiswa(siswa.getIdSiswa());
-        boolean tokenDitemukan = qrSiswa.cariBerdasarkanIdSiswa();
-        
-        if (!tokenDitemukan || qrSiswa.getTokenQr() == null) {
-            throw new IOException("Token QR tidak ditemukan untuk siswa: " + siswa.getNamaLengkap());
+        modelQrSiswa qrSiswa = new modelQrSiswa(); // buat instance model qr siswa
+        qrSiswa.setIdSiswa(siswa.getIdSiswa()); // set id siswa untuk query
+        boolean tokenDitemukan = qrSiswa.cariBerdasarkanIdSiswa(); // query token dari database
+        if (!tokenDitemukan || qrSiswa.getTokenQr() == null) { // validasi token ditemukan
+            throw new IOException("Token QR tidak ditemukan untuk siswa: " + siswa.getNamaLengkap()); // throw jika token tidak ada
         }
-        
         // nama file menggunakan token QR
-        File fileQr = new File(DIREKTORI_OUTPUT_QR, qrSiswa.getTokenQr() + ".png");
-        
+        File fileQr = new File(DIREKTORI_OUTPUT_QR, qrSiswa.getTokenQr() + ".png"); // path file qr dengan nama token
         // cek apakah file sudah valid
-        boolean fileQrSudahValid = false;
-        if (fileQr.isFile()) {
+        boolean fileQrSudahValid = false; // flag untuk cek file valid
+        if (fileQr.isFile()) { // cek apakah file sudah ada
             try {
-                BufferedImage gambarQrTersimpan = ImageIO.read(fileQr);
-                fileQrSudahValid = gambarQrTersimpan != null;
+                BufferedImage gambarQrTersimpan = ImageIO.read(fileQr); // baca file qr yang sudah ada
+                fileQrSudahValid = gambarQrTersimpan != null; // set flag true jika gambar valid
             } catch (IOException e) {
                 // File QR yang rusak akan diganti dengan gambar dari token database yang sama.
             }
         }
-
-        if (!fileQrSudahValid) {
-            boolean fileBerhasilDitulis = ImageIO.write(gambarQr, "png", fileQr);
-            if (!fileBerhasilDitulis) {
-                throw new IOException("File QR tidak berhasil disimpan.");
+        if (!fileQrSudahValid) { // jika file belum ada atau rusak
+            boolean fileBerhasilDitulis = ImageIO.write(gambarQr, "png", fileQr); // tulis gambar qr ke file
+            if (!fileBerhasilDitulis) { // validasi write berhasil
+                throw new IOException("File QR tidak berhasil disimpan."); // throw jika gagal tulis
             }
         }
-
-        return fileQr;
+        return fileQr; // return file qr yang sudah disimpan
     }
 
     // Membuat dan menyimpan QR untuk satu siswa yang dipilih.
     private void buatDanSimpanQrSatuSiswa(modelSiswa siswa) {
-        BufferedImage gambarQr = null;
-        File fileQr = null;
-        
+        BufferedImage gambarQr = null; // variabel untuk menyimpan gambar qr
+        File fileQr = null; // variabel untuk menyimpan file qr
+        boolean qrSudahAda = false; // flag untuk cek qr sudah ada
         try {
-            // Step 1: Buat gambar QR
-            gambarQr = buatGambarQrSiswa(siswa);
-            if (gambarQr == null) {
-                views.dialog.info.ModalGagal.showGagal(
-                        this, "Gagal Membuat QR", "QR tidak dapat dibuat. Pastikan data siswa valid.");
-                return;
+            // Step 1: Cek apakah QR sudah ada dan valid
+            modelQrSiswa qrSiswa = new modelQrSiswa(); // buat instance model qr siswa
+            qrSiswa.setIdSiswa(siswa.getIdSiswa()); // set id siswa untuk query
+            boolean qrDitemukan = qrSiswa.cariBerdasarkanIdSiswa(); // query token dari database
+            if (qrDitemukan && qrSiswa.getTokenQr() != null) { // cek token ditemukan dan tidak null
+                File fileQrPermanen = new File(DIREKTORI_OUTPUT_QR, qrSiswa.getTokenQr() + ".png"); // path file qr dengan nama token
+                if (fileQrPermanen.isFile()) { // cek apakah file sudah ada
+                    try {
+                        BufferedImage gambarTest = ImageIO.read(fileQrPermanen); // baca file qr yang sudah ada
+                        if (gambarTest != null) { // validasi gambar valid
+                            qrSudahAda = true; // set flag qr sudah ada
+                            fileQr = fileQrPermanen; // simpan reference file qr
+                            gambarQr = gambarTest; // simpan gambar qr
+                        }
+                    } catch (IOException e) {
+                        // File rusak, akan dibuat ulang
+                    }
+                }
             }
-
-            // Step 2: Simpan ke file
-            fileQr = simpanQrPermanen(siswa, gambarQr);
-            
-            if (fileQr == null) {
-                views.dialog.info.ModalGagal.showGagal(
-                        this, "Gagal Menyimpan QR", "File QR tidak dapat disimpan.");
-                return;
+            // Step 2: Buat gambar QR baru jika belum ada
+            if (!qrSudahAda) { // jika qr belum ada atau rusak
+                gambarQr = buatGambarQrSiswa(siswa); // generate gambar qr baru
+                if (gambarQr == null) { // validasi gambar berhasil dibuat
+                    views.dialog.info.ModalGagal.showGagal(
+                            this, "Gagal Membuat QR", "QR tidak dapat dibuat. Pastikan data siswa valid."); // tampilkan dialog gagal
+                    return; // keluar dari method
+                }
+                // Step 3: Simpan ke file
+                fileQr = simpanQrPermanen(siswa, gambarQr); // simpan gambar qr ke file
+                if (fileQr == null) { // validasi file berhasil disimpan
+                    views.dialog.info.ModalGagal.showGagal(
+                            this, "Gagal Menyimpan QR", "File QR tidak dapat disimpan."); // tampilkan dialog gagal
+                    return; // keluar dari method
+                }
             }
-            
-            // Step 3: Update UI
-            perbaruiPratinjauSiswa(siswa);
-            lblKartuQR.setIcon(new ImageIcon(gambarQr));
-            lblKartuQR.setText(null);
-
             // Step 4: Notifikasi sukses
-            views.dialog.info.ModalInformasi.showMessage(
-                    this,
-                    "QR Berhasil Dibuat",
-                    "QR siswa berhasil dibuat dan disimpan di:\n" + fileQr.getPath()
-            );
-            
-        } catch (WriterException e) {
+            if (qrSudahAda) { // jika qr sudah ada sebelumnya
+                views.dialog.info.ModalInformasi.showMessage(
+                        this,
+                        "QR Sudah Tersedia",
+                        "QR siswa sudah tersimpan sebelumnya di:\n" + fileQr.getPath() // tampilkan dialog info qr sudah ada
+                );
+            } else { // jika qr baru dibuat
+                views.dialog.info.ModalInformasi.showMessage(
+                        this,
+                        "QR Berhasil Dibuat",
+                        "QR siswa berhasil dibuat dan disimpan di:\n" + fileQr.getPath() // tampilkan dialog sukses
+                );
+            }
+            // Step 5: Update UI - load gambar QR yang sudah disimpan untuk pratinjau
+            perbaruiPratinjauSiswa(siswa); // update identitas siswa di kartu
+            BufferedImage gambarQrDariFile = ImageIO.read(fileQr); // baca file qr untuk pratinjau
+            if (gambarQrDariFile != null) { // validasi gambar berhasil dibaca
+                lblKartuQR.setIcon(new ImageIcon(gambarQrDariFile)); // set icon qr pada label
+                lblKartuQR.setText(null); // hapus text pada label
+            }
+        } catch (WriterException e) { // catch error saat generate qr
             views.dialog.info.ModalGagal.showGagal(
                     this, "Gagal Generate QR", 
-                    "Gagal membuat QR Code:\n" + e.getMessage());
-        } catch (IOException e) {
+                    "Gagal membuat QR Code:\n" + e.getMessage()); // tampilkan dialog gagal
+        } catch (IOException e) { // catch error saat io operation
             views.dialog.info.ModalGagal.showGagal(
                     this, "Gagal Menyimpan File", 
-                    "Gagal menyimpan file QR:\n" + e.getMessage());
-        } catch (Exception e) {
+                    "Gagal menyimpan file QR:\n" + e.getMessage()); // tampilkan dialog gagal
+        } catch (Exception e) { // catch error umum lainnya
             e.printStackTrace(); // untuk debugging
             views.dialog.info.ModalGagal.showGagal(
                     this, "Error", 
-                    "Terjadi kesalahan:\n" + e.getClass().getSimpleName() + "\n" + e.getMessage());
+                    "Terjadi kesalahan:\n" + e.getClass().getSimpleName() + "\n" + e.getMessage()); // tampilkan dialog error
         }
     }
 
     // Membuat QR untuk seluruh siswa di kelas; setiap siswa tetap memakai token permanennya.
     private void buatDanSimpanQrSatuKelas() {
         // Validasi: pastikan ada siswa
-        if (daftarSiswa.isEmpty()) {
+        if (daftarSiswa.isEmpty()) { // cek apakah list siswa kosong
             views.dialog.info.ModalWarning.showWarning(
-                    this, "Tidak Ada Siswa", "Kelas yang dipilih belum memiliki siswa aktif.");
-            return;
+                    this, "Tidak Ada Siswa", "Kelas yang dipilih belum memiliki siswa aktif."); // tampilkan warning
+            return; // keluar dari method
         }
-        
-        int jumlahQrBerhasilDibuat = 0;
-        int jumlahQrSudahAda = 0;
-
+        int jumlahQrBerhasilDibuat = 0; // counter qr yang baru dibuat
+        int jumlahQrSudahAda = 0; // counter qr yang sudah ada
         try {
-            for (modelSiswa siswaDalamKelas : daftarSiswa) {
+            for (modelSiswa siswaDalamKelas : daftarSiswa) { // loop setiap siswa dalam kelas
                 // Cek apakah QR sudah ada di file
-                modelQrSiswa qrSiswa = new modelQrSiswa();
-                qrSiswa.setIdSiswa(siswaDalamKelas.getIdSiswa());
-                boolean qrSudahAda = qrSiswa.cariBerdasarkanIdSiswa();
-                
-                if (qrSudahAda && qrSiswa.getTokenQr() != null) {
-                    File fileQrPermanen = new File(DIREKTORI_OUTPUT_QR, qrSiswa.getTokenQr() + ".png");
-                    if (fileQrPermanen.isFile()) {
+                modelQrSiswa qrSiswa = new modelQrSiswa(); // buat instance model qr siswa
+                qrSiswa.setIdSiswa(siswaDalamKelas.getIdSiswa()); // set id siswa untuk query
+                boolean qrSudahAda = qrSiswa.cariBerdasarkanIdSiswa(); // query token dari database
+                if (qrSudahAda && qrSiswa.getTokenQr() != null) { // cek token ditemukan dan tidak null
+                    File fileQrPermanen = new File(DIREKTORI_OUTPUT_QR, qrSiswa.getTokenQr() + ".png"); // path file qr dengan nama token
+                    if (fileQrPermanen.isFile()) { // cek apakah file sudah ada
                         try {
-                            BufferedImage gambarTest = ImageIO.read(fileQrPermanen);
-                            if (gambarTest != null) {
-                                jumlahQrSudahAda++;
+                            BufferedImage gambarTest = ImageIO.read(fileQrPermanen); // baca file qr yang sudah ada
+                            if (gambarTest != null) { // validasi gambar valid
+                                jumlahQrSudahAda++; // increment counter qr sudah ada
                                 continue; // Skip siswa ini, QR sudah valid
                             }
                         } catch (IOException e) {
@@ -396,185 +376,164 @@ public class QRSiswaPanel extends javax.swing.JPanel {
                         }
                     }
                 }
-                
-                BufferedImage gambarQr = buatGambarQrSiswa(siswaDalamKelas);
-                if (gambarQr == null) {
-                    return;
+                BufferedImage gambarQr = buatGambarQrSiswa(siswaDalamKelas); // generate gambar qr baru
+                if (gambarQr == null) { // validasi gambar berhasil dibuat
+                    return; // keluar jika gagal
                 }
-
-                simpanQrPermanen(siswaDalamKelas, gambarQr);
-                jumlahQrBerhasilDibuat++;
+                simpanQrPermanen(siswaDalamKelas, gambarQr); // simpan gambar qr ke file
+                jumlahQrBerhasilDibuat++; // increment counter qr baru dibuat
             }
-
             // Ambil siswa untuk pratinjau
-            modelSiswa siswaPratinjau = ambilSiswaTerpilih();
-            if (siswaPratinjau == null && !daftarSiswa.isEmpty()) {
-                siswaPratinjau = daftarSiswa.get(0);
+            modelSiswa siswaPratinjau = ambilSiswaTerpilih(); // ambil siswa yang dipilih di combo box
+            if (siswaPratinjau == null && !daftarSiswa.isEmpty()) { // jika tidak ada dipilih ambil siswa pertama
+                siswaPratinjau = daftarSiswa.get(0); // ambil siswa pertama dari list
             }
-            
             // Update UI dengan pratinjau
-            if (siswaPratinjau != null) {
-                BufferedImage gambarQrPratinjau = buatGambarQrSiswa(siswaPratinjau);
-                if (gambarQrPratinjau != null) {
-                    simpanQrPermanen(siswaPratinjau, gambarQrPratinjau);
-                    perbaruiPratinjauSiswa(siswaPratinjau);
-                    lblKartuQR.setIcon(new ImageIcon(gambarQrPratinjau));
-                    lblKartuQR.setText(null);
+            if (siswaPratinjau != null) { // jika ada siswa untuk pratinjau
+                BufferedImage gambarQrPratinjau = buatGambarQrSiswa(siswaPratinjau); // generate gambar qr untuk pratinjau
+                if (gambarQrPratinjau != null) { // validasi gambar berhasil dibuat
+                    simpanQrPermanen(siswaPratinjau, gambarQrPratinjau); // simpan qr pratinjau
+                    perbaruiPratinjauSiswa(siswaPratinjau); // update identitas siswa di kartu
+                    lblKartuQR.setIcon(new ImageIcon(gambarQrPratinjau)); // set icon qr pada label
+                    lblKartuQR.setText(null); // hapus text pada label
                 }
             }
-
-            String pesan = "";
-            if (jumlahQrBerhasilDibuat > 0) {
-                pesan += jumlahQrBerhasilDibuat + " QR baru dibuat.\n";
+            String pesan = ""; // variabel untuk menyusun pesan notifikasi
+            if (jumlahQrBerhasilDibuat > 0) { // jika ada qr baru dibuat
+                pesan += jumlahQrBerhasilDibuat + " QR baru dibuat.\n"; // tambahkan info qr baru
             }
-            if (jumlahQrSudahAda > 0) {
-                pesan += jumlahQrSudahAda + " QR sudah tersedia (tidak dibuat ulang).\n";
+            if (jumlahQrSudahAda > 0) { // jika ada qr yang sudah ada
+                pesan += jumlahQrSudahAda + " QR sudah tersedia (tidak dibuat ulang).\n"; // tambahkan info qr sudah ada
             }
-            pesan += "\nSemua QR tersimpan di folder output/qr.";
-            
+            pesan += "\nSemua QR tersimpan di folder output/qr."; // tambahkan info lokasi penyimpanan
             views.dialog.info.ModalInformasi.showMessage(
                     this,
                     "QR Kelas Berhasil Diproses",
-                    pesan
+                    pesan // tampilkan dialog sukses dengan detail
             );
-        } catch (WriterException | IOException e) {
+        } catch (WriterException | IOException e) { // catch error saat generate atau io
             views.dialog.info.ModalGagal.showGagal(
-                    this, "Gagal Membuat QR Kelas", e.getMessage());
+                    this, "Gagal Membuat QR Kelas", e.getMessage()); // tampilkan dialog gagal
         }
     }
 
     // Menghasilkan folder baru dengan nama kelas di dalam lokasi pilihan pengguna.
     private File buatFolderKelas(File folderInduk, modelKelas kelas) throws IOException {
-        String namaFolderKelas = bersihkanNamaFile(kelas.getNamaKelas());
-        File folderKelas = new File(folderInduk, namaFolderKelas);
-
-        if (!folderKelas.exists() && !folderKelas.mkdirs()) {
-            throw new IOException("Folder kelas tidak dapat dibuat: " + folderKelas.getPath());
+        String namaFolderKelas = bersihkanNamaFile(kelas.getNamaKelas()); // bersihkan nama kelas dari karakter ilegal
+        File folderKelas = new File(folderInduk, namaFolderKelas); // buat path folder kelas
+        if (!folderKelas.exists() && !folderKelas.mkdirs()) { // cek folder exists, buat jika belum
+            throw new IOException("Folder kelas tidak dapat dibuat: " + folderKelas.getPath()); // throw jika gagal buat folder
         }
-        if (!folderKelas.isDirectory()) {
-            throw new IOException("Lokasi tujuan bukan folder: " + folderKelas.getPath());
+        if (!folderKelas.isDirectory()) { // validasi path adalah directory
+            throw new IOException("Lokasi tujuan bukan folder: " + folderKelas.getPath()); // throw jika bukan folder
         }
-
-        return folderKelas;
+        return folderKelas; // return folder kelas yang sudah dibuat
     }
 
     // Mengisi kartu dengan data siswa, lalu menyimpan PNG sisi depan dan belakang.
     private boolean simpanKartuDepanDanBelakang(modelSiswa siswa, File folderTujuan)
             throws IOException, WriterException {
-        BufferedImage gambarQr = buatGambarQrSiswa(siswa);
-        if (gambarQr == null) {
-            return false;
+        BufferedImage gambarQr = buatGambarQrSiswa(siswa); // generate gambar qr siswa
+        if (gambarQr == null) { // validasi gambar berhasil dibuat
+            return false; // return false jika gagal
         }
-
-        perbaruiPratinjauSiswa(siswa);
-        lblKartuQR.setIcon(new ImageIcon(gambarQr));
-        lblKartuQR.setText(null);
-
-        BufferedImage gambarKartuDepan = ambilGambarPanel(kartuDepan);
-        BufferedImage gambarKartuBelakang = ambilGambarPanel(kartuBelakang);
-        String namaSiswaFile = bersihkanNamaFile(siswa.getNamaLengkap());
-        String waktuSimpan = new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date());
-
+        perbaruiPratinjauSiswa(siswa); // update identitas siswa di kartu pratinjau
+        lblKartuQR.setIcon(new ImageIcon(gambarQr)); // set icon qr pada label
+        lblKartuQR.setText(null); // hapus text pada label
+        BufferedImage gambarKartuDepan = ambilGambarPanel(kartuDepan); // capture panel kartu depan menjadi gambar
+        BufferedImage gambarKartuBelakang = ambilGambarPanel(kartuBelakang); // capture panel kartu belakang menjadi gambar
+        String namaSiswaFile = bersihkanNamaFile(siswa.getNamaLengkap()); // bersihkan nama siswa dari karakter ilegal
+        String waktuSimpan = new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date()); // timestamp untuk nama file unik
         simpanGambarPng(
-                gambarKartuDepan,
-                folderTujuan,
-                namaSiswaFile + "_Depan_" + waktuSimpan + ".png"
+                gambarKartuDepan, // gambar yang akan disimpan
+                folderTujuan, // folder tujuan
+                namaSiswaFile + "_Depan_" + waktuSimpan + ".png" // nama file dengan format: nama_depan_timestamp
         );
         simpanGambarPng(
-                gambarKartuBelakang,
-                folderTujuan,
-                namaSiswaFile + "_Belakang_" + waktuSimpan + ".png"
+                gambarKartuBelakang, // gambar yang akan disimpan
+                folderTujuan, // folder tujuan
+                namaSiswaFile + "_Belakang_" + waktuSimpan + ".png" // nama file dengan format: nama_belakang_timestamp
         );
-        return true;
+        return true; // return true jika berhasil
     }
 
     // Menggambar sebuah panel ke PNG sesuai ukuran kartu cetak.
     private BufferedImage ambilGambarPanel(javax.swing.JPanel panelKartu) throws IOException {
-        int lebarPanel = panelKartu.getWidth();
-        int tinggiPanel = panelKartu.getHeight();
-
-        if (lebarPanel <= 0 || tinggiPanel <= 0) {
-            java.awt.Dimension ukuranPanel = panelKartu.getPreferredSize();
-            lebarPanel = ukuranPanel.width;
-            tinggiPanel = ukuranPanel.height;
+        int lebarPanel = panelKartu.getWidth(); // ambil lebar panel saat ini
+        int tinggiPanel = panelKartu.getHeight(); // ambil tinggi panel saat ini
+        if (lebarPanel <= 0 || tinggiPanel <= 0) { // jika ukuran panel 0
+            java.awt.Dimension ukuranPanel = panelKartu.getPreferredSize(); // ambil preferred size sebagai fallback
+            lebarPanel = ukuranPanel.width; // set lebar dari preferred size
+            tinggiPanel = ukuranPanel.height; // set tinggi dari preferred size
         }
-        if (lebarPanel <= 0 || tinggiPanel <= 0) {
-            throw new IOException("Ukuran panel kartu tidak tersedia.");
+        if (lebarPanel <= 0 || tinggiPanel <= 0) { // validasi ulang ukuran
+            throw new IOException("Ukuran panel kartu tidak tersedia."); // throw jika ukuran masih 0
         }
-
-        BufferedImage gambarKartu = new BufferedImage(
-                LEBAR_KARTU_PIXEL,
-                TINGGI_KARTU_PIXEL,
-                BufferedImage.TYPE_INT_RGB
+        BufferedImage gambarKartu = new BufferedImage( // buat buffered image untuk kartu
+                LEBAR_KARTU_PIXEL, // lebar sesuai ukuran kartu cetak
+                TINGGI_KARTU_PIXEL, // tinggi sesuai ukuran kartu cetak
+                BufferedImage.TYPE_INT_RGB // tipe rgb untuk warna
         );
-        Graphics2D konteksGambar = gambarKartu.createGraphics();
-
+        Graphics2D konteksGambar = gambarKartu.createGraphics(); // buat graphics context untuk gambar
         try {
-            konteksGambar.setColor(Color.WHITE);
-            konteksGambar.fillRect(0, 0, LEBAR_KARTU_PIXEL, TINGGI_KARTU_PIXEL);
-            konteksGambar.setRenderingHint(
-                    RenderingHints.KEY_INTERPOLATION,
-                    RenderingHints.VALUE_INTERPOLATION_BICUBIC
+            konteksGambar.setColor(Color.WHITE); // set background putih
+            konteksGambar.fillRect(0, 0, LEBAR_KARTU_PIXEL, TINGGI_KARTU_PIXEL); // isi background dengan warna putih
+            konteksGambar.setRenderingHint( // set rendering hint untuk interpolasi
+                    RenderingHints.KEY_INTERPOLATION, // key interpolasi
+                    RenderingHints.VALUE_INTERPOLATION_BICUBIC // bicubic untuk kualitas tinggi
             );
-            konteksGambar.setRenderingHint(
-                    RenderingHints.KEY_ANTIALIASING,
-                    RenderingHints.VALUE_ANTIALIAS_ON
+            konteksGambar.setRenderingHint( // set rendering hint untuk antialiasing
+                    RenderingHints.KEY_ANTIALIASING, // key antialiasing
+                    RenderingHints.VALUE_ANTIALIAS_ON // aktifkan antialiasing
             );
-
-            double skalaLebar = (double) LEBAR_KARTU_PIXEL / lebarPanel;
-            double skalaTinggi = (double) TINGGI_KARTU_PIXEL / tinggiPanel;
-            double skala = Math.min(skalaLebar, skalaTinggi);
-            int posisiX = (int) ((LEBAR_KARTU_PIXEL - lebarPanel * skala) / 2);
-            int posisiY = (int) ((TINGGI_KARTU_PIXEL - tinggiPanel * skala) / 2);
-
-            java.awt.Dimension ukuranLama = panelKartu.getSize();
-            panelKartu.setSize(lebarPanel, tinggiPanel);
-            konteksGambar.translate(posisiX, posisiY);
-            konteksGambar.scale(skala, skala);
-            panelKartu.printAll(konteksGambar);
-            panelKartu.setSize(ukuranLama);
+            double skalaLebar = (double) LEBAR_KARTU_PIXEL / lebarPanel; // hitung skala lebar
+            double skalaTinggi = (double) TINGGI_KARTU_PIXEL / tinggiPanel; // hitung skala tinggi
+            double skala = Math.min(skalaLebar, skalaTinggi); // ambil skala terkecil agar panel tidak terpotong
+            int posisiX = (int) ((LEBAR_KARTU_PIXEL - lebarPanel * skala) / 2); // hitung posisi x untuk center
+            int posisiY = (int) ((TINGGI_KARTU_PIXEL - tinggiPanel * skala) / 2); // hitung posisi y untuk center
+            java.awt.Dimension ukuranLama = panelKartu.getSize(); // simpan ukuran panel lama
+            panelKartu.setSize(lebarPanel, tinggiPanel); // set ukuran panel untuk render
+            konteksGambar.translate(posisiX, posisiY); // geser origin ke posisi center
+            konteksGambar.scale(skala, skala); // scale graphics context sesuai skala
+            panelKartu.printAll(konteksGambar); // render panel ke graphics context
+            panelKartu.setSize(ukuranLama); // kembalikan ukuran panel ke ukuran lama
         } finally {
-            konteksGambar.dispose();
+            konteksGambar.dispose(); // dispose graphics context untuk free resource
         }
-
-        return gambarKartu;
+        return gambarKartu; // return buffered image hasil capture
     }
 
     // Menulis PNG sementara dan menyalinnya ke folder tujuan dengan pola file referensi.
     private void simpanGambarPng(
             BufferedImage gambar, File folderTujuan, String namaFileTujuan) throws IOException {
-        File fileSumberSementara = File.createTempFile("kartu-siswa-", ".png");
-
+        File fileSumberSementara = File.createTempFile("kartu-siswa-", ".png"); // buat file temporary untuk buffer
         try {
-            boolean gambarBerhasilDitulis = ImageIO.write(gambar, "png", fileSumberSementara);
-            if (!gambarBerhasilDitulis) {
-                throw new IOException("Gambar tidak dapat ditulis sebagai PNG.");
+            boolean gambarBerhasilDitulis = ImageIO.write(gambar, "png", fileSumberSementara); // tulis gambar ke file temporary
+            if (!gambarBerhasilDitulis) { // validasi write berhasil
+                throw new IOException("Gambar tidak dapat ditulis sebagai PNG."); // throw jika gagal tulis
             }
-
-            if (!folderTujuan.exists() && !folderTujuan.mkdirs()) {
-                throw new IOException("Folder tujuan tidak dapat dibuat: " + folderTujuan.getPath());
+            if (!folderTujuan.exists() && !folderTujuan.mkdirs()) { // cek folder exists, buat jika belum
+                throw new IOException("Folder tujuan tidak dapat dibuat: " + folderTujuan.getPath()); // throw jika gagal buat folder
             }
-
-            File fileTujuan = new File(folderTujuan, namaFileTujuan);
-            Files.copy(fileSumberSementara.toPath(), fileTujuan.toPath());
+            File fileTujuan = new File(folderTujuan, namaFileTujuan); // buat path file tujuan
+            Files.copy(fileSumberSementara.toPath(), fileTujuan.toPath()); // copy file temporary ke tujuan
         } finally {
-            if (fileSumberSementara.exists()) {
-                fileSumberSementara.delete();
+            if (fileSumberSementara.exists()) { // cek apakah file temporary masih ada
+                fileSumberSementara.delete(); // hapus file temporary
             }
         }
     }
 
     // Mengembalikan true jika mode Per Kelas sedang dipilih.
     private boolean tglBerangkatModeKelas() {
-        return tglPerKelas.isSelected();
+        return tglPerKelas.isSelected(); // return true jika toggle per kelas aktif
     }
-
     // Mengganti karakter yang tidak aman untuk digunakan pada nama file atau folder.
     private String bersihkanNamaFile(String nama) {
-        if (nama == null || nama.trim().isEmpty()) {
-            return "Siswa";
+        if (nama == null || nama.trim().isEmpty()) { // validasi nama tidak null atau kosong
+            return "Siswa"; // return default "siswa" jika nama kosong
         }
-        return nama.trim().replaceAll("[\\\\/:*?\"<>|]", "_");
+        return nama.trim().replaceAll("[\\\\/:*?\"<>|]", "_"); // replace karakter ilegal dengan underscore
     }
 
     /**
@@ -999,132 +958,139 @@ public class QRSiswaPanel extends javax.swing.JPanel {
 
     private void btnGnerateQRActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGnerateQRActionPerformed
         // TODO add your handling code here:
-        if (cKelas.getSelectedIndex() <= 0) {
+        if (cKelas.getSelectedIndex() <= 0) { // validasi kelas sudah dipilih
             views.dialog.info.ModalWarning.showWarning(
-                    this, "Kelas Belum Dipilih", "Pilih kelas terlebih dahulu.");
-            return;
+                    this, "Kelas Belum Dipilih", "Pilih kelas terlebih dahulu."); // tampilkan warning
+            return; // keluar dari method
         }
-
-        if (tglPerSiswa.isSelected()) {
-            modelSiswa siswaTerpilih = ambilSiswaTerpilih();
-            if (siswaTerpilih == null) {
+        if (tglPerSiswa.isSelected()) { // cek apakah mode per siswa aktif
+            modelSiswa siswaTerpilih = ambilSiswaTerpilih(); // ambil siswa yang dipilih
+            if (siswaTerpilih == null) { // validasi siswa sudah dipilih
                 views.dialog.info.ModalWarning.showWarning(
                         this,
                         "Siswa Belum Dipilih",
-                        "Pilih siswa yang akan dibuatkan QR."
+                        "Pilih siswa yang akan dibuatkan QR." // tampilkan warning
                 );
-                return;
+                return; // keluar dari method
             }
-            buatDanSimpanQrSatuSiswa(siswaTerpilih);
-            return;
+            buatDanSimpanQrSatuSiswa(siswaTerpilih); // proses generate qr untuk satu siswa
+            return; // keluar dari method
         }
-
-        if (daftarSiswa.isEmpty()) {
+        if (daftarSiswa.isEmpty()) { // validasi list siswa tidak kosong
             views.dialog.info.ModalWarning.showWarning(
-                    this, "Tidak Ada Siswa", "Kelas yang dipilih belum memiliki siswa aktif.");
-            return;
+                    this, "Tidak Ada Siswa", "Kelas yang dipilih belum memiliki siswa aktif."); // tampilkan warning
+            return; // keluar dari method
         }
-
-        buatDanSimpanQrSatuKelas();
+        buatDanSimpanQrSatuKelas(); // proses generate qr untuk seluruh siswa di kelas
     }//GEN-LAST:event_btnGnerateQRActionPerformed
 
     private void tglPerKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglPerKelasActionPerformed
         // TODO add your handling code here:
-        aturModePerKelas();
+        aturModePerKelas(); // panggil method untuk atur ui mode per kelas
     }//GEN-LAST:event_tglPerKelasActionPerformed
 
     private void tglPerSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglPerSiswaActionPerformed
         // TODO add your handling code here:
-        aturModePerSiswa();
+        aturModePerSiswa(); // panggil method untuk atur ui mode per siswa
     }//GEN-LAST:event_tglPerSiswaActionPerformed
 
     private void cKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasActionPerformed
         // TODO add your handling code here:
-        if (!sedangMemuatPilihan) {
-            muatDaftarSiswaBerdasarkanKelas();
+        if (!sedangMemuatPilihan) { // cek flag agar tidak trigger saat loading data
+            muatDaftarSiswaBerdasarkanKelas(); // load siswa berdasarkan kelas yang dipilih
         }
     }//GEN-LAST:event_cKelasActionPerformed
 
     private void cSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cSiswaActionPerformed
         // TODO add your handling code here:
-        if (sedangMemuatPilihan) {
-            return;
+        if (sedangMemuatPilihan) { // cek flag agar tidak trigger saat loading data
+            return; // keluar jika sedang loading
         }
-
-        modelSiswa siswaTerpilih = ambilSiswaTerpilih();
-        perbaruiPratinjauSiswa(siswaTerpilih);
-        // QR tidak langsung dibuat, hanya menampilkan data siswa
-        // User harus klik tombol Generate untuk membuat QR
+        modelSiswa siswaTerpilih = ambilSiswaTerpilih(); // ambil siswa yang dipilih
+        perbaruiPratinjauSiswa(siswaTerpilih); // update identitas siswa di kartu pratinjau
+        // Coba load QR yang sudah ada untuk pratinjau
+        if (siswaTerpilih != null) { // jika ada siswa dipilih
+            try {
+                modelQrSiswa qrSiswa = new modelQrSiswa(); // buat instance model qr siswa
+                qrSiswa.setIdSiswa(siswaTerpilih.getIdSiswa()); // set id siswa untuk query
+                boolean qrDitemukan = qrSiswa.cariBerdasarkanIdSiswa(); // query token dari database
+                if (qrDitemukan && qrSiswa.getTokenQr() != null) { // cek token ditemukan dan tidak null
+                    File fileQr = new File(DIREKTORI_OUTPUT_QR, qrSiswa.getTokenQr() + ".png"); // path file qr dengan nama token
+                    if (fileQr.isFile()) { // cek apakah file sudah ada
+                        BufferedImage gambarQr = ImageIO.read(fileQr); // baca file qr yang sudah ada
+                        if (gambarQr != null) { // validasi gambar valid
+                            lblKartuQR.setIcon(new ImageIcon(gambarQr)); // set icon qr pada label
+                            lblKartuQR.setText(null); // hapus text pada label
+                        }
+                    }
+                }
+            } catch (IOException e) {
+                // Jika gagal load, pratinjau tetap kosong (icon default)
+            }
+        }
     }//GEN-LAST:event_cSiswaActionPerformed
 
     private void btnUnduhPNGActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUnduhPNGActionPerformed
         // TODO add your handling code here:
-        if (cKelas.getSelectedIndex() <= 0) {
+        if (cKelas.getSelectedIndex() <= 0) { // validasi kelas sudah dipilih
             views.dialog.info.ModalWarning.showWarning(
-                    this, "Kelas Belum Dipilih", "Pilih kelas terlebih dahulu.");
-            return;
+                    this, "Kelas Belum Dipilih", "Pilih kelas terlebih dahulu."); // tampilkan warning
+            return; // keluar dari method
         }
-
-        modelSiswa siswaTerpilih = ambilSiswaTerpilih();
-        if (tglPerSiswa.isSelected() && siswaTerpilih == null) {
+        modelSiswa siswaTerpilih = ambilSiswaTerpilih(); // ambil siswa yang dipilih
+        if (tglPerSiswa.isSelected() && siswaTerpilih == null) { // validasi siswa dipilih untuk mode per siswa
             views.dialog.info.ModalWarning.showWarning(
-                    this, "Siswa Belum Dipilih", "Pilih siswa yang akan diunduh kartunya.");
-            return;
+                    this, "Siswa Belum Dipilih", "Pilih siswa yang akan diunduh kartunya."); // tampilkan warning
+            return; // keluar dari method
         }
-
-        if (tglBerangkatModeKelas() && daftarSiswa.isEmpty()) {
+        if (tglBerangkatModeKelas() && daftarSiswa.isEmpty()) { // validasi list siswa tidak kosong untuk mode per kelas
             views.dialog.info.ModalWarning.showWarning(
-                    this, "Tidak Ada Siswa", "Kelas yang dipilih belum memiliki siswa aktif.");
-            return;
+                    this, "Tidak Ada Siswa", "Kelas yang dipilih belum memiliki siswa aktif."); // tampilkan warning
+            return; // keluar dari method
         }
-
         // Buka pemilih folder agar pengguna dapat menentukan lokasi penyimpanan.
-        JFileChooser pemilihFolder = new JFileChooser();
-        pemilihFolder.setDialogTitle("Pilih Lokasi Penyimpanan Kartu");
-        pemilihFolder.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-        pemilihFolder.setAcceptAllFileFilterUsed(false);
-        if (pemilihFolder.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
-            return;
+        JFileChooser pemilihFolder = new JFileChooser(); // buat instance file chooser
+        pemilihFolder.setDialogTitle("Pilih Lokasi Penyimpanan Kartu"); // set title dialog
+        pemilihFolder.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY); // set mode hanya pilih folder
+        pemilihFolder.setAcceptAllFileFilterUsed(false); // nonaktifkan filter all files
+        if (pemilihFolder.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) { // tampilkan dialog dan cek user klik approve
+            return; // keluar jika user cancel
         }
-
-        File folderIndukTujuan = pemilihFolder.getSelectedFile();
-        File folderTujuan = folderIndukTujuan;
-
+        File folderIndukTujuan = pemilihFolder.getSelectedFile(); // ambil folder yang dipilih user
+        File folderTujuan = folderIndukTujuan; // set folder tujuan default ke folder yang dipilih
         try {
-            if (tglBerangkatModeKelas()) {
-                int indeksKelasTerpilih = cKelas.getSelectedIndex() - 1;
-                modelKelas kelasTerpilih = daftarKelas.get(indeksKelasTerpilih);
-                folderTujuan = buatFolderKelas(folderIndukTujuan, kelasTerpilih);
+            if (tglBerangkatModeKelas()) { // jika mode per kelas
+                int indeksKelasTerpilih = cKelas.getSelectedIndex() - 1; // ambil index kelas dari combo box
+                modelKelas kelasTerpilih = daftarKelas.get(indeksKelasTerpilih); // ambil objek kelas dari list cache
+                folderTujuan = buatFolderKelas(folderIndukTujuan, kelasTerpilih); // buat subfolder dengan nama kelas
             }
-
-            int jumlahSiswaBerhasilDisimpan = 0;
-            if (tglBerangkatModeKelas()) {
-                for (modelSiswa siswaDalamKelas : daftarSiswa) {
+            int jumlahSiswaBerhasilDisimpan = 0; // counter siswa yang berhasil disimpan
+            if (tglBerangkatModeKelas()) { // jika mode per kelas
+                for (modelSiswa siswaDalamKelas : daftarSiswa) { // loop setiap siswa dalam kelas
                     boolean kartuBerhasilDisimpan
-                            = simpanKartuDepanDanBelakang(siswaDalamKelas, folderTujuan);
-                    if (!kartuBerhasilDisimpan) {
-                        return;
+                            = simpanKartuDepanDanBelakang(siswaDalamKelas, folderTujuan); // simpan kartu depan dan belakang
+                    if (!kartuBerhasilDisimpan) { // validasi simpan berhasil
+                        return; // keluar jika gagal
                     }
-                    jumlahSiswaBerhasilDisimpan++;
+                    jumlahSiswaBerhasilDisimpan++; // increment counter
                 }
-            } else {
+            } else { // jika mode per siswa
                 boolean kartuBerhasilDisimpan
-                        = simpanKartuDepanDanBelakang(siswaTerpilih, folderTujuan);
-                if (!kartuBerhasilDisimpan) {
-                    return;
+                        = simpanKartuDepanDanBelakang(siswaTerpilih, folderTujuan); // simpan kartu depan dan belakang untuk siswa terpilih
+                if (!kartuBerhasilDisimpan) { // validasi simpan berhasil
+                    return; // keluar jika gagal
                 }
-                jumlahSiswaBerhasilDisimpan = 1;
+                jumlahSiswaBerhasilDisimpan = 1; // set counter menjadi 1
             }
-
             views.dialog.info.ModalInformasi.showMessage(
                     this,
                     "Unduhan Kartu Berhasil",
                     "Kartu depan dan belakang untuk " + jumlahSiswaBerhasilDisimpan
-                    + " siswa disimpan di:\n" + folderTujuan.getPath()
+                    + " siswa disimpan di:\n" + folderTujuan.getPath() // tampilkan dialog sukses dengan detail
             );
-        } catch (IOException | WriterException e) {
+        } catch (IOException | WriterException e) { // catch error saat io atau generate qr
             views.dialog.info.ModalGagal.showGagal(
-                    this, "Gagal Menyimpan Kartu", e.getMessage());
+                    this, "Gagal Menyimpan Kartu", e.getMessage()); // tampilkan dialog gagal
         }
     }//GEN-LAST:event_btnUnduhPNGActionPerformed
 

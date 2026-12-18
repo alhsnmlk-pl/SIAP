@@ -207,13 +207,6 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
                 return;
             }
             
-            // Peringatan jika mendekati kuota penuh
-            if (jumlahDiterima >= kuota - 5) {
-                int sisa = kuota - jumlahDiterima;
-                views.dialog.info.ModalWarning.showWarning(
-                        this, "Peringatan Kuota", 
-                        "Kuota hampir penuh! Sisa kuota: " + sisa + " dari " + kuota);
-            }
         }
         
         if (data.tambah()) {
