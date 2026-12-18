@@ -184,7 +184,8 @@ public class modelSiswa extends Orang {
             }
 
             String idRiwayat = null;
-            String sqlCariRiwayat = "SELECT id_riwayat FROM riwayat_kelas WHERE id_siswa = ? LIMIT 1";
+            String sqlCariRiwayat = "SELECT id_riwayat FROM riwayat_kelas WHERE id_siswa = ? "
+                    + "AND id_semester = (SELECT id_semester FROM semester WHERE status='Aktif' LIMIT 1) LIMIT 1";
             PreparedStatement psCariRiwayat = conn.prepareStatement(sqlCariRiwayat);
             psCariRiwayat.setString(1, idSiswa);
             ResultSet rs = psCariRiwayat.executeQuery();
@@ -454,27 +455,17 @@ public class modelSiswa extends Orang {
         }
     }
 
-    // Meluluskan siswa kelas IX dan menghapus relasi kelasnya di semester aktif.
+    // Meluluskan siswa kelas IX dengan set status menjadi Tidak Aktif
     public boolean luluskanSiswa(List<String> daftarIdSiswa, String idKelasAsal) {
         String sqlNonaktifkan = "UPDATE siswa SET status_siswa = 'Tidak Aktif' "
                 + "WHERE id_siswa = ? AND status_siswa = 'Aktif'";
-        String sqlHapusKelas = "DELETE FROM riwayat_kelas "
-                + "WHERE id_siswa = ? AND id_kelas = ? "
-                + "AND id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1)";
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement psNonaktifkan = conn.prepareStatement(sqlNonaktifkan);
-            PreparedStatement psHapusKelas = conn.prepareStatement(sqlHapusKelas);
 
             for (String idSiswa : daftarIdSiswa) {
                 psNonaktifkan.setString(1, idSiswa);
                 if (psNonaktifkan.executeUpdate() != 1) {
-                    return false;
-                }
-
-                psHapusKelas.setString(1, idSiswa);
-                psHapusKelas.setString(2, idKelasAsal);
-                if (psHapusKelas.executeUpdate() != 1) {
                     return false;
                 }
             }

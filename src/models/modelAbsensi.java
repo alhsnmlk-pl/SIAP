@@ -152,9 +152,10 @@ public class modelAbsensi {
                 + "SELECT ?, ?, ?, ?, ?, ?, rk.id_riwayat, aa.id_aturan, ? "
                 + "FROM riwayat_kelas rk "
                 + "JOIN siswa s ON s.id_siswa = rk.id_siswa "
-                + "LEFT JOIN aturan_absensi aa ON 1=1 "
+                + "JOIN aturan_absensi aa ON aa.id_semester = rk.id_semester "
                 + "WHERE rk.id_siswa = ? AND s.status_siswa = 'Aktif' "
-                + "ORDER BY aa.id_aturan LIMIT 1";
+                + "AND rk.id_semester = (SELECT id_semester FROM semester WHERE status='Aktif' LIMIT 1) "
+                + "LIMIT 1";
         
         try {
             Connection conn = koneksi.getConnection();
