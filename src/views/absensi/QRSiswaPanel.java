@@ -47,12 +47,6 @@ public class QRSiswaPanel extends javax.swing.JPanel {
 
     // direktori output untuk menyimpan qr code permanen setiap siswa
     private static final File DIREKTORI_OUTPUT_QR = new File("output", "qr");
-
-    // gambar qr yang sedang ditampilkan pada kartu pratinjau
-    private BufferedImage gambarQrYangSedangDitampilkan;
-    
-    // file qr terakhir yang disimpan untuk keperluan preview atau export
-    private File fileQrYangTerakhirDisimpan;
     
     // flag untuk mencegah event handler dipanggil saat loading data
     private boolean sedangMemuatPilihan;
@@ -66,9 +60,6 @@ public class QRSiswaPanel extends javax.swing.JPanel {
      */
     public QRSiswaPanel() {
         initComponents();
-        
-        // set default mode per kelas saat panel dibuka
-        tglPerKelas.setSelected(true);
         
         // styling komponen ui dengan rounded panel dan custom style
         UiStyles.setRoundedPanel(jPanel14, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
@@ -86,6 +77,11 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(kartuDepan,  0, 0, 0, 0, 16, "#ECEDEB", 2f);
         UiStyles.setRoundedPanel(kartuBelakang,  0, 0, 0, 0, 16, "#ECEDEB", 2f);
         
+        // set button group untuk toggle buttons agar mutually exclusive
+        buttonGroup1.add(tglPerKelas);
+        buttonGroup1.add(tglPerSiswa);
+        
+        // set default mode per kelas saat panel dibuka
         tglPerKelas.setSelected(true);
         
         // load data kelas dari database dan atur mode per kelas
@@ -202,8 +198,6 @@ public class QRSiswaPanel extends javax.swing.JPanel {
 
     // tampilkan identitas siswa pada kartu depan dan hapus qr pratinjau sebelumnya
     private void perbaruiPratinjauSiswa(modelSiswa siswa) {
-        gambarQrYangSedangDitampilkan = null;
-        fileQrYangTerakhirDisimpan = null;
         lblKartuQR.setIcon(null);
 
         if (siswa == null) {
@@ -318,26 +312,6 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         return fileQr;
     }
 
-    // Menggunakan token QR sebagai nama file untuk memudahkan pencarian
-    private File ambilFileQrSiswa(modelSiswa siswa) {
-        // Ambil token QR dari database
-        modelQrSiswa qrSiswa = new modelQrSiswa();
-        qrSiswa.setIdSiswa(siswa.getIdSiswa());
-        boolean tokenDitemukan = qrSiswa.cariBerdasarkanIdSiswa();
-        
-        String namaFile;
-        if (tokenDitemukan && qrSiswa.getTokenQr() != null) {
-            // Gunakan token QR sebagai nama file (lebih sederhana)
-            namaFile = qrSiswa.getTokenQr() + ".png";
-        } else {
-            // Fallback ke NIS jika token belum ada
-            String nisUntukNamaFile = bersihkanNamaFile(siswa.getNis());
-            namaFile = nisUntukNamaFile + ".png";
-        }
-        
-        return new File(DIREKTORI_OUTPUT_QR, namaFile);
-    }
-
     // Membuat dan menyimpan QR untuk satu siswa yang dipilih.
     private void buatDanSimpanQrSatuSiswa(modelSiswa siswa) {
         BufferedImage gambarQr = null;
@@ -362,8 +336,6 @@ public class QRSiswaPanel extends javax.swing.JPanel {
             }
             
             // Step 3: Update UI
-            fileQrYangTerakhirDisimpan = fileQr;
-            gambarQrYangSedangDitampilkan = gambarQr;
             perbaruiPratinjauSiswa(siswa);
             lblKartuQR.setIcon(new ImageIcon(gambarQr));
             lblKartuQR.setText(null);
@@ -393,6 +365,13 @@ public class QRSiswaPanel extends javax.swing.JPanel {
 
     // Membuat QR untuk seluruh siswa di kelas; setiap siswa tetap memakai token permanennya.
     private void buatDanSimpanQrSatuKelas() {
+        // Validasi: pastikan ada siswa
+        if (daftarSiswa.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Tidak Ada Siswa", "Kelas yang dipilih belum memiliki siswa aktif.");
+            return;
+        }
+        
         int jumlahQrBerhasilDibuat = 0;
         int jumlahQrSudahAda = 0;
 
@@ -427,21 +406,22 @@ public class QRSiswaPanel extends javax.swing.JPanel {
                 jumlahQrBerhasilDibuat++;
             }
 
+            // Ambil siswa untuk pratinjau
             modelSiswa siswaPratinjau = ambilSiswaTerpilih();
-            if (siswaPratinjau == null) {
+            if (siswaPratinjau == null && !daftarSiswa.isEmpty()) {
                 siswaPratinjau = daftarSiswa.get(0);
             }
-
-            BufferedImage gambarQrPratinjau = buatGambarQrSiswa(siswaPratinjau);
-            if (gambarQrPratinjau == null) {
-                return;
+            
+            // Update UI dengan pratinjau
+            if (siswaPratinjau != null) {
+                BufferedImage gambarQrPratinjau = buatGambarQrSiswa(siswaPratinjau);
+                if (gambarQrPratinjau != null) {
+                    simpanQrPermanen(siswaPratinjau, gambarQrPratinjau);
+                    perbaruiPratinjauSiswa(siswaPratinjau);
+                    lblKartuQR.setIcon(new ImageIcon(gambarQrPratinjau));
+                    lblKartuQR.setText(null);
+                }
             }
-
-            fileQrYangTerakhirDisimpan = simpanQrPermanen(siswaPratinjau, gambarQrPratinjau);
-            gambarQrYangSedangDitampilkan = gambarQrPratinjau;
-            perbaruiPratinjauSiswa(siswaPratinjau);
-            lblKartuQR.setIcon(new ImageIcon(gambarQrPratinjau));
-            lblKartuQR.setText(null);
 
             String pesan = "";
             if (jumlahQrBerhasilDibuat > 0) {
@@ -487,7 +467,6 @@ public class QRSiswaPanel extends javax.swing.JPanel {
         }
 
         perbaruiPratinjauSiswa(siswa);
-        gambarQrYangSedangDitampilkan = gambarQr;
         lblKartuQR.setIcon(new ImageIcon(gambarQr));
         lblKartuQR.setText(null);
 

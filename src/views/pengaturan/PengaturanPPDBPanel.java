@@ -11,12 +11,14 @@ import java.util.List;
 import javax.swing.SwingWorker;
 import models.modelJadwalPpdb;
 import models.modelPeriodePPDB;
+import models.modelTahunPelajaran;
 import views.util.UiStyles;
 /**
  *
  * @author Al
  */
 public class PengaturanPPDBPanel extends javax.swing.JPanel {
+    private final List<modelTahunPelajaran> daftarTahunPelajaran = new ArrayList<>();
     private final List<modelPeriodePPDB> daftarPeriode = new ArrayList<>();
     private final List<modelJadwalPpdb> daftarJadwalPeriode = new ArrayList<>();
     private boolean sedangMemuat;
@@ -40,26 +42,37 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     
     public void loadPengaturanPPDB() {
         sedangMemuat = true;
+        
+        // Load semua tahun pelajaran
+        daftarTahunPelajaran.clear();
+        daftarTahunPelajaran.addAll(new modelTahunPelajaran().tampilSemua());
+        
+        // Load semua periode PPDB
         daftarPeriode.clear();
         daftarPeriode.addAll(new modelPeriodePPDB().tampilsemua());
-        cTahunPelajaran.removeAllItems();
         
-        // Cari index periode yang sedang dibuka
+        // Populate ComboBox dengan tahun pelajaran
+        cTahunPelajaran.removeAllItems();
         int indexPeriodeBuka = -1;
-        for (int i = 0; i < daftarPeriode.size(); i++) {
-            String namaTahun = daftarPeriode.get(i).getNamaTahun();
+        
+        for (int i = 0; i < daftarTahunPelajaran.size(); i++) {
+            String namaTahun = daftarTahunPelajaran.get(i).getNamaTahun();
             cTahunPelajaran.addItem(namaTahun);
             
-            // Cek apakah periode ini sedang dibuka
-            if ("Buka".equalsIgnoreCase(daftarPeriode.get(i).getStatus())) {
-                indexPeriodeBuka = i;
+            // Cek apakah tahun ini punya periode PPDB yang statusnya "Buka"
+            String idTahun = daftarTahunPelajaran.get(i).getIdTahun();
+            for (modelPeriodePPDB p : daftarPeriode) {
+                if (idTahun.equals(p.getIdTahun()) && "Buka".equalsIgnoreCase(p.getStatus())) {
+                    indexPeriodeBuka = i;
+                    break;
+                }
             }
         }
         
         sedangMemuat = false;
         
-        if (!daftarPeriode.isEmpty()) {
-            // Prioritas: select periode yang buka, jika tidak ada select index 0
+        if (!daftarTahunPelajaran.isEmpty()) {
+            // Prioritas: select tahun yang periodenya dibuka, jika tidak ada select index 0
             int indexTerpilih = indexPeriodeBuka >= 0 ? indexPeriodeBuka : 0;
             cTahunPelajaran.setSelectedIndex(indexTerpilih);
             tampilkanPengaturanPeriode(indexTerpilih);
@@ -72,16 +85,37 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     }
 
     private void tampilkanPengaturanPeriode(int index) {
-        if (index < 0 || index >= daftarPeriode.size()) {
+        if (index < 0 || index >= daftarTahunPelajaran.size()) {
             return;
         }
-        modelPeriodePPDB periode = daftarPeriode.get(index);
-        tKuotaSiswa.setText(String.valueOf(periode.getKuota()));
-        tLinkSpreadsheetJawaban.setText(periode.getLinkSpreadsheet() == null ? "" : periode.getLinkSpreadsheet());
-        tglBukaTutupPPDB.setSelected("dibuka".equalsIgnoreCase(periode.getStatus())
-                || "buka".equalsIgnoreCase(periode.getStatus()));
-        jLabel17.setText(tglBukaTutupPPDB.isSelected() ? "Dibuka" : "Ditutup");
-        muatJadwal(periode.getIdPeriode());
+        
+        modelTahunPelajaran tahunPelajaran = daftarTahunPelajaran.get(index);
+        String idTahun = tahunPelajaran.getIdTahun();
+        
+        // Cari periode PPDB untuk tahun ini
+        modelPeriodePPDB periode = null;
+        for (modelPeriodePPDB p : daftarPeriode) {
+            if (idTahun.equals(p.getIdTahun())) {
+                periode = p;
+                break;
+            }
+        }
+        
+        // Jika belum ada periode, tampilkan default
+        if (periode == null) {
+            tKuotaSiswa.setText("0");
+            tLinkSpreadsheetJawaban.setText("");
+            tglBukaTutupPPDB.setSelected(false);
+            jLabel17.setText("Ditutup");
+            bersihkanJadwal();
+        } else {
+            tKuotaSiswa.setText(String.valueOf(periode.getKuota()));
+            tLinkSpreadsheetJawaban.setText(periode.getLinkSpreadsheet() == null ? "" : periode.getLinkSpreadsheet());
+            tglBukaTutupPPDB.setSelected("dibuka".equalsIgnoreCase(periode.getStatus())
+                    || "buka".equalsIgnoreCase(periode.getStatus()));
+            jLabel17.setText(tglBukaTutupPPDB.isSelected() ? "Dibuka" : "Ditutup");
+            muatJadwal(periode.getIdPeriode());
+        }
     }
 
     private void bersihkanJadwal() {
@@ -494,8 +528,8 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSimpanPengaturanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanPengaturanActionPerformed
-        int indexPeriode = cTahunPelajaran.getSelectedIndex();
-        if (indexPeriode < 0 || indexPeriode >= daftarPeriode.size()) {
+        int indexTahun = cTahunPelajaran.getSelectedIndex();
+        if (indexTahun < 0 || indexTahun >= daftarTahunPelajaran.size()) {
             views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
                     "Pilih tahun pelajaran yang akan disimpan.");
             return;
@@ -504,12 +538,12 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         int kuota;
         try {
             kuota = Integer.parseInt(tKuotaSiswa.getText().trim());
-            if (kuota <= 0) {
+            if (kuota < 0) {
                 throw new NumberFormatException();
             }
         } catch (NumberFormatException e) {
             views.dialog.info.ModalWarning.showWarning(this, "Kuota Tidak Valid",
-                    "Kuota harus berupa bilangan bulat lebih dari nol.");
+                    "Kuota harus berupa bilangan bulat positif atau nol.");
             return;
         }
         
@@ -518,15 +552,25 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
             return;
         }
         
-        modelPeriodePPDB periode = daftarPeriode.get(indexPeriode);
+        modelTahunPelajaran tahunPelajaran = daftarTahunPelajaran.get(indexTahun);
+        String idTahun = tahunPelajaran.getIdTahun();
+        
+        // Cari periode PPDB untuk tahun ini
+        modelPeriodePPDB periode = null;
+        for (modelPeriodePPDB p : daftarPeriode) {
+            if (idTahun.equals(p.getIdTahun())) {
+                periode = p;
+                break;
+            }
+        }
         
         // Validasi: Jika user mau membuka periode ini, cek apakah ada periode lain yang sudah dibuka
-        if (tglBukaTutupPPDB.isSelected() && !"Buka".equalsIgnoreCase(periode.getStatus())) {
+        if (tglBukaTutupPPDB.isSelected()) {
             // Cek apakah ada periode lain yang dibuka
             boolean adaPeriodeLainDibuka = false;
             String namaTahunDibuka = "";
             for (modelPeriodePPDB p : daftarPeriode) {
-                if (!p.getIdPeriode().equals(periode.getIdPeriode()) 
+                if ((periode == null || !p.getIdPeriode().equals(periode.getIdPeriode())) 
                         && "Buka".equalsIgnoreCase(p.getStatus())) {
                     adaPeriodeLainDibuka = true;
                     namaTahunDibuka = p.getNamaTahun();
@@ -543,13 +587,27 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
             }
         }
         
-        periode.setKuota(kuota);
-        periode.setStatus(tglBukaTutupPPDB.isSelected() ? "Buka" : "Tutup");
-        periode.setLinkSpreadsheet(tLinkSpreadsheetJawaban.getText().trim());
+        // Jika periode belum ada, buat baru (INSERT)
+        if (periode == null) {
+            periode = new modelPeriodePPDB();
+            periode.setIdPeriode();
+            periode.setIdTahun(idTahun);
+            periode.setKuota(kuota);
+            periode.setStatus(tglBukaTutupPPDB.isSelected() ? "Buka" : "Tutup");
+            periode.setLinkSpreadsheet(tLinkSpreadsheetJawaban.getText().trim());
+            
+            if (!periode.tambah()) {
+                return;
+            }
+        } else {
+            // Periode sudah ada, update (UPDATE)
+            periode.setKuota(kuota);
+            periode.setStatus(tglBukaTutupPPDB.isSelected() ? "Buka" : "Tutup");
+            periode.setLinkSpreadsheet(tLinkSpreadsheetJawaban.getText().trim());
 
-        // Update periode PPDB
-        if (!periode.ubah()) {
-            return;
+            if (!periode.ubah()) {
+                return;
+            }
         }
         
         // Simpan jadwal: insert baru, update yang ada, hapus yang dihapus

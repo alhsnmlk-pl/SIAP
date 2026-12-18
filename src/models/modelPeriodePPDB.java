@@ -45,6 +45,10 @@ public class modelPeriodePPDB {
     public void setIdPeriode() {
         this.idPeriode = UUID.randomUUID().toString();
     }
+    
+    public void setIdPeriode(String idPeriode) {
+        this.idPeriode = idPeriode;
+    }
 
     public int getKuota() {
         return kuota;
@@ -135,6 +139,27 @@ public class modelPeriodePPDB {
                     "Gagal mencari periode PPDB aktif: " + e.getMessage());
         }
         return daftarPeriode;
+    }
+
+    // Menambahkan periode PPDB baru.
+    public boolean tambah() {
+        String sql = "INSERT INTO periode_ppdb (id_periode, kuota, status, link_spreadsheet, id_tahun) "
+                + "VALUES (?, ?, ?, ?, ?)";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            
+            ps.setString(1, idPeriode);
+            ps.setInt(2, kuota);
+            ps.setString(3, status);
+            ps.setString(4, linkSpreadsheet);
+            ps.setString(5, idTahun);
+            
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah periode PPDB: " + e.getMessage());
+            return false;
+        }
     }
 
     // Mengubah pengaturan periode PPDB.
