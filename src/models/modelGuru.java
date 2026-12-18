@@ -85,20 +85,6 @@ public class modelGuru extends Orang {
         this.noTelepon = noTelepon;
         super.setNoTelepon(noTelepon);
     }
-    
-    // override method abstract dari class Orang
-    @Override
-    public String getInfoLengkap() {
-        return "guru " + namaGuru + " mengajar " + mataPelajaran;
-    }
-    
-    // override method abstract validasi
-    @Override
-    public boolean validasiData() {
-        return namaGuru != null && !namaGuru.isEmpty() 
-                && nip != null && !nip.isEmpty()
-                && mataPelajaran != null && !mataPelajaran.isEmpty();
-    }
 
     // CRUD 
     // Tambah Guru

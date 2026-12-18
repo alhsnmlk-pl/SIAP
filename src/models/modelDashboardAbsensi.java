@@ -277,7 +277,11 @@ public class modelDashboardAbsensi {
         return daftar;
     }
 
-    // mengambil scan terbaru dari log_absensi menggunakan stored procedure
+    // Mengambil log absensi terbaru (scan terbaru)
+    // Menggunakan stored procedure: sp_get_log_absensi_terbaru
+    // CALL sp_get_log_absensi_terbaru(limit_rows)
+    // Parameter: limit_rows (INT) - jumlah baris yang diambil (default 2)
+    // Return: nis, nama_lengkap, nama_kelas, jenis_scan, waktu_scan, metode_scan, status
     public List<modelDashboardAbsensi> tampilLogAbsensiTerbaru() {
         List<modelDashboardAbsensi> daftar = new ArrayList<>();
         String sql = "{CALL sp_get_log_absensi_terbaru(2)}";

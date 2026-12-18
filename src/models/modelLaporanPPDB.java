@@ -5,6 +5,7 @@
 package models;
 
 import config.koneksi;
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -83,33 +84,19 @@ public class modelLaporanPPDB {
         return jumlah;
     }
 
-    // method untuk laporan daftar pendaftar (semua/diterima dengan filter status)
+    // Laporan daftar pendaftar berdasarkan periode dan filter status
+    // Menggunakan stored procedure: sp_laporan_ppdb_daftar_pendaftar
+    // CALL sp_laporan_ppdb_daftar_pendaftar(id_periode, filter_status)
+    // Parameter: id_periode (VARCHAR), filter_status (VARCHAR nullable - 'Semua'/'Menunggu'/'Terverifikasi'/'Diterima'/'Ditolak')
+    // Return: id_pendaftar, nisn, nama_lengkap, jenis_kelamin, nama_sekolah, status, tanggal_daftar
     public List<modelLaporanPPDB> laporanDaftarPendaftar(String idPeriode, String filterStatus) {
         List<modelLaporanPPDB> daftar = new ArrayList<>();
-        StringBuilder sql = new StringBuilder();
-        
-        sql.append("SELECT p.id_pendaftar, p.nisn, p.nama_lengkap, p.jenis_kelamin, ");
-        sql.append("p.nama_sekolah, p.status, p.tanggal_daftar ");
-        sql.append("FROM pendaftar p ");
-        sql.append("WHERE p.id_periode = ? ");
-        
-        // filter status jika bukan "Semua Status"
-        if (!"Semua Status".equals(filterStatus)) {
-            sql.append("AND p.status = ? ");
-        }
-        
-        sql.append("ORDER BY p.tanggal_daftar DESC");
-        
         try {
             Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql.toString());
-            ps.setString(1, idPeriode);
-            
-            if (!"Semua Status".equals(filterStatus)) {
-                ps.setString(2, filterStatus);
-            }
-            
-            ResultSet rs = ps.executeQuery();
+            CallableStatement cs = conn.prepareCall("{CALL sp_laporan_ppdb_daftar_pendaftar(?, ?)}");
+            cs.setString(1, idPeriode);
+            cs.setString(2, filterStatus);
+            ResultSet rs = cs.executeQuery();
             
             while (rs.next()) {
                 modelLaporanPPDB lap = new modelLaporanPPDB(
@@ -130,21 +117,18 @@ public class modelLaporanPPDB {
         return daftar;
     }
 
-    // method untuk laporan rekap status per periode
+    // Laporan rekap status pendaftar per periode
+    // Menggunakan stored procedure: sp_laporan_ppdb_rekap_status
+    // CALL sp_laporan_ppdb_rekap_status(id_periode)
+    // Parameter: id_periode (VARCHAR)
+    // Return: status, jumlah (INT)
     public List<modelLaporanPPDB> laporanRekapStatus(String idPeriode) {
         List<modelLaporanPPDB> daftar = new ArrayList<>();
-        
-        String sql = "SELECT status, COUNT(*) as jumlah " +
-                     "FROM pendaftar " +
-                     "WHERE id_periode = ? " +
-                     "GROUP BY status " +
-                     "ORDER BY status";
-        
         try {
             Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, idPeriode);
-            ResultSet rs = ps.executeQuery();
+            CallableStatement cs = conn.prepareCall("{CALL sp_laporan_ppdb_rekap_status(?)}");
+            cs.setString(1, idPeriode);
+            ResultSet rs = cs.executeQuery();
             
             while (rs.next()) {
                 modelLaporanPPDB lap = new modelLaporanPPDB(

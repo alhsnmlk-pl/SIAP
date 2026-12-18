@@ -315,6 +315,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jLabel4.setPreferredSize(new java.awt.Dimension(85, 24));
         jPanel16.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
+        cTahunAjaran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         cTahunAjaran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cTahunAjaran.addActionListener(this::cTahunAjaranActionPerformed);
         jPanel16.add(cTahunAjaran, java.awt.BorderLayout.CENTER);

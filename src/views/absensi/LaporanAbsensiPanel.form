@@ -245,11 +245,12 @@
                                   <Font name="Plus Jakarta Sans" size="14" style="0"/>
                                 </Property>
                                 <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                                  <StringArray count="4">
+                                  <StringArray count="5">
                                     <StringItem index="0" value="Rekap Bulanan"/>
                                     <StringItem index="1" value="Rekap Harian"/>
-                                    <StringItem index="2" value="Per Kelas"/>
-                                    <StringItem index="3" value="Per Siswa"/>
+                                    <StringItem index="2" value="Per Semester"/>
+                                    <StringItem index="3" value="Per Kelas"/>
+                                    <StringItem index="4" value="Per Siswa"/>
                                   </StringArray>
                                 </Property>
                               </Properties>
@@ -296,7 +297,7 @@
                             <Property name="verticalGap" type="int" value="8"/>
                           </Layout>
                           <SubComponents>
-                            <Component class="javax.swing.JComboBox" name="cSiswaKelasBulan">
+                            <Component class="javax.swing.JComboBox" name="cSiswaKelasBulanSemester">
                               <Properties>
                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                   <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -308,7 +309,7 @@
                                 </Property>
                               </Properties>
                               <Events>
-                                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cSiswaKelasBulanActionPerformed"/>
+                                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cSiswaKelasBulanSemesterActionPerformed"/>
                               </Events>
                               <AuxValues>
                                 <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>

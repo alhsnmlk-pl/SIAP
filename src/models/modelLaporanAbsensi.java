@@ -20,7 +20,6 @@ import java.util.List;
 
 /**
  *
- * @author Al
  */
 public class modelLaporanAbsensi {
     
@@ -125,7 +124,11 @@ public class modelLaporanAbsensi {
         return keterangan;
     }
 
-    // method untuk panggil stored procedure
+    // laporan rekap absensi harian
+    // menggunakan stored procedure: sp_laporan_absensi_rekap_harian
+    // call sp_laporan_absensi_rekap_harian(tanggal, sesi)
+    // parameter: tanggal (DATE), sesi (VARCHAR 'Berangkat'/'Pulang')
+    // return: nis, nama_lengkap, nama_kelas, berangkat, pulang
     public List<modelLaporanAbsensi> laporanRekapHarian(Date tanggal, String sesi) {
         List<modelLaporanAbsensi> daftar = new ArrayList<>();
         try {
@@ -152,6 +155,11 @@ public class modelLaporanAbsensi {
         return daftar;
     }
 
+    // laporan rekap absensi bulanan
+    // menggunakan stored procedure: sp_laporan_absensi_rekap_bulanan
+    // call sp_laporan_absensi_rekap_bulanan(bulan, tahun, sesi)
+    // parameter: bulan (INT 1-12), tahun (INT), sesi (VARCHAR 'Berangkat'/'Pulang')
+    // return: nis, nama_lengkap, nama_kelas, hadir, terlambat, sakit, izin, alpa
     public List<modelLaporanAbsensi> laporanRekapBulanan(int bulan, int tahun, String sesi) {
         List<modelLaporanAbsensi> daftar = new ArrayList<>();
         try {
@@ -182,6 +190,11 @@ public class modelLaporanAbsensi {
         return daftar;
     }
 
+    // laporan absensi per kelas dalam rentang tanggal
+    // menggunakan stored procedure: sp_laporan_absensi_per_kelas
+    // call sp_laporan_absensi_per_kelas(id_kelas, tanggal_dari, tanggal_sampai, sesi)
+    // parameter: id_kelas (VARCHAR), tanggal_dari (DATE), tanggal_sampai (DATE), sesi (VARCHAR)
+    // return: nis, nama_lengkap, nama_kelas, hadir, terlambat, sakit, izin, alpa
     public List<modelLaporanAbsensi> laporanPerKelas(String idKelas, Date tanggalDari, 
             Date tanggalSampai, String sesi) {
         List<modelLaporanAbsensi> daftar = new ArrayList<>();
@@ -214,6 +227,11 @@ public class modelLaporanAbsensi {
         return daftar;
     }
 
+    // laporan absensi per siswa dalam rentang tanggal
+    // menggunakan stored procedure: sp_laporan_absensi_per_siswa
+    // call sp_laporan_absensi_per_siswa(id_siswa, tanggal_dari, tanggal_sampai, sesi)
+    // parameter: id_siswa (VARCHAR), tanggal_dari (DATE), tanggal_sampai (DATE), sesi (VARCHAR)
+    // return: tanggal, berangkat, pulang, keterangan
     public List<modelLaporanAbsensi> laporanPerSiswa(String idSiswa, Date tanggalDari, 
             Date tanggalSampai, String sesi) {
         List<modelLaporanAbsensi> daftar = new ArrayList<>();
@@ -257,6 +275,76 @@ public class modelLaporanAbsensi {
                 "Gagal mengambil tahun ajaran: " + e.getMessage());
         }
         return namaTahun;
+    }
+    
+    public List<Object[]> getDaftarSemester() {
+        List<Object[]> daftar = new ArrayList<>();
+        String sql = "SELECT s.id_semester, s.id_tahun, s.nama_semester, tp.nama_tahun, "
+                   + "s.tanggal_mulai, s.tanggal_selesai, s.status "
+                   + "FROM semester s "
+                   + "JOIN tahun_pelajaran tp ON s.id_tahun = tp.id_tahun "
+                   + "ORDER BY tp.nama_tahun DESC, s.nama_semester";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                Object[] semester = new Object[7];
+                semester[0] = rs.getString("id_semester");
+                semester[1] = rs.getString("id_tahun");
+                semester[2] = rs.getString("nama_semester");
+                semester[3] = rs.getString("nama_tahun");
+                semester[4] = rs.getString("tanggal_mulai");
+                semester[5] = rs.getString("tanggal_selesai");
+                semester[6] = rs.getString("status");
+                daftar.add(semester);
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                    "Gagal mengambil daftar semester: " + e.getMessage());
+        }
+        return daftar;
+    }
+    
+    // laporan absensi per siswa dalam satu semester
+    // menggunakan stored procedure: sp_laporan_absensi_per_siswa_semester
+    // call sp_laporan_absensi_per_siswa_semester(id_semester, id_kelas)
+    // parameter: id_semester (VARCHAR), id_kelas (VARCHAR nullable - NULL untuk semua kelas)
+    public List<Object[]> laporanPerSemester(String idSemester) {
+        List<Object[]> daftar = new ArrayList<>();
+        String sql = "{CALL sp_laporan_absensi_per_siswa_semester(?, ?)}";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            CallableStatement cs = conn.prepareCall(sql);
+            cs.setString(1, idSemester);
+            cs.setNull(2, java.sql.Types.VARCHAR); // id_kelas = NULL (semua kelas)
+            ResultSet rs = cs.executeQuery();
+
+            while (rs.next()) {
+                Object[] absensi = new Object[13];
+                absensi[0] = rs.getString("nis");
+                absensi[1] = rs.getString("nama_lengkap");
+                absensi[2] = rs.getString("jenis_kelamin");
+                absensi[3] = rs.getString("nama_kelas");
+                absensi[4] = rs.getString("nama_semester");
+                absensi[5] = rs.getString("nama_tahun");
+                absensi[6] = rs.getInt("total_hari");
+                absensi[7] = rs.getInt("total_hadir");
+                absensi[8] = rs.getInt("total_terlambat");
+                absensi[9] = rs.getInt("total_sakit");
+                absensi[10] = rs.getInt("total_izin");
+                absensi[11] = rs.getInt("total_alpa");
+                absensi[12] = rs.getDouble("persentase_hadir");
+                daftar.add(absensi);
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                    "Gagal mengambil laporan per semester: " + e.getMessage());
+        }
+        return daftar;
     }
 }
 

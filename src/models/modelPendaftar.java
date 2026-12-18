@@ -267,21 +267,6 @@ public class modelPendaftar extends Orang {
     public void setAlamatOrangTua(String alamatOrangTua) {
         this.alamatOrangTua = alamatOrangTua;
     }
-    
-    // override method abstract dari class Orang
-    @Override
-    public String getInfoLengkap() {
-        return "pendaftar " + namaLengkap + " nisn " + nisn + " status " + status;
-    }
-    
-    // override method abstract validasi
-    @Override
-    public boolean validasiData() {
-        return namaLengkap != null && !namaLengkap.isEmpty()
-                && nisn != null && !nisn.isEmpty()
-                && jenisKelamin != null && !jenisKelamin.isEmpty()
-                && namaIbu != null && !namaIbu.isEmpty();
-    }
 
     // CRUD
     // Tambah
@@ -359,6 +344,11 @@ public class modelPendaftar extends Orang {
     }
 
     // Untuk menampilkan status pendaftar, mengembalikan null jika gagal
+    // Menggunakan view: view_data_pendaftar
+    // CREATE OR REPLACE VIEW view_data_pendaftar AS
+    // SELECT p.*, pp.nama_periode, pp.tahun_ajaran
+    // FROM pendaftar p
+    // LEFT JOIN periode_ppdb pp ON p.id_periode = pp.id_periode;
     public List<modelPendaftar> tampilStatusPendaftar(String idPeriode) {
         List<modelPendaftar> daftar = new ArrayList<>();
         String sql = "SELECT nisn, status, catatan_verifikasi "
@@ -386,6 +376,15 @@ public class modelPendaftar extends Orang {
     }
 
     // Untuk menampilkan pendaftar yang belum ditempatkan
+    // Menggunakan view: view_pendaftar_belum_ditempatkan
+    // CREATE OR REPLACE VIEW view_pendaftar_belum_ditempatkan AS
+    // SELECT p.id_pendaftar, p.nisn, p.nama_lengkap, p.jenis_kelamin,
+    //        p.alamat, p.nama_ibu, p.nama_bapak, p.nama_sekolah, p.status
+    // FROM pendaftar p
+    // WHERE p.status = 'Diterima'
+    // AND NOT EXISTS (
+    //     SELECT 1 FROM siswa s WHERE s.id_pendaftar = p.id_pendaftar
+    // );
     public List<modelPendaftar> tampilDiterimaBelumDitempatkan() {
         List<modelPendaftar> daftar = new ArrayList<>();
         String sql = "SELECT * FROM view_pendaftar_belum_ditempatkan "

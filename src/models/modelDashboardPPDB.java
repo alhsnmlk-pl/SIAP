@@ -201,8 +201,12 @@ public class modelDashboardPPDB {
         this.selesai = selesai;
     }
     
-    
-
+    // Mengambil ringkasan dashboard PPDB
+    // Menggunakan stored procedure: sp_get_dashboard_ringkasan
+    // CALL sp_get_dashboard_ringkasan()
+    // Parameter: tidak ada
+    // Return: nama_tahun, total_pendaftar, kuota, menunggu, terverifikasi, diterima, ditolak,
+    //         persentase_terisi, Sisa_kuota, perbandingan_minggu_lalu
     public modelDashboardPPDB tampilRingkasanPPDB() {
         String sql = "{CALL sp_get_dashboard_ringkasan()}";
 

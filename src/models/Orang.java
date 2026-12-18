@@ -14,17 +14,30 @@ public class Orang {
     protected String nama;
     protected String jenisKelamin;
     protected String noTelepon;
+    protected String email;
+    protected String alamat;
     
     // constructor kosong
     public Orang() {
     }
     
-    // constructor dengan parameter
+    // constructor dengan parameter dasar
     public Orang(String id, String nama, String jenisKelamin, String noTelepon) {
         this.id = id;
         this.nama = nama;
         this.jenisKelamin = jenisKelamin;
         this.noTelepon = noTelepon;
+    }
+    
+    // constructor lengkap dengan email dan alamat
+    public Orang(String id, String nama, String jenisKelamin, String noTelepon, 
+                 String email, String alamat) {
+        this.id = id;
+        this.nama = nama;
+        this.jenisKelamin = jenisKelamin;
+        this.noTelepon = noTelepon;
+        this.email = email;
+        this.alamat = alamat;
     }
     
     // getter dan setter
@@ -60,23 +73,53 @@ public class Orang {
         this.noTelepon = noTelepon;
     }
     
-    // method untuk polymorphism
-    // class turunan bisa override method ini
-    public String getInfoLengkap() {
-        return "orang " + nama;
+    public String getEmail() {
+        return email;
     }
     
-    // method untuk validasi data
-    // class turunan bisa override method ini
-    public boolean validasiData() {
-        return nama != null && !nama.isEmpty();
+    public void setEmail(String email) {
+        this.email = email;
     }
     
-    // method yang bisa digunakan semua turunan
+    public String getAlamat() {
+        return alamat;
+    }
+    
+    public void setAlamat(String alamat) {
+        this.alamat = alamat;
+    }
+    
+    // Method utility yang berguna untuk display
     public String getJenisKelaminSingkat() {
-        if (jenisKelamin == null) {
+        if (jenisKelamin == null || jenisKelamin.isEmpty()) {
+            return "-";
+        }
+        return jenisKelamin.equalsIgnoreCase("Laki-laki") ? "L" : "P";
+    }
+    
+    // Method untuk validasi apakah data minimal lengkap
+    public boolean isDataLengkap() {
+        return nama != null && !nama.trim().isEmpty() 
+                && jenisKelamin != null && !jenisKelamin.trim().isEmpty();
+    }
+    
+    // Method untuk format nomor telepon dengan validasi
+    public String getNoTeleponFormatted() {
+        if (noTelepon == null || noTelepon.trim().isEmpty()) {
+            return "-";
+        }
+        return noTelepon.trim();
+    }
+    
+    // Method untuk mendapatkan inisial nama
+    public String getInisial() {
+        if (nama == null || nama.trim().isEmpty()) {
             return "";
         }
-        return jenisKelamin.equalsIgnoreCase("laki-laki") ? "L" : "P";
+        String[] parts = nama.trim().split("\\s+");
+        if (parts.length == 1) {
+            return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase();
+        }
+        return (parts[0].charAt(0) + "" + parts[parts.length - 1].charAt(0)).toUpperCase();
     }
 }

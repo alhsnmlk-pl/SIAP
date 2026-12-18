@@ -55,7 +55,7 @@ public class ModalEditPengguna extends javax.swing.JDialog {
             }
         });
 
-        this.setSize(512, 374);
+        this.setSize(512, 394);
         this.setResizable(false);
 
 
@@ -158,7 +158,8 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         tglStatus = new javax.swing.JToggleButton();
         jLabel2 = new javax.swing.JLabel();
 
-        setMinimumSize(new java.awt.Dimension(512, 324));
+        setMaximumSize(new java.awt.Dimension(512, 364));
+        setMinimumSize(new java.awt.Dimension(512, 364));
         setPreferredSize(new java.awt.Dimension(512, 364));
         setResizable(false);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -269,7 +270,7 @@ public class ModalEditPengguna extends javax.swing.JDialog {
 
         jPanel1.add(jPanel5);
 
-        jPanel13.add(jPanel1, java.awt.BorderLayout.PAGE_START);
+        jPanel13.add(jPanel1, java.awt.BorderLayout.CENTER);
 
         jPanel9.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 0, 0, 0));
         jPanel9.setOpaque(false);
@@ -291,7 +292,7 @@ public class ModalEditPengguna extends javax.swing.JDialog {
 
         jPanel9.add(jPanel10, java.awt.BorderLayout.PAGE_END);
 
-        jPanel13.add(jPanel9, java.awt.BorderLayout.CENTER);
+        jPanel13.add(jPanel9, java.awt.BorderLayout.PAGE_END);
 
         getContentPane().add(jPanel13, java.awt.BorderLayout.CENTER);
 

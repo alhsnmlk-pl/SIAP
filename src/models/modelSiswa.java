@@ -120,23 +120,9 @@ public class modelSiswa extends Orang {
         return jenisKelamin;
     }
     
-    public void setJenisKelamin(String jenisKelamin) {
-        this.jenisKelamin = jenisKelamin;
-        super.setJenisKelamin(jenisKelamin);
-    }
-    
-    // override method abstract dari class Orang
-    @Override
-    public String getInfoLengkap() {
-        return "siswa " + namaLengkap + " kelas " + namaKelas + " status " + statusSiswa;
-    }
-    
-    // override method abstract validasi
-    @Override
-    public boolean validasiData() {
-        return namaLengkap != null && !namaLengkap.isEmpty()
-                && nis != null && !nis.isEmpty()
-                && namaWali != null && !namaWali.isEmpty();
+    public void setNoTelepon(String noTelepon) {
+        this.noTelepon = noTelepon;
+        super.setNoTelepon(noTelepon);
     }
 
     // CRUD 
@@ -283,6 +269,8 @@ public class modelSiswa extends Orang {
         return daftar;
     }
 
+    // Menampilkan siswa berdasarkan kelas tertentu di semester aktif
+    // Menggunakan view: view_data_siswa
     public List<modelSiswa> tampilBerdasarkanKelas(String idKelas) {
         List<modelSiswa> daftar = new ArrayList<>();
         String sql = "SELECT * FROM view_data_siswa "

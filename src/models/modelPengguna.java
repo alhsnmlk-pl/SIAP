@@ -121,21 +121,6 @@ public class modelPengguna extends Orang {
         this.noTelepon = noTelepon;
         super.setNoTelepon(noTelepon);
     }
-    
-    // override method abstract dari class Orang
-    @Override
-    public String getInfoLengkap() {
-        return "pengguna " + namaLengkap + " dengan role " + role;
-    }
-    
-    // override method abstract validasi
-    @Override
-    public boolean validasiData() {
-        return username != null && !username.isEmpty()
-                && namaLengkap != null && !namaLengkap.isEmpty()
-                && email != null && !email.isEmpty()
-                && role != null && !role.isEmpty();
-    }
 
     // CRUD
     // Tambah

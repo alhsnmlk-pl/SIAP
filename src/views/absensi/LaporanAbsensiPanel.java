@@ -49,7 +49,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
                 jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f
         );
 
-        UiStyles.setComboBoxStyle(cSiswaKelasBulan);
+        UiStyles.setComboBoxStyle(cSiswaKelasBulanSemester);
         UiStyles.setComboBoxStyle(cSesiAbsensi);
 
         UiStyles.setPrimaryButton(btnTampilPritinjau);
@@ -104,14 +104,14 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
     private void muatDaftarBulan() {
         memuatFilter = true;
         try {
-            cSiswaKelasBulan.removeAllItems();
+            cSiswaKelasBulanSemester.removeAllItems();
             String[] bulan = {"Januari", "Februari", "Maret", "April", "Mei", "Juni",
                 "Juli", "Agustus", "September", "Oktober", "November", "Desember"};
             for (String b : bulan) {
-                cSiswaKelasBulan.addItem(b);
+                cSiswaKelasBulanSemester.addItem(b);
             }
             // set bulan saat ini
-            cSiswaKelasBulan.setSelectedIndex(Calendar.getInstance().get(Calendar.MONTH));
+            cSiswaKelasBulanSemester.setSelectedIndex(Calendar.getInstance().get(Calendar.MONTH));
         } finally {
             memuatFilter = false;
         }
@@ -123,12 +123,12 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         if ("Rekap Bulanan".equals(jenis)) {
             lblSiswaKelasBulan.setText("Bulan");
             muatDaftarBulan();
-            cSiswaKelasBulan.setEnabled(true);
+            cSiswaKelasBulanSemester.setEnabled(true);
             tgglDariTanggal.setEnabled(false);
             tgglSampai.setEnabled(false);
 
         } else if ("Rekap Harian".equals(jenis)) {
-            cSiswaKelasBulan.setEnabled(false);
+            cSiswaKelasBulanSemester.setEnabled(false);
             tgglDariTanggal.setEnabled(true);
             tgglSampai.setEnabled(false);
 
@@ -136,14 +136,14 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             lblSiswaKelasBulan.setText("Kelas");
             memuatFilter = true;
             try {
-                cSiswaKelasBulan.removeAllItems();
+                cSiswaKelasBulanSemester.removeAllItems();
                 for (modelKelas k : daftarKelas) {
-                    cSiswaKelasBulan.addItem(k.getNamaKelas());
+                    cSiswaKelasBulanSemester.addItem(k.getNamaKelas());
                 }
             } finally {
                 memuatFilter = false;
             }
-            cSiswaKelasBulan.setEnabled(true);
+            cSiswaKelasBulanSemester.setEnabled(true);
             tgglDariTanggal.setEnabled(true);
             tgglSampai.setEnabled(true);
 
@@ -151,16 +151,34 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             lblSiswaKelasBulan.setText("Nama Siswa");
             memuatFilter = true;
             try {
-                cSiswaKelasBulan.removeAllItems();
+                cSiswaKelasBulanSemester.removeAllItems();
                 for (modelSiswa s : daftarSiswa) {
-                    cSiswaKelasBulan.addItem(s.getNamaLengkap());
+                    cSiswaKelasBulanSemester.addItem(s.getNamaLengkap());
                 }
             } finally {
                 memuatFilter = false;
             }
-            cSiswaKelasBulan.setEnabled(true);
+            cSiswaKelasBulanSemester.setEnabled(true);
             tgglDariTanggal.setEnabled(true);
             tgglSampai.setEnabled(true);
+            
+        } else if ("Per Semester".equals(jenis)) {
+            lblSiswaKelasBulan.setText("Semester");
+            memuatFilter = true;
+            try {
+                cSiswaKelasBulanSemester.removeAllItems();
+                List<Object[]> daftarSemester = 
+                    new modelLaporanAbsensi().getDaftarSemester();
+                for (Object[] s : daftarSemester) {
+                    String display = s[3] + " - " + s[2] + " (" + s[4] + " s/d " + s[5] + ")";
+                    cSiswaKelasBulanSemester.addItem(display);
+                }
+            } finally {
+                memuatFilter = false;
+            }
+            cSiswaKelasBulanSemester.setEnabled(true);
+            tgglDariTanggal.setEnabled(false);
+            tgglSampai.setEnabled(false);
         }
 
         btnCetakPDF.setEnabled(false);
@@ -222,7 +240,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             jLabel7.setText("Laporan Kehadiran Siswa (" + sesi + ") · " + tglStr);
 
         } else if ("Rekap Bulanan".equals(jenis)) {
-            int bulan = cSiswaKelasBulan.getSelectedIndex() + 1;
+            int bulan = cSiswaKelasBulanSemester.getSelectedIndex() + 1;
             int tahun = Integer.parseInt(namaTahunAktif.split("/")[0]);
 
             daftarLaporan = model.laporanRekapBulanan(bulan, tahun, sesi);
@@ -253,14 +271,14 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
                     + namaBulan[bulan - 1] + " " + tahun);
 
         } else if ("Per Kelas".equals(jenis)) {
-            if (cSiswaKelasBulan.getSelectedIndex() < 0
+            if (cSiswaKelasBulanSemester.getSelectedIndex() < 0
                     || tgglDariTanggal.getDate() == null || tgglSampai.getDate() == null) {
                 views.dialog.info.ModalGagal.showGagal(this, "Validasi",
                         "Pilih kelas dan rentang tanggal terlebih dahulu");
                 return;
             }
 
-            String idKelas = daftarKelas.get(cSiswaKelasBulan.getSelectedIndex()).getIdKelas();
+            String idKelas = daftarKelas.get(cSiswaKelasBulanSemester.getSelectedIndex()).getIdKelas();
             Date dari = tgglDariTanggal.getDate();
             Date sampai = tgglSampai.getDate();
 
@@ -291,17 +309,17 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             String dariStr = new SimpleDateFormat("dd/MM/yyyy").format(dari);
             String sampaiStr = new SimpleDateFormat("dd/MM/yyyy").format(sampai);
             jLabel7.setText("Laporan Per Kelas (" + sesi + ") · "
-                    + cSiswaKelasBulan.getSelectedItem() + " · " + dariStr + " - " + sampaiStr);
+                    + cSiswaKelasBulanSemester.getSelectedItem() + " · " + dariStr + " - " + sampaiStr);
 
         } else if ("Per Siswa".equals(jenis)) {
-            if (cSiswaKelasBulan.getSelectedIndex() < 0
+            if (cSiswaKelasBulanSemester.getSelectedIndex() < 0
                     || tgglDariTanggal.getDate() == null || tgglSampai.getDate() == null) {
                 views.dialog.info.ModalGagal.showGagal(this, "Validasi",
                         "Pilih siswa dan rentang tanggal terlebih dahulu");
                 return;
             }
 
-            String idSiswa = daftarSiswa.get(cSiswaKelasBulan.getSelectedIndex()).getIdSiswa();
+            String idSiswa = daftarSiswa.get(cSiswaKelasBulanSemester.getSelectedIndex()).getIdSiswa();
             Date dari = tgglDariTanggal.getDate();
             Date sampai = tgglSampai.getDate();
 
@@ -348,10 +366,61 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             String dariStr = new SimpleDateFormat("dd/MM/yyyy").format(dari);
             String sampaiStr = new SimpleDateFormat("dd/MM/yyyy").format(sampai);
             jLabel7.setText("Laporan Per Siswa (" + sesi + ") · "
-                    + cSiswaKelasBulan.getSelectedItem() + " · " + dariStr + " - " + sampaiStr);
+                    + cSiswaKelasBulanSemester.getSelectedItem() + " · " + dariStr + " - " + sampaiStr);
+                    
+        } else if ("Per Semester".equals(jenis)) {
+            if (cSiswaKelasBulanSemester.getSelectedIndex() < 0) {
+                views.dialog.info.ModalGagal.showGagal(this, "Validasi",
+                        "Pilih semester terlebih dahulu");
+                return;
+            }
+
+            List<Object[]> daftarSemester = model.getDaftarSemester();
+            Object[] semesterTerpilih = 
+                daftarSemester.get(cSiswaKelasBulanSemester.getSelectedIndex());
+            
+            String idSemester = (String) semesterTerpilih[0];
+            String namaTahun = (String) semesterTerpilih[3];
+            String namaSemester = (String) semesterTerpilih[2];
+            
+            List<Object[]> daftarAbsensiSemester = model.laporanPerSemester(idSemester);
+
+            DefaultTableModel tabel = new DefaultTableModel();
+            tabel.addColumn("NIS");
+            tabel.addColumn("Nama");
+            tabel.addColumn("Kelas");
+            tabel.addColumn("Total Hari");
+            tabel.addColumn("Hadir");
+            tabel.addColumn("Terlambat");
+            tabel.addColumn("Sakit");
+            tabel.addColumn("Izin");
+            tabel.addColumn("Alpa");
+            tabel.addColumn("% Hadir");
+
+            for (Object[] abs : daftarAbsensiSemester) {
+                Object[] baris = {
+                    abs[0],
+                    abs[1],
+                    abs[3],
+                    abs[6],
+                    abs[7],
+                    abs[8],
+                    abs[9],
+                    abs[10],
+                    abs[11],
+                    String.format("%.2f%%", (Double) abs[12])
+                };
+                tabel.addRow(baris);
+            }
+
+            tblLaporanAbsensi.setModel(tabel);
+            StyleTabel.pasang(jPanel10, tblLaporanAbsensi, 100, 200, 80, 80, 70, 70, 70, 70, 70, 80);
+
+            jLabel7.setText("Laporan Absensi Per Semester · " + namaTahun 
+                + " - " + namaSemester);
         }
 
-        btnCetakPDF.setEnabled(daftarLaporan.size() > 0);
+        btnCetakPDF.setEnabled(daftarLaporan.size() > 0 || "Per Semester".equals(jenis));
         tblLaporanAbsensi.clearSelection();
     }
 
@@ -378,7 +447,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         cJenisLaporan1 = new javax.swing.JComboBox<>();
         jLabel9 = new javax.swing.JLabel();
         jPanel14 = new javax.swing.JPanel();
-        cSiswaKelasBulan = new javax.swing.JComboBox<>();
+        cSiswaKelasBulanSemester = new javax.swing.JComboBox<>();
         lblSiswaKelasBulan = new javax.swing.JLabel();
         jPanel15 = new javax.swing.JPanel();
         cSesiAbsensi = new javax.swing.JComboBox<>();
@@ -487,7 +556,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         jPanel22.setLayout(new java.awt.BorderLayout(8, 8));
 
         cJenisLaporan1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cJenisLaporan1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Rekap Bulanan", "Rekap Harian", "Per Kelas", "Per Siswa" }));
+        cJenisLaporan1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Rekap Bulanan", "Rekap Harian", "Per Semester", "Per Kelas", "Per Siswa" }));
         cJenisLaporan1.addActionListener(this::cJenisLaporan1ActionPerformed);
         jPanel22.add(cJenisLaporan1, java.awt.BorderLayout.CENTER);
 
@@ -502,10 +571,10 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         jPanel14.setOpaque(false);
         jPanel14.setLayout(new java.awt.BorderLayout(8, 8));
 
-        cSiswaKelasBulan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cSiswaKelasBulan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih" }));
-        cSiswaKelasBulan.addActionListener(this::cSiswaKelasBulanActionPerformed);
-        jPanel14.add(cSiswaKelasBulan, java.awt.BorderLayout.CENTER);
+        cSiswaKelasBulanSemester.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cSiswaKelasBulanSemester.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pilih" }));
+        cSiswaKelasBulanSemester.addActionListener(this::cSiswaKelasBulanSemesterActionPerformed);
+        jPanel14.add(cSiswaKelasBulanSemester, java.awt.BorderLayout.CENTER);
 
         lblSiswaKelasBulan.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         lblSiswaKelasBulan.setForeground(new java.awt.Color(102, 112, 107));
@@ -688,11 +757,11 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void cSiswaKelasBulanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cSiswaKelasBulanActionPerformed
+    private void cSiswaKelasBulanSemesterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cSiswaKelasBulanSemesterActionPerformed
         if (!memuatFilter) {
             btnCetakPDF.setEnabled(false);
         }
-    }//GEN-LAST:event_cSiswaKelasBulanActionPerformed
+    }//GEN-LAST:event_cSiswaKelasBulanSemesterActionPerformed
 
     private void cSesiAbsensiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cSesiAbsensiActionPerformed
         if (!memuatFilter) {
@@ -720,7 +789,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
 
         // info tambahan dan detail nama file sesuai jenis laporan
         if ("Rekap Bulanan".equals(jenis)) {
-            String bulan = cSiswaKelasBulan.getSelectedItem().toString();
+            String bulan = cSiswaKelasBulanSemester.getSelectedItem().toString();
             infoLaporan.put("Bulan", bulan);
             detailFile = bulan;
 
@@ -731,7 +800,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             detailFile = formatFile.format(tanggal);
 
         } else if ("Per Kelas".equals(jenis) || "Per Siswa".equals(jenis)) {
-            String pilihan = cSiswaKelasBulan.getSelectedItem().toString();
+            String pilihan = cSiswaKelasBulanSemester.getSelectedItem().toString();
             Date dari = tgglDariTanggal.getDate();
             Date sampai = tgglSampai.getDate();
 
@@ -744,6 +813,11 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
                     + " - " + formatPeriode.format(sampai));
             detailFile = pilihan + "_" + formatFile.format(dari)
                     + "_sd_" + formatFile.format(sampai);
+                    
+        } else if ("Per Semester".equals(jenis)) {
+            String semesterStr = cSiswaKelasBulanSemester.getSelectedItem().toString();
+            infoLaporan.put("Semester", semesterStr);
+            detailFile = semesterStr.replace("/", "-").replace(" ", "_");
         }
 
         // susun nama file, buang karakter yang tidak boleh dipakai
@@ -787,7 +861,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JButton btnTampilPritinjau;
     private javax.swing.JComboBox<String> cJenisLaporan1;
     private javax.swing.JComboBox<String> cSesiAbsensi;
-    private javax.swing.JComboBox<String> cSiswaKelasBulan;
+    private javax.swing.JComboBox<String> cSiswaKelasBulanSemester;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel3;

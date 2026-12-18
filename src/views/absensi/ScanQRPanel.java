@@ -5,6 +5,17 @@
 package views.absensi;
 
 import views.util.UiStyles;
+import models.modelScanQR;
+import models.modelAbsensi;
+import models.session;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import javax.swing.Timer;
 
 /**
  *
@@ -12,27 +23,44 @@ import views.util.UiStyles;
  */
 public class ScanQRPanel extends javax.swing.JPanel {
 
+    // variabel untuk status scanning aktif atau tidak
+    private boolean scanningActive = false;
+    
+    // buffer untuk menampung karakter yang di-scan sementara
+    private StringBuilder scannedData = new StringBuilder();
+    
+    // timer untuk timeout otomatis jika input scanner berhenti
+    private Timer scanTimeout;
+    
+    // model data siswa hasil scan qr
+    private modelScanQR dataSiswa;
+    
+    // mode absensi saat ini: berangkat atau pulang
+    private String modeAbsensi = "Berangkat";
+
     /**
      * Creates new form ScanQRPanel
      */
     public ScanQRPanel() {
         initComponents();
 
-
+        // set default mode berangkat saat panel dibuka
         tglBerangkat.setSelected(true);
+        
+        // styling komponen ui menggunakan rounded panel dan custom style
         UiStyles.setRoundedPanel(jPanel14, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
         UiStyles.setGreenTextToggle(tglBerangkat);
         UiStyles.setGreenTextToggle(tglPulang);
         UiStyles.setSvgIcon(btnMulaiScan, "IconScan.svg");
 
         UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel6, 0, 0, 0, 0, 24, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel24, 0, 0, 0, 0, 24, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel36, 0, 0, 0, 0, 999, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setPrimaryButton(btnMulaiScan);
         UiStyles.setRoundedPanel(jPanel12, 4, 4, 4, 4, 32, "#ECEDEB", 1f);
-        UiStyles.setComboBoxStyle(cHasilPerangkatTerhubung);
-        UiStyles.setSecondaryButton(btnPilihPerangkat);
+
 
         UiStyles.setRoundedPanel(jPanel15, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel24, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
@@ -42,6 +70,278 @@ public class ScanQRPanel extends javax.swing.JPanel {
         UiStyles.setPrimaryButton(btnKonfirSimpan);
         UiStyles.setSecondaryButton(btnbatal);
         UiStyles.setSvgIcon(jLabel17, "iconQrScannerDuduk.svg");
+
+        // setup keyboard scanner listener untuk menangkap input dari scanner
+        setupKeyboardScanner();
+        
+        // jalankan timer untuk update jam setiap detik
+        Timer clockTimer = new Timer(1000, e -> updateClock());
+        clockTimer.start();
+        updateClock();
+        
+        // tampilkan panel konfirmasi kosong di awal sebelum scan
+        CardLayout cl = (CardLayout) jPanel11.getLayout();
+        cl.show(jPanel11, "card2");
+        
+        // update info sesi absensi sesuai aturan dari database
+        updateInfoSesi();
+    }
+
+    // setup keylistener global untuk menangkap input scanner keyboard
+    private void setupKeyboardScanner() {
+        // keyboard scanner bekerja seperti keyboard biasa
+        // scanner akan mengirim karakter per karakter dengan cepat
+        // lalu diakhiri dengan enter atau timeout 300ms
+        
+        KeyAdapter scannerKeyListener = new KeyAdapter() {
+            @Override
+            public void keyTyped(KeyEvent e) {
+                // hanya proses jika scanning sedang aktif
+                if (!scanningActive) return;
+                
+                char keyChar = e.getKeyChar();
+                
+                // jika enter berarti scan selesai proses langsung
+                if (keyChar == KeyEvent.VK_ENTER) {
+                    processScan();
+                } else if (!Character.isISOControl(keyChar)) {
+                    // tambahkan karakter ke buffer scannedData
+                    scannedData.append(keyChar);
+                    
+                    // tampilkan real-time di label agar user tau ada input
+                    lblScannerInput.setText(scannedData.toString());
+                    
+                    // reset timeout setiap ada input baru
+                    // jika 300ms tidak ada input lagi dianggap scan selesai
+                    if (scanTimeout != null) {
+                        scanTimeout.stop();
+                    }
+                    scanTimeout = new Timer(300, evt -> processScan());
+                    scanTimeout.setRepeats(false);
+                    scanTimeout.start();
+                }
+            }
+        };
+        
+        // attach keylistener ke panel utama dan komponen penting
+        // agar bisa terima input keyboard dari mana saja
+        this.addKeyListener(scannerKeyListener);
+        this.setFocusable(true);
+        
+        pnlScanQR.addKeyListener(scannerKeyListener);
+        pnlScanQR.setFocusable(true);
+        jPanel11.addKeyListener(scannerKeyListener);
+        jPanel11.setFocusable(true);
+        
+        // set label initial text sebelum scan dimulai
+        lblScannerInput.setText("Menunggu hasil scan...");
+    }
+
+    // update tampilan jam setiap detik dengan format HH:mm:ss WIB
+    private void updateClock() {
+        SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss");
+        tWaktu.setText(sdf.format(new Date()) + " WIB");
+    }
+
+    // update informasi sesi absensi berdasarkan aturan dari database
+    // tampilkan range jam berangkat atau pulang sesuai mode yang dipilih
+    private void updateInfoSesi() {
+        modelScanQR.AturanAbsensi aturan = new modelScanQR().getAturanAbsensiAktif();
+        if (aturan != null) {
+            if (tglBerangkat.isSelected()) {
+                lblInformasiSesi.setText("Sesi Berangkat (" + 
+                    aturan.mulaiBerangkat + "–" + aturan.tutupBerangkat + ")");
+            } else {
+                lblInformasiSesi.setText("Sesi Pulang (" + 
+                    aturan.jamPulang + "–" + aturan.tutupPulang + ")");
+            }
+        } else {
+            lblInformasiSesi.setText("Sesi " + modeAbsensi);
+        }
+    }
+
+    // proses scan qr setelah input selesai atau timeout
+    // cari siswa berdasarkan token qr yang di-scan
+    private void processScan() {
+        // stop timer timeout jika ada
+        if (scanTimeout != null) {
+            scanTimeout.stop();
+        }
+        
+        // ambil token dari buffer dan trim whitespace
+        String token = scannedData.toString().trim();
+        scannedData.setLength(0); // clear buffer untuk scan berikutnya
+        
+        // jika token kosong abaikan
+        if (token.isEmpty()) {
+            return;
+        }
+        
+        // tampilkan token di label sementara proses pencarian
+        lblScannerInput.setText("Memproses: " + token);
+        
+        // cari siswa berdasarkan token qr di database
+        dataSiswa = new modelScanQR().cariSiswaByToken(token);
+        
+        // jika token tidak ditemukan atau siswa tidak aktif
+        if (dataSiswa == null) {
+            views.dialog.info.ModalGagal.showGagal(this, "QR Tidak Valid", 
+                    "QR Code tidak ditemukan atau siswa tidak aktif");
+            lblScannerInput.setText("Menunggu hasil scan...");
+            this.requestFocus(); // fokus kembali ke panel
+            return;
+        }
+        
+        // tampilkan data siswa di panel konfirmasi
+        tampilkanDataSiswa();
+    }
+
+    // tampilkan data siswa hasil scan ke panel konfirmasi
+    // set otomatis status absensi berdasarkan jam dan aturan
+    private void tampilkanDataSiswa() {
+        if (dataSiswa == null) return;
+        
+        // isi data siswa ke label-label di panel konfirmasi
+        lblNama.setText(dataSiswa.getNamaLengkap());
+        lblNisKelas.setText("NIS " + dataSiswa.getNis() + " · Kelas " + dataSiswa.getNamaKelas());
+        lblNamaWali.setText("Wali: " + (dataSiswa.getNamaWali() != null ? dataSiswa.getNamaWali() : "-"));
+        
+        // tampilkan gambar qr siswa jika ada
+        tampilkanGambarQR();
+        
+        // set label jenis absen sesuai mode
+        lblJenisAbsen.setText("Absensi " + modeAbsensi);
+        
+        // tentukan status absensi otomatis berdasarkan jam dan aturan
+        tentukanStatusAbsensi();
+        
+        // switch ke panel konfirmasi untuk tampilkan data siswa
+        CardLayout cl = (CardLayout) jPanel11.getLayout();
+        cl.show(jPanel11, "card3");
+        
+        // reset scanner text untuk scan berikutnya
+        lblScannerInput.setText("Menunggu hasil scan...");
+        
+        // fokus tetap di panel untuk scan siswa berikutnya
+        if (scanningActive) {
+            this.requestFocus();
+        }
+    }
+
+    // load dan tampilkan gambar qr siswa dari file
+    // resize otomatis sesuai ukuran label agar tidak terpotong
+    private void tampilkanGambarQR() {
+        try {
+            // coba load gambar QR dari file
+            File folderQr = new File("output", "qr");
+            File fileQr = new File(folderQr, dataSiswa.getTokenQr() + ".png");
+            
+            if (fileQr.exists() && fileQr.isFile()) {
+                java.awt.image.BufferedImage gambarQr = javax.imageio.ImageIO.read(fileQr);
+                if (gambarQr != null) {
+                    // ambil ukuran label
+                    int labelWidth = lblQrCode.getWidth();
+                    int labelHeight = lblQrCode.getHeight();
+                    
+                    // jika label belum di-render, gunakan preferred size
+                    if (labelWidth <= 0 || labelHeight <= 0) {
+                        java.awt.Dimension preferred = lblQrCode.getPreferredSize();
+                        labelWidth = preferred.width > 0 ? preferred.width : 100;
+                        labelHeight = preferred.height > 0 ? preferred.height : 100;
+                    }
+                    
+                    // hitung scale agar fit tanpa terpotong (maintain aspect ratio)
+                    int qrWidth = gambarQr.getWidth();
+                    int qrHeight = gambarQr.getHeight();
+                    double scaleX = (double) labelWidth / qrWidth;
+                    double scaleY = (double) labelHeight / qrHeight;
+                    double scale = Math.min(scaleX, scaleY);
+                    
+                    // hitung ukuran final
+                    int finalWidth = (int) (qrWidth * scale);
+                    int finalHeight = (int) (qrHeight * scale);
+                    
+                    // resize gambar QR
+                    java.awt.Image scaledImage = gambarQr.getScaledInstance(
+                            finalWidth, finalHeight, java.awt.Image.SCALE_SMOOTH);
+                    lblQrCode.setIcon(new javax.swing.ImageIcon(scaledImage));
+                    lblQrCode.setText(null);
+                    return;
+                }
+            }
+            
+            // jika file tidak ada, tampilkan icon default
+            lblQrCode.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/QrGlyph.png")));
+            lblQrCode.setText(null);
+        } catch (Exception e) {
+            // jika error, tampilkan icon default
+            lblQrCode.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/QrGlyph.png")));
+            lblQrCode.setText(null);
+        }
+    }
+
+    private void tentukanStatusAbsensi() {
+        modelScanQR.AturanAbsensi aturan = new modelScanQR().getAturanAbsensiAktif();
+        if (aturan == null) {
+            cStatus.setSelectedItem("Hadir");
+            updateStatusLabel("Tidak ada aturan", new Color(102, 112, 107));
+            cStatus.setEnabled(true);
+            return;
+        }
+        
+        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss");
+        String waktuSekarang = timeFormat.format(new Date());
+        
+        if (modeAbsensi.equals("Berangkat")) {
+            // validasi apakah masih dalam waktu absensi berangkat
+            if (waktuSekarang.compareTo(aturan.mulaiBerangkat.toString()) < 0) {
+                cStatus.setSelectedItem("Hadir");
+                cStatus.setEnabled(false);
+                updateStatusLabel("Belum dimulai (mulai " + aturan.mulaiBerangkat + ")", new Color(102, 112, 107));
+            } else if (waktuSekarang.compareTo(aturan.tutupBerangkat.toString()) > 0) {
+                cStatus.setSelectedItem("Alpa");
+                cStatus.setEnabled(true); // masih bisa diubah manual ke Sakit/Izin
+                updateStatusLabel("Melewati batas waktu (" + aturan.tutupBerangkat + ")", new Color(220, 38, 38));
+            } else if (waktuSekarang.compareTo(aturan.batasMasuk.toString()) <= 0) {
+                // tepat waktu
+                cStatus.setSelectedItem("Hadir");
+                cStatus.setEnabled(true);
+                updateStatusLabel("Tepat Waktu", new Color(20, 77, 50));
+            } else {
+                // terlambat (setelah batas masuk tapi sebelum tutup berangkat)
+                cStatus.setSelectedItem("Terlambat");
+                cStatus.setEnabled(true);
+                updateStatusLabel("Terlambat (lewat " + aturan.batasMasuk + ")", new Color(187, 77, 0));
+            }
+        } else {
+            // logika pulang lebih fleksibel
+            cStatus.setSelectedItem("Pulang");
+            cStatus.setEnabled(false); // pulang selalu Pulnag dan tidak bisa diubah
+            
+            if (waktuSekarang.compareTo(aturan.jamPulang.toString()) < 0) {
+                // sebelum jam pulang dimulai
+                updateStatusLabel("Belum waktunya pulang (mulai " + aturan.jamPulang + ")", new Color(102, 112, 107));
+            } else if (waktuSekarang.compareTo(aturan.tutupPulang.toString()) > 0) {
+                // setelah jam tutup pulang tapi tetap valid
+                updateStatusLabel("Pulang (melewati " + aturan.tutupPulang + ")", new Color(187, 77, 0));
+            } else {
+                // dalam waktu pulang normal
+                updateStatusLabel("Absen Pulang", new Color(20, 77, 50));
+            }
+        }
+    }
+
+    // update label status dan background panel sesuai warna yang ditentukan
+    // warna background lebih terang dari warna text
+    private void updateStatusLabel(String text, Color color) {
+        lblInformasiStatus.setText(text);
+        Color bgColor = new Color(
+            Math.min(255, color.getRed() + 100),
+            Math.min(255, color.getGreen() + 100),
+            Math.min(255, color.getBlue() + 100)
+        );
+        pnlInformasiStatus.setBackground(bgColor);
+        lblInformasiStatus.setForeground(color);
     }
 
     /**
@@ -69,11 +369,6 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jPanel4 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jPanel5 = new javax.swing.JPanel();
-        jPanel6 = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
-        jPanel37 = new javax.swing.JPanel();
-        cHasilPerangkatTerhubung = new javax.swing.JComboBox<>();
-        btnPilihPerangkat = new javax.swing.JButton();
         jPanel8 = new javax.swing.JPanel();
         jPanel10 = new javax.swing.JPanel();
         jPanel12 = new javax.swing.JPanel();
@@ -87,7 +382,8 @@ public class ScanQRPanel extends javax.swing.JPanel {
         lblInformasiSesi = new javax.swing.JLabel();
         jPanel34 = new javax.swing.JPanel();
         jLabel19 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        jPanel6 = new javax.swing.JPanel();
+        lblScannerInput = new javax.swing.JLabel();
         jPanel7 = new javax.swing.JPanel();
         btnMulaiScan = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
@@ -96,7 +392,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jPanel11 = new javax.swing.JPanel();
         pnlKonfirmasi = new javax.swing.JPanel();
         jPanel15 = new javax.swing.JPanel();
-        lblHasilQrScan = new javax.swing.JLabel();
+        lblQrCode = new javax.swing.JLabel();
         jPanel18 = new javax.swing.JPanel();
         jPanel19 = new javax.swing.JPanel();
         lblNama = new javax.swing.JLabel();
@@ -109,7 +405,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jLabel11 = new javax.swing.JLabel();
         pnlInformasiStatus = new javax.swing.JPanel();
         lblInformasiStatus = new javax.swing.JLabel();
-        jLabel12 = new javax.swing.JLabel();
+        lblJenisAbsen = new javax.swing.JLabel();
         jPanel25 = new javax.swing.JPanel();
         jPanel27 = new javax.swing.JPanel();
         cStatus = new javax.swing.JComboBox<>();
@@ -117,7 +413,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jPanel29 = new javax.swing.JPanel();
         jLabel15 = new javax.swing.JLabel();
         jPanel30 = new javax.swing.JPanel();
-        jLabel16 = new javax.swing.JLabel();
+        tWaktu = new javax.swing.JLabel();
         jPanel22 = new javax.swing.JPanel();
         jPanel28 = new javax.swing.JPanel();
         btnKonfirSimpan = new javax.swing.JButton();
@@ -168,6 +464,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
         tglBerangkat.setText("Berangkat");
         tglBerangkat.setFocusPainted(false);
         tglBerangkat.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        tglBerangkat.addActionListener(this::tglBerangkatActionPerformed);
         jPanel14.add(tglBerangkat);
 
         tglPulang.setBackground(new java.awt.Color(241, 245, 249));
@@ -176,6 +473,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
         tglPulang.setText("Pulang");
         tglPulang.setFocusPainted(false);
         tglPulang.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        tglPulang.addActionListener(this::tglPulangActionPerformed);
         jPanel14.add(tglPulang);
 
         jPanel9.add(jPanel14);
@@ -228,33 +526,6 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jPanel5.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 24, 24));
         jPanel5.setOpaque(false);
         jPanel5.setLayout(new java.awt.BorderLayout());
-
-        jPanel6.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel6.setOpaque(false);
-        jPanel6.setPreferredSize(new java.awt.Dimension(506, 72));
-        jPanel6.setLayout(new java.awt.BorderLayout());
-
-        jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel2.setText("Perangkat QR Scaner");
-        jLabel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
-        jLabel2.setPreferredSize(new java.awt.Dimension(96, 32));
-        jPanel6.add(jLabel2, java.awt.BorderLayout.PAGE_START);
-
-        jPanel37.setOpaque(false);
-        jPanel37.setLayout(new java.awt.BorderLayout(8, 8));
-
-        cHasilPerangkatTerhubung.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cHasilPerangkatTerhubung.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "QR Scanner USB · Terhubung" }));
-        jPanel37.add(cHasilPerangkatTerhubung, java.awt.BorderLayout.CENTER);
-
-        btnPilihPerangkat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnPilihPerangkat.setText("Pilih Perangkat");
-        jPanel37.add(btnPilihPerangkat, java.awt.BorderLayout.LINE_END);
-
-        jPanel6.add(jPanel37, java.awt.BorderLayout.CENTER);
-
-        jPanel5.add(jPanel6, java.awt.BorderLayout.PAGE_START);
 
         jPanel8.setBackground(new java.awt.Color(255, 255, 255));
         jPanel8.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 0, 0, 0));
@@ -327,12 +598,15 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jLabel19.setText("Arahkan QR kartu siswa ke scanner");
         jPanel34.add(jLabel19, java.awt.BorderLayout.PAGE_START);
 
-        jTextField1.setEditable(false);
-        jTextField1.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jTextField1.setForeground(new java.awt.Color(102, 112, 107));
-        jTextField1.setText("Menunggu Hasil Scan....");
-        jTextField1.setMargin(new java.awt.Insets(2, 16, 2, 16));
-        jPanel34.add(jTextField1, java.awt.BorderLayout.CENTER);
+        jPanel6.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel6.setLayout(new java.awt.CardLayout());
+
+        lblScannerInput.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        lblScannerInput.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblScannerInput.setText("jLabel2");
+        jPanel6.add(lblScannerInput, "card2");
+
+        jPanel34.add(jPanel6, java.awt.BorderLayout.CENTER);
 
         jPanel1.add(jPanel34, java.awt.BorderLayout.CENTER);
 
@@ -348,9 +622,9 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jPanel12Layout.setVerticalGroup(
             jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel12Layout.createSequentialGroup()
-                .addGap(0, 23, Short.MAX_VALUE)
+                .addGap(0, 59, Short.MAX_VALUE)
                 .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 22, Short.MAX_VALUE))
+                .addGap(0, 58, Short.MAX_VALUE))
         );
 
         jPanel10.add(jPanel12, "card2");
@@ -409,10 +683,10 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jPanel15.setPreferredSize(new java.awt.Dimension(506, 126));
         jPanel15.setLayout(new java.awt.BorderLayout(16, 0));
 
-        lblHasilQrScan.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblHasilQrScan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/QrGlyph.png"))); // NOI18N
-        lblHasilQrScan.setPreferredSize(new java.awt.Dimension(100, 100));
-        jPanel15.add(lblHasilQrScan, java.awt.BorderLayout.LINE_START);
+        lblQrCode.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblQrCode.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/QrGlyph.png"))); // NOI18N
+        lblQrCode.setPreferredSize(new java.awt.Dimension(100, 100));
+        jPanel15.add(lblQrCode, java.awt.BorderLayout.LINE_START);
 
         jPanel18.setOpaque(false);
         jPanel18.setLayout(new java.awt.BorderLayout());
@@ -465,7 +739,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jPanel24.add(jLabel11, java.awt.BorderLayout.LINE_START);
 
         pnlInformasiStatus.setBackground(new java.awt.Color(254, 243, 198));
-        pnlInformasiStatus.setPreferredSize(new java.awt.Dimension(158, 27));
+        pnlInformasiStatus.setPreferredSize(new java.awt.Dimension(200, 27));
         pnlInformasiStatus.setLayout(new java.awt.CardLayout());
 
         lblInformasiStatus.setBackground(new java.awt.Color(254, 243, 198));
@@ -478,11 +752,11 @@ public class ScanQRPanel extends javax.swing.JPanel {
 
         jPanel24.add(pnlInformasiStatus, java.awt.BorderLayout.LINE_END);
 
-        jLabel12.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 13)); // NOI18N
-        jLabel12.setForeground(new java.awt.Color(22, 32, 27));
-        jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel12.setText("Absensi Berangkat");
-        jPanel24.add(jLabel12, java.awt.BorderLayout.CENTER);
+        lblJenisAbsen.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 13)); // NOI18N
+        lblJenisAbsen.setForeground(new java.awt.Color(22, 32, 27));
+        lblJenisAbsen.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblJenisAbsen.setText("Absensi Berangkat");
+        jPanel24.add(lblJenisAbsen, java.awt.BorderLayout.CENTER);
 
         jPanel23.add(jPanel24, "card2");
 
@@ -498,6 +772,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
         cStatus.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         cStatus.setForeground(new java.awt.Color(22, 32, 27));
         cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Hadir", "Sakit", "Izin", "Alpha", "Terlambat" }));
+        cStatus.addActionListener(this::cStatusActionPerformed);
         jPanel27.add(cStatus, java.awt.BorderLayout.CENTER);
 
         jLabel14.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
@@ -522,11 +797,11 @@ public class ScanQRPanel extends javax.swing.JPanel {
         jPanel30.setBackground(new java.awt.Color(248, 250, 252));
         jPanel30.setLayout(new java.awt.CardLayout());
 
-        jLabel16.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        jLabel16.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel16.setText("10:53 WIB");
-        jLabel16.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 16, 1, 1));
-        jPanel30.add(jLabel16, "card2");
+        tWaktu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tWaktu.setForeground(new java.awt.Color(102, 112, 107));
+        tWaktu.setText("10:53 WIB");
+        tWaktu.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 16, 1, 1));
+        jPanel30.add(tWaktu, "card2");
 
         jPanel29.add(jPanel30, java.awt.BorderLayout.CENTER);
 
@@ -547,10 +822,12 @@ public class ScanQRPanel extends javax.swing.JPanel {
         btnKonfirSimpan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         btnKonfirSimpan.setForeground(new java.awt.Color(255, 255, 255));
         btnKonfirSimpan.setText("Konfirmasi & Simpan");
+        btnKonfirSimpan.addActionListener(this::btnKonfirSimpanActionPerformed);
         jPanel28.add(btnKonfirSimpan);
 
         btnbatal.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         btnbatal.setText("Batal");
+        btnbatal.addActionListener(this::btnbatalActionPerformed);
         jPanel28.add(btnbatal);
 
         jPanel22.add(jPanel28, java.awt.BorderLayout.PAGE_END);
@@ -612,29 +889,225 @@ public class ScanQRPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnMulaiScanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMulaiScanActionPerformed
-        // TODO add your handling code here:
+        if (!scanningActive) {
+            // mulai scanning
+            scanningActive = true;
+            btnMulaiScan.setText("Hentikan Scan");
+            btnMulaiScan.setBackground(new Color(220, 38, 38));
+            lblScannerInput.setText("Menunggu hasil scan...");
+            this.requestFocus(); // fokus ke panel agar bisa terima keyboard input
+            jLabel7.setText("Scanner aktif - siap menerima input");
+        } else {
+            // stop scanning
+            hentikanScanning();
+        }
     }//GEN-LAST:event_btnMulaiScanActionPerformed
+
+    private void btnKonfirSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKonfirSimpanActionPerformed
+        if (dataSiswa == null) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Tidak ada data siswa");
+            return;
+        }
+        
+        // validasi waktu berdasarkan aturan
+        modelScanQR.AturanAbsensi aturan = new modelScanQR().getAturanAbsensiAktif();
+        if (aturan != null) {
+            SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss");
+            String waktuSekarang = timeFormat.format(new Date());
+            
+            if (modeAbsensi.equals("Berangkat")) {
+                // validasi berangkat - ketat
+                if (waktuSekarang.compareTo(aturan.mulaiBerangkat.toString()) < 0) {
+                    views.dialog.info.ModalWarning.showWarning(this, "Peringatan", 
+                            "Absensi berangkat belum dimulai. Mulai: " + aturan.mulaiBerangkat);
+                    return;
+                }
+                // catatan: tetap bisa simpan meski sudah melewati tutup berangkat (untuk Alpa/Sakit/Izin)
+            } else {
+                // validasi pulang - lebih fleksibel, hanya warning tapi tetap bisa simpan
+                if (waktuSekarang.compareTo(aturan.jamPulang.toString()) < 0) {
+                    // warning tapi masih bisa simpan jika user konfirmasi
+                    boolean lanjut = views.dialog.info.ModalKonfirmasii.showConfirmation(this, 
+                            "Konfirmasi Waktu", 
+                            "Waktu absensi pulang belum dimulai (mulai: " + aturan.jamPulang + ").\nLanjutkan simpan absensi?",
+                            "Waktu sekarang: " + waktuSekarang);
+                    if (!lanjut) {
+                        return;
+                    }
+                }
+            }
+        }
+        
+        // validasi status berangkat
+        if (modeAbsensi.equals("Berangkat")) {
+            Object statusObj = cStatus.getSelectedItem();
+            if (statusObj == null) {
+                views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Silakan pilih status kehadiran!");
+                return;
+            }
+        }
+        
+        // ambil data dari form
+        String idSiswa = dataSiswa.getIdSiswa();
+        String namaSiswa = dataSiswa.getNamaLengkap();
+        String status = cStatus.getSelectedItem().toString();
+        String waktu = tWaktu.getText().replace(" WIB", "").trim();
+        
+        // konfirmasi
+        String pesanKonfirmasi = "Waktu: " + waktu;
+        if (modeAbsensi.equals("Berangkat")) {
+            pesanKonfirmasi = "Status: " + status + " · Waktu: " + waktu;
+        }
+        
+        boolean konfirmasi = views.dialog.info.ModalKonfirmasii.showConfirmation(this, 
+                "Konfirmasi Absensi " + modeAbsensi, 
+                "Yakin simpan absensi " + modeAbsensi.toLowerCase() + " untuk " + namaSiswa + "?", 
+                pesanKonfirmasi);
+        
+        if (!konfirmasi) {
+            return;
+        }
+        
+        // simpan absensi - sama seperti manual
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        String tanggal = dateFormat.format(new Date());
+        String dicatatOleh = session.idPengguna;
+        modelAbsensi model = new modelAbsensi();
+        boolean berhasil = false;
+        
+        if (modeAbsensi.equals("Berangkat")) {
+            // cek duplikasi
+            if (model.cekSudahAbsen(idSiswa, tanggal)) {
+                views.dialog.info.ModalWarning.showWarning(this, "Peringatan", 
+                        "Absensi berangkat siswa ini sudah tercatat pada tanggal " + tanggal);
+                resetPanel();
+                return;
+            }
+            
+            // simpan absensi berangkat
+            berhasil = model.tambahBerangkat(
+                    idSiswa,
+                    tanggal,
+                    status,
+                    waktu,
+                    "QR",
+                    "Absensi via QR Scanner",
+                    dicatatOleh
+            );
+        } else {
+            // simpan absensi pulang
+            berhasil = model.updatePulang(
+                    idSiswa,
+                    tanggal,
+                    waktu,
+                    "QR"
+            );
+            
+            if (!berhasil) {
+                views.dialog.info.ModalWarning.showWarning(this, "Peringatan", 
+                        "Absensi berangkat siswa ini belum tercatat atau sudah absen pulang");
+                resetPanel();
+                return;
+            }
+        }
+        
+        if (berhasil) {
+            views.dialog.info.ModalInformasi.showMessage(this, "Berhasil", 
+                    "Absensi " + modeAbsensi.toLowerCase() + " " + namaSiswa + " berhasil disimpan");
+            resetPanel();
+        } else {
+            views.dialog.info.ModalGagal.showGagal(this, "Gagal", 
+                    "Gagal menyimpan absensi");
+        }
+    }//GEN-LAST:event_btnKonfirSimpanActionPerformed
+
+    private void btnbatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnbatalActionPerformed
+        resetPanel();
+    }//GEN-LAST:event_btnbatalActionPerformed
+
+    private void cStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusActionPerformed
+        // update label status jika user ubah manual
+        if (cStatus.getSelectedItem() != null) {
+            String status = cStatus.getSelectedItem().toString();
+            Color color = new Color(20, 77, 50); // default hijau
+            
+            if (status.equals("Terlambat")) {
+                color = new Color(187, 77, 0);
+                updateStatusLabel("Terlambat", color);
+            } else if (status.equals("Sakit")) {
+                color = new Color(255, 165, 0);
+                updateStatusLabel("Sakit", color);
+            } else if (status.equals("Izin")) {
+                color = new Color(0, 150, 255);
+                updateStatusLabel("Izin", color);
+            } else if (status.equals("Alpa")) {
+                color = new Color(220, 38, 38);
+                updateStatusLabel("Alpa", color);
+            } else {
+                updateStatusLabel("Hadir", color);
+            }
+        }
+    }//GEN-LAST:event_cStatusActionPerformed
+
+    private void tglBerangkatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglBerangkatActionPerformed
+        if (tglBerangkat.isSelected()) {
+            modeAbsensi = "Berangkat";
+            cStatus.setEnabled(true);
+            updateInfoSesi();
+        }
+    }//GEN-LAST:event_tglBerangkatActionPerformed
+
+    private void tglPulangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tglPulangActionPerformed
+        if (tglPulang.isSelected()) {
+            modeAbsensi = "Pulang";
+            cStatus.setEnabled(false);
+            updateInfoSesi();
+        }
+    }//GEN-LAST:event_tglPulangActionPerformed
+
+    private void hentikanScanning() {
+        scanningActive = false;
+        btnMulaiScan.setText("Mulai Scan");
+        btnMulaiScan.setBackground(new Color(20, 77, 50));
+        lblScannerInput.setText("Menunggu hasil scan...");
+        jLabel7.setText("Scanner siap digunakan");
+        scannedData.setLength(0);
+        if (scanTimeout != null) {
+            scanTimeout.stop();
+        }
+    }
+
+    private void resetPanel() {
+        // kembali ke panel konfirmasi kosong
+        CardLayout cl = (CardLayout) jPanel11.getLayout();
+        cl.show(jPanel11, "card2");
+        
+        // reset data
+        dataSiswa = null;
+        lblScannerInput.setText("Menunggu hasil scan...");
+        cStatus.setEnabled(modeAbsensi.equals("Berangkat"));
+        
+        // fokus ke panel jika scanning masih aktif
+        if (scanningActive) {
+            this.requestFocus();
+        }
+    }
 
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnKonfirSimpan;
     private javax.swing.JButton btnMulaiScan;
-    private javax.swing.JButton btnPilihPerangkat;
     private javax.swing.JButton btnbatal;
-    private javax.swing.JComboBox<String> cHasilPerangkatTerhubung;
     private javax.swing.JComboBox<String> cStatus;
     private javax.swing.ButtonGroup groupTglScanManual;
     private javax.swing.ButtonGroup groupTglberangkatPulang;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
-    private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel19;
-    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
@@ -668,27 +1141,28 @@ public class ScanQRPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel34;
     private javax.swing.JPanel jPanel35;
     private javax.swing.JPanel jPanel36;
-    private javax.swing.JPanel jPanel37;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JLabel lblHasilQrScan;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
     private javax.swing.JLabel lblInformasiSesi;
     private javax.swing.JLabel lblInformasiStatus;
+    private javax.swing.JLabel lblJenisAbsen;
     private javax.swing.JLabel lblNama;
     private javax.swing.JLabel lblNamaWali;
     private javax.swing.JLabel lblNisKelas;
+    private javax.swing.JLabel lblQrCode;
+    private javax.swing.JLabel lblScannerInput;
     private javax.swing.JPanel pnlHeader;
     private javax.swing.JPanel pnlInformasiStatus;
     private javax.swing.JPanel pnlKonfirmasi;
     private javax.swing.JPanel pnlKonfirmasiKosong;
     private javax.swing.JPanel pnlScanQR;
+    private javax.swing.JLabel tWaktu;
     private javax.swing.JToggleButton tglBerangkat;
     private javax.swing.JToggleButton tglPulang;
     // End of variables declaration//GEN-END:variables
