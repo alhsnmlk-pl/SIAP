@@ -810,7 +810,7 @@ public class ScanQRPanel extends javax.swing.JPanel {
 
         cStatus.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         cStatus.setForeground(new java.awt.Color(22, 32, 27));
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Hadir", "Sakit", "Izin", "Alpha", "Terlambat" }));
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Hadir", "Sakit", "Izin", "Alpa", "Terlambat" }));
         cStatus.addActionListener(this::cStatusActionPerformed);
         jPanel27.add(cStatus, java.awt.BorderLayout.CENTER);
 

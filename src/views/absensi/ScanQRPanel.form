@@ -1026,7 +1026,7 @@
                                                 <StringItem index="0" value="Hadir"/>
                                                 <StringItem index="1" value="Sakit"/>
                                                 <StringItem index="2" value="Izin"/>
-                                                <StringItem index="3" value="Alpha"/>
+                                                <StringItem index="3" value="Alpa"/>
                                                 <StringItem index="4" value="Terlambat"/>
                                               </StringArray>
                                             </Property>
