@@ -35,7 +35,9 @@ public class ModalInformasi extends javax.swing.JDialog {
      */
     public ModalInformasi(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        views.util.AppFonts.install();
         initComponents();
+        views.util.AppFonts.apply(this);
         
         UiStyles.setSvgIcon(iconKonfirmasi, "iconCentang.svg");
         
@@ -67,6 +69,7 @@ public class ModalInformasi extends javax.swing.JDialog {
         java.awt.Frame parent = getParentFrame(owner);
         ModalInformasi dialog = new ModalInformasi(parent, true);
         dialog.setMessage(title, message);
+        UiStyles.aturUkuranPesan(dialog, dialog.jPanel1, dialog.pesanKonfirmasi);
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
     }
@@ -84,16 +87,20 @@ public class ModalInformasi extends javax.swing.JDialog {
         setMessage(title, message);
 
         javax.swing.JPasswordField passwordField = new javax.swing.JPasswordField();
+        passwordField.setMargin(new java.awt.Insets(0, 16, 0, 16));
         passwordField.setPreferredSize(new java.awt.Dimension(380, 40));
 
         javax.swing.JPanel content = new javax.swing.JPanel(new java.awt.BorderLayout(0, 12));
         content.setOpaque(false);
-        jPanel1.remove(pesanKonfirmasi);
-        content.add(pesanKonfirmasi, java.awt.BorderLayout.CENTER);
+        UiStyles.aturUkuranPesan(this, jPanel1, pesanKonfirmasi);
+        java.awt.Container viewport = pesanKonfirmasi.getParent();
+        java.awt.Component gulir = viewport.getParent();
+        jPanel1.remove(gulir);
+        content.add(gulir, java.awt.BorderLayout.CENTER);
         content.add(passwordField, java.awt.BorderLayout.SOUTH);
         jPanel1.add(content, java.awt.BorderLayout.CENTER);
 
-        setSize(448, 259);
+        setSize(getWidth(), Math.min(getHeight() + 52, (int) (getGraphicsConfiguration().getBounds().height * 0.8)));
         setLocationRelativeTo(getOwner());
         setVisible(true);
 

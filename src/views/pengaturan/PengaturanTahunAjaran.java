@@ -27,6 +27,11 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
     public PengaturanTahunAjaran() {
         
         initComponents();
+        UiStyles.setSvgIconPutih(btnTambahTahunPelajaran, "IconPlus.svg");
+        UiStyles.setSvgIcon(btnTambahSemester, "IconPlusHijau.svg");
+        UiStyles.setSvgIcon(btnHapus, "IconTrash.svg");
+        UiStyles.setSvgIcon(btnEdit, "IconEditNonaktif.svg");
+        UiStyles.setSvgIcon(btnAktifkan, "IconCheck.svg");
         UiStyles.setRoundedPanel(jPanel10, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setPrimaryButton(btnTambahTahunPelajaran);
 
@@ -261,7 +266,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         lblInfo.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         lblInfo.setForeground(new java.awt.Color(102, 112, 107));
         lblInfo.setText("Terpilih :2026/2027(Aktif)");
-        lblInfo.setPreferredSize(new java.awt.Dimension(200, 19));
+        lblInfo.setPreferredSize(new java.awt.Dimension(300, 19));
         jPanel5.add(lblInfo, java.awt.BorderLayout.LINE_START);
 
         jPanel11.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 4, 0));
@@ -765,6 +770,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
     // Mengambil data tahun pelajaran
     modelTahunPelajaran tahun =
             daftarTahunPelajaran.get(barisTahun);
+    System.out.println("Nama tahun dikirim: " + tahun.getNamaTahun());
 
     try {
         SimpleDateFormat format =

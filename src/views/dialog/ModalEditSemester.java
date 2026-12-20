@@ -14,6 +14,7 @@ import javax.swing.KeyStroke;
 import java.util.ArrayList;
 import java.util.List;
 import views.util.UiStyles;
+import models.modelTahunPelajaran;
 /**
  *
  * @author Al
@@ -36,7 +37,14 @@ public class ModalEditSemester extends javax.swing.JDialog {
      */
     public ModalEditSemester(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        views.util.AppFonts.install();
         initComponents();
+        views.util.AppFonts.apply(this);
+        UiStyles.setSvgIconPutih(btnSimpan, "IconCheck.svg");
+        
+        isiComboTahunPelajaran();
+        
+        
        
         
         UiStyles.setComboBoxStyle(cSemester);
@@ -57,10 +65,18 @@ public class ModalEditSemester extends javax.swing.JDialog {
             }
         });
 
-        this.setSize(512, 364);
+        this.setSize(512, 354);
         this.setResizable(false);
         setLocationRelativeTo(parent);
+        UiStyles.sesuaikanDialogInput(this);
     }
+    
+    private void isiComboTahunPelajaran() {
+    cTahunPelajaran.removeAllItems();
+    for (modelTahunPelajaran t : new modelTahunPelajaran().tampilSemua()) {
+        cTahunPelajaran.addItem(t.getNamaTahun());
+    }
+}
     public void setJudul(String judul) {
     jLabel1.setText(judul);
     }

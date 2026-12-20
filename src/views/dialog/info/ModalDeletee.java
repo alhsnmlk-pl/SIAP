@@ -35,8 +35,10 @@ public class ModalDeletee extends javax.swing.JDialog {
      */
     public ModalDeletee(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        views.util.AppFonts.install();
         initComponents();
-        UiStyles.setSvgIcon(iconHapus, "iconHapus.svg");
+        views.util.AppFonts.apply(this);
+        UiStyles.setSvgIcon(iconHapus, "IconTrash.svg");
         
         UiStyles.setSecondaryButton(btnBatal);
         UiStyles.setDangerButton(btnHapus);
@@ -67,6 +69,7 @@ public class ModalDeletee extends javax.swing.JDialog {
         java.awt.Frame parent = getParentFrame(owner);
         ModalDeletee dialog = new ModalDeletee(parent, true);
         dialog.setMessage(title, message);
+        UiStyles.aturUkuranPesan(dialog, dialog.jPanel1, dialog.pesanHapus);
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
         return dialog.getReturnStatus() == RET_OK;

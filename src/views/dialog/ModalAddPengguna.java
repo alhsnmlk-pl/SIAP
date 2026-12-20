@@ -35,7 +35,9 @@ public class ModalAddPengguna extends javax.swing.JDialog {
      */
     public ModalAddPengguna(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        views.util.AppFonts.install();
         initComponents();
+        views.util.AppFonts.apply(this);
         
         UiStyles.setSvgIcon(tglStatus, "checkBoxNonaktif.svg", "checkBoxAktif.svg");
         
@@ -60,6 +62,7 @@ public class ModalAddPengguna extends javax.swing.JDialog {
         
         // Set default values
         resetForm();
+        UiStyles.sesuaikanDialogInput(this);
     }
     
     private void resetForm() {

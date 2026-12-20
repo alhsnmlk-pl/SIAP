@@ -35,7 +35,9 @@ public class ModalResetSandi extends javax.swing.JDialog {
      */
     public ModalResetSandi(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        views.util.AppFonts.install();
         initComponents();
+        views.util.AppFonts.apply(this);
         
         
         UiStyles.setSecondaryButton(btnBatal);
@@ -53,6 +55,7 @@ public class ModalResetSandi extends javax.swing.JDialog {
             }
         });
 
+        UiStyles.sesuaikanDialogInput(this);
     }
 
     /**

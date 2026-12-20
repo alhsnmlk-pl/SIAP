@@ -27,7 +27,8 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
     public LaporanPPDBPanel() {
         // siapin tampilan panel laporan PPDB
         initComponents();
-        StyleTabel.lebar(tblLaporanPPDB, 100, 220, 150, 160);
+        UiStyles.setSvgIcon(btnCetakPDF, "IconPrint.svg");
+        StyleTabel.pasang(jPanel7,tblLaporanPPDB, 100, 220, 150, 160);
         UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
 
@@ -145,7 +146,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         }
 
         // update judul laporan
-        String namaTahun = new modelLaporanPPDB().ambilNamaTahunByPeriode(idPeriodeTerpilih);
+        String namaTahun = new modelLaporanPPDB().ambilNamaTahunByTahun(idPeriodeTerpilih);
         jLabel7.setText("Laporan " + jenisLaporan + " PPDB · TP " + (namaTahun != null ? namaTahun : "-"));
         
         btnCetakPDF.setEnabled(!daftarLaporan.isEmpty());
@@ -192,6 +193,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jLabel7 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
+        jPanel7 = new javax.swing.JPanel();
         tblLaporanPPDB = new javax.swing.JTable();
         jPanel11 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
@@ -396,6 +398,9 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jScrollPane1.setBorder(null);
         jScrollPane1.setOpaque(false);
 
+        jPanel7.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel7.setLayout(new java.awt.CardLayout());
+
         tblLaporanPPDB.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
@@ -408,7 +413,9 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
             }
         ));
         tblLaporanPPDB.setShowGrid(true);
-        jScrollPane1.setViewportView(tblLaporanPPDB);
+        jPanel7.add(tblLaporanPPDB, "card3");
+
+        jScrollPane1.setViewportView(jPanel7);
 
         jPanel10.add(jScrollPane1, "card2");
 
@@ -465,12 +472,14 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
     private void cStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusActionPerformed
         if (!memuatFilter) {
             aturKomponen();
+            btnCetakPDF.setEnabled(false);
         }
     }//GEN-LAST:event_cStatusActionPerformed
 
     private void cDaftarSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cDaftarSiswaActionPerformed
         if (!memuatFilter) {
             aturKomponen();
+            btnCetakPDF.setEnabled(false);
         }
     }//GEN-LAST:event_cDaftarSiswaActionPerformed
 
@@ -489,7 +498,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         
         // info header
         java.util.Map<String, String> infoLaporan = new java.util.LinkedHashMap<>();
-        String namaTahun = new modelLaporanPPDB().ambilNamaTahunByPeriode(idPeriodeTerpilih);
+        String namaTahun = new modelLaporanPPDB().ambilNamaTahunByTahun(idPeriodeTerpilih);
         infoLaporan.put("Tahun Pelajaran", namaTahun != null ? namaTahun : "-");
         infoLaporan.put("Jenis Laporan", jenisLaporan);
         
@@ -543,6 +552,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
 
     private void cTahunAjaranActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cTahunAjaranActionPerformed
         if (!memuatFilter && cTahunAjaran.getSelectedIndex() >= 0) {
+            btnCetakPDF.setEnabled(false);
             // update id periode terpilih
             List<Object[]> periode = new modelLaporanPPDB().ambilSemuaPeriode();
             if (!periode.isEmpty() && cTahunAjaran.getSelectedIndex() < periode.size()) {
@@ -583,6 +593,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
+    private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;

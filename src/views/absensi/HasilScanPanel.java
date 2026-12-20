@@ -26,6 +26,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
 
     public HasilScanPanel() {
         initComponents();
+        UiStyles.setSvgIcon(btnHapusAbsensi, "IconTrash.svg");
         UiStyles.setSvgIcon(jLabel1, "IconStudents.svg");
         UiStyles.setSvgIcon(jLabel4, "IconCheck.svg");
         UiStyles.setSvgIcon(jLabel7, "IconClock.svg");
@@ -110,7 +111,9 @@ public class HasilScanPanel extends javax.swing.JPanel {
                 pulang = tampilkanWaktu(absensi.getPulangPada());
             }
 
-            if (berangkat.equals("-") == false && pulang.equals("-") == false) {
+            if ("Sakit".equals(status) || "Izin".equals(status) || "Alpa".equals(status)) {
+                keterangan = status;
+            } else if (berangkat.equals("-") == false && pulang.equals("-") == false) {
                 keterangan = "Lengkap";
             } else if (berangkat.equals("-") == false && pulang.equals("-")) {
                 keterangan = "Belum Pulang";

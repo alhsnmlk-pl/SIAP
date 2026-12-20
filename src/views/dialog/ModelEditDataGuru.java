@@ -36,7 +36,10 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
      */
     public ModelEditDataGuru(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        views.util.AppFonts.install();
         initComponents();
+        views.util.AppFonts.apply(this);
+        UiStyles.setSvgIconPutih(btnSimpan, "IconCheck.svg");
         UiStyles.setComboBoxStyle(cJenisKelamin);
         UiStyles.setPrimaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
@@ -56,6 +59,7 @@ public class ModelEditDataGuru extends javax.swing.JDialog {
         this.setSize(512, 500);
 
         this.setResizable(false);
+        UiStyles.sesuaikanDialogInput(this);
     }
 
 

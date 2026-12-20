@@ -26,8 +26,12 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
     public PengaturanAbsensiPanel() {
         // siapin tampilan panel pengaturan absensi
         initComponents();
+        UiStyles.setSvgIconPutih(btnSimpan, "IconCheck.svg");
 
         UiStyles.setPrimaryButton(btnSimpan);
+        UiStyles.setSvgIcon(jLabel11, "iconAbsenBerangkat.svg");
+        UiStyles.setSvgIcon(jLabel28, "iconTerlambatSetelah.svg");
+        UiStyles.setSvgIcon(jLabel30, "iconAbsenPulang.svg");
 
         UiStyles.setRoundedPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
@@ -40,6 +44,11 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
             tombol.addActionListener(evt -> perbaruiRingkasan());
         }
         loadPengaturanAbsensi();
+        addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) {
+                loadPengaturanAbsensi();
+            }
+        });
 
     }
 
@@ -69,8 +78,21 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
     }
 
     void loadPengaturanAbsensi() {
-        daftarAturanAbsensi = new modelAturanAbsensi().tampilSemua();
+        daftarAturanAbsensi = new ArrayList<>();
+        modelAturanAbsensi aturanAktif = new modelAturanAbsensi().ambilAturanSemesterAktif();
+        if (aturanAktif != null) {
+            daftarAturanAbsensi.add(aturanAktif);
+        }
         if (daftarAturanAbsensi.isEmpty()) {
+            tMulaiScan.setText("");
+            tBatasMasuk.setText("");
+            tTutupScan.setText("");
+            tJamPulang.setText("");
+            tTutupScanPulang.setText("");
+            for (javax.swing.JToggleButton tombol : tombolHari()) {
+                tombol.setSelected(false);
+            }
+            perbaruiRingkasan();
             return;
         }
 
@@ -383,32 +405,32 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         jPanel11.setPreferredSize(new java.awt.Dimension(322, 80));
         jPanel11.setLayout(new java.awt.GridLayout(2, 4, 8, 8));
 
-        btnSenin.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnSenin.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         btnSenin.setSelected(true);
         btnSenin.setText("Senin");
         jPanel11.add(btnSenin);
 
-        btnSelasa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnSelasa.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         btnSelasa.setText("Selasa");
         jPanel11.add(btnSelasa);
 
-        btnRabu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnRabu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         btnRabu.setText("Rabu");
         jPanel11.add(btnRabu);
 
-        btnKamis.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnKamis.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         btnKamis.setText("Kamis");
         jPanel11.add(btnKamis);
 
-        btnJumat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnJumat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         btnJumat.setText("Jumat");
         jPanel11.add(btnJumat);
 
-        btnSabtu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnSabtu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         btnSabtu.setText("Sabtu");
         jPanel11.add(btnSabtu);
 
-        btnMinggu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        btnMinggu.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         btnMinggu.setText("Minggu");
         jPanel11.add(btnMinggu);
 
@@ -651,6 +673,19 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
             return;
         }
 
+        modelSemester semesterSekarang = new modelSemester().ambilSemesterAktif();
+        if (semesterSekarang == null) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Tidak ada semester aktif");
+            return;
+        }
+        modelAturanAbsensi aturanSekarang = new modelAturanAbsensi().ambilAturanSemesterAktif();
+        if ((daftarAturanAbsensi.isEmpty() && aturanSekarang != null)
+                || (!daftarAturanAbsensi.isEmpty()
+                && !semesterSekarang.getIdSemester().equals(daftarAturanAbsensi.get(0).getIdSemester()))) {
+            loadPengaturanAbsensi();
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Semester berubah. Periksa pengaturan kembali");
+            return;
+        }
         // Jika aturan masih kosong, tambahkan aturan baru
         if (daftarAturanAbsensi.isEmpty()) {
             // Ambil semester aktif

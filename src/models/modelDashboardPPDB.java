@@ -201,66 +201,32 @@ public class modelDashboardPPDB {
         this.selesai = selesai;
     }
     
-    // Mengambil ringkasan dashboard PPDB
-    // Menggunakan stored procedure: sp_get_dashboard_ringkasan
-    //
-    // CREATE PROCEDURE sp_get_dashboard_ringkasan()
-    // BEGIN
-    //     SELECT pp.id_periode, tp.nama_tahun, pp.kuota,
-    //            COUNT(p.id_pendaftar) AS total_pendaftar,
-    //            SUM(CASE WHEN p.status = 'Menunggu' THEN 1 ELSE 0 END) AS menunggu,
-    //            SUM(CASE WHEN p.status = 'Terverifikasi' THEN 1 ELSE 0 END) AS terverifikasi,
-    //            SUM(CASE WHEN p.status = 'Diterima' THEN 1 ELSE 0 END) AS diterima,
-    //            SUM(CASE WHEN p.status = 'Ditolak' THEN 1 ELSE 0 END) AS ditolak,
-    //            ROUND(IFNULL((SUM(CASE WHEN p.status = 'Diterima' THEN 1 ELSE 0 END) / NULLIF(pp.kuota, 0)) * 100, 0), 2) AS persentase_terisi,
-    //            GREATEST(pp.kuota - SUM(CASE WHEN p.status = 'Diterima' THEN 1 ELSE 0 END), 0) AS sisa_kuota,
-    //            fn_get_perbandingan_minggu_lalu() AS perbandingan_minggu_lalu
-    //     FROM periode_ppdb pp
-    //     JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun
-    //     LEFT JOIN pendaftar p ON p.id_periode = pp.id_periode
-    //     WHERE pp.status = 'Buka' AND tp.status = 'Aktif'
-    //     GROUP BY pp.id_periode, tp.nama_tahun, pp.kuota
-    //     LIMIT 1;
-    // END
-    //
-    // Menggunakan function: fn_get_perbandingan_minggu_lalu()
-    //
-    // CREATE FUNCTION fn_get_perbandingan_minggu_lalu() RETURNS INT
-    // NOT DETERMINISTIC READS SQL DATA
-    // BEGIN
-    //     DECLARE total_sekarang INT;
-    //     DECLARE total_minggu_lalu INT;
-    //     DECLARE hari_offset INT;
-    //     SET hari_offset = WEEKDAY(CURDATE());
-    //     
-    //     -- Hitung total pendaftar dari Senin minggu ini sampai hari ini
-    //     SELECT COUNT(*) INTO total_sekarang
-    //     FROM pendaftar p
-    //     JOIN periode_ppdb pp ON pp.id_periode = p.id_periode
-    //     JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun
-    //     WHERE pp.status = 'Buka' AND tp.status = 'Aktif'
-    //       AND DATE(p.tanggal_daftar) BETWEEN DATE_SUB(CURDATE(), INTERVAL hari_offset DAY) AND CURDATE();
-    //     
-    //     -- Hitung total pendaftar dari Senin minggu lalu sampai hari yang sama minggu lalu
-    //     SELECT COUNT(*) INTO total_minggu_lalu
-    //     FROM pendaftar p
-    //     JOIN periode_ppdb pp ON pp.id_periode = p.id_periode
-    //     JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun
-    //     WHERE pp.status = 'Buka' AND tp.status = 'Aktif'
-    //       AND DATE(p.tanggal_daftar) BETWEEN DATE_SUB(CURDATE(), INTERVAL (7 + hari_offset) DAY)
-    //                                      AND DATE_SUB(CURDATE(), INTERVAL 7 DAY);
-    //     
-    //     RETURN total_sekarang - total_minggu_lalu;
-    // END
-    //
-    // Parameter: tidak ada
-    // Return: nama_tahun, total_pendaftar, kuota, menunggu, terverifikasi, diterima, ditolak,
-    //         persentase_terisi, sisa_kuota, perbandingan_minggu_lalu
+    // sp_get_dashboard_ringkasan
+    // CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_get_dashboard_ringkasan`()
+    // begin
+    // select pp.id_periode, tp.nama_tahun, pp.kuota,
+    // count(p.id_pendaftar) as total_pendaftar,
+    // sum(case when p.status = 'Menunggu' then 1 else 0 end) as menunggu,
+    // sum(case when p.status = 'Terverifikasi' then 1 else 0 end) as terverifikasi,
+    // sum(case when p.status = 'Diterima' then 1 else 0 end) as diterima,
+    // sum(case when p.status = 'Ditolak' then 1 else 0 end) as ditolak,
+    // round(ifnull((sum(case when p.status = 'Diterima' then 1 else 0 end) / nullif(pp.kuota, 0)) * 100, 0), 2) as persentase_terisi,
+    // greatest(pp.kuota - sum(case when p.status = 'Diterima' then 1 else 0 end), 0) as sisa_kuota,
+    // fn_get_perbandingan_minggu_lalu() as perbandingan_minggu_lalu
+    // from periode_ppdb pp
+    // join tahun_pelajaran tp on tp.id_tahun = pp.id_tahun
+    // left join pendaftar p on p.id_periode = pp.id_periode
+    // where pp.status = 'Buka'
+    // group by pp.id_periode, tp.nama_tahun, pp.kuota
+    // limit 1;
+    // end
     public modelDashboardPPDB tampilRingkasanPPDB() {
         String sql = "{CALL sp_get_dashboard_ringkasan()}";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
@@ -293,13 +259,17 @@ public class modelDashboardPPDB {
             + " FROM pendaftar p"
             + " JOIN periode_ppdb pp ON pp.id_periode = p.id_periode"
             + " JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun"
-            + " WHERE pp.status = 'Buka' AND tp.status = 'Aktif'"
+            + " WHERE pp.status = 'Buka'"
+            + " AND p.tanggal_daftar >= DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY)"
+            + " AND p.tanggal_daftar < CURDATE() + INTERVAL 1 DAY"
             + " GROUP BY DATE(p.tanggal_daftar)"
             + " ORDER BY tanggal DESC LIMIT 6"
             + ") x ORDER BY tanggal ASC";
 
-    try {
-        Connection conn = koneksi.getConnection();
+    try (Connection conn = koneksi.getConnection()) {
+        if (conn == null) {
+            throw new SQLException("Koneksi database gagal");
+        }
         PreparedStatement ps = conn.prepareStatement(sql);
         ResultSet rs = ps.executeQuery();
         while (rs.next()) {
@@ -315,33 +285,19 @@ public class modelDashboardPPDB {
     return daftar;
 }
 
-    // Mengambil distribusi pendaftar berdasarkan asal sekolah
-    // Menggunakan view: view_dashboard_ppdb_asal_sekolah
-    //
-    // CREATE OR REPLACE VIEW view_dashboard_ppdb_asal_sekolah AS
-    // SELECT p.nama_sekolah,
-    //        COUNT(*) AS jumlah_pendaftar,
-    //        SUM(CASE WHEN p.status = 'Diterima' THEN 1 ELSE 0 END) AS diterima,
-    //        SUM(CASE WHEN p.status = 'Ditolak' THEN 1 ELSE 0 END) AS ditolak,
-    //        SUM(CASE WHEN p.status = 'Menunggu' THEN 1 ELSE 0 END) AS menunggu,
-    //        SUM(CASE WHEN p.status = 'Terverifikasi' THEN 1 ELSE 0 END) AS terverifikasi
-    // FROM pendaftar p
-    // JOIN periode_ppdb pp ON pp.id_periode = p.id_periode
-    // JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun
-    // WHERE pp.status = 'Buka' AND tp.status = 'Aktif'
-    // GROUP BY p.nama_sekolah
-    // ORDER BY COUNT(*) DESC;
-    //
-    // Return: nama_sekolah, jumlah_pendaftar (top 10)
+    // view_dashboard_ppdb_asal_sekolah
+    // CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_dashboard_ppdb_asal_sekolah` AS select `p`.`nama_sekolah` AS `nama_sekolah`,count(0) AS `jumlah_pendaftar`,sum(case when `p`.`status` = 'Diterima' then 1 else 0 end) AS `diterima`,sum(case when `p`.`status` = 'Ditolak' then 1 else 0 end) AS `ditolak`,sum(case when `p`.`status` = 'Menunggu' then 1 else 0 end) AS `menunggu`,sum(case when `p`.`status` = 'Terverifikasi' then 1 else 0 end) AS `terverifikasi` from ((`pendaftar` `p` join `periode_ppdb` `pp` on(`pp`.`id_periode` = `p`.`id_periode`)) join `tahun_pelajaran` `tp` on(`tp`.`id_tahun` = `pp`.`id_tahun`)) where `pp`.`status` = 'Buka' group by `p`.`nama_sekolah` order by count(0) desc
     public List<modelDashboardPPDB> tampilAsalSekolah() {
         List<modelDashboardPPDB> daftar = new ArrayList<>();
         String sql = "SELECT nama_sekolah, jumlah_pendaftar " +
                 "FROM view_dashboard_ppdb_asal_sekolah " +
                 "ORDER BY jumlah_pendaftar DESC " +
-                "LIMIT 10";
+                "LIMIT 4";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
@@ -358,33 +314,18 @@ public class modelDashboardPPDB {
         return daftar;
     }
 
-    // Mengambil distribusi status pendaftar dari view
-    // Menggunakan view: view_dashboard_ppdb_ringkasan
-    //
-    // CREATE OR REPLACE VIEW view_dashboard_ppdb_ringkasan AS
-    // SELECT pp.id_periode, tp.nama_tahun, pp.kuota,
-    //        COUNT(p.id_pendaftar) AS total_pendaftar,
-    //        SUM(CASE WHEN p.status = 'Menunggu' THEN 1 ELSE 0 END) AS menunggu,
-    //        SUM(CASE WHEN p.status = 'Terverifikasi' THEN 1 ELSE 0 END) AS terverifikasi,
-    //        SUM(CASE WHEN p.status = 'Diterima' THEN 1 ELSE 0 END) AS diterima,
-    //        SUM(CASE WHEN p.status = 'Ditolak' THEN 1 ELSE 0 END) AS ditolak,
-    //        ROUND(IFNULL(SUM(CASE WHEN p.status = 'Diterima' THEN 1 ELSE 0 END) / NULLIF(pp.kuota, 0) * 100, 0), 2) AS persentase_terisi,
-    //        GREATEST(pp.kuota - SUM(CASE WHEN p.status = 'Diterima' THEN 1 ELSE 0 END), 0) AS sisa_kuota
-    // FROM periode_ppdb pp
-    // JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun
-    // LEFT JOIN pendaftar p ON p.id_periode = pp.id_periode
-    // WHERE pp.status = 'Buka' AND tp.status = 'Aktif'
-    // GROUP BY pp.id_periode, tp.nama_tahun, pp.kuota;
-    //
-    // Return: menunggu, terverifikasi, diterima, ditolak, total_pendaftar, kuota, sisa_kuota
+    // view_dashboard_ppdb_ringkasan
+    // CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_dashboard_ppdb_ringkasan` AS select `pp`.`id_periode` AS `id_periode`,`tp`.`nama_tahun` AS `nama_tahun`,`pp`.`kuota` AS `kuota`,count(`p`.`id_pendaftar`) AS `total_pendaftar`,sum(case when `p`.`status` = 'Menunggu' then 1 else 0 end) AS `menunggu`,sum(case when `p`.`status` = 'Terverifikasi' then 1 else 0 end) AS `terverifikasi`,sum(case when `p`.`status` = 'Diterima' then 1 else 0 end) AS `diterima`,sum(case when `p`.`status` = 'Ditolak' then 1 else 0 end) AS `ditolak`,round(ifnull(sum(case when `p`.`status` = 'Diterima' then 1 else 0 end) / nullif(`pp`.`kuota`,0) * 100,0),2) AS `persentase_terisi`,greatest(`pp`.`kuota` - sum(case when `p`.`status` = 'Diterima' then 1 else 0 end),0) AS `sisa_kuota` from ((`periode_ppdb` `pp` join `tahun_pelajaran` `tp` on(`tp`.`id_tahun` = `pp`.`id_tahun`)) left join `pendaftar` `p` on(`p`.`id_periode` = `pp`.`id_periode`)) where `pp`.`status` = 'Buka' group by `pp`.`id_periode`,`tp`.`nama_tahun`,`pp`.`kuota`
     public List<modelDashboardPPDB> tampilDistribusiStatus() {
     List<modelDashboardPPDB> daftar = new ArrayList<>();
     String sql = "SELECT menunggu, terverifikasi, diterima, ditolak, "
             + "total_pendaftar, kuota, sisa_kuota "
             + "FROM view_dashboard_ppdb_ringkasan LIMIT 1";
 
-    try {
-        Connection conn = koneksi.getConnection();
+    try (Connection conn = koneksi.getConnection()) {
+        if (conn == null) {
+            throw new SQLException("Koneksi database gagal");
+        }
         PreparedStatement ps = conn.prepareStatement(sql);
         ResultSet rs = ps.executeQuery();
         while (rs.next()) {
@@ -409,22 +350,29 @@ public class modelDashboardPPDB {
     // Menggunakan model log yang otomatis terisi oleh database trigger
     public List<modelDashboardPPDB> tampilLogPPDBTerbaru() {
         List<modelDashboardPPDB> daftar = new ArrayList<>();
-        
-        // Gunakan modelLogPPDB untuk ambil data dari trigger
-        modelLogPPDB logModel = new modelLogPPDB();
-        List<modelLogPPDB> logList = logModel.tampilLogTerbaru(3); // Ambil 5 log terbaru
-        
-        // Convert ke modelDashboardPPDB
-        for (modelLogPPDB log : logList) {
-            modelDashboardPPDB data = new modelDashboardPPDB();
-            data.setNamaPendaftar(log.getNamaLengkap());
-            data.setNamaSekolah(log.getNamaSekolah());
-            data.setTanggalDaftar(log.getTanggalDaftar());
-            data.setStatus(log.getStatus());
-            data.setWaktuUpdate(log.getTanggalUpdate());
-            daftar.add(data);
+        String sql = "SELECT l.nama_lengkap, l.nama_sekolah, l.tanggal_daftar, l.status, l.tanggal_update "
+                + "FROM log_ppdb l JOIN pendaftar p ON p.id_pendaftar = l.id_pendaftar "
+                + "JOIN periode_ppdb pp ON pp.id_periode = p.id_periode "
+                + "WHERE pp.status = 'Buka' ORDER BY l.tanggal_update DESC, l.id_log DESC LIMIT 3";
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
+            try (PreparedStatement ps = conn.prepareStatement(sql);
+                    ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    modelDashboardPPDB data = new modelDashboardPPDB();
+                    data.setNamaPendaftar(rs.getString("nama_lengkap"));
+                    data.setNamaSekolah(rs.getString("nama_sekolah"));
+                    data.setTanggalDaftar(rs.getString("tanggal_daftar"));
+                    data.setStatus(rs.getString("status"));
+                    data.setWaktuUpdate(rs.getString("tanggal_update"));
+                    daftar.add(data);
+                }
+            }
+        } catch (SQLException e) {
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan log PPDB: " + e.getMessage());
         }
-        
         return daftar;
     }
 
@@ -435,11 +383,13 @@ public class modelDashboardPPDB {
                 + "FROM jadwal_ppdb jp "
                 + "JOIN periode_ppdb pp ON pp.id_periode = jp.id_periode "
                 + "JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun "
-                + "WHERE pp.status = 'Buka' AND tp.status = 'Aktif' "
+                + "WHERE pp.status = 'Buka' "
                 + "ORDER BY jp.mulai ASC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {

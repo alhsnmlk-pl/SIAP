@@ -35,7 +35,9 @@ public class ModalKonfirmasii extends javax.swing.JDialog {
      */
     public ModalKonfirmasii(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        views.util.AppFonts.install();
         initComponents();
+        views.util.AppFonts.apply(this);
         
         UiStyles.setSvgIcon(iconKonfirmasi, "iconCentang.svg");
         
@@ -76,6 +78,7 @@ public class ModalKonfirmasii extends javax.swing.JDialog {
         java.awt.Frame parent = getParentFrame(owner);
         ModalKonfirmasii dialog = new ModalKonfirmasii(parent, true);
         dialog.setMessage(title, message, optional);
+        UiStyles.aturUkuranPesan(dialog, dialog.jPanel1, dialog.pesanKonfirmasi);
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
         return dialog.getReturnStatus() == RET_OK;

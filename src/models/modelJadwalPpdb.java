@@ -91,8 +91,10 @@ public class modelJadwalPpdb {
         }
         String sql = "INSERT INTO jadwal_ppdb "
                 + "(id_jadwal, kegiatan, mulai, selesai, id_periode) VALUES (?, ?, ?, ?, ?)";
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idJadwal);
             ps.setString(2, kegiatan);
@@ -109,8 +111,10 @@ public class modelJadwalPpdb {
     public boolean ubah() {
         String sql = "UPDATE jadwal_ppdb SET kegiatan = ?, mulai = ?, selesai = ? "
                 + "WHERE id_jadwal = ?";
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, kegiatan);
             ps.setString(2, mulai);
@@ -125,8 +129,10 @@ public class modelJadwalPpdb {
 
     public boolean hapus() {
         String sql = "DELETE FROM jadwal_ppdb WHERE id_jadwal = ?";
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idJadwal);
             return ps.executeUpdate() > 0;
@@ -140,8 +146,10 @@ public class modelJadwalPpdb {
         List<modelJadwalPpdb> daftarJadwal = new ArrayList<>();
         String sql = "SELECT * FROM view_jadwal_ppdb";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
 

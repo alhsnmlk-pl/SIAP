@@ -35,7 +35,10 @@ public class ModelAddGuru extends javax.swing.JDialog {
      */
     public ModelAddGuru(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        views.util.AppFonts.install();
         initComponents();
+        views.util.AppFonts.apply(this);
+        UiStyles.setSvgIconPutih(btnSimpan, "IconCheck.svg");
         UiStyles.setComboBoxStyle(cJenisKelamin);
         UiStyles.setSecondaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
@@ -58,6 +61,7 @@ public class ModelAddGuru extends javax.swing.JDialog {
         setLocationRelativeTo(parent);
         resetForm();
 
+        UiStyles.sesuaikanDialogInput(this);
     }
 
     private void resetForm() {

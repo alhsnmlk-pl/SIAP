@@ -32,7 +32,7 @@ public class ProfilPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel8, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel9, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel10, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
-        UiStyles.setPrimaryButton(btnBatal);
+        UiStyles.setSecondaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpanPerubahan);
 
         // Menghilangkan teks password bawaan NetBeans

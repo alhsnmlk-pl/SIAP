@@ -104,8 +104,10 @@ public class modelAturanAbsensi {
                 + "batas_masuk, tutup_berangkat, jam_pulang, tutup_pulang) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
 
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idAturan);
@@ -129,8 +131,10 @@ public class modelAturanAbsensi {
                 + "batas_masuk = ?, tutup_berangkat = ?, jam_pulang = ?, tutup_pulang = ? "
                 + "WHERE id_aturan = ?";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
 
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, hariAktif);
@@ -152,8 +156,10 @@ public class modelAturanAbsensi {
         List<modelAturanAbsensi> daftarAturan = new ArrayList<>();
         String sql = "SELECT id_aturan, id_semester, hari_aktif, mulai_berangkat, batas_masuk, "
                 + "tutup_berangkat, jam_pulang, tutup_pulang FROM aturan_absensi";
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
@@ -182,8 +188,10 @@ public class modelAturanAbsensi {
                 + "FROM aturan_absensi aa "
                 + "JOIN semester s ON aa.id_semester = s.id_semester "
                 + "WHERE s.status = 'Aktif' LIMIT 1";
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {

@@ -157,8 +157,10 @@ public class modelAbsensi {
                 + "AND rk.id_semester = (SELECT id_semester FROM semester WHERE status='Aktif' LIMIT 1) "
                 + "LIMIT 1";
         
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             
             ps.setString(1, UUID.randomUUID().toString());
@@ -199,8 +201,10 @@ public class modelAbsensi {
                 + "AND rk.id_semester = (SELECT id_semester FROM semester WHERE status='Aktif' LIMIT 1) "
                 + "LIMIT 1";
         
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             
             ps.setString(1, UUID.randomUUID().toString());
@@ -232,15 +236,16 @@ public class modelAbsensi {
                 return "Tidak ada aturan absensi aktif. Hubungi administrator.";
             }
             
+            modelSemester semester = new modelSemester().ambilSemesterAktif();
+            if (semester == null || localDate.isBefore(java.time.LocalDate.parse(semester.getTanggalMulai()))
+                    || localDate.isAfter(java.time.LocalDate.parse(semester.getTanggalSelesai()))) {
+                return "Tanggal berada di luar semester aktif";
+            }
+            
             // Cek apakah hari ini termasuk hari aktif
             if (!aturan.isHariAktif(dayOfWeek)) {
                 String[] namaHari = {"", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"};
                 return "Hari " + namaHari[dayOfWeek] + " bukan hari aktif absensi sesuai aturan yang berlaku.";
-            }
-            
-            // Cek apakah tanggal ini adalah hari libur (cek di database jika ada tabel libur)
-            if (cekHariLibur(tanggal)) {
-                return "Tanggal " + tanggal + " adalah hari libur. Tidak dapat melakukan absensi.";
             }
             
             return null; // Validasi lolos
@@ -249,27 +254,6 @@ public class modelAbsensi {
         }
     }
     
-    // Mengecek apakah tanggal tertentu adalah hari libur
-    private boolean cekHariLibur(String tanggal) {
-        String sql = "SELECT COUNT(*) as jumlah FROM hari_libur WHERE tanggal = ?";
-        
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, tanggal);
-            ResultSet rs = ps.executeQuery();
-            
-            if (rs.next()) {
-                return rs.getInt("jumlah") > 0;
-            }
-        } catch (SQLException e) {
-            // Jika tabel tidak ada, abaikan error dan return false
-            // System.out.println("Tabel hari_libur tidak ditemukan atau error: " + e.getMessage());
-        }
-        
-        return false;
-    }
-
     // Update Absensi Pulang
     public boolean updatePulang(String idSiswa, String tanggal, String waktu, String metode) {
         
@@ -280,8 +264,10 @@ public class modelAbsensi {
                 + "WHERE rk.id_siswa = ? AND s.status_siswa = 'Aktif' "
                 + "AND a.tanggal = ? AND a.berangkat_pada IS NOT NULL AND a.pulang_pada IS NULL";
         
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             
             ps.setString(1, tanggal + " " + waktu);
@@ -304,8 +290,10 @@ public class modelAbsensi {
                 + "JOIN riwayat_kelas rk ON rk.id_riwayat = a.id_riwayat "
                 + "WHERE rk.id_siswa = ? AND a.tanggal = ?";
         
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idSiswa);
             ps.setString(2, tanggal);
@@ -364,8 +352,10 @@ public class modelAbsensi {
         String sql = "SELECT * FROM view_data_absensi "
                 + "ORDER BY tanggal DESC, berangkat_pada DESC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
 
@@ -409,8 +399,10 @@ public class modelAbsensi {
         }
         sql = sql + "ORDER BY berangkat_pada ASC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, tanggalCari);
             if (idKelas.isEmpty() == false) {

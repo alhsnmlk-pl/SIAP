@@ -35,6 +35,7 @@ public class CardSiswaManual extends javax.swing.JPanel {
 
     public CardSiswaManual() {
         initComponents();
+        UiStyles.setSvgIcon(lblCeklis, "IconCheck.svg");
         aturInteraksiCard();
         aturStyle();
     }
@@ -46,11 +47,6 @@ public class CardSiswaManual extends javax.swing.JPanel {
         
         // tambah listener untuk mouse
         addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                // kalau card diklik
-                gantiStatusTerpilih();
-            }
             
             @Override
             public void mouseEntered(MouseEvent e) {
@@ -68,39 +64,46 @@ public class CardSiswaManual extends javax.swing.JPanel {
                 }
             }
         });
+        teruskanKlik(this);
     }
-    
+
+    // teruskan klik dari isi kartu ke kartu siswa
+    private void teruskanKlik(java.awt.Container wadah) {
+        for (java.awt.Component anak : wadah.getComponents()) {
+            anak.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    CardSiswaManual.this.dispatchEvent(javax.swing.SwingUtilities.convertMouseEvent(
+                            anak, e, CardSiswaManual.this));
+                }
+            });
+            if (anak instanceof java.awt.Container) {
+                teruskanKlik((java.awt.Container) anak);
+            }
+        }
+    }
+
     // atur style awal card
     private void aturStyle() {
         // bikin avatar jadi bulat
         UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 999, "#1B5E3D", 1f);
         // sembunyiin icon ceklis dulu
-        lblCeklis.setVisible(false);
-    }
-    
-    // ganti status card dari terpilih ke tidak terpilih atau sebaliknya
-    private void gantiStatusTerpilih() {
-        if (terpilih == true) {
-            setTerpilih(false);
-        } else {
-            setTerpilih(true);
-        }
+        lblCeklis.setIcon(null);
     }
     
     // set card jadi terpilih atau tidak
     public void setTerpilih(boolean terpilih) {
         this.terpilih = terpilih;
-        
-        // kalau card terpilih
-        if (terpilih == true) {
-            setBackground(warnaTerpilih); // ubah background jadi hijau
-            lblCeklis.setVisible(true); // tampilin icon ceklis
+        if (terpilih) {
+            setBackground(warnaTerpilih);
+            UiStyles.setSvgIcon(lblCeklis, "IconCheck.svg");
         } else {
-            setBackground(warnaNormal); // ubah background jadi putih
-            lblCeklis.setVisible(false); // sembunyiin icon ceklis
+            setBackground(warnaNormal);
+            lblCeklis.setIcon(null);
         }
+        repaint();
     }
-    
+
     // cek apakah card sedang terpilih
     public boolean isTerpilih() {
         return terpilih;

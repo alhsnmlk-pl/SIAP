@@ -93,8 +93,10 @@ public class modelGuru extends Orang {
                 + "(id_guru, nip, nama_guru, jenis_kelamin, "
                 + "mata_pelajaran, no_telepon) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
 
             ps.setString(1, idGuru);
@@ -120,8 +122,10 @@ public class modelGuru extends Orang {
                 + "mata_pelajaran = ?, no_telepon = ? "
                 + "WHERE id_guru = ?";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
 
             ps.setString(1, nip);
@@ -144,8 +148,10 @@ public class modelGuru extends Orang {
 
         String sql = "DELETE FROM guru WHERE id_guru = ?";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
 
             ps.setString(1, idGuru);
@@ -164,8 +170,10 @@ public class modelGuru extends Orang {
 
         String sql = "SELECT * FROM guru ORDER BY nama_guru ASC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
 
@@ -198,8 +206,10 @@ public class modelGuru extends Orang {
                 + "WHERE nama_guru LIKE ? OR nip LIKE ? "
                 + "ORDER BY nama_guru ASC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             String pola = "%" + keyword.trim() + "%";
             ps.setString(1, pola);

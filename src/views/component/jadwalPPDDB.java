@@ -4,6 +4,8 @@
  */
 package views.component;
 
+import views.util.UiStyles;
+
 import java.util.Date;
 
 
@@ -20,6 +22,8 @@ public class jadwalPPDDB extends javax.swing.JPanel {
      */
     public jadwalPPDDB() {
         initComponents();
+        UiStyles.setSvgIcon(lblHapusTahap, "IconTrash.svg");
+        views.util.UiStyles.aturMarginInput(this);
     }
     
      public Date getTanggalMulai() {

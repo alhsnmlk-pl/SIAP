@@ -39,15 +39,48 @@ public class MainFrame extends javax.swing.JFrame {
      * Creates new form FrameMain
      */
     public MainFrame() {
+        views.util.AppFonts.install();
         initComponents();
+        views.util.AppFonts.apply(this);
+        UiStyles.setSvgIcon(btnSidebar, "PanelLeft.svg");
+        UiStyles.setSecondaryButton3(btnSidebar);
+        UiStyles.setSvgIcon(chevronDataMaster, "IconChevronRight.svg");
+        UiStyles.setSvgIcon(dotsSiswa, "dotsNonaktif.svg");
+        UiStyles.setSvgIcon(dotsKelas, "dotsNonaktif.svg");
+        UiStyles.setSvgIcon(dotsGuru, "dotsNonaktif.svg");
+        UiStyles.setSvgIcon(chevronAbsensiQR, "IconChevronRight.svg");
+        UiStyles.setSvgIcon(dotsScanQR, "dotsNonaktif.svg");
+        UiStyles.setSvgIcon(dotsManual, "dotsNonaktif.svg");
+        UiStyles.setSvgIcon(dotsQRSiswa, "dotsNonaktif.svg");
+        UiStyles.setSvgIcon(dotsHasilScan, "dotsNonaktif.svg");
+        UiStyles.setSvgIcon(chevronRekaplaporanAbs, "IconChevronRight.svg");
+        UiStyles.setSvgIcon(dotsRekap, "dotsNonaktif.svg");
+        UiStyles.setSvgIcon(jLabel78, "dotsNonaktif.svg");
+        UiStyles.setSvgIcon(jLabel88, "IconChevronRight.svg");
+        UiStyles.setSvgIcon(dotsRekapPPDB, "dotsNonaktif.svg");
+        UiStyles.setSvgIcon(dotsLaporanPPDB, "dotsNonaktif.svg");
+        UiStyles.setSvgIcon(chevronPengaturan, "IconChevronRight.svg");
+        UiStyles.setSvgIcon(dotsTahunAjaran, "dotsNonaktif.svg");
+        UiStyles.setSvgIcon(dotsJamAbsensi, "dotsNonaktif.svg");
+        UiStyles.setSvgIcon(dotsPPDB, "dotsNonaktif.svg");
+        UiStyles.setSvgIcon(dotsPengguna, "dotsNonaktif.svg");
         inisiasiPanel();
         sidebarController = new SidebarController();
         styleMain();
         pasangKlikMenuSidebar();
         pasangKlikSubmenu();
         sidebarController.setActiveMenu(btnDashboardAbsensi1);
+        tampilkanPanel("dashboardAbsensi");
         tampilkanRolePengguna(); //hamdan
         tampilkanProfilLogin(); //athoil
+        if (session.isLogin()) {
+            // sinkronkan sekali setelah login tanpa dialog
+            views.util.SinkronGoogleForms.mulai(hasil -> {
+                if (isDisplayable() && hasil.berhasil) {
+                    perbaruiDashboardPPDB();
+                }
+            });
+        }
         
         if (session.isLogin()) {
             if ("Kepala Madrasah".equals(session.role)) {
@@ -66,6 +99,8 @@ public class MainFrame extends javax.swing.JFrame {
         }
     }
     
+   
+
     private void startClock() {
         // perbarui tanggal dan jam di header tiap detik
         SimpleDateFormat fmt = new SimpleDateFormat("EEEE, d MMM yyyy · HH.mm 'WIB'", new Locale("id", "ID"));
@@ -88,7 +123,7 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void styleMain() {
         UiStyles.setSvgIcon(lblNamaSekolah, "siapV2Sidebar.svg");
-        UiStyles.setRoundedPanel(panelMainHeader, 8, 16, 8, 16, 48, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(panelMainHeader, 8, 12, 8, 16, 48, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(panelContent, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(pnlAvatar, 0, 0, 0, 0, 999, "#404040", 0f);
         UiStyles.setRoundedPanel(panelSidebar, 0, 0, 0, 0, 48, "#ECEDEB", 0f);
@@ -101,56 +136,116 @@ public class MainFrame extends javax.swing.JFrame {
 
 
 
+    private final java.util.Map<String, java.util.function.Supplier<javax.swing.JPanel>> pabrikPanel
+            = new java.util.HashMap<>();
+
     private void inisiasiPanel() {
         cardLayout = (java.awt.CardLayout) panelContent.getLayout();
-        daftarkanPanel(new views.absensi.DashboarAbsensiPanel(), "dashboardAbsensi");
-        panelSiswa = new views.master.SiswaPanel();
-        panelKelas = new views.master.KelasPanel();
-        daftarkanPanel(panelSiswa, "siswa");
-        daftarkanPanel(panelKelas, "kelas");
-        daftarkanPanel(new views.master.GuruPanel(), "guru");
-        panelScanQR = new views.absensi.ScanQRPanel();
-        daftarkanPanel(panelScanQR, "scanQR");
-        daftarkanPanel(new views.absensi.ManualAbsensiPanel(), "manual");
+        pabrikPanel.put("dashboardAbsensi", views.absensi.DashboarAbsensiPanel::new);
+        pabrikPanel.put("siswa", views.master.SiswaPanel::new);
+        pabrikPanel.put("kelas", views.master.KelasPanel::new);
+        pabrikPanel.put("guru", views.master.GuruPanel::new);
+        pabrikPanel.put("scanQR", views.absensi.ScanQRPanel::new);
+        pabrikPanel.put("manual", views.absensi.ManualAbsensiPanel::new);
+        pabrikPanel.put("qrSiswa", views.absensi.QRSiswaPanel::new);
+        pabrikPanel.put("hasilScan", views.absensi.HasilScanPanel::new);
+        pabrikPanel.put("rekapAbsensi", views.absensi.RekapAbsensiPanel::new);
+        pabrikPanel.put("laporanAbsensi", views.absensi.LaporanAbsensiPanel::new);
+        pabrikPanel.put("dashboardPPDB", views.ppdb.DashboardPPDBPanel::new);
+        pabrikPanel.put("dataPendaftar", views.ppdb.DataPendaftarPanel::new);
+        pabrikPanel.put("detailVerifikasi", views.ppdb.DetailVerifikasiPanel::new);
+        pabrikPanel.put("penempatanKelas", views.ppdb.PenempatanKelaspanel::new);
+        pabrikPanel.put("kenaikanKelas", views.ppdb.KenaikanKelasPanel::new);
+        pabrikPanel.put("rekapPPDB", views.ppdb.RekapPPDBPanel::new);
+        pabrikPanel.put("laporanPPDB", views.ppdb.LaporanPPDBPanel::new);
+        pabrikPanel.put("pengaturanTahunAjaran", views.pengaturan.PengaturanTahunAjaran::new);
+        pabrikPanel.put("pengaturanAbsensi", views.pengaturan.PengaturanAbsensiPanel::new);
+        pabrikPanel.put("pengaturanPPDB", views.pengaturan.PengaturanPPDBPanel::new);
+        pabrikPanel.put("pengguna", views.pengaturan.PenggunaPanel::new);
+        pabrikPanel.put("profil", views.pengaturan.ProfilPanel::new);
 
-
-        daftarkanPanel(new views.absensi.QRSiswaPanel(), "qrSiswa");
-
-        
-        daftarkanPanel(new views.absensi.HasilScanPanel(), "hasilScan");
-
-        daftarkanPanel(new views.absensi.RekapAbsensiPanel(), "rekapAbsensi");
-        daftarkanPanel(new views.absensi.LaporanAbsensiPanel(), "laporanAbsensi");
-
-        daftarkanPanel(new views.ppdb.DashboardPPDBPanel(), "dashboardPPDB");
-        panelDataPendaftar = new views.ppdb.DataPendaftarPanel();
-        panelDetailVerifikasi = new views.ppdb.DetailVerifikasiPanel();
-        daftarkanPanel(panelDataPendaftar, "dataPendaftar");
-        daftarkanPanel(panelDetailVerifikasi, "detailVerifikasi");
-        daftarkanPanel(new views.ppdb.PenempatanKelaspanel(), "penempatanKelas");
-        daftarkanPanel(new views.ppdb.KenaikanKelasPanel(), "kenaikanKelas");
-        daftarkanPanel(new views.ppdb.RekapPPDBPanel(), "rekapPPDB");
-        daftarkanPanel(new views.ppdb.LaporanPPDBPanel(), "laporanPPDB");
-        
-        daftarkanPanel(new views.pengaturan.PengaturanTahunAjaran(), "pengaturanTahunAjaran");
-        daftarkanPanel(new views.pengaturan.PengaturanAbsensiPanel(), "pengaturanAbsensi");
-        daftarkanPanel(new views.pengaturan.PengaturanPPDBPanel(), "pengaturanPPDB");
-        daftarkanPanel(new views.pengaturan.PenggunaPanel(), "pengguna");
-        daftarkanPanel(new views.pengaturan.ProfilPanel(), "profil");
     }
 
-    private void daftarkanPanel(javax.swing.JPanel panel, String nama) {
-        panelTerdaftar.put(nama, panel);
-        panelContent.add(panel, nama);
+    private javax.swing.JPanel ambilPanel(String nama) {
+        javax.swing.JPanel panel = panelTerdaftar.get(nama);
+        if (panel == null && pabrikPanel.containsKey(nama)) {
+            panel = pabrikPanel.get(nama).get();
+            views.util.AppFonts.apply(panel);
+            UiStyles.aturMarginInput(panel);
+            panelTerdaftar.put(nama, panel);
+            if ("dashboardAbsensi".equals(nama) || "dashboardPPDB".equals(nama)) {
+                panelContent.add(panel, nama);
+            } else {
+                JScrollPaneHalaman halaman = new JScrollPaneHalaman(panel);
+                panelContent.add(halaman, nama);
+            }
+        }
+        return panel;
+    }
+
+    private static class JScrollPaneHalaman extends javax.swing.JScrollPane {
+        JScrollPaneHalaman(javax.swing.JPanel panel) {
+            super(new IsiHalaman(panel));
+            setBorder(javax.swing.BorderFactory.createEmptyBorder());
+            setOpaque(false);
+            getViewport().setOpaque(false);
+            getVerticalScrollBar().setUnitIncrement(16);
+        }
+    }
+
+    private static class IsiHalaman extends javax.swing.JPanel implements javax.swing.Scrollable {
+        IsiHalaman(javax.swing.JPanel panel) {
+            super(new java.awt.BorderLayout());
+            setOpaque(false);
+            add(panel, java.awt.BorderLayout.CENTER);
+        }
+
+        @Override
+        public java.awt.Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(java.awt.Rectangle area, int arah, int posisi) {
+            return 16;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(java.awt.Rectangle area, int arah, int posisi) {
+            return Math.max(16, arah == javax.swing.SwingConstants.VERTICAL ? area.height - 16 : area.width - 16);
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            if (getParent() instanceof javax.swing.JViewport) {
+                return ((javax.swing.JViewport) getParent()).getWidth() >= getMinimumSize().width;
+            }
+            return false;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            if (getParent() instanceof javax.swing.JViewport) {
+                return ((javax.swing.JViewport) getParent()).getHeight() >= getMinimumSize().height;
+            }
+            return false;
+        }
+    }
+
+    public void perbaruiDashboardPPDB() {
+        javax.swing.JPanel panel = panelTerdaftar.get("dashboardPPDB");
+        if (panel instanceof views.ppdb.DashboardPPDBPanel && panel.isShowing()) {
+            ((views.ppdb.DashboardPPDBPanel) panel).refreshData();
+        }
     }
 
     private void tampilkanPanel(String nama) {
-        cardLayout.show(panelContent, nama);
-        javax.swing.JPanel panel = panelTerdaftar.get(nama);
+        javax.swing.JPanel panel = ambilPanel(nama);
         if (panel == null) {
             return;
         }
 
+        cardLayout.show(panelContent, nama);
         java.util.Map<String, Object> pilihanCombo = new java.util.HashMap<>();
         for (java.lang.reflect.Field field : panel.getClass().getDeclaredFields()) {
             if (javax.swing.JComboBox.class.isAssignableFrom(field.getType())) {
@@ -211,6 +306,7 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
     public void tampilkanSiswaKelas(String idKelas, String namaKelas) {
+        panelSiswa = (views.master.SiswaPanel) ambilPanel("siswa");
         panelSiswa.tampilkanSiswaKelas(idKelas, namaKelas);
         sidebarController.setActiveMenu(btnChildSiswa1);
         tampilkanPanel("siswa");
@@ -249,12 +345,14 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
     public void tampilkanDetailVerifikasi(String[] dataPendaftar) {
+        panelDetailVerifikasi = (views.ppdb.DetailVerifikasiPanel) ambilPanel("detailVerifikasi");
         panelDetailVerifikasi.tampilkanDataPendaftar(dataPendaftar);
         tampilkanPanel("detailVerifikasi");
     }
 
     public void perbaruiStatusPendaftar(
             String statusPendaftar, String catatanVerifikasi) {
+        panelDataPendaftar = (views.ppdb.DataPendaftarPanel) ambilPanel("dataPendaftar");
         panelDataPendaftar.perbaruiStatusPendaftar(
                 statusPendaftar, catatanVerifikasi);
     }
@@ -546,6 +644,7 @@ public class MainFrame extends javax.swing.JFrame {
         pnlProfileText = new javax.swing.JPanel();
         lblUserName = new javax.swing.JLabel();
         lblUserEmail = new javax.swing.JLabel();
+        btnSidebar = new javax.swing.JButton();
         panelContent = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -1382,6 +1481,9 @@ public class MainFrame extends javax.swing.JFrame {
 
         panelMainHeader.add(pnlHeaderRight, java.awt.BorderLayout.LINE_END);
 
+        btnSidebar.setPreferredSize(new java.awt.Dimension(40, 7));
+        panelMainHeader.add(btnSidebar, java.awt.BorderLayout.LINE_START);
+
         panelMain.add(panelMainHeader, java.awt.BorderLayout.PAGE_START);
 
         panelContent.setBackground(new java.awt.Color(246, 247, 245));
@@ -1687,6 +1789,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JButton btnLogout;
     private javax.swing.JPanel btnPenempatan1;
     private javax.swing.JPanel btnProfil1;
+    private javax.swing.JButton btnSidebar;
     private javax.swing.JPanel btnSubAbsensiQR1;
     private javax.swing.JPanel btnSubDataMaster1;
     private javax.swing.JPanel btnSubPengaturan1;

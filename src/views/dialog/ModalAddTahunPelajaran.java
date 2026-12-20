@@ -34,7 +34,9 @@ public class ModalAddTahunPelajaran extends javax.swing.JDialog {
      */
     public ModalAddTahunPelajaran(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        views.util.AppFonts.install();
         initComponents();
+        views.util.AppFonts.apply(this);
         
         UiStyles.setPrimaryButton(btnSimpan);
         UiStyles.setSecondaryButton(btnBatal);
@@ -54,6 +56,7 @@ public class ModalAddTahunPelajaran extends javax.swing.JDialog {
         this.setSize(512, 296);
 
         this.setResizable(false);
+        UiStyles.sesuaikanDialogInput(this);
     }
 
     /**

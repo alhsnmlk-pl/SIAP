@@ -96,8 +96,10 @@ public class modelKelas {
                 + "(id_kelas, nama_kelas, tingkat, ruang, id_wali_guru) "
                 + "VALUES (?, ?, ?, ?, ?)";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
 
             ps.setString(1, idKelas);
@@ -118,8 +120,10 @@ public class modelKelas {
                 + "nama_kelas = ?, tingkat = ?, ruang = ?, id_wali_guru = ? "
                 + "WHERE id_kelas = ?";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
 
             ps.setString(1, namaKelas);
@@ -153,8 +157,10 @@ public class modelKelas {
         String sql = "SELECT * FROM view_data_kelas "
                 + "ORDER BY tingkat ASC, nama_kelas ASC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {

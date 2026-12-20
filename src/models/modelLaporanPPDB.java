@@ -91,8 +91,10 @@ public class modelLaporanPPDB {
     // Return: id_pendaftar, nisn, nama_lengkap, jenis_kelamin, nama_sekolah, status, tanggal_daftar
     public List<modelLaporanPPDB> laporanDaftarPendaftar(String idPeriode, String filterStatus) {
         List<modelLaporanPPDB> daftar = new ArrayList<>();
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             CallableStatement cs = conn.prepareCall("{CALL sp_laporan_ppdb_daftar_pendaftar(?, ?)}");
             cs.setString(1, idPeriode);
             cs.setString(2, filterStatus);
@@ -124,8 +126,10 @@ public class modelLaporanPPDB {
     // Return: status, jumlah (INT)
     public List<modelLaporanPPDB> laporanRekapStatus(String idPeriode) {
         List<modelLaporanPPDB> daftar = new ArrayList<>();
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             CallableStatement cs = conn.prepareCall("{CALL sp_laporan_ppdb_rekap_status(?)}");
             cs.setString(1, idPeriode);
             ResultSet rs = cs.executeQuery();
@@ -145,15 +149,15 @@ public class modelLaporanPPDB {
     }
     
     // method untuk ambil nama tahun ajaran berdasarkan id periode
-    public String ambilNamaTahunByPeriode(String idPeriode) {
+    public String ambilNamaTahunByTahun(String idTahun) {
         String namaTahun = null;
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(
-                "SELECT tp.nama_tahun FROM periode_ppdb pp " +
-                "JOIN tahun_pelajaran tp ON pp.id_tahun = tp.id_tahun " +
-                "WHERE pp.id_periode = ?");
-            ps.setString(1, idPeriode);
+                "SELECT nama_tahun FROM tahun_pelajaran WHERE id_tahun = ?");
+            ps.setString(1, idTahun);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
                 namaTahun = rs.getString("nama_tahun");
@@ -168,8 +172,10 @@ public class modelLaporanPPDB {
     // method untuk ambil semua tahun pelajaran (tidak tergantung periode_ppdb)
     public List<Object[]> ambilSemuaPeriode() {
         List<Object[]> daftar = new ArrayList<>();
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             
             // Langsung ambil dari tahun_pelajaran
             PreparedStatement ps = conn.prepareStatement(

@@ -26,9 +26,13 @@ public class LoginFrame extends javax.swing.JFrame {
      * Creates new form FrameLogin
      */
     public LoginFrame() {
+        views.util.AppFonts.install();
         // siapin tampilan login dan atur style komponennya
         setDefaultInputStyle();
         initComponents();
+        views.util.AppFonts.apply(this);
+        UiStyles.setSvgIcon(headerLeftLogin, "siapV1Login.svg");
+        UiStyles.aturMarginInput(getContentPane());
         headerLeftLogin.setIcon(new FlatSVGIcon("iconsvg/siapV1Login.svg"));
         UiStyles.setRoundedPanel(PanelKiri, 40, 40, 40, 40, 48, "#ECEDEB", 0f);
         UiStyles.setRoundedPanel(containerTglRole, 4, 4, 4, 4, 100, "#ECEDEB", 0f);
@@ -167,6 +171,10 @@ public class LoginFrame extends javax.swing.JFrame {
         jLabel9 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setMaximumSize(new java.awt.Dimension(1068, 655));
+        setMinimumSize(new java.awt.Dimension(1068, 655));
+        setUndecorated(true);
+        setPreferredSize(new java.awt.Dimension(1068, 655));
         getContentPane().setLayout(new java.awt.CardLayout());
 
         Container1.setBackground(new java.awt.Color(231, 233, 230));
@@ -243,17 +251,17 @@ public class LoginFrame extends javax.swing.JFrame {
         ContainerKiri.setLayout(ContainerKiriLayout);
         ContainerKiriLayout.setHorizontalGroup(
             ContainerKiriLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(headerLeftLogin, javax.swing.GroupLayout.DEFAULT_SIZE, 470, Short.MAX_VALUE)
+            .addComponent(headerLeftLogin, javax.swing.GroupLayout.DEFAULT_SIZE, 368, Short.MAX_VALUE)
             .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 470, Short.MAX_VALUE)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 368, Short.MAX_VALUE)
         );
         ContainerKiriLayout.setVerticalGroup(
             ContainerKiriLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(ContainerKiriLayout.createSequentialGroup()
                 .addComponent(headerLeftLogin)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 195, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 162, Short.MAX_VALUE)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 195, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 163, Short.MAX_VALUE)
                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
@@ -427,9 +435,9 @@ public class LoginFrame extends javax.swing.JFrame {
         PanelKananLayout.setHorizontalGroup(
             PanelKananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, PanelKananLayout.createSequentialGroup()
-                .addContainerGap(144, Short.MAX_VALUE)
+                .addContainerGap(89, Short.MAX_VALUE)
                 .addComponent(ContainerKanan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(144, Short.MAX_VALUE))
+                .addContainerGap(89, Short.MAX_VALUE))
         );
         PanelKananLayout.setVerticalGroup(
             PanelKananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -444,14 +452,14 @@ public class LoginFrame extends javax.swing.JFrame {
         Container1Layout.setHorizontalGroup(
             Container1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(Container1Layout.createSequentialGroup()
-                .addComponent(PanelKiri, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(PanelKiri, javax.swing.GroupLayout.DEFAULT_SIZE, 448, Short.MAX_VALUE)
                 .addGap(16, 16, 16)
-                .addComponent(PanelKanan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(PanelKanan, javax.swing.GroupLayout.DEFAULT_SIZE, 572, Short.MAX_VALUE))
         );
         Container1Layout.setVerticalGroup(
             Container1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(PanelKiri, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(PanelKanan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(PanelKiri, javax.swing.GroupLayout.DEFAULT_SIZE, 623, Short.MAX_VALUE)
+            .addComponent(PanelKanan, javax.swing.GroupLayout.DEFAULT_SIZE, 623, Short.MAX_VALUE)
         );
 
         getContentPane().add(Container1, "card2");

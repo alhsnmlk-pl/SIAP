@@ -55,8 +55,7 @@ public class modelQrSiswa {
         String sqlCariQr = "SELECT token_qr, id_siswa FROM qr_siswa "
                 + "WHERE id_siswa = ? LIMIT 1";
 
-        try {
-            Connection koneksiDatabase = koneksi.getConnection();
+        try (Connection koneksiDatabase = koneksi.getConnection()) {
             if (koneksiDatabase == null) {
                 return false;
             }
@@ -94,8 +93,7 @@ public class modelQrSiswa {
         // siapkan perintah untuk menyimpan token qr dan id siswa sebagai pasangan
         String sql = "INSERT INTO qr_siswa (token_qr, id_siswa) VALUES (?, ?)";
 
-        try {
-            Connection koneksiDatabase = koneksi.getConnection();
+        try (Connection koneksiDatabase = koneksi.getConnection()) {
             if (koneksiDatabase == null) {
                 return false;
             }

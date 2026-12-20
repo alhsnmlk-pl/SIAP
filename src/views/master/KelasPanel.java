@@ -23,6 +23,7 @@ public class KelasPanel extends javax.swing.JPanel {
      */
     public KelasPanel() {
         initComponents();
+        UiStyles.setSvgIconPutih(btnTambahKelas, "IconPlus.svg");
         pnlContainer.setLayout(new WrapLayout(FlowLayout.LEFT, 8, 8));
         UiStyles.setPrimaryButton(btnTambahKelas);
         loadKelas();

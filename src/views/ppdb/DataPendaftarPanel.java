@@ -4,10 +4,9 @@
  */
 package views.ppdb;
 
-import config.GoogleFormsServices;
+import views.util.SinkronGoogleForms;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 import views.util.StyleTabel;
 import views.util.UiStyles;
@@ -19,15 +18,15 @@ import views.util.UiStyles;
 public class DataPendaftarPanel extends javax.swing.JPanel {
 
     private List<String[]> dataPendaftarGoogleForms = new ArrayList<>();
-    private boolean sudahSinkron = false;
+    private boolean sudahMuat = false;
 
     /**
      * Creates new form DataPendaftarPanel
      */
     public DataPendaftarPanel() {
         initComponents();
-        UiStyles.setSvgIcon(btnSinkronGoogleForms, "iconDownload.svg");
-        UiStyles.setSvgIcon(btnDetailVerifikasi, "iconVerifyNonaktif.svg", "iconVerifyAktif.svg");
+        UiStyles.setSvgIcon(btnSinkronGoogleForms, "IconDownload.svg");
+        UiStyles.setSvgIcon(btnDetailVerifikasi, "IconVerifyNonaktif.svg", "IconVerifyAktif.svg");
 
         UiStyles.setSecondaryButton(btnSinkronGoogleForms);
         UiStyles.setPrimaryButton(btnDetailVerifikasi);
@@ -37,12 +36,12 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel1, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel7, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
 
-        // sinkron otomatis saat panel pertama kali tampil
+        // tampilkan hasil terakhir tanpa menyinkronkan ulang
         addHierarchyListener(e -> {
             boolean berubahTampil = (e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0;
-            if (berubahTampil && isShowing() && !sudahSinkron) {
-                sudahSinkron = true;
-                mulaiSInkron();
+            if (berubahTampil && isShowing() && !sudahMuat) {
+                sudahMuat = true;
+                SinkronGoogleForms.ikutiAtauMuat(this::terapkanHasilSinkron);
             }
         });
     }
@@ -50,7 +49,12 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
     void tampilkanDataPendaftar() {
         String statusDipilih = cStatus.getSelectedItem().toString();
 
-        DefaultTableModel tabel = new DefaultTableModel();
+        DefaultTableModel tabel = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int baris, int kolom) {
+                return false;
+            }
+        };
         tabel.addColumn("NISN");
         tabel.addColumn("Nama Lengkap");
         tabel.addColumn("Asal Sekolah");
@@ -79,45 +83,46 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
 
     // Perbarui data pada daftar lokal setelah status dan catatan tersimpan.
     public void perbaruiStatusPendaftar(String statusPendaftar, String catatanVerifikasi) {
-        for (String[] dataPendaftar : dataPendaftarGoogleForms) {
-            if (dataPendaftar[1].equals(statusPendaftar)) {
-                dataPendaftar[23] = catatanVerifikasi;
-                break;
-            }
-        }
-
         tampilkanDataPendaftar();
     }
 
-    // Menjalankan sinkronisasi di latar belakang agar tampilan tetap responsif.
-    void mulaiSInkron() {
-        btnSinkronGoogleForms.setEnabled(false); // menonaktifkan tombol selama proses berjalan
-        btnSinkronGoogleForms.setText("Menyinkronkan..."); // menampilkan status proses kepada pengguna
-        // Ambil data tanpa menghentikan interaksi pengguna dengan aplikasi.
-        new SwingWorker<List<String[]>, Void>() { // menjalankan proses di luar tampilan utama
-            @Override
-            protected List<String[]> doInBackground() { // menjalankan pengambilan data di latar belakang
-                return new GoogleFormsServices().ambilDataPendaftar(); // mengambil data dari spreadsheet
-            }
+    private void terapkanHasilSinkron(SinkronGoogleForms.Hasil hasil) {
+        if (hasil.data != null) {
+            dataPendaftarGoogleForms = hasil.data;
+            tampilkanDataPendaftar();
+        }
+    }
 
-            @Override // menandai bahwa metode hasil sedang ditimpa
-            protected void done() { // menampilkan hasil setelah proses selesai
-                btnSinkronGoogleForms.setEnabled(true); // mengaktifkan kembali tombol
-                btnSinkronGoogleForms.setText("Sinkron google forms"); // mengembalikan teks tombol
-                try { // mencoba mengambil dan menampilkan hasil sinkronisasi
-                    List<String[]> daftarPendaftar = get(); // mengambil hasil sinkronisasi
-                    if (daftarPendaftar == null) { // memeriksa apakah data gagal diambil
-                        views.dialog.info.ModalGagal.showGagal(DataPendaftarPanel.this, "Gagal", "Data tidak berhasil diambil. Periksa koneksi database dan akses spreadsheet.");
-                        return; // menghentikan proses karena data tidak tersedia
-                    }
-                    dataPendaftarGoogleForms = daftarPendaftar;
-                    tampilkanDataPendaftar();
-                    views.dialog.info.ModalInformasi.showMessage(DataPendaftarPanel.this, "Berhasil", daftarPendaftar.size() + " data pendaftar berhasil disinkronkan."); // menampilkan jumlah data yang masuk
-                } catch (Exception kesalahan) {
-                    views.dialog.info.ModalGagal.showGagal(DataPendaftarPanel.this, "Gagal", "Gagal menyinkronkan data: " + kesalahan.getMessage()); // menampilkan penyebab kesalahan
-                }
+    // tampilkan hasil dialog hanya ketika tombol sinkron diklik
+    void mulaiSInkron() {
+        btnSinkronGoogleForms.setEnabled(false);
+        btnSinkronGoogleForms.setText("Menyinkronkan...");
+        SinkronGoogleForms.mulai(hasil -> {
+            btnSinkronGoogleForms.setEnabled(true);
+            btnSinkronGoogleForms.setText("Sinkron google forms");
+            terapkanHasilSinkron(hasil);
+            java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(DataPendaftarPanel.this);
+            if (hasil.berhasil && window instanceof views.MainFrame) {
+                ((views.MainFrame) window).perbaruiDashboardPPDB();
             }
-        }.execute(); // memulai proses sinkronisas
+            if (!isShowing()) {
+                return;
+            }
+            if (!hasil.berhasil) {
+                views.dialog.info.ModalWarning.showWarning(DataPendaftarPanel.this, "Sinkronisasi gagal",
+                        "Periksa periode, spreadsheet, dan koneksi. Data tersimpan tetap ditampilkan jika tersedia.");
+            } else {
+                int total = 0;
+                if (hasil.data != null) {
+                    total = hasil.data.size();
+                }
+                views.dialog.info.ModalInformasi.showMessage(DataPendaftarPanel.this, "Sinkronisasi selesai",
+                        "Data baru: " + hasil.jumlahImpor
+                        + "\nBaris tidak valid: " + hasil.jumlahTidakValid
+                        + "\nNISN ganda di spreadsheet: " + hasil.jumlahDuplikat
+                        + "\nTotal di database: " + total);
+            }
+        });
     }
 
     /**

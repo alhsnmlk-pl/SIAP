@@ -35,13 +35,15 @@ public class ModalEditPengguna extends javax.swing.JDialog {
      */
     public ModalEditPengguna(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        views.util.AppFonts.install();
         initComponents();
+        views.util.AppFonts.apply(this);
 
         UiStyles.setComboBoxStyle(cRole);
         UiStyles.setPrimaryButton(btnSimpan);
         UiStyles.setSecondaryButton(btnBatal);
         
-        UiStyles.setSvgIcon(tglStatus, "CheckBoxNonaktif.svg", "CheckBoxAktif.svg");
+        UiStyles.setSvgIcon(tglStatus, "checkBoxNonaktif.svg", "checkBoxAktif.svg");
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";
@@ -59,6 +61,7 @@ public class ModalEditPengguna extends javax.swing.JDialog {
         this.setResizable(false);
 
 
+        UiStyles.sesuaikanDialogInput(this);
     }
 
 

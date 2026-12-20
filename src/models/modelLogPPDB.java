@@ -112,8 +112,10 @@ public class modelLogPPDB {
                      "ORDER BY tanggal_update DESC " +
                      "LIMIT ?";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setInt(1, limit);
             ResultSet rs = ps.executeQuery();

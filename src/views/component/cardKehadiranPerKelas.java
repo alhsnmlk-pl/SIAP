@@ -4,6 +4,8 @@
  */
 package views.component;
 
+import views.util.UiStyles;
+
 /**
  *
  * @author Al
@@ -15,6 +17,7 @@ public class cardKehadiranPerKelas extends javax.swing.JPanel {
      */
     public cardKehadiranPerKelas() {
         initComponents();
+        UiStyles.setRoundedPanel(this, 8, 16, 8, 16, 24, "#FFFFF", 0f);
     }
 
     public void setData(String namaKelas, int jumlahHadir, int totalSiswa) {
@@ -39,8 +42,9 @@ public class cardKehadiranPerKelas extends javax.swing.JPanel {
 
         setBackground(new java.awt.Color(246, 247, 245));
         setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 16, 8, 16));
-        setMaximumSize(new java.awt.Dimension(2147483647, 41));
-        setMinimumSize(new java.awt.Dimension(141, 41));
+        setMaximumSize(new java.awt.Dimension(2147483647, 44));
+        setMinimumSize(new java.awt.Dimension(189, 44));
+        setPreferredSize(new java.awt.Dimension(189, 44));
         setLayout(new java.awt.BorderLayout(8, 0));
 
         jLabel27.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 14)); // NOI18N

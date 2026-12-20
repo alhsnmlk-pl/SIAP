@@ -26,6 +26,7 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
      */
     public KenaikanKelasPanel() {
         initComponents();
+        UiStyles.setSvgIcon(btnNaikkanKeKelas,  "IconCheckNonaktif.svg","IconCheck.svg");
         
         // atur icon dan style ui komponen
         UiStyles.setSvgIcon(jLabel3, "search.svg");
@@ -42,6 +43,32 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         loadKelas();
         loadTable();
         buttonAktif();
+    }
+
+    private models.modelSemester pilihSemesterTujuan() {
+        List<models.modelSemester> daftar = new modelSiswa().daftarSemesterTujuanKenaikan();
+        if (daftar.isEmpty()) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi",
+                    "Buat semester pada tahun ajaran berikutnya sebelum menaikkan kelas.");
+            return null;
+        }
+        String[] pilihan = new String[daftar.size()];
+        for (int i = 0; i < daftar.size(); i++) {
+            models.modelSemester semester = daftar.get(i);
+            pilihan[i] = semester.getNamaSemester() + " · " + semester.getTanggalMulai()
+                    + " sampai " + semester.getTanggalSelesai();
+        }
+        Object dipilih = javax.swing.JOptionPane.showInputDialog(this, "Pilih semester tujuan kenaikan kelas",
+                "Semester Tujuan", javax.swing.JOptionPane.QUESTION_MESSAGE, null, pilihan, pilihan[0]);
+        if (dipilih == null) {
+            return null;
+        }
+        for (int i = 0; i < pilihan.length; i++) {
+            if (pilihan[i].equals(dipilih)) {
+                return daftar.get(i);
+            }
+        }
+        return null;
     }
 
     void loadKelas() {
@@ -459,7 +486,7 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
 
         jPanel10.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 4, 0));
         jPanel10.setOpaque(false);
-        jPanel10.setPreferredSize(new java.awt.Dimension(182, 39));
+        jPanel10.setPreferredSize(new java.awt.Dimension(170, 39));
         jPanel10.setLayout(new java.awt.CardLayout());
 
         btnNaikkanKeKelas.setBackground(new java.awt.Color(20, 77, 50));
@@ -469,7 +496,7 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         btnNaikkanKeKelas.setText("Naikkan ke Kelas 8");
         btnNaikkanKeKelas.setIconTextGap(8);
         btnNaikkanKeKelas.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnNaikkanKeKelas.setPreferredSize(new java.awt.Dimension(211, 21));
+        btnNaikkanKeKelas.setPreferredSize(new java.awt.Dimension(200, 21));
         btnNaikkanKeKelas.addActionListener(this::btnNaikkanKeKelasActionPerformed);
         jPanel10.add(btnNaikkanKeKelas, "card2");
 
@@ -563,15 +590,31 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
             daftarIdSiswa.add(idSiswa);
         }
 
+        models.modelSemester semesterAktif = new models.modelSemester().ambilSemesterAktif();
+        if (semesterAktif == null || !"Genap".equals(semesterAktif.getNamaSemester())) {
+            views.dialog.info.ModalWarning.showWarning(this, "Validasi",
+                    "Kenaikan kelas dan kelulusan diproses dari semester genap");
+            return;
+        }
+
         // tentukan nama tujuan untuk pesan konfirmasi
         String namaTujuan = "Lulus";
+        models.modelSemester semesterTujuan = null;
         if (!prosesKelulusan) {
             namaTujuan = kelasTujuan.getNamaKelas();
+            semesterTujuan = pilihSemesterTujuan();
+            if (semesterTujuan == null) {
+                return;
+            }
         }
 
         // siapkan pesan konfirmasi
         String judulKonfirmasi = "Konfirmasi Kenaikan Kelas";
         String isiKonfirmasi = "Naikkan " + daftarIdSiswa.size() + " siswa dari " + kelasAsal.getNamaKelas() + " ke " + namaTujuan + "?";
+        if (semesterTujuan != null) {
+            isiKonfirmasi += "\nSemester tujuan: " + semesterTujuan.getNamaSemester()
+                    + " (" + semesterTujuan.getTanggalMulai() + ")";
+        }
         
         if (prosesKelulusan) {
             judulKonfirmasi = "Konfirmasi Kelulusan";
@@ -591,7 +634,8 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
         if (prosesKelulusan) {
             berhasil = siswa.luluskanSiswa(daftarIdSiswa, kelasAsal.getIdKelas());
         } else {
-            berhasil = siswa.naikkanKelas(daftarIdSiswa, kelasAsal.getIdKelas(), kelasTujuan.getIdKelas());
+            berhasil = siswa.naikkanKelas(daftarIdSiswa, kelasAsal.getIdKelas(),
+                    kelasTujuan.getIdKelas(), semesterTujuan.getIdSemester());
         }
 
         // tampilkan pesan error jika gagal

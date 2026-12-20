@@ -129,8 +129,10 @@ public class modelPengguna extends Orang {
                 + "(id_pengguna, username, password, nama_lengkap, email, no_telepon, role, status) "
                 + "VALUES (?, ?, MD5(?), ?, ?, ?, ?, ?)";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
 
             ps.setString(1, idPengguna);
@@ -162,8 +164,10 @@ public class modelPengguna extends Orang {
                     + "WHERE id_pengguna = ?";
         }
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
 
             if (password == null || password.isEmpty()) {
@@ -196,8 +200,10 @@ public class modelPengguna extends Orang {
     public boolean hapus() {
         String sql = "DELETE FROM pengguna WHERE id_pengguna = ?";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
 
             ps.setString(1, idPengguna);
@@ -215,8 +221,10 @@ public class modelPengguna extends Orang {
 
         String sql = "SELECT * FROM pengguna ORDER BY nama_lengkap ASC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
 
@@ -251,8 +259,10 @@ public class modelPengguna extends Orang {
                 + "WHERE nama_lengkap LIKE ? OR username LIKE ? "
                 + "ORDER BY nama_lengkap ASC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             String pola = "%" + keyword.trim() + "%";
             ps.setString(1, pola);
@@ -296,8 +306,10 @@ public class modelPengguna extends Orang {
     public boolean login() {
         String sql = "SELECT * FROM pengguna WHERE username = ? AND password = md5(?) AND role = ? AND status = 'aktif'";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, username);
             ps.setString(2, password);
@@ -357,8 +369,10 @@ public class modelPengguna extends Orang {
                 + "WHERE l.id_pengguna = p.id_pengguna) AS terakhir_masuk "
                 + "FROM pengguna p WHERE p.id_pengguna = ?";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
 
             ps.setString(1, idPengguna);
@@ -421,8 +435,10 @@ public class modelPengguna extends Orang {
                     + "WHERE id_pengguna = ?";
         }
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
 
             ps.setString(1, namaLengkap);

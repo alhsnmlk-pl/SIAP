@@ -26,9 +26,15 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
     private CardSiswaManual cardTerpilih = null;
     private String modeAbsensi = "Berangkat";
     private Timer timerWaktu = null;
+    private Timer timerAlamat;
+    private long mulaiAnimasiAlamat;
+    private int jarakAnimasiAlamat;
 
     public ManualAbsensiPanel() {
         initComponents();
+        pasangAnimasiAlamat();
+        UiStyles.setSvgIcon(jLabel21, "search.svg");
+        UiStyles.setSvgIconPutih(bSimpanAbsensi, "IconCheck.svg");
         UiStyles.setComboBoxStyle(cKelas);
         UiStyles.setComboBoxStyle(cStatus);
         UiStyles.setRoundedPanel(jPanel49, 8, 0, 8, 16, 32, "#ECEDEB", 1f);
@@ -38,27 +44,167 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel45, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel58, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel61, 16, 16, 16, 16, 32, "#F4FAF6", 1f);
-        UiStyles.setRoundedPanel(jPanel69, 16, 16, 16, 16, 16, "#FFFFFF", 1f);
-        UiStyles.setRoundedPanel(jPanel72, 16, 16, 16, 16, 16, "#FFFFFF", 1f);
-        UiStyles.setRoundedPanel(jPanel71, 16, 16, 16, 16, 16, "#FFFFFF", 1f);
+        UiStyles.setRoundedPanel(jPanel69, 16, 16, 16, 16, 16, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel72, 16, 16, 16, 16, 16, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel71, 16, 16, 16, 16, 16, "#ECEDEB", 1f);
         UiStyles.setGreenTextToggle(tglBerangkat);
         tglBerangkat.setSelected(true);
         UiStyles.setGreenTextToggle(tglPulang);
         UiStyles.setRoundedPanel(jPanel14, 4, 4, 4, 4, 100, "#ECEDEB", 1f);
         tWaktu.setEditable(false);
         tWaktu.setFocusable(false);
-        jScrollPane1.setBorder(null);
+        pasangBingkaiDaftarSiswa();
         jScrollPane1.getVerticalScrollBar().setUnitIncrement(16);
 
         timerWaktu = new Timer(1000, e -> {
             SimpleDateFormat formatWaktu = new SimpleDateFormat("HH:mm:ss");
+            formatWaktu.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Jakarta"));
             tWaktu.setText(formatWaktu.format(new Date()));
         });
-        timerWaktu.start();
+        addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0) {
+                if (isShowing()) {
+                    timerWaktu.start();
+                } else {
+                    timerWaktu.stop();
+                }
+            }
+        });
 
         loadKelas();
         loadDataSiswa();
         reset();
+    }
+
+    // bungkus daftar siswa agar sudut dan scrollbar tetap rapi
+    private void pasangBingkaiDaftarSiswa() {
+        jPanel56.remove(jScrollPane1);
+        jScrollPane1.setBorder(null);
+        jScrollPane1.setViewportBorder(null);
+        jScrollPane1.setOpaque(false);
+        jScrollPane1.getViewport().setOpaque(false);
+        jScrollPane1.getViewport().setScrollMode(javax.swing.JViewport.SIMPLE_SCROLL_MODE);
+        jScrollPane1.getVerticalScrollBar().putClientProperty("FlatLaf.style",
+                "width:10; showButtons:false; track:#FFFFFF;"
+                + " hoverTrackColor:#FFFFFF; thumb:#C9D8D0;"
+                + " hoverThumbColor:#A8C0B2; pressedThumbColor:#7A9D89;"
+                + " trackInsets:0,0,0,0; thumbInsets:4,2,4,2; thumbArc:999;");
+        containerSiswa.setOpaque(false);
+
+        PanelDaftarBulat bingkai = new PanelDaftarBulat();
+        bingkai.setLayout(new java.awt.BorderLayout());
+        bingkai.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        bingkai.add(jScrollPane1, java.awt.BorderLayout.CENTER);
+        jPanel56.add(bingkai, "card2");
+    }
+
+    private static class PanelDaftarBulat extends javax.swing.JPanel {
+
+        PanelDaftarBulat() {
+            setOpaque(true);
+        }
+
+        @Override
+        protected boolean isPaintingOrigin() {
+            return true;
+        }
+
+        @Override
+        protected void paintComponent(java.awt.Graphics grafik) {
+            java.awt.Graphics2D g = (java.awt.Graphics2D) grafik.create();
+            java.awt.Container induk = getParent();
+            while (induk instanceof javax.swing.JComponent
+                    && !((javax.swing.JComponent) induk).isOpaque()) {
+                induk = induk.getParent();
+            }
+            if (induk != null && induk.getBackground() != null) {
+                g.setColor(induk.getBackground());
+            } else {
+                g.setColor(getBackground());
+            }
+            g.fillRect(0, 0, getWidth(), getHeight());
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                    java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(java.awt.Color.WHITE);
+            g.fillRoundRect(0, 0, getWidth(), getHeight(), 32, 32);
+            g.dispose();
+        }
+
+        @Override
+        protected void paintChildren(java.awt.Graphics grafik) {
+            java.awt.Graphics2D g = (java.awt.Graphics2D) grafik.create();
+            g.clip(new java.awt.geom.RoundRectangle2D.Double(
+                    1, 1, Math.max(0, getWidth() - 2), Math.max(0, getHeight() - 2), 32, 32));
+            super.paintChildren(g);
+            g.dispose();
+        }
+
+        @Override
+        protected void paintBorder(java.awt.Graphics grafik) {
+            java.awt.Graphics2D garis = (java.awt.Graphics2D) grafik.create();
+            garis.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                    java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            garis.setColor(java.awt.Color.decode("#ECEDEB"));
+            garis.setStroke(new java.awt.BasicStroke(1f));
+            garis.draw(new java.awt.geom.RoundRectangle2D.Double(
+                    0.5, 0.5, Math.max(0, getWidth() - 1),
+                    Math.max(0, getHeight() - 1), 32, 32));
+            garis.dispose();
+        }
+    }
+
+    // gerakkan alamat hanya ketika teks melebihi lebar yang tersedia
+    private void pasangAnimasiAlamat() {
+        timerAlamat = new Timer(30, e -> {
+            long berlalu = (System.nanoTime() - mulaiAnimasiAlamat) / 1_000_000;
+            long durasiGerak = (long) Math.ceil(jarakAnimasiAlamat * 1000.0 / 24);
+            if (berlalu > 1200 + durasiGerak + 1000) {
+                mulaiAnimasiAlamat = System.nanoTime();
+                jScrollPane2.getViewport().setViewPosition(new java.awt.Point(0, 0));
+                return;
+            }
+            int posisi = 0;
+            if (berlalu > 1200) {
+                posisi = (int) Math.min(jarakAnimasiAlamat, (berlalu - 1200) * 24 / 1000);
+            }
+            jScrollPane2.getViewport().setViewPosition(new java.awt.Point(posisi, 0));
+        });
+        jScrollPane2.getViewport().addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                perbaruiAnimasiAlamat();
+            }
+        });
+        tAlamat.addPropertyChangeListener(e -> {
+            if ("text".equals(e.getPropertyName()) || "font".equals(e.getPropertyName())) {
+                perbaruiAnimasiAlamat();
+            }
+        });
+        tAlamat.addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0) {
+                perbaruiAnimasiAlamat();
+            }
+        });
+        perbaruiAnimasiAlamat();
+    }
+
+    // sesuaikan ukuran tampilan dan mulai ulang gerakan saat alamat berubah
+    private void perbaruiAnimasiAlamat() {
+        if (timerAlamat == null) {
+            return;
+        }
+        timerAlamat.stop();
+        javax.swing.JViewport viewport = jScrollPane2.getViewport();
+        java.awt.Dimension ruang = viewport.getExtentSize();
+        java.awt.Dimension teks = tAlamat.getPreferredSize();
+        jarakAnimasiAlamat = Math.max(0, teks.width - ruang.width);
+        viewport.setViewSize(new java.awt.Dimension(
+                Math.max(ruang.width, teks.width), Math.max(ruang.height, teks.height)));
+        viewport.setViewPosition(new java.awt.Point(0, 0));
+        if (tAlamat.isShowing() && ruang.width > 0 && jarakAnimasiAlamat > 0) {
+            mulaiAnimasiAlamat = System.nanoTime();
+            timerAlamat.start();
+        }
     }
 
     private void loadKelas() {
@@ -197,10 +343,9 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         if (modeAbsensi.equals("Berangkat")) {
             status = cStatus.getSelectedItem().toString();
         }
-        String waktu = tWaktu.getText().trim();
-        
-        SimpleDateFormat formatTanggal = new SimpleDateFormat("yyyy-MM-dd");
-        String tanggalHariIni = formatTanggal.format(new Date());
+        java.time.ZonedDateTime sekarang = java.time.ZonedDateTime.now(java.time.ZoneId.of("Asia/Jakarta"));
+        String waktu = sekarang.toLocalTime().withNano(0).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
+        String tanggalHariIni = sekarang.toLocalDate().toString();
         
         // Validasi aturan absensi dan hari libur (hanya untuk berangkat)
         if (modeAbsensi.equals("Berangkat")) {
@@ -208,6 +353,31 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
             String pesanValidasi = model.validasiTanggalAbsensi(tanggalHariIni);
             if (pesanValidasi != null) {
                 views.dialog.info.ModalWarning.showWarning(this, "Tidak Dapat Absen", pesanValidasi);
+                return;
+            }
+            if (status.equals("Hadir") || status.equals("Terlambat")) {
+                models.modelScanQR.AturanAbsensi aturan = new models.modelScanQR().getAturanAbsensiAktif();
+                if (aturan == null) {
+                    views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Aturan absensi belum tersedia");
+                    return;
+                }
+                status = models.modelScanQR.hitungStatusBerangkat(sekarang.toLocalTime(),
+                        aturan.mulaiBerangkat.toLocalTime(), aturan.batasMasuk.toLocalTime(),
+                        aturan.tutupBerangkat.toLocalTime());
+                if (status == null) {
+                    views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Di luar jam berangkat");
+                    return;
+                }
+            }
+        } else {
+            models.modelScanQR.AturanAbsensi aturan = new models.modelScanQR().getAturanAbsensiAktif();
+            if (aturan == null) {
+                views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Aturan absensi belum tersedia");
+                return;
+            }
+            if (sekarang.toLocalTime().isBefore(aturan.jamPulang.toLocalTime())
+                    || sekarang.toLocalTime().isAfter(aturan.tutupPulang.toLocalTime())) {
+                views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Di luar jam pulang");
                 return;
             }
         }
@@ -313,7 +483,6 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         jPanel14 = new javax.swing.JPanel();
         tglBerangkat = new javax.swing.JToggleButton();
         tglPulang = new javax.swing.JToggleButton();
-        jPanel32 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
         jPanel45 = new javax.swing.JPanel();
         jPanel46 = new javax.swing.JPanel();
@@ -361,6 +530,7 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         tJenisKelamin = new javax.swing.JLabel();
         jPanel72 = new javax.swing.JPanel();
         lbll = new javax.swing.JLabel();
+        jScrollPane2 = new javax.swing.JScrollPane();
         tAlamat = new javax.swing.JLabel();
         jPanel71 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
@@ -408,11 +578,7 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         tglBerangkat.setText("Berangkat");
         tglBerangkat.setFocusPainted(false);
         tglBerangkat.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        tglBerangkat.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                tglBerangkatActionPerformed(evt);
-            }
-        });
+        tglBerangkat.addActionListener(this::tglBerangkatActionPerformed);
         jPanel14.add(tglBerangkat);
 
         tglPulang.setBackground(new java.awt.Color(241, 245, 249));
@@ -421,11 +587,7 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         tglPulang.setText("Pulang");
         tglPulang.setFocusPainted(false);
         tglPulang.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        tglPulang.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                tglPulangActionPerformed(evt);
-            }
-        });
+        tglPulang.addActionListener(this::tglPulangActionPerformed);
         jPanel14.add(tglPulang);
 
         jPanel9.add(jPanel14);
@@ -454,8 +616,6 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         );
 
         add(pnlHeader, java.awt.BorderLayout.PAGE_START);
-
-        jPanel32.setLayout(new java.awt.CardLayout());
 
         jPanel1.setLayout(new java.awt.GridLayout(1, 2, 16, 16));
 
@@ -546,7 +706,7 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         jLabel22.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel53.add(jLabel22, java.awt.BorderLayout.PAGE_START);
 
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Hadir", "Sakit", "Izin", "Alpa", "Terlambat" }));
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Hadir", "Sakit", "Izin", "Alpha", "Terlambat" }));
         cStatus.addActionListener(this::cStatusActionPerformed);
         jPanel53.add(cStatus, java.awt.BorderLayout.CENTER);
 
@@ -582,7 +742,6 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
 
         jScrollPane1.setBackground(new java.awt.Color(255, 255, 255));
         jScrollPane1.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        jScrollPane1.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
 
         containerSiswa.setBackground(new java.awt.Color(255, 255, 255));
         containerSiswa.setLayout(new javax.swing.BoxLayout(containerSiswa, javax.swing.BoxLayout.PAGE_AXIS));
@@ -698,7 +857,7 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         jPanel68.add(jPanel69);
 
         jPanel72.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel72.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        jPanel72.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 16, 12, 16));
         jPanel72.setLayout(new java.awt.GridLayout(2, 0, 4, 4));
 
         lbll.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
@@ -706,9 +865,18 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         lbll.setText("Alamat");
         jPanel72.add(lbll);
 
+        jScrollPane2.setBackground(new java.awt.Color(255, 255, 255));
+        jScrollPane2.setBorder(null);
+        jScrollPane2.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        jScrollPane2.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
+
+        tAlamat.setBackground(new java.awt.Color(255, 255, 255));
         tAlamat.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         tAlamat.setText("Nganjuk");
-        jPanel72.add(tAlamat);
+        tAlamat.setOpaque(true);
+        jScrollPane2.setViewportView(tAlamat);
+
+        jPanel72.add(jScrollPane2);
 
         jPanel68.add(jPanel72);
 
@@ -748,9 +916,7 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
 
         jPanel1.add(jPanel58);
 
-        jPanel32.add(jPanel1, "card2");
-
-        add(jPanel32, java.awt.BorderLayout.CENTER);
+        add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
 
@@ -800,7 +966,6 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel14;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JPanel jPanel32;
     private javax.swing.JPanel jPanel45;
     private javax.swing.JPanel jPanel46;
     private javax.swing.JPanel jPanel47;
@@ -829,6 +994,7 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel72;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
     private javax.swing.JLabel lblHurufDepan;

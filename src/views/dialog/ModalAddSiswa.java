@@ -39,7 +39,9 @@ public class ModalAddSiswa extends javax.swing.JDialog {
      */
     public ModalAddSiswa(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        views.util.AppFonts.install();
         initComponents();
+        views.util.AppFonts.apply(this);
         loadDaftarKelas();
 
         UiStyles.setComboBoxStyle(cJenisKelamin);
@@ -65,6 +67,7 @@ public class ModalAddSiswa extends javax.swing.JDialog {
         this.setResizable(false);
 
         resetForm();
+        UiStyles.sesuaikanDialogInput(this);
     }
 
     private void resetForm() {

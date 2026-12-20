@@ -145,17 +145,19 @@ public class modelRekapPPDB {
     // JOIN pendaftar p ON p.id_periode = pp.id_periode
     // GROUP BY pp.id_periode, tp.nama_tahun, pp.kuota,
     //          COALESCE(NULLIF(TRIM(p.nama_sekolah), ''), 'Tidak diketahui');
-    // Mengambil rekap asal sekolah hanya dari periode yang sedang dibuka pada tahun aktif.
+    // Mengambil rekap asal sekolah hanya dari periode yang sedang dibuka yang sedang dibuka.
     public List<modelRekapPPDB> tampilRekapPeriodeAktif() {
         List<modelRekapPPDB> daftarRekap = new ArrayList<>();
         String sql = "SELECT * FROM view_data_rekap_ppdb v "
                 + "JOIN periode_ppdb pp ON pp.id_periode = v.id_periode "
                 + "JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun "
-                + "WHERE pp.status = 'Buka' AND tp.status = 'Aktif' "
+                + "WHERE pp.status = 'Buka' "
                 + "ORDER BY v.nama_sekolah ASC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
 
@@ -182,7 +184,7 @@ public class modelRekapPPDB {
         return daftarRekap;
     }
 
-    // Mengambil ringkasan satu periode PPDB yang sedang dibuka pada tahun aktif.
+    // Mengambil ringkasan satu periode PPDB yang sedang dibuka yang sedang dibuka.
     public modelRekapPPDB tampilRingkasanPeriodeAktif() {
         String sql = "SELECT pp.id_periode, tp.nama_tahun, pp.kuota, "
                 + "COUNT(p.id_pendaftar) AS jumlah_pendaftar, "
@@ -195,12 +197,14 @@ public class modelRekapPPDB {
                 + "FROM periode_ppdb pp "
                 + "JOIN tahun_pelajaran tp ON tp.id_tahun = pp.id_tahun "
                 + "LEFT JOIN pendaftar p ON p.id_periode = pp.id_periode "
-                + "WHERE pp.status = 'Buka' AND tp.status = 'Aktif' "
+                + "WHERE pp.status = 'Buka' "
                 + "GROUP BY pp.id_periode, tp.nama_tahun, pp.kuota "
                 + "ORDER BY tp.nama_tahun DESC LIMIT 1";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
 

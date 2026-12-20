@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 import models.modelPendaftar;
-import models.modelPeriodePPDB;
 import views.util.UiStyles;
 
 /**
@@ -25,11 +24,14 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
     public DetailVerifikasiPanel() {
         // siapin tampilan panel detail verifikasi
         initComponents();
+        UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(jPanel5, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
+        UiStyles.setRoundedPanel(badgeStatus, 0, 0, 0, 0, 8, "#ECEDEB", 0f);
         UiStyles.setSecondaryButton(btnKembaliKeDaftar);
         UiStyles.setSecondaryButton(btnUbah);
-        UiStyles.setPrimaryButton(btnSimpan);
          
         UiStyles.setComboBoxStyle(cStatus);
+        UiStyles.setTextAreaStyle(tCatatan, jScrollPane1);
          
         UiStyles.setSvgIcon(btnKembaliKeDaftar, "iconKembali.svg");
         perbaruiBadgeStatus();
@@ -71,7 +73,6 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         if (dataPendaftar.length > 24) {
             sudahTersimpan = "TERSIMPAN".equals(dataPendaftar[24]);
         }
-        btnSimpan.setEnabled(!sudahTersimpan);
         btnUbah.setEnabled(sudahTersimpan);
         perbaruiBadgeStatus();
     }
@@ -109,6 +110,16 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         return "Menunggu";
     }
 
+    private LocalDate bacaTanggal(String nilai) {
+        String tanggal = nilai.trim().split("\\s+")[0];
+        if (tanggal.contains("-")) {
+            return LocalDate.parse(tanggal);
+        } else {
+            return LocalDate.parse(tanggal, DateTimeFormatter.ofPattern("d/M/uuuu")
+                    .withResolverStyle(java.time.format.ResolverStyle.STRICT));
+        }
+    }
+
     // Memindahkan data yang tampil di panel ke objek model untuk disimpan.
     private modelPendaftar ambilDataPendaftar() {
         modelPendaftar data = new modelPendaftar();
@@ -116,24 +127,28 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         data.setIdPeriode(dataPendaftarTerpilih[1]);
         String tanggaldaftar = dataPendaftarTerpilih[2];
 
-        DateTimeFormatter asal = DateTimeFormatter.ofPattern("dd/MM/yyyy H:mm:ss");
-        String tanggalSql = LocalDate.parse(tanggaldaftar, asal).toString();
+        String tanggalSql = bacaTanggal(tanggaldaftar).toString();
 
         data.setTanggalDaftar(tanggalSql);
         data.setNamaLengkap(tNamaLengkap.getText().trim());
         data.setNisn(tNisn.getText().trim());
+        if (data.getNamaLengkap().isEmpty() || !data.getNisn().matches("[0-9]{10}")) {
+            throw new IllegalArgumentException("Nama dan NISN harus valid");
+        }
         String jk = tJenisKelamin.getText().trim();
 
-        if (jk.equalsIgnoreCase("Perempuan")) {
+        if (jk.equalsIgnoreCase("Perempuan") || jk.equalsIgnoreCase("P")) {
             data.setJenisKelamin("P");
-        } else if (jk.equalsIgnoreCase("Laki-laki")) {
+        } else if (jk.equalsIgnoreCase("Laki-laki") || jk.equalsIgnoreCase("L")) {
             data.setJenisKelamin("L");
+        } else {
+            throw new IllegalArgumentException("Jenis kelamin tidak valid");
         }
         data.setTempatLahir(tTempatLahir.getText().trim());
         String tgl = tTanggalLahir.getText().trim();
-        DateTimeFormatter format = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
-        data.setTanggalLahir(LocalDate.parse(tgl, format).toString());
+        if (!tgl.isEmpty()) {
+            data.setTanggalLahir(bacaTanggal(tgl).toString());
+        }
         data.setAnakKe(tAnakKe.getText().trim());
         data.setJumlahSaudara(tJumlahSaudara.getText().trim());
         data.setAlamat(tAlamat.getText().trim());
@@ -159,7 +174,6 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         dataPendaftarTerpilih[0] = data.getStatus();
         dataPendaftarTerpilih[23] = data.getCatatanVerifikasi();
         dataPendaftarTerpilih[24] = "TERSIMPAN";
-        btnSimpan.setEnabled(false);
         btnUbah.setEnabled(true);
         cStatus.setSelectedItem(ubahStatusMenjadiLabel(data.getStatus()));
         perbaruiBadgeStatus();
@@ -174,45 +188,7 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
                 this, "Berhasil", "Data pendaftar berhasil disimpan");
     }
 
-    // Menyimpan data lengkap jika pendaftar belum ada di database.
-    private void tambahPendaftar() {
-        if (dataPendaftarTerpilih == null) {
-            views.dialog.info.ModalWarning.showWarning(
-                    this, "Peringatan", "Pilih data pendaftar terlebih dahulu");
-            return;
-        }
 
-        modelPendaftar data = ambilDataPendaftar();
-        
-        // Validasi kuota jika status adalah "Diterima"
-        if ("Diterima".equals(data.getStatus())) {
-            // Ambil data periode PPDB
-            modelPeriodePPDB periode = new modelPeriodePPDB().ambilPeriodeById(data.getIdPeriode());
-            if (periode == null) {
-                views.dialog.info.ModalWarning.showWarning(
-                        this, "Peringatan", "Data periode PPDB tidak ditemukan");
-                return;
-            }
-            
-            // Hitung jumlah pendaftar yang sudah diterima
-            int jumlahDiterima = new modelPendaftar().hitungJumlahDiterima(data.getIdPeriode());
-            int kuota = periode.getKuota();
-            
-            // Cek apakah kuota sudah penuh
-            if (jumlahDiterima >= kuota) {
-                views.dialog.info.ModalWarning.showWarning(
-                        this, "Kuota Penuh", 
-                        "Kuota PPDB sudah penuh (" + jumlahDiterima + "/" + kuota + "). " +
-                        "Tidak dapat menerima pendaftar baru.");
-                return;
-            }
-            
-        }
-        
-        if (data.tambah()) {
-            perbaruiSetelahSimpan(data);
-        }
-    }
 
     // Menyimpan status dan catatan saja jika pendaftar sudah ada di database.
     private void ubahVerifikasi() {
@@ -221,43 +197,11 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
                     this, "Peringatan", "Pilih data pendaftar terlebih dahulu");
             return;
         }
-
-        modelPendaftar data = ambilDataPendaftar();
-        String statusLama = dataPendaftarTerpilih[0];
-        String statusBaru = data.getStatus();
-        
-        // Validasi kuota jika status diubah menjadi "Diterima" (dari status lain)
-        if ("Diterima".equals(statusBaru) && !"Diterima".equals(statusLama)) {
-            // Ambil data periode PPDB
-            modelPeriodePPDB periode = new modelPeriodePPDB().ambilPeriodeById(data.getIdPeriode());
-            if (periode == null) {
-                views.dialog.info.ModalWarning.showWarning(
-                        this, "Peringatan", "Data periode PPDB tidak ditemukan");
-                return;
-            }
-            
-            // Hitung jumlah pendaftar yang sudah diterima
-            int jumlahDiterima = new modelPendaftar().hitungJumlahDiterima(data.getIdPeriode());
-            int kuota = periode.getKuota();
-            
-            // Cek apakah kuota sudah penuh
-            if (jumlahDiterima >= kuota) {
-                views.dialog.info.ModalWarning.showWarning(
-                        this, "Kuota Penuh", 
-                        "Kuota PPDB sudah penuh (" + jumlahDiterima + "/" + kuota + "). " +
-                        "Tidak dapat menerima pendaftar baru.");
-                return;
-            }
-            
-            // Peringatan jika mendekati kuota penuh
-            if (jumlahDiterima >= kuota - 5) {
-                int sisa = kuota - jumlahDiterima;
-                views.dialog.info.ModalWarning.showWarning(
-                        this, "Peringatan Kuota", 
-                        "Kuota hampir penuh! Sisa kuota: " + sisa + " dari " + kuota);
-            }
-        }
-        
+        modelPendaftar data = new modelPendaftar();
+        data.setNisn(dataPendaftarTerpilih[4]);
+        data.setIdPeriode(dataPendaftarTerpilih[1]);
+        data.setStatus(cStatus.getSelectedItem().toString());
+        data.setCatatanVerifikasi(tCatatan.getText().trim());
         if (data.ubah()) {
             perbaruiSetelahSimpan(data);
         }
@@ -279,7 +223,6 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
-        btnSimpan = new javax.swing.JButton();
         btnUbah = new javax.swing.JButton();
         jPanel5 = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
@@ -452,13 +395,6 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         jPanel4.setPreferredSize(new java.awt.Dimension(308, 40));
         jPanel4.setLayout(new java.awt.GridLayout(1, 2, 8, 8));
 
-        btnSimpan.setBackground(new java.awt.Color(20, 77, 50));
-        btnSimpan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        btnSimpan.setForeground(new java.awt.Color(255, 255, 255));
-        btnSimpan.setText("Simpan");
-        btnSimpan.addActionListener(this::btnSimpanActionPerformed);
-        jPanel4.add(btnSimpan);
-
         btnUbah.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         btnUbah.setForeground(new java.awt.Color(20, 77, 50));
         btnUbah.setText("Ubah");
@@ -481,7 +417,7 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
 
         jPanel5.add(jPanel6, java.awt.BorderLayout.PAGE_START);
 
-        jPanel7.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 16, 24));
+        jPanel7.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 24, 24));
         jPanel7.setOpaque(false);
         jPanel7.setLayout(new java.awt.BorderLayout());
 
@@ -1012,10 +948,6 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_tAlamatSekolahActionPerformed
 
-    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
-        tambahPendaftar();
-    }//GEN-LAST:event_btnSimpanActionPerformed
-
     private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
         ubahVerifikasi();
     }//GEN-LAST:event_btnUbahActionPerformed
@@ -1036,7 +968,6 @@ public class DetailVerifikasiPanel extends javax.swing.JPanel {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel badgeStatus;
     private javax.swing.JButton btnKembaliKeDaftar;
-    private javax.swing.JButton btnSimpan;
     private javax.swing.JButton btnUbah;
     private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JLabel jLabel1;

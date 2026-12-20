@@ -34,7 +34,10 @@ public class ModalEditTahunPelajaran extends javax.swing.JDialog {
      */
     public ModalEditTahunPelajaran(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        views.util.AppFonts.install();
         initComponents();
+        views.util.AppFonts.apply(this);
+        UiStyles.setSvgIconPutih(btnSimpan, "IconCheck.svg");
         
         UiStyles.setPrimaryButton(btnSimpan);
         UiStyles.setSecondaryButton(btnBatal);
@@ -54,6 +57,7 @@ public class ModalEditTahunPelajaran extends javax.swing.JDialog {
         this.setSize(512, 296);
 
         this.setResizable(false);
+        UiStyles.sesuaikanDialogInput(this);
     }
 
     /**

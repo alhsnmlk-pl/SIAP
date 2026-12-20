@@ -142,8 +142,10 @@ public class modelLogAbsensi {
                      "ORDER BY waktu_scan DESC " +
                      "LIMIT ?";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setInt(1, limit);
             ResultSet rs = ps.executeQuery();
@@ -177,8 +179,10 @@ public class modelLogAbsensi {
                      "WHERE DATE(waktu_scan) = ? " +
                      "ORDER BY waktu_scan DESC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, tanggal);
             ResultSet rs = ps.executeQuery();

@@ -7,10 +7,8 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import models.modelPendaftar;
 import models.modelPeriodePPDB;
@@ -27,6 +25,45 @@ public class GoogleFormsServices {
     private static final int JUMLAH_KOLOM_FORM = 21;
 
     // jumlah isi array pendaftar setelah diolah
+    private static final String[] JUDUL_KOLOM = {
+        "Cap waktu", "Nama Lengkap", "NISN", "Jenis Kelamin", "Tempat Lahir",
+        "Tanggal Lahir", "Anak ke", "Jumlah Saudara", "Alamat", "Nama Ibu",
+        "Nama Bapak", "Agama", "Pendidikan Ibu", "Pendidikan Bapak",
+        "Penghasilan Orang Tua", "Pekerjaan Ibu", "Pekerjaan Bapak",
+        "No. Telepon / HP", "Alamat Orang Tua", "Dari SD/MI", "Alamat Sekolah"
+    };
+
+    private String normalisasiJudul(String judul) {
+        if (judul == null) {
+            return "";
+        }
+        return judul.replace("\uFEFF", "").trim().replaceAll("\\s+", " ")
+                .toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private String periksaJudul(String[] judul) {
+        if (judul == null) {
+            return "Spreadsheet kosong atau tidak memiliki baris judul.";
+        }
+        StringBuilder pesan = new StringBuilder();
+        if (judul.length != JUDUL_KOLOM.length) {
+            pesan.append("Jumlah kolom ").append(judul.length)
+                    .append(", seharusnya ").append(JUDUL_KOLOM.length).append(".\n");
+        }
+        int batas = Math.min(judul.length, JUDUL_KOLOM.length);
+        for (int i = 0; i < batas; i++) {
+            if (!normalisasiJudul(judul[i]).equals(normalisasiJudul(JUDUL_KOLOM[i]))) {
+                pesan.append("Kolom ").append(i + 1).append(" seharusnya \"")
+                        .append(JUDUL_KOLOM[i]).append("\", ditemukan \"")
+                        .append(judul[i]).append("\".\n");
+            }
+        }
+        if (pesan.length() > 0) {
+            return pesan.toString().trim();
+        }
+        return null;
+    }
+
     // 2 kolom tambahan di depan + 21 kolom form + 2 kolom tambahan di belakang
     private static final int JUMLAH_ELEMEN_PENDAFTAR = 25;
 
@@ -42,6 +79,22 @@ public class GoogleFormsServices {
     private static final int KOLOM_CSV_NAMA = 1;
     private static final int KOLOM_CSV_NISN = 2;
 
+    private int jumlahImpor;
+    private int jumlahTidakValid;
+    private int jumlahDuplikat;
+
+    public int getJumlahImpor() {
+        return jumlahImpor;
+    }
+
+    public int getJumlahTidakValid() {
+        return jumlahTidakValid;
+    }
+
+    public int getJumlahDuplikat() {
+        return jumlahDuplikat;
+    }
+
     // ===================== alur utama =====================
 
     // method ini digunakan untuk mengambil seluruh data pendaftar dari spreadsheet
@@ -49,6 +102,9 @@ public class GoogleFormsServices {
     // mengembalikan list pendaftar (satu elemen = satu array berisi 25 data) atau null jika ada langkah yang gagal
     // method bantu di bawah ditulis berurutan sesuai langkah di method ini
     public List<String[]> ambilDataPendaftar() {
+        jumlahImpor = 0;
+        jumlahTidakValid = 0;
+        jumlahDuplikat = 0;
         HttpURLConnection koneksi = null;
 
         try {
@@ -79,29 +135,62 @@ public class GoogleFormsServices {
                 return null;
             }
 
-            // langkah 5 ambil status pendaftar yang sudah pernah disimpan di database
             List<modelPendaftar> statusTersimpan =
-                    new modelPendaftar().tampilStatusPendaftar(periodeAktif.getIdPeriode());
+                    new modelPendaftar().tampilStatusPendaftar(periodeAktif.getIdPeriode(), true);
             if (statusTersimpan == null) {
                 return null;
             }
-
-            // langkah 6 pendaftar yang sudah ada di database memakai status
-            // dan catatan lamanya agar tidak ter-reset menjadi menunggu lagi
-            updateStatusDariDatabase(daftarPendaftar, statusTersimpan);
+            Set<String> sudahAda = new HashSet<>();
+            for (modelPendaftar data : statusTersimpan) {
+                sudahAda.add(data.getNisn());
+            }
+            List<modelPendaftar> baru = new ArrayList<>();
+            for (String[] baris : daftarPendaftar) {
+                if (!sudahAda.contains(baris[INDEX_NISN])) {
+                    modelPendaftar data = buatModel(baris);
+                    if (data != null) {
+                        baru.add(data);
+                    } else {
+                        jumlahTidakValid++;
+                    }
+                }
+            }
+            jumlahImpor = modelPendaftar.imporBaru(periodeAktif.getIdPeriode(), baru);
+            statusTersimpan = new modelPendaftar().tampilStatusPendaftar(periodeAktif.getIdPeriode(), true);
+            if (statusTersimpan == null) {
+                return null;
+            }
+            daftarPendaftar.clear();
+            gabungkanDatabase(daftarPendaftar, statusTersimpan, periodeAktif.getIdPeriode());
 
             // semua langkah berhasil, kembalikan hasilnya
             return daftarPendaftar;
 
         } catch (Exception e) {
-            // jika terjadi error apa pun, kembalikan null
-            return null;
+            throw new IllegalStateException("Sinkronisasi gagal", e);
         } finally {
             // tutup koneksi jika masih terbuka
             if (koneksi != null) {
                 koneksi.disconnect();
             }
         }
+    }
+
+    public List<String[]> ambilDataTersimpan() {
+        List<modelPeriodePPDB> periode = new modelPeriodePPDB().tampilPeriodeAktif(true);
+        if (periode == null || periode.size() != 1) {
+            return null;
+        }
+        String idPeriode = periode.get(0).getIdPeriode();
+        List<modelPendaftar> data = new modelPendaftar().tampilStatusPendaftar(idPeriode, true);
+        if (data == null) {
+            return null;
+        }
+        List<String[]> daftar = new ArrayList<>();
+        for (modelPendaftar pendaftar : data) {
+            daftar.add(dariDatabase(pendaftar, idPeriode));
+        }
+        return daftar;
     }
 
     // ===================== method bantu (urut sesuai langkah di ambilDataPendaftar) =====================
@@ -112,7 +201,7 @@ public class GoogleFormsServices {
     // jika tidak ada, lebih dari satu, atau link kosong, hasilnya null
     // karena sistem tidak dapat memastikan spreadsheet mana yang dimaksud
     private modelPeriodePPDB cariPeriodeAktif() {
-        List<modelPeriodePPDB> periodeTerbuka = new modelPeriodePPDB().tampilPeriodeAktif();
+        List<modelPeriodePPDB> periodeTerbuka = new modelPeriodePPDB().tampilPeriodeAktif(true);
         if (periodeTerbuka == null || periodeTerbuka.size() != 1) {
             return null;
         }
@@ -204,13 +293,18 @@ public class GoogleFormsServices {
             Set<String> nisnSudahDiproses = new HashSet<>();
 
             // baris pertama adalah header (judul kolom), jadi dilewati
-            csvReader.readNext();
+            String[] judul = csvReader.readNext();
+            String kesalahanJudul = periksaJudul(judul);
+            if (kesalahanJudul != null) {
+                throw new IllegalArgumentException(kesalahanJudul);
+            }
 
             String[] baris;
             while ((baris = csvReader.readNext()) != null) {
 
                 // baris dengan kolom yang kurang dianggap tidak lengkap
                 if (baris.length < JUMLAH_KOLOM_FORM) {
+                    jumlahTidakValid++;
                     continue;
                 }
 
@@ -220,11 +314,12 @@ public class GoogleFormsServices {
                 // syarat data valid nama terisi, nisn tepat 10 digit angka
                 // dan nisn belum pernah dipakai oleh baris sebelumnya
                 // set add akan mengembalikan false jika nisn sudah ada (ganda)
-                boolean namaKosong = nama.isEmpty();
-                boolean nisnTidakValid = !nisn.matches("\\d{10}");
-                boolean nisnGanda = !nisnSudahDiproses.add(nisn);
-
-                if (namaKosong || nisnTidakValid || nisnGanda) {
+                if (nama.isEmpty() || !nisn.matches("[0-9]{10}")) {
+                    jumlahTidakValid++;
+                    continue;
+                }
+                if (!nisnSudahDiproses.add(nisn)) {
+                    jumlahDuplikat++;
                     continue;
                 }
 
@@ -234,9 +329,10 @@ public class GoogleFormsServices {
 
             return daftarPendaftar;
 
+        } catch (IllegalArgumentException e) {
+            throw e;
         } catch (Exception e) {
-            // jika terjadi error saat membaca csv, kembalikan null
-            return null;
+            throw new IllegalStateException("Gagal membaca spreadsheet", e);
         }
     }
 
@@ -272,62 +368,152 @@ public class GoogleFormsServices {
     // sehingga status dan catatan verifikasinya diambil dari database
     // (bukan nilai awal menunggu) lalu ditandai tersimpan
     // pendaftar yang tidak cocok dibiarkan tetap baru
-    private void updateStatusDariDatabase(List<String[]> daftarPendaftar,
-                                          List<modelPendaftar> statusTersimpan) {
-        // buat kamus nisn ke data database agar pencarian cepat tanpa loop di dalam loop
-        Map<String, modelPendaftar> statusPerNisn = new HashMap<>();
-        for (modelPendaftar tersimpan : statusTersimpan) {
-            if (tersimpan.getNisn() != null) {
-                statusPerNisn.put(tersimpan.getNisn().trim(), tersimpan);
-            }
+    private String tanggalSql(String nilai, boolean waktu) {
+        if (nilai == null || nilai.trim().isEmpty()) {
+            return null;
         }
-
-        // periksa satu per satu pendaftar dari spreadsheet, apakah sudah ada di database
-        for (String[] pendaftar : daftarPendaftar) {
-            modelPendaftar tersimpan = statusPerNisn.get(pendaftar[INDEX_NISN].trim());
-            if (tersimpan == null) {
-                continue; // pendaftar baru, biarkan nilai awalnya
-            }
-
-            pendaftar[INDEX_STATUS] = tersimpan.getStatus();
-            pendaftar[INDEX_CATATAN] = tersimpan.getCatatanVerifikasi() == null
-                    ? "" : tersimpan.getCatatanVerifikasi();
-            pendaftar[INDEX_PENANDA] = "TERSIMPAN";
+        String[] bagian = nilai.trim().split("\\s+", 2);
+        java.time.LocalDate tanggal;
+        if (bagian[0].contains("-")) {
+            tanggal = java.time.LocalDate.parse(bagian[0]);
+        } else {
+            tanggal = java.time.LocalDate.parse(bagian[0],
+                    java.time.format.DateTimeFormatter.ofPattern("d/M/uuuu")
+                            .withResolverStyle(java.time.format.ResolverStyle.STRICT));
         }
+        if (waktu && bagian.length == 2) {
+            java.time.LocalTime jam;
+            try {
+                jam = java.time.LocalTime.parse(bagian[1],
+                        java.time.format.DateTimeFormatter.ofPattern("H:mm[:ss]"));
+            } catch (java.time.format.DateTimeParseException e) {
+                jam = java.time.LocalTime.parse(bagian[1],
+                        new java.time.format.DateTimeFormatterBuilder().parseCaseInsensitive()
+                                .appendPattern("h:mm[:ss] a").toFormatter(java.util.Locale.US));
+            }
+            return tanggal + " " + jam.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
+        }
+        return tanggal.toString();
+    }
+
+    private modelPendaftar buatModel(String[] baris) {
+        try {
+            modelPendaftar data = new modelPendaftar();
+            String jk = baris[5].trim();
+            if ("Laki-laki".equalsIgnoreCase(jk) || "L".equalsIgnoreCase(jk)) {
+                data.setJenisKelamin("L");
+            } else if ("Perempuan".equalsIgnoreCase(jk) || "P".equalsIgnoreCase(jk)) {
+                data.setJenisKelamin("P");
+            } else {
+                return null;
+            }
+            if (tanggalSql(baris[2], true) == null || baris[3].trim().isEmpty()) {
+                return null;
+            }
+            data.setTanggalDaftar(tanggalSql(baris[2], true));
+            data.setNamaLengkap(baris[3].trim());
+            data.setNisn(baris[4].trim());
+            data.setTempatLahir(baris[6].trim());
+            data.setTanggalLahir(tanggalSql(baris[7], false));
+            data.setAnakKe(baris[8].trim());
+            data.setJumlahSaudara(baris[9].trim());
+            data.setAlamat(baris[10].trim());
+            data.setNamaIbu(baris[11].trim());
+            data.setNamaBapak(baris[12].trim());
+            data.setAgama(baris[13].trim());
+            data.setPendidikanIbu(baris[14].trim());
+            data.setPendidikanBapak(baris[15].trim());
+            data.setPenghasilan(baris[16].trim());
+            data.setPekerjaanIbu(baris[17].trim());
+            data.setPekerjaanBapak(baris[18].trim());
+            data.setNoTeleponOrangTua(baris[19].trim());
+            data.setAlamatOrangTua(baris[20].trim());
+            data.setNamaSekolah(baris[21].trim());
+            data.setAlamatSekolah(baris[22].trim());
+            for (String angka : new String[]{data.getAnakKe(), data.getJumlahSaudara()}) {
+                if (angka != null && !angka.isEmpty() && Integer.parseInt(angka) < 0) {
+                    return null;
+                }
+            }
+            int[][] batas = {{3, 120}, {6, 100}, {11, 120}, {12, 120}, {13, 30},
+                {14, 30}, {15, 30}, {16, 100}, {17, 80}, {18, 80}, {19, 20}, {21, 150}};
+            for (int[] kolom : batas) {
+                if (baris[kolom[0]].trim().length() > kolom[1]) {
+                    return null;
+                }
+            }
+            return data;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private void gabungkanDatabase(List<String[]> daftar, List<modelPendaftar> tersimpan, String idPeriode) {
+        for (modelPendaftar data : tersimpan) {
+            daftar.add(dariDatabase(data, idPeriode));
+        }
+    }
+
+    private String[] dariDatabase(modelPendaftar data, String idPeriode) {
+        String[] baris = new String[JUMLAH_ELEMEN_PENDAFTAR];
+        baris[0] = data.getStatus();
+        baris[1] = idPeriode;
+        baris[23] = data.getCatatanVerifikasi();
+        baris[24] = "TERSIMPAN";
+        baris[2] = data.getTanggalDaftar();
+        baris[3] = data.getNamaLengkap();
+        baris[4] = "";
+        if (data.getNisn() != null) {
+            baris[4] = data.getNisn();
+        }
+        baris[5] = data.getJenisKelamin();
+        baris[6] = data.getTempatLahir();
+        baris[7] = data.getTanggalLahir();
+        baris[8] = data.getAnakKe();
+        baris[9] = data.getJumlahSaudara();
+        baris[10] = data.getAlamat();
+        baris[11] = data.getNamaIbu();
+        baris[12] = data.getNamaBapak();
+        baris[13] = data.getAgama();
+        baris[14] = data.getPendidikanIbu();
+        baris[15] = data.getPendidikanBapak();
+        baris[16] = data.getPenghasilan();
+        baris[17] = data.getPekerjaanIbu();
+        baris[18] = data.getPekerjaanBapak();
+        baris[19] = data.getNoTeleponOrangTua();
+        baris[20] = data.getAlamatOrangTua();
+        baris[21] = data.getNamaSekolah();
+        baris[22] = data.getAlamatSekolah();
+        return baris;
     }
 
     // ===================== method public tambahan =====================
 
-    // method ini digunakan untuk memeriksa apakah link spreadsheet valid dan dapat dibuka
-    // dipakai saat admin menyimpan link spreadsheet pada periode ppdb
-    // mengembalikan true jika link benar dan google menjawab dengan kode 200 (ok)
-    // ditaruh paling bawah karena hanya memakai method bantu yang sudah ada di atas
-    public boolean ujiKoneksiSpreadsheet(String linkSpreadsheet) {
+    public String periksaSpreadsheet(String linkSpreadsheet) {
         HttpURLConnection koneksi = null;
-
         try {
-            // langkah 1 periksa format link sekaligus ambil id nya
-            // jika format salah, id bernilai null sehingga link tidak dapat dipakai
             String idSpreadsheet = ambilIdSpreadsheet(linkSpreadsheet);
             if (idSpreadsheet == null) {
-                return false;
+                return "Format tautan Google Spreadsheet tidak valid.";
             }
-
-            // langkah 2 coba buka koneksi ke versi csv dari spreadsheet tersebut
             koneksi = bukaKoneksi(buatUrlCsv(idSpreadsheet), 15000);
-
-            // langkah 3 kode 200 berarti spreadsheet berhasil dibuka
-            // jika spreadsheet bersifat privat, google akan memberi kode lain
-            return koneksi.getResponseCode() == HttpURLConnection.HTTP_OK;
-
+            if (koneksi.getResponseCode() != HttpURLConnection.HTTP_OK) {
+                return "Spreadsheet tidak dapat diakses. Periksa tautan dan izin akses.";
+            }
+            try (CSVReader pembaca = new CSVReader(new InputStreamReader(
+                    koneksi.getInputStream(), StandardCharsets.UTF_8))) {
+                return periksaJudul(pembaca.readNext());
+            }
         } catch (Exception e) {
-            // jika terjadi error apa pun (timeout, internet terputus) dianggap gagal
-            return false;
+            return "Gagal membaca spreadsheet. Periksa koneksi internet dan izin akses.";
         } finally {
-            // koneksi selalu ditutup, baik berhasil maupun gagal
             if (koneksi != null) {
                 koneksi.disconnect();
             }
         }
+    }
+
+    public boolean ujiKoneksiSpreadsheet(String linkSpreadsheet) {
+        return periksaSpreadsheet(linkSpreadsheet) == null;
     }
 }

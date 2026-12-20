@@ -27,6 +27,10 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
     public RekapPPDBPanel() {
         // siapin tampilan panel rekap PPDB
         initComponents();
+        UiStyles.setSvgIconBerwarna(jLabel8, "IconStudents.svg", new java.awt.Color(13, 59, 38));
+        UiStyles.setSvgIcon(jLabel17, "IconMale.svg");
+        UiStyles.setSvgIcon(jLabel20, "Iconfamale.svg");
+        UiStyles.setSvgIcon(btnEksporExcel, "IconDownload.svg");
         UiStyles.setSvgIcon(jLabel14, "IconCheck.svg");
         UiStyles.setRoundedPanel(jPanel11, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel15, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
@@ -333,7 +337,27 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnEksporExcelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEksporExcelActionPerformed
-        // Fitur ekspor belum tersedia.
+        if (tblRekapPPDB.getRowCount() == 0) {
+            views.dialog.info.ModalWarning.showWarning(this, "Peringatan", "Belum ada data rekap untuk diekspor");
+            return;
+        }
+        javax.swing.JFileChooser pemilih = new javax.swing.JFileChooser();
+        pemilih.setSelectedFile(new java.io.File("Rekap PPDB.xlsx"));
+        pemilih.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Excel (*.xlsx)", "xlsx"));
+        if (pemilih.showSaveDialog(this) != javax.swing.JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        java.io.File tujuan = pemilih.getSelectedFile();
+        if (!tujuan.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".xlsx")) {
+            tujuan = new java.io.File(tujuan.getAbsolutePath() + ".xlsx");
+        }
+        if (tujuan.exists() && javax.swing.JOptionPane.showConfirmDialog(this, "Ganti file yang sudah ada?",
+                "Konfirmasi", javax.swing.JOptionPane.YES_NO_OPTION) != javax.swing.JOptionPane.YES_OPTION) {
+            return;
+        }
+        if (views.util.CetakExcel.exportToExcelSimple(tblRekapPPDB, tujuan.getAbsolutePath(), "Rekap PPDB")) {
+            views.dialog.info.ModalInformasi.showMessage(this, "Berhasil", "Rekap PPDB berhasil diekspor");
+        }
     }//GEN-LAST:event_btnEksporExcelActionPerformed
 
     private void loadTable() {

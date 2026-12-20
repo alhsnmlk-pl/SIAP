@@ -89,8 +89,10 @@ public class modelLogLogin {
                      "JOIN pengguna p ON l.id_pengguna = p.id_pengguna " +
                      "ORDER BY l.waktu_login DESC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
 
@@ -120,8 +122,10 @@ public class modelLogLogin {
                      "WHERE l.id_pengguna = ? " +
                      "ORDER BY l.waktu_login DESC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idPengguna);
             ResultSet rs = ps.executeQuery();
@@ -148,8 +152,10 @@ public class modelLogLogin {
         String sql = "SELECT MAX(waktu_login) as terakhir_login " +
                      "FROM log_login WHERE id_pengguna = ?";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idPengguna);
             ResultSet rs = ps.executeQuery();
@@ -170,8 +176,10 @@ public class modelLogLogin {
                      "WHERE id_pengguna = ? " +
                      "AND DATE(waktu_login) BETWEEN ? AND ?";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idPengguna);
             ps.setString(2, tanggalMulai);

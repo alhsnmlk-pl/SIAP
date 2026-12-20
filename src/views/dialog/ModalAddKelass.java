@@ -39,7 +39,9 @@ public class ModalAddKelass extends javax.swing.JDialog {
      */
     public ModalAddKelass(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        views.util.AppFonts.install();
         initComponents();
+        views.util.AppFonts.apply(this);
         loadWaliKelas();
         
         UiStyles.setComboBoxStyle(cTingkatan);
@@ -64,6 +66,7 @@ public class ModalAddKelass extends javax.swing.JDialog {
 
         this.setResizable(false);
         resetForm();
+        UiStyles.sesuaikanDialogInput(this);
     }
     
     private void resetForm() {

@@ -27,6 +27,7 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
      */
     public PenempatanKelaspanel() {
         initComponents();
+        UiStyles.setSvgIcon(btnTempatkan,  "IconCheckNonaktif.svg","IconCheck.svg");
         
         // atur icon dan style ui komponen
         UiStyles.setSvgIcon(jLabel3, "search.svg");

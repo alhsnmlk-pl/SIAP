@@ -55,7 +55,10 @@ public class QRSiswaPanel extends javax.swing.JPanel {
      * Creates new form FormDataQR
      */
     public QRSiswaPanel() {
-        initComponents(); 
+        initComponents();
+        UiStyles.setSvgIconPutih(btnGnerateQR, "IconQr.svg");
+        UiStyles.setSvgIconBerwarna(lblKartuQR, "IconQr.svg", new java.awt.Color(13, 59, 38));
+        UiStyles.setSvgIcon(btnUnduhPNG, "IconDownload.svg"); 
         // styling komponen ui dengan rounded panel dan custom style
         UiStyles.setRoundedPanel(jPanel14, 4, 4, 4, 4, 100, "#ECEDEB", 1f); 
         UiStyles.setRoundedPanel(jPanel3, 16, 24, 16, 24, 32, "#ECEDEB", 1f); 

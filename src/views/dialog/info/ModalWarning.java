@@ -35,7 +35,9 @@ public class ModalWarning extends javax.swing.JDialog {
      */
     public ModalWarning(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        views.util.AppFonts.install();
         initComponents();
+        views.util.AppFonts.apply(this);
         
         UiStyles.setSvgIcon(iconError, "iconError.svg");
         
@@ -68,6 +70,7 @@ public class ModalWarning extends javax.swing.JDialog {
         java.awt.Frame parent = getParentFrame(owner);
         ModalWarning dialog = new ModalWarning(parent, true);
         dialog.setMessage(title, message, "");
+        UiStyles.aturUkuranPesan(dialog, dialog.jPanel1, dialog.pesanKonfirmasi);
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
     }

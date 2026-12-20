@@ -107,8 +107,10 @@ public class modelRekapAbsensi {
         }
         sql += "ORDER BY nama_kelas ASC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, tanggal);
             if (idKelas != null && !idKelas.isEmpty()) {

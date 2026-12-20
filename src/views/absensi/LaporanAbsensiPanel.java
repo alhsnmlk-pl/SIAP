@@ -35,6 +35,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         // siapin tampilan panel laporan absensi
 
         initComponents();
+        UiStyles.setSvgIcon(btnCetakPDF, "IconPrint.svg");
 
         StyleTabel.lebar(
                 tblLaporanAbsensi,
@@ -72,6 +73,8 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         // set tanggal default hari ini
         tgglDariTanggal.setDate(new Date());
         tgglSampai.setDate(new Date());
+        tgglDariTanggal.addPropertyChangeListener("date", e -> btnCetakPDF.setEnabled(false));
+        tgglSampai.addPropertyChangeListener("date", e -> btnCetakPDF.setEnabled(false));
 
         // load combo
         muatDaftarKelas();
@@ -184,6 +187,13 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         btnCetakPDF.setEnabled(false);
     }
 
+    private String formatPersentase(Object nilai) {
+        if (nilai == null) {
+            return "-";
+        }
+        return String.format("%.2f%%", ((Number) nilai).doubleValue());
+    }
+
     private void loadTable() {
         String jenis = cJenisLaporan1.getSelectedItem().toString();
         String sesi = cSesiAbsensi.getSelectedItem().toString();
@@ -204,33 +214,34 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             tabel.addColumn("NIS");
             tabel.addColumn("Nama");
             tabel.addColumn("Kelas");
-
-            if (sesi.equals("Berangkat & Pulang")) {
+            tabel.addColumn("Status");
+            if (sesi.equals("Berangkat & Pulang") || sesi.equals("Berangkat Saja")) {
                 tabel.addColumn("Berangkat");
-                tabel.addColumn("Pulang");
-            } else if (sesi.equals("Berangkat Saja")) {
-                tabel.addColumn("Berangkat");
-            } else {
+            }
+            if (sesi.equals("Berangkat & Pulang") || sesi.equals("Pulang Saja")) {
                 tabel.addColumn("Pulang");
             }
-
             for (modelLaporanAbsensi lap : daftarLaporan) {
-                Object[] baris;
-                if (sesi.equals("Berangkat & Pulang")) {
-                    baris = new Object[]{lap.getNis(), lap.getNamaLengkap(),
-                        lap.getNamaKelas(),
-                        lap.getBerangkat() != null ? lap.getBerangkat().toString() : "-",
-                        lap.getPulang() != null ? lap.getPulang().toString() : "-"};
-                } else if (sesi.equals("Berangkat Saja")) {
-                    baris = new Object[]{lap.getNis(), lap.getNamaLengkap(),
-                        lap.getNamaKelas(),
-                        lap.getBerangkat() != null ? lap.getBerangkat().toString() : "-"};
-                } else {
-                    baris = new Object[]{lap.getNis(), lap.getNamaLengkap(),
-                        lap.getNamaKelas(),
-                        lap.getPulang() != null ? lap.getPulang().toString() : "-"};
+                List<Object> baris = new ArrayList<>();
+                baris.add(lap.getNis());
+                baris.add(lap.getNamaLengkap());
+                baris.add(lap.getNamaKelas());
+                baris.add(lap.getKeterangan());
+                if (sesi.equals("Berangkat & Pulang") || sesi.equals("Berangkat Saja")) {
+                    if (lap.getBerangkat() == null) {
+                        baris.add("-");
+                    } else {
+                        baris.add(lap.getBerangkat().toString());
+                    }
                 }
-                tabel.addRow(baris);
+                if (sesi.equals("Berangkat & Pulang") || sesi.equals("Pulang Saja")) {
+                    if (lap.getPulang() == null) {
+                        baris.add("-");
+                    } else {
+                        baris.add(lap.getPulang().toString());
+                    }
+                }
+                tabel.addRow(baris.toArray());
             }
 
             tblLaporanAbsensi.setModel(tabel);
@@ -241,7 +252,13 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
 
         } else if ("Rekap Bulanan".equals(jenis)) {
             int bulan = cSiswaKelasBulanSemester.getSelectedIndex() + 1;
-            int tahun = Integer.parseInt(namaTahunAktif.split("/")[0]);
+            Integer tahun = model.ambilTahunBulanAktif(bulan);
+            if (tahun == null) {
+                btnCetakPDF.setEnabled(false);
+                views.dialog.info.ModalWarning.showWarning(this, "Validasi",
+                        "Bulan tidak dapat ditentukan dari tanggal semester tahun aktif");
+                return;
+            }
 
             daftarLaporan = model.laporanRekapBulanan(bulan, tahun, sesi);
 
@@ -408,7 +425,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
                     abs[9],
                     abs[10],
                     abs[11],
-                    String.format("%.2f%%", (Double) abs[12])
+                    formatPersentase(abs[12])
                 };
                 tabel.addRow(baris);
             }
@@ -779,7 +796,19 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
 
         // info header
         java.util.Map<String, String> infoLaporan = new java.util.LinkedHashMap<>();
-        infoLaporan.put("Tahun Pelajaran", namaTahunAktif != null ? namaTahunAktif : "-");
+        if ("Per Semester".equals(jenis)) {
+            List<Object[]> semester = new modelLaporanAbsensi().getDaftarSemester();
+            int index = cSiswaKelasBulanSemester.getSelectedIndex();
+            if (index >= 0 && index < semester.size()) {
+                infoLaporan.put("Tahun Pelajaran", String.valueOf(semester.get(index)[3]));
+            }
+        } else if ("Rekap Bulanan".equals(jenis)) {
+            Integer tahun = new modelLaporanAbsensi().ambilTahunBulanAktif(
+                    cSiswaKelasBulanSemester.getSelectedIndex() + 1);
+            if (tahun != null) {
+                infoLaporan.put("Tahun Kalender", tahun.toString());
+            }
+        }
         infoLaporan.put("Jenis Laporan", jenis);
         infoLaporan.put("Sesi Absensi", sesi);
 

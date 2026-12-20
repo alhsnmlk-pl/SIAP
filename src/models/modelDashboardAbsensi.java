@@ -186,22 +186,7 @@ public class modelDashboardAbsensi {
     // Mengambil ringkasan harian dan statistik status dari view
     // Menggunakan view: view_dashboard_absensi_harian
     //
-    // CREATE OR REPLACE VIEW view_dashboard_absensi_harian AS
-    // SELECT k.id_kelas, k.nama_kelas,
-    //        COUNT(DISTINCT CASE WHEN s.status_siswa = 'Aktif' THEN s.id_siswa END) AS total_siswa,
-    //        SUM(CASE WHEN a.status = 'Hadir' AND CAST(a.berangkat_pada AS DATE) = CURDATE() THEN 1 ELSE 0 END) AS jumlah_hadir,
-    //        SUM(CASE WHEN a.status = 'Terlambat' AND CAST(a.berangkat_pada AS DATE) = CURDATE() THEN 1 ELSE 0 END) AS jumlah_terlambat,
-    //        SUM(CASE WHEN a.pulang_pada IS NOT NULL AND CAST(a.pulang_pada AS DATE) = CURDATE() THEN 1 ELSE 0 END) AS jumlah_pulang,
-    //        SUM(CASE WHEN a.berangkat_pada IS NOT NULL AND a.pulang_pada IS NULL AND CAST(a.berangkat_pada AS DATE) = CURDATE() THEN 1 ELSE 0 END) AS belum_pulang,
-    //        SUM(CASE WHEN a.status = 'Sakit' AND a.tanggal = CURDATE() THEN 1 ELSE 0 END) AS jumlah_sakit,
-    //        SUM(CASE WHEN a.status = 'Izin' AND a.tanggal = CURDATE() THEN 1 ELSE 0 END) AS jumlah_izin,
-    //        SUM(CASE WHEN a.status = 'Alpa' AND a.tanggal = CURDATE() THEN 1 ELSE 0 END) AS jumlah_alpa
-    // FROM kelas k
-    // LEFT JOIN riwayat_kelas rk ON rk.id_kelas = k.id_kelas 
-    //   AND rk.id_semester = (SELECT id_semester FROM semester WHERE status = 'Aktif' LIMIT 1)
-    // LEFT JOIN siswa s ON s.id_siswa = rk.id_siswa
-    // LEFT JOIN absensi a ON a.id_riwayat = rk.id_riwayat AND a.tanggal = CURDATE()
-    // GROUP BY k.id_kelas, k.nama_kelas;
+    // CREATE OR REPLACE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_dashboard_absensi_harian` AS select `k`.`id_kelas` AS `id_kelas`,`k`.`nama_kelas` AS `nama_kelas`,count(distinct case when `s`.`status_siswa` = 'Aktif' then `s`.`id_siswa` end) AS `total_siswa`,sum(case when `a`.`status` = 'Hadir' and cast(`a`.`berangkat_pada` as date) = curdate() then 1 else 0 end) AS `jumlah_hadir`,sum(case when `a`.`status` = 'Terlambat' and cast(`a`.`berangkat_pada` as date) = curdate() then 1 else 0 end) AS `jumlah_terlambat`,sum(case when `a`.`pulang_pada` is not null and cast(`a`.`pulang_pada` as date) = curdate() then 1 else 0 end) AS `jumlah_pulang`,sum(case when `a`.`berangkat_pada` is not null and `a`.`pulang_pada` is null and cast(`a`.`berangkat_pada` as date) = curdate() then 1 else 0 end) AS `belum_pulang`,sum(case when `a`.`status` = 'Sakit' and `a`.`tanggal` = curdate() then 1 else 0 end) AS `jumlah_sakit`,sum(case when `a`.`status` = 'Izin' and `a`.`tanggal` = curdate() then 1 else 0 end) AS `jumlah_izin`,sum(case when `a`.`status` = 'Alpa' and `a`.`tanggal` = curdate() then 1 else 0 end) AS `jumlah_alpa` from (((`db_siap`.`kelas` `k` left join `db_siap`.`riwayat_kelas` `rk` on(`rk`.`id_kelas` = `k`.`id_kelas` and `rk`.`id_semester` = (select `db_siap`.`semester`.`id_semester` from `db_siap`.`semester` where `db_siap`.`semester`.`status` = 'Aktif' limit 1))) left join `db_siap`.`siswa` `s` on(`s`.`id_siswa` = `rk`.`id_siswa`)) left join `db_siap`.`absensi` `a` on(`a`.`id_riwayat` = `rk`.`id_riwayat` and `a`.`tanggal` = curdate() and `s`.`status_siswa` = 'Aktif')) group by `k`.`id_kelas`,`k`.`nama_kelas`
     public modelDashboardAbsensi tampilRingkasanHariIni() {
         String sql = "SELECT " +
                 "COALESCE(SUM(total_siswa), 0) AS total_siswa, " +
@@ -215,8 +200,10 @@ public class modelDashboardAbsensi {
                 "COALESCE(SUM(jumlah_alpa), 0) AS jumlah_alpa " +
                 "FROM view_dashboard_absensi_harian";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
@@ -248,8 +235,10 @@ public class modelDashboardAbsensi {
                 "FROM view_dashboard_absensi_harian " +
                 "ORDER BY nama_kelas ASC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
@@ -275,23 +264,17 @@ public class modelDashboardAbsensi {
     // Mengambil statistik hari aktif pada minggu berjalan dari view
     // Menggunakan view: view_dashboard_absensi_mingguan
     //
-    // CREATE OR REPLACE VIEW view_dashboard_absensi_mingguan AS
-    // SELECT WEEKDAY(la.waktu_scan) + 1 AS hari,
-    //        COUNT(*) AS jumlah_scan
-    // FROM log_absensi la
-    // WHERE la.waktu_scan >= CURDATE() - INTERVAL 6 DAY
-    //   AND la.waktu_scan < CURDATE() + INTERVAL 1 DAY
-    //   AND la.jenis_scan = 'Berangkat'
-    // GROUP BY WEEKDAY(la.waktu_scan)
-    // ORDER BY WEEKDAY(la.waktu_scan);
+    // CREATE OR REPLACE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_dashboard_absensi_mingguan` AS select weekday(`la`.`waktu_scan`) + 1 AS `hari`,count(distinct `la`.`id_siswa`) AS `jumlah_scan` from `db_siap`.`log_absensi` `la` join `db_siap`.`siswa` `s` on `s`.`id_siswa` = `la`.`id_siswa` and `s`.`status_siswa` = 'Aktif' where `la`.`waktu_scan` >= curdate() - interval weekday(curdate()) day and `la`.`waktu_scan` < curdate() + interval 1 day and `la`.`jenis_scan` = 'Berangkat' group by weekday(`la`.`waktu_scan`) order by weekday(`la`.`waktu_scan`)
     public List<modelDashboardAbsensi> tampilKehadiranMingguan() {
         List<modelDashboardAbsensi> daftar = new ArrayList<>();
         String sql = "SELECT hari, jumlah_scan " +
                 "FROM view_dashboard_absensi_mingguan " +
                 "ORDER BY hari ASC";
 
-        try {
-            Connection conn = koneksi.getConnection();
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Koneksi database gagal");
+            }
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {

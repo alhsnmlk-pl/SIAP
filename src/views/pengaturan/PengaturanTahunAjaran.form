@@ -309,7 +309,7 @@
                         </Property>
                         <Property name="text" type="java.lang.String" value="Terpilih :2026/2027(Aktif)"/>
                         <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
-                          <Dimension value="[200, 19]"/>
+                          <Dimension value="[300, 19]"/>
                         </Property>
                       </Properties>
                       <Constraints>

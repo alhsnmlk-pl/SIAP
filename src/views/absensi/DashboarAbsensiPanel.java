@@ -34,6 +34,19 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
      */
     public DashboarAbsensiPanel() {
         initComponents();
+        // gunakan satu jarak antarkartu dari layout induk
+        jPanel2.setBorder(null);
+        views.util.DashboardLayout.lepasScroll(this, scrolldashab);
+        views.util.DashboardLayout.bagi(jPanel1, jPanel2, jPanel8, false, 0.22, 16);
+        views.util.DashboardLayout.bagi(jPanel8, pnlBarisAtas, jPanel35, false, 0.58, 16);
+        views.util.DashboardLayout.bagi(pnlBarisAtas, jPanel13, jPanel14, true, 0.67, 16);
+        views.util.DashboardLayout.bagi(pnlBarisBawah, jPanel15, jPanel16, true, 0.413, 16);
+        views.util.DashboardLayout.rentangkanBar(jPanel21);
+        views.util.DashboardLayout.rentangkanBar(jPanel22);
+        views.util.DashboardLayout.rentangkanBar(jPanel23);
+        views.util.DashboardLayout.rentangkanBar(jPanel24);
+        views.util.DashboardLayout.rentangkanBar(jPanel25);
+        views.util.DashboardLayout.rentangkanBar(jPanel26);
         UiStyles.setSvgIcon(btnMulaiScan, "IconScan.svg");
         UiStyles.setSvgIcon(jLabel1, "IconStudents.svg");
         UiStyles.setSvgIcon(jLabel4, "IconCheck.svg");
@@ -44,7 +57,9 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         stylePanel();
         UiStyles.setSecondaryButton(jButton1);
         UiStyles.setPrimaryButton(btnMulaiScan);
-        jPanel34.setLayout(new WrapLayout(FlowLayout.LEFT, 8, 8));
+        containerCArdKehadiranPerKelas.setLayout(new views.util.DashboardLayout.GridKartu(8));
+        jPanel34.remove(containerCArdKehadiranPerKelas);
+        jPanel34.add(containerCArdKehadiranPerKelas, java.awt.BorderLayout.CENTER);
         loadRingkasan();
         loadAnalitikMingguan();
         loadStatusKehadiran();
@@ -84,10 +99,9 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
                 + ringkasan.getJumlahIzin() + " izin · "
                 + ringkasan.getJumlahAlpa() + " alpa");
 
-        List<modelAturanAbsensi> daftarAturan = new modelAturanAbsensi().tampilSemua();
+        modelAturanAbsensi aturan = new modelAturanAbsensi().ambilAturanSemesterAktif();
         String keteranganWaktu = "";
-        if (!daftarAturan.isEmpty()) {
-            modelAturanAbsensi aturan = daftarAturan.get(0);
+        if (aturan != null) {
             lblJamTerlambat.setText("Lewat " + tampilkanJam(aturan.getBatasMasuk()));
             keteranganWaktu = " · Berangkat " + tampilkanJam(aturan.getMulaiBerangkat())
                     + "–" + tampilkanJam(aturan.getTutupBerangkat())
@@ -172,6 +186,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
                     status));
         }
         RecentComponent.populate(jPanel40, daftarScan);
+        jPanel40.setLayout(new java.awt.GridLayout(Math.max(1, jPanel40.getComponentCount()), 1));
     }
 
     private void loadKehadiranPerKelas() {
@@ -236,25 +251,44 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         javax.swing.JProgressBar[] progressBars2 = {hadirBar, sakitBar, izinBar, alphaBar};
 
         for (javax.swing.JProgressBar bar : progressBars2) {
-            bar.putClientProperty("FlatLaf.style", "arc: 4");
+            bar.putClientProperty("FlatLaf.style", "arc: 8");
         }
     }
 
-    private void setBar(javax.swing.JProgressBar bar, int nilai) {
-        // atur lebar bar sesuai nilai datanya
-        java.awt.GridBagLayout gl = (java.awt.GridBagLayout) barKehadiran.getLayout();
-        java.awt.GridBagConstraints c = gl.getConstraints(bar);
-        c.weightx = nilai;
-        gl.setConstraints(bar, c);
-    }
-
     private void refreshBar(int hadir, int sakit, int izin, int alpa) {
-        // perbarui lebar bar kehadiran
-        setBar(hadirBar, hadir);
-        setBar(sakitBar, sakit);
-        setBar(izinBar, izin);
-        setBar(alphaBar, alpa);
+        javax.swing.JProgressBar[] bars = {hadirBar, izinBar, sakitBar, alphaBar};
+        int[] nilai = {hadir, izin, sakit, alpa};
+        int total = hadir + sakit + izin + alpa;
+        java.awt.GridBagLayout layout = (java.awt.GridBagLayout) barKehadiran.getLayout();
+        boolean adaBar = false;
+        hadirBar.setForeground(new java.awt.Color(20, 77, 50));
+        for (int i = 0; i < bars.length; i++) {
+            javax.swing.JProgressBar bar = bars[i];
+            java.awt.GridBagConstraints c = layout.getConstraints(bar);
+            c.weightx = nilai[i];
+            c.fill = java.awt.GridBagConstraints.BOTH;
+            c.insets = new java.awt.Insets(0, 0, 0, 0);
+            bar.setMinimumSize(new java.awt.Dimension(0, 24));
+            bar.setPreferredSize(new java.awt.Dimension(0, 24));
+            bar.setVisible(nilai[i] > 0);
+            bar.setValue(100);
+            if (nilai[i] > 0) {
+                if (adaBar) {
+                    c.insets = new java.awt.Insets(0, 4, 0, 0);
+                }
+                adaBar = true;
+            }
+            layout.setConstraints(bar, c);
+        }
+        if (total == 0) {
+            java.awt.GridBagConstraints c = layout.getConstraints(hadirBar);
+            c.weightx = 1;
+            layout.setConstraints(hadirBar, c);
+            hadirBar.setForeground(new java.awt.Color(236, 237, 235));
+            hadirBar.setVisible(true);
+        }
         barKehadiran.revalidate();
+        barKehadiran.repaint();
     }
 
     private void stylePanel() {
@@ -1226,13 +1260,13 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jLabel26.setPreferredSize(new java.awt.Dimension(91, 40));
         jPanel16.add(jLabel26, java.awt.BorderLayout.PAGE_START);
 
-        jPanel34.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 16, 16, 16));
+        jPanel34.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 24, 16, 24));
         jPanel34.setOpaque(false);
         jPanel34.setLayout(new java.awt.BorderLayout());
 
         containerCArdKehadiranPerKelas.setOpaque(false);
         containerCArdKehadiranPerKelas.setLayout(new java.awt.GridLayout(2, 3, 8, 8));
-        jPanel34.add(containerCArdKehadiranPerKelas, java.awt.BorderLayout.PAGE_START);
+        jPanel34.add(containerCArdKehadiranPerKelas, java.awt.BorderLayout.CENTER);
 
         jPanel16.add(jPanel34, java.awt.BorderLayout.CENTER);
 

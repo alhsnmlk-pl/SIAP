@@ -28,6 +28,9 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
     public PengaturanPPDBPanel() {
         // siapin tampilan panel pengaturan PPDB
         initComponents();
+        UiStyles.setSvgIcon(btnTambahTahap, "IconPlusHijau.svg");
+        UiStyles.setSvgIconBerwarna(btnUjiKoneksi, "IconVerifyNonaktif.svg", new java.awt.Color(13, 59, 38));
+        UiStyles.setSvgIconPutih(btnSimpanPengaturan, "IconCheck.svg");
         
         UiStyles.setComboBoxStyle(cTahunPelajaran);
         UiStyles.setPrimaryButton(btnSimpanPengaturan);
@@ -587,64 +590,23 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
             }
         }
         
-        // Jika periode belum ada, buat baru (INSERT)
-        if (periode == null) {
+        boolean baru = periode == null;
+        if (baru) {
             periode = new modelPeriodePPDB();
             periode.setIdPeriode();
             periode.setIdTahun(idTahun);
-            periode.setKuota(kuota);
-            periode.setStatus(tglBukaTutupPPDB.isSelected() ? "Buka" : "Tutup");
-            periode.setLinkSpreadsheet(tLinkSpreadsheetJawaban.getText().trim());
-            
-            if (!periode.tambah()) {
-                return;
-            }
+        }
+        periode.setKuota(kuota);
+        if (tglBukaTutupPPDB.isSelected()) {
+            periode.setStatus("Buka");
         } else {
-            // Periode sudah ada, update (UPDATE)
-            periode.setKuota(kuota);
-            periode.setStatus(tglBukaTutupPPDB.isSelected() ? "Buka" : "Tutup");
-            periode.setLinkSpreadsheet(tLinkSpreadsheetJawaban.getText().trim());
+            periode.setStatus("Tutup");
+        }
+        periode.setLinkSpreadsheet(tLinkSpreadsheetJawaban.getText().trim());
+        if (!periode.simpanDenganJadwal(jadwalBaru, baru)) {
+            return;
+        }
 
-            if (!periode.ubah()) {
-                return;
-            }
-        }
-        
-        // Simpan jadwal: insert baru, update yang ada, hapus yang dihapus
-        java.util.Set<String> idJadwalDipertahankan = new java.util.HashSet<>();
-        
-        for (modelJadwalPpdb jadwal : jadwalBaru) {
-            if (jadwal.getIdJadwal() == null || jadwal.getIdJadwal().trim().isEmpty()) {
-                // Jadwal baru - tambah
-                jadwal.setIdJadwal();
-                jadwal.setIdPeriode(periode.getIdPeriode());
-                if (!jadwal.tambah()) {
-                    views.dialog.info.ModalGagal.showGagal(this, "Gagal", 
-                            "Gagal menambah jadwal: " + jadwal.getKegiatan());
-                    return;
-                }
-            } else {
-                // Jadwal sudah ada - ubah
-                if (!jadwal.ubah()) {
-                    views.dialog.info.ModalGagal.showGagal(this, "Gagal", 
-                            "Gagal mengubah jadwal: " + jadwal.getKegiatan());
-                    return;
-                }
-            }
-            idJadwalDipertahankan.add(jadwal.getIdJadwal());
-        }
-        
-        // Hapus jadwal yang tidak ada di jadwalBaru
-        for (modelJadwalPpdb jadwal : daftarJadwalPeriode) {
-            if (!idJadwalDipertahankan.contains(jadwal.getIdJadwal())) {
-                if (!jadwal.hapus()) {
-                    views.dialog.info.ModalGagal.showGagal(this, "Gagal", 
-                            "Gagal menghapus jadwal: " + jadwal.getKegiatan());
-                    return;
-                }
-            }
-        }
-        
         views.dialog.info.ModalInformasi.showMessage(this, "Berhasil",
                 "Pengaturan PPDB berhasil disimpan.");
         loadPengaturanPPDB();
@@ -679,10 +641,10 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         String link = tLinkSpreadsheetJawaban.getText().trim();
         btnUjiKoneksi.setEnabled(false);
         btnUjiKoneksi.setText("Menguji...");
-        new SwingWorker<Boolean, Void>() {
+        new SwingWorker<String, Void>() {
             @Override
-            protected Boolean doInBackground() {
-                return new config.GoogleFormsServices().ujiKoneksiSpreadsheet(link);
+            protected String doInBackground() {
+                return new config.GoogleFormsServices().periksaSpreadsheet(link);
             }
 
             @Override
@@ -690,19 +652,20 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
                 btnUjiKoneksi.setEnabled(true);
                 btnUjiKoneksi.setText("Uji Koneksi");
                 try {
-                    if (get()) {
+                    String kesalahan = get();
+                    if (kesalahan == null) {
                         lblTerakhirSinkron.setText("Koneksi berhasil");
                         views.dialog.info.ModalInformasi.showMessage(PengaturanPPDBPanel.this,
-                                "Berhasil", "Spreadsheet dapat diakses.");
+                                "Berhasil", "Spreadsheet dapat diakses dan susunan 21 kolom sesuai.");
                     } else {
-                        lblTerakhirSinkron.setText("Koneksi spreadsheet gagal");
+                        lblTerakhirSinkron.setText("Spreadsheet belum sesuai");
                         views.dialog.info.ModalGagal.showGagal(PengaturanPPDBPanel.this,
-                                "Gagal", "Spreadsheet tidak dapat diakses. Periksa tautan dan izin aksesnya.");
+                                "Validasi spreadsheet", kesalahan);
                     }
                 } catch (Exception e) {
                     lblTerakhirSinkron.setText("Koneksi gagal");
                     views.dialog.info.ModalGagal.showGagal(PengaturanPPDBPanel.this,
-                            "Gagal", "Gagal menguji koneksi: " + e.getMessage());
+                            "Gagal", "Gagal menguji koneksi.");
                 }
             }
         }.execute();
