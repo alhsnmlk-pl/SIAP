@@ -6,10 +6,16 @@
 package views.util;
 
 import java.awt.Color;
+import java.awt.Component;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Insets;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.border.AbstractBorder;
+import javax.swing.border.Border;
 
 /**
  *
@@ -28,7 +34,7 @@ public class SidebarController {
     }
 
     private final Color warnaNormal = new Color(20, 77, 50);
-    private final Color warnaAktif = new Color(76, 123, 100);
+    private final Color warnaAktif = new Color(255, 255, 255, 38);
     private final Color teksNormal = new Color(199, 219, 209);
     private final Color teksAktif = Color.WHITE;
 
@@ -37,17 +43,21 @@ public class SidebarController {
         private JLabel ikonMenu;
         private String ikonNormal;
         private String ikonAktif;
+        private Border borderAsli;
 
-        public MenuSidebar(JLabel labelMenu, JLabel ikonMenu, String ikonNormal, String ikonAktif) {
+        public MenuSidebar(JLabel labelMenu, JLabel ikonMenu, String ikonNormal,
+                String ikonAktif, Border borderAsli) {
             this.labelMenu = labelMenu;
             this.ikonMenu = ikonMenu;
             this.ikonNormal = ikonNormal;
             this.ikonAktif = ikonAktif;
+            this.borderAsli = borderAsli;
         }
     }
 
     public void daftarkanMenu(JPanel panelMenu, JLabel labelMenu, JLabel ikonMenu, String ikonNormal, String ikonAktif) {
-        daftarMenu.put(panelMenu, new MenuSidebar(labelMenu, ikonMenu, ikonNormal, ikonAktif));
+        daftarMenu.put(panelMenu, new MenuSidebar(labelMenu, ikonMenu,
+                ikonNormal, ikonAktif, panelMenu.getBorder()));
         panelMenu.setBackground(warnaNormal);
         panelMenu.setOpaque(false);
         panelMenu.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -65,6 +75,10 @@ public class SidebarController {
         }
 
         if (menuAktif != null) {
+            MenuSidebar menuSebelumnya = daftarMenu.get(menuAktif);
+            if (menuSebelumnya != null) {
+                menuAktif.setBorder(menuSebelumnya.borderAsli);
+            }
             menuAktif.setBackground(warnaNormal);
             menuAktif.setOpaque(false);
             menuAktif.repaint();
@@ -79,10 +93,57 @@ public class SidebarController {
         fileIkonAktifMenuAktif = menuYangDipilih.ikonAktif;
 
         menuAktif.setBackground(warnaAktif);
-        menuAktif.setOpaque(true);
+        menuAktif.setOpaque(false);
+        menuAktif.setBorder(new BorderSorotAktif(warnaAktif, menuYangDipilih.borderAsli));
         teksMenuAktif.setForeground(teksAktif);
         UiStyles.setSvgIcon(ikonMenuAktif, fileIkonAktifMenuAktif);
         menuAktif.repaint();
+    }
+
+    private static class BorderSorotAktif extends AbstractBorder {
+
+        private final Color warnaSorot;
+        private final Border borderAsli;
+
+        BorderSorotAktif(Color warnaSorot, Border borderAsli) {
+            this.warnaSorot = warnaSorot;
+            this.borderAsli = borderAsli;
+        }
+
+        @Override
+        public Insets getBorderInsets(Component komponen) {
+            if (borderAsli != null) {
+                return borderAsli.getBorderInsets(komponen);
+            }
+            return new Insets(0, 0, 0, 0);
+        }
+
+        @Override
+        public Insets getBorderInsets(Component komponen, Insets insets) {
+            Insets ukuran = getBorderInsets(komponen);
+            insets.top = ukuran.top;
+            insets.left = ukuran.left;
+            insets.bottom = ukuran.bottom;
+            insets.right = ukuran.right;
+            return insets;
+        }
+
+        @Override
+        public boolean isBorderOpaque() {
+            return false;
+        }
+
+        @Override
+        public void paintBorder(Component komponen, Graphics grafik,
+                int x, int y, int lebar, int tinggi) {
+            Graphics2D g = (Graphics2D) grafik.create();
+            g.setColor(warnaSorot);
+            g.fillRect(x, y, lebar, tinggi);
+            g.dispose();
+            if (borderAsli != null) {
+                borderAsli.paintBorder(komponen, grafik, x, y, lebar, tinggi);
+            }
+        }
     }
 
     public boolean toggleSatuSubmenu(JPanel panelYangDibuka, JLabel ikonPanahYangDibuka,

@@ -236,7 +236,7 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
 
         cKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         cKelas.setForeground(new java.awt.Color(22, 32, 27));
-        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua" }));
+        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua", "Item 2", "Item 3", "Item 4" }));
         cKelas.setPreferredSize(new java.awt.Dimension(116, 40));
         cKelas.addActionListener(this::cKelasActionPerformed);
         jPanel18.add(cKelas);
@@ -283,26 +283,23 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         jPanel10.setPreferredSize(new java.awt.Dimension(956, 135));
         jPanel10.setLayout(new java.awt.GridLayout(1, 4, 16, 0));
 
-        jPanel11.setBackground(new java.awt.Color(20, 77, 50));
+        jPanel11.setBackground(new java.awt.Color(255, 255, 255));
         jPanel11.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 16, 16, 16));
         jPanel11.setPreferredSize(new java.awt.Dimension(227, 118));
         jPanel11.setLayout(new java.awt.BorderLayout());
 
         jLabel8.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 0, 14)); // NOI18N
-        jLabel8.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconDiterimaPutih.png"))); // NOI18N
+        jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconCheck.png"))); // NOI18N
         jLabel8.setText("Absen Berangkat");
         jLabel8.setPreferredSize(new java.awt.Dimension(60, 24));
         jPanel11.add(jLabel8, java.awt.BorderLayout.PAGE_START);
 
         lblAbsenBerangkat.setFont(new java.awt.Font("Plus Jakarta Sans SemiBold", 1, 28)); // NOI18N
-        lblAbsenBerangkat.setForeground(new java.awt.Color(255, 255, 255));
         lblAbsenBerangkat.setText("158");
         lblAbsenBerangkat.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
         jPanel11.add(lblAbsenBerangkat, java.awt.BorderLayout.CENTER);
 
-        lblBatasMasuk.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
-        lblBatasMasuk.setForeground(new java.awt.Color(255, 255, 255));
+        lblBatasMasuk.setForeground(new java.awt.Color(34, 118, 75));
         lblBatasMasuk.setText("Batas masuk 07:00");
         lblBatasMasuk.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
         lblBatasMasuk.setPreferredSize(new java.awt.Dimension(109, 24));
@@ -326,7 +323,6 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         lblTerlmabat.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
         jPanel15.add(lblTerlmabat, java.awt.BorderLayout.CENTER);
 
-        lblScanLewatJam.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         lblScanLewatJam.setForeground(new java.awt.Color(34, 118, 75));
         lblScanLewatJam.setText("Scan lewat 07:00");
         lblScanLewatJam.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
@@ -351,7 +347,6 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         lblPulang.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
         jPanel16.add(lblPulang, java.awt.BorderLayout.CENTER);
 
-        lblMulaiPUlang.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         lblMulaiPUlang.setForeground(new java.awt.Color(34, 118, 75));
         lblMulaiPUlang.setText("Mulai 13:00");
         lblMulaiPUlang.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
@@ -376,7 +371,6 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         lblTidakAbsenPulang.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
         jPanel17.add(lblTidakAbsenPulang, java.awt.BorderLayout.CENTER);
 
-        jLabel22.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel22.setForeground(new java.awt.Color(34, 118, 75));
         jLabel22.setText("Hadir tanpa scan pulang");
         jLabel22.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<Form version="1.3" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
+  <Properties>
+    <Property name="opaque" type="boolean" value="false"/>
+    <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+      <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
+        <EmptyBorder top="8" left="4" bottom="8" right="4"/>
+      </Border>
+    </Property>
+    <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
+      <Dimension value="[320, 216]"/>
+    </Property>
+  </Properties>
+  <AuxValues>
+    <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/>
+    <AuxValue name="FormSettings_autoSetComponentName" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_generateFQN" type="java.lang.Boolean" value="true"/>
+    <AuxValue name="FormSettings_generateMnemonicsCode" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_i18nAutoMode" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_layoutCodeTarget" type="java.lang.Integer" value="1"/>
+    <AuxValue name="FormSettings_listenerGenerationStyle" type="java.lang.Integer" value="3"/>
+    <AuxValue name="FormSettings_variablesLocal" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_variablesModifier" type="java.lang.Integer" value="2"/>
+  </AuxValues>
+  <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
+  <SubComponents>
+    <Container class="javax.swing.JScrollPane" name="scrollMenu">
+      <Properties>
+        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+          <Border info="null"/>
+        </Property>
+        <Property name="horizontalScrollBarPolicy" type="int" value="31"/>
+        <Property name="opaque" type="boolean" value="false"/>
+      </Properties>
+      <Constraints>
+        <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
+          <BorderConstraints direction="Center"/>
+        </Constraint>
+      </Constraints>
+      <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
+      <SubComponents>
+        <Container class="javax.swing.JPanel" name="panelDaftarMenu">
+          <Properties>
+            <Property name="opaque" type="boolean" value="false"/>
+          </Properties>
+          <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBoxLayout">
+            <Property name="axis" type="int" value="1"/>
+          </Layout>
+          <SubComponents>
+            <Component class="views.component.searchMenuItem" name="menuItem1">
+              <Properties>
+                <Property name="idMenu" type="java.lang.String" value="siswa"/>
+                <Property name="iconSvg" type="java.lang.String" value="IconStudents.svg"/>
+                <Property name="namaMenu" type="java.lang.String" value="Data Siswa"/>
+              </Properties>
+            </Component>
+            <Component class="views.component.searchMenuItem" name="menuItem2">
+              <Properties>
+                <Property name="idMenu" type="java.lang.String" value="kelas"/>
+                <Property name="iconSvg" type="java.lang.String" value="IconStudents.svg"/>
+                <Property name="namaMenu" type="java.lang.String" value="Data Kelas"/>
+              </Properties>
+            </Component>
+            <Component class="views.component.searchMenuItem" name="menuItem3">
+              <Properties>
+                <Property name="idMenu" type="java.lang.String" value="guru"/>
+                <Property name="iconSvg" type="java.lang.String" value="IconStudents.svg"/>
+                <Property name="namaMenu" type="java.lang.String" value="Data Guru / Wali Kelas"/>
+              </Properties>
+            </Component>
+            <Component class="views.component.searchMenuItem" name="menuItem4">
+              <Properties>
+                <Property name="idMenu" type="java.lang.String" value="dataPendaftar"/>
+                <Property name="iconSvg" type="java.lang.String" value="dataPendaftarNonaktif.svg"/>
+                <Property name="namaMenu" type="java.lang.String" value="Data Pendaftar"/>
+              </Properties>
+            </Component>
+            <Component class="views.component.searchMenuItem" name="menuItem5">
+              <Properties>
+                <Property name="idMenu" type="java.lang.String" value="pengguna"/>
+                <Property name="iconSvg" type="java.lang.String" value="IconKey.svg"/>
+                <Property name="namaMenu" type="java.lang.String" value="Data Pengguna"/>
+              </Properties>
+            </Component>
+          </SubComponents>
+        </Container>
+      </SubComponents>
+    </Container>
+  </SubComponents>
+</Form>

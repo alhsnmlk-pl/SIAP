@@ -14,9 +14,9 @@ import java.sql.SQLException;
  */
 public class koneksi {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/db_test_siap";
+    private static final String URL = "jdbc:mysql://localhost:3306/db_siap";
     private static final String USER = "root";
-    private static final String PASSWORD = "";
+    private static final String PASSWORD = "ala251105";
 
     // buka koneksi tanpa dialog untuk proses latar belakang
     public static Connection getConnectionSenyap() throws SQLException {

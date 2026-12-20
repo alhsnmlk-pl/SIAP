@@ -17,6 +17,7 @@ import views.util.UiStyles;
 import views.util.SidebarController;
 import models.session;
 import models.modelPengguna;
+import views.component.PanelGradient;
 
 /**
  *
@@ -60,6 +61,7 @@ public class MainFrame extends javax.swing.JFrame {
         UiStyles.setSvgIcon(btnSidebar, "PanelLeft.svg");
         UiStyles.setSecondaryButton3(btnSidebar);
         pasangAnimasiSidebar();
+        UiStyles.setSvgIcon(lblSearch, "search.svg");
         UiStyles.setSvgIcon(chevronDataMaster, "IconChevronRight.svg");
         UiStyles.setSvgIcon(dotsSiswa, "dotsNonaktif.svg");
         UiStyles.setSvgIcon(dotsKelas, "dotsNonaktif.svg");
@@ -80,15 +82,18 @@ public class MainFrame extends javax.swing.JFrame {
         UiStyles.setSvgIcon(dotsJamAbsensi, "dotsNonaktif.svg");
         UiStyles.setSvgIcon(dotsPPDB, "dotsNonaktif.svg");
         UiStyles.setSvgIcon(dotsPengguna, "dotsNonaktif.svg");
+        styleHeaderSearchField();
         inisiasiPanel();
         sidebarController = new SidebarController();
         styleMain();
         pasangKlikMenuSidebar();
         pasangKlikSubmenu();
+        pasangPencarianMenu();
         sidebarController.setActiveMenu(btnDashboardAbsensi1);
         tampilkanPanel("dashboardAbsensi");
         tampilkanRolePengguna(); //hamdan
         tampilkanProfilLogin(); //athoil
+
         if (session.isLogin()) {
             // sinkronkan sekali setelah login tanpa dialog
             views.util.SinkronGoogleForms.mulai(hasil -> {
@@ -113,6 +118,332 @@ public class MainFrame extends javax.swing.JFrame {
             }
             
         }
+    }
+    
+    private final views.component.searchMenuPanel hasilPencarianMenu = new views.component.searchMenuPanel();
+    private final java.util.List<MenuPencarian> daftarPencarianMenu = new java.util.ArrayList<>();
+    private boolean pencarianTerbuka;
+    private boolean mengosongkanPencarian;
+    private java.awt.event.AWTEventListener klikDiLuarPencarian;
+
+    private static class MenuPencarian {
+        final String id;
+        final String nama;
+        final String ikon;
+        final javax.swing.JPanel tombol;
+        final javax.swing.JPanel grup;
+        final javax.swing.JPanel submenu;
+
+        MenuPencarian(String id, String nama, String ikon, javax.swing.JPanel tombol,
+                javax.swing.JPanel grup, javax.swing.JPanel submenu) {
+            this.id = id;
+            this.nama = nama;
+            this.ikon = ikon;
+            this.tombol = tombol;
+            this.grup = grup;
+            this.submenu = submenu;
+        }
+    }
+
+    private void daftarMenuCari(String id, String nama, String ikon, javax.swing.JPanel tombol,
+            javax.swing.JPanel grup, javax.swing.JPanel submenu) {
+        daftarPencarianMenu.add(new MenuPencarian(id, nama, ikon, tombol, grup, submenu));
+    }
+
+    private void pasangPencarianMenu() {
+        // gunakan tujuan dan ikon yang sama dengan sidebar
+        daftarMenuCari("dashboardAbsensi", "Dashboard Absensi", "dashboardNonaktif.svg", btnDashboardAbsensi1, null, null);
+        daftarMenuCari("siswa", "Data Siswa", "IconStudents.svg", btnChildSiswa1, btnSubDataMaster1, pnlChildMaster);
+        daftarMenuCari("kelas", "Data Kelas", "IconStudents.svg", btnChildKelas1, btnSubDataMaster1, pnlChildMaster);
+        daftarMenuCari("guru", "Data Guru / Wali Kelas", "IconStudents.svg", btnChildGuru1, btnSubDataMaster1, pnlChildMaster);
+        daftarMenuCari("scanQR", "Scan QR", "IconScan.svg", btnChildScanQR1, btnSubAbsensiQR1, pnlChildAbsensiQR);
+        daftarMenuCari("manual", "Absensi Manual", "absensiQrNonaktif.svg", btnChildAbsensiManual, btnSubAbsensiQR1, pnlChildAbsensiQR);
+        daftarMenuCari("qrSiswa", "QR Siswa", "IconQr.svg", btnChildQRSiswa1, btnSubAbsensiQR1, pnlChildAbsensiQR);
+        daftarMenuCari("hasilScan", "Hasil Scan", "IconScan.svg", btnChildHasilScan1, btnSubAbsensiQR1, pnlChildAbsensiQR);
+        daftarMenuCari("rekapAbsensi", "Rekap Absensi", "rekapLaporanNonaktif.svg", btnchildRekapAbsensi1, btnSubRekapLaporanAbsensi1, pnlChildRekapLaporanAbsensi);
+        daftarMenuCari("laporanAbsensi", "Laporan Absensi", "rekapLaporanNonaktif.svg", btnChildLaporanAbsensi1, btnSubRekapLaporanAbsensi1, pnlChildRekapLaporanAbsensi);
+        daftarMenuCari("dashboardPPDB", "Dashboard PPDB", "dashboardNonaktif.svg", btnDashboardPPDB1, null, null);
+        daftarMenuCari("dataPendaftar", "Data Pendaftar", "dataPendaftarNonaktif.svg", btnDataPendaftar1, null, null);
+        daftarMenuCari("penempatanKelas", "Penempatan Kelas 7", "penempatanKelasNonaktif.svg", btnPenempatan1, null, null);
+        daftarMenuCari("kenaikanKelas", "Kenaikan Kelas", "KenaikanKelasNonaktif.svg", btnKenaikan, null, null);
+        daftarMenuCari("rekapPPDB", "Rekap PPDB", "rekapLaporanNonaktif.svg", btnchildRekapPPDB1, btnSubRekapLaporanPPDB1, pnlChildRekapLaporanPPDB);
+        daftarMenuCari("laporanPPDB", "Laporan PPDB", "rekapLaporanNonaktif.svg", btnChildLaporanLaporan1, btnSubRekapLaporanPPDB1, pnlChildRekapLaporanPPDB);
+        daftarMenuCari("pengaturanTahunAjaran", "Tahun Ajaran", "pengaturanNonaktif.svg", btnchildTahunAjaran, btnSubPengaturan1, pnlChildPengaturan);
+        daftarMenuCari("pengaturanAbsensi", "Jam Absensi", "pengaturanNonaktif.svg", btnchildJamAbsensi1, btnSubPengaturan1, pnlChildPengaturan);
+        daftarMenuCari("pengaturanPPDB", "Pengaturan PPDB", "pengaturanNonaktif.svg", btnChildPPDB1, btnSubPengaturan1, pnlChildPengaturan);
+        daftarMenuCari("pengguna", "Pengguna", "IconKey.svg", btnChildPengguna1, btnSubPengaturan1, pnlChildPengaturan);
+        daftarMenuCari("profil", "Profil", "profilNonaktif.svg", btnProfil1, null, null);
+
+        hasilPencarianMenu.setOnMenuDipilih(this::bukaHasilPencarian);
+        tField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                perbaruiPencarianMenu();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                perbaruiPencarianMenu();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                perbaruiPencarianMenu();
+            }
+        });
+        tField.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusGained(java.awt.event.FocusEvent e) {
+                bukaPencarianMenu();
+            }
+
+            @Override
+            public void focusLost(java.awt.event.FocusEvent e) {
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    java.awt.Component fokus = java.awt.KeyboardFocusManager
+                            .getCurrentKeyboardFocusManager().getFocusOwner();
+                    boolean fokusDiHasil = fokus != null
+                            && javax.swing.SwingUtilities.isDescendingFrom(fokus, hasilPencarianMenu);
+                    if (!tField.hasFocus() && !fokusDiHasil) {
+                        tutupPencarianMenu();
+                    }
+                });
+            }
+        });
+        tField.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mousePressed(java.awt.event.MouseEvent e) {
+                bukaPencarianMenu();
+            }
+        });
+        pasangTombolPencarian("DOWN", "hasilBerikutnya", () -> {
+            if (!pencarianTerbuka) {
+                bukaPencarianMenu();
+            }
+            hasilPencarianMenu.pilihBerikutnya(1);
+        });
+        pasangTombolPencarian("UP", "hasilSebelumnya", () -> {
+            if (!pencarianTerbuka) {
+                bukaPencarianMenu();
+            }
+            hasilPencarianMenu.pilihBerikutnya(-1);
+        });
+        pasangTombolPencarian("ENTER", "bukaHasil", () -> {
+            if (pencarianTerbuka) {
+                hasilPencarianMenu.jalankanPilihan();
+            }
+        });
+        pasangTombolPencarian("ESCAPE", "tutupHasil", this::tutupPencarianMenu);
+        int tombolMenu = java.awt.Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+        getRootPane().getInputMap(javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+                javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F, tombolMenu), "fokusCariMenu");
+        getRootPane().getActionMap().put("fokusCariMenu", new javax.swing.AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                tField.requestFocusInWindow();
+                tField.selectAll();
+                bukaPencarianMenu();
+            }
+        });
+        java.awt.event.ComponentAdapter perubahanUkuran = new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                if (pencarianTerbuka) {
+                    posisikanPencarianMenu();
+                }
+            }
+        };
+        getLayeredPane().addComponentListener(perubahanUkuran);
+        addWindowFocusListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowLostFocus(java.awt.event.WindowEvent e) {
+                tutupPencarianMenu();
+            }
+        });
+    }
+
+    private void pasangTombolPencarian(String tombol, String namaAksi, Runnable aksi) {
+        tField.getInputMap().put(javax.swing.KeyStroke.getKeyStroke(tombol), namaAksi);
+        tField.getActionMap().put(namaAksi, new javax.swing.AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                aksi.run();
+            }
+        });
+    }
+
+    private void perbaruiPencarianMenu() {
+        if (mengosongkanPencarian) {
+            return;
+        }
+        if (tField.hasFocus()) {
+            if (!pencarianTerbuka) {
+                bukaPencarianMenu();
+            } else {
+                hasilPencarianMenu.setKataKunci(tField.getText());
+                posisikanPencarianMenu();
+            }
+        }
+    }
+
+    private void bukaPencarianMenu() {
+        if (!isShowing()) {
+            return;
+        }
+        java.util.List<views.component.searchMenuPanel.MenuItem> menuTersedia = new java.util.ArrayList<>();
+        for (MenuPencarian menu : daftarPencarianMenu) {
+            if (!menuPencarianTerlihat(menu)) {
+                continue;
+            }
+            menuTersedia.add(new views.component.searchMenuPanel.MenuItem(
+                    menu.id, menu.nama, menu.ikon, kataKunciGrupMenu(menu)));
+        }
+        hasilPencarianMenu.setMenuItems(menuTersedia);
+        hasilPencarianMenu.setKataKunci(tField.getText());
+        views.util.AppFonts.apply(hasilPencarianMenu);
+        if (!pencarianTerbuka) {
+            pencarianTerbuka = true;
+            getLayeredPane().add(hasilPencarianMenu, javax.swing.JLayeredPane.POPUP_LAYER);
+            klikDiLuarPencarian = event -> {
+                if (event instanceof java.awt.event.MouseEvent) {
+                    java.awt.event.MouseEvent klik = (java.awt.event.MouseEvent) event;
+                    if (klik.getID() == java.awt.event.MouseEvent.MOUSE_PRESSED
+                            && klik.getSource() instanceof java.awt.Component) {
+                        java.awt.Component asal = (java.awt.Component) klik.getSource();
+                        if (!javax.swing.SwingUtilities.isDescendingFrom(asal, hasilPencarianMenu)
+                                && !javax.swing.SwingUtilities.isDescendingFrom(asal, pnlSearchBar)) {
+                            tutupPencarianMenu();
+                            java.awt.KeyboardFocusManager pengelolaFokus =
+                                    java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager();
+                            java.awt.Component fokus = pengelolaFokus.getFocusOwner();
+                            if (fokus == tField || (fokus != null
+                                    && javax.swing.SwingUtilities.isDescendingFrom(fokus, hasilPencarianMenu))) {
+                                pengelolaFokus.clearGlobalFocusOwner();
+                            }
+                        }
+                    }
+                }
+            };
+            java.awt.Toolkit.getDefaultToolkit().addAWTEventListener(klikDiLuarPencarian, java.awt.AWTEvent.MOUSE_EVENT_MASK);
+        }
+        posisikanPencarianMenu();
+        hasilPencarianMenu.setVisible(true);
+        getLayeredPane().repaint();
+    }
+
+    // ikuti visibilitas menu dan grup sesuai role pada sidebar
+    private boolean menuPencarianTerlihat(MenuPencarian menu) {
+        if (menu == null || menu.tombol == null || !menu.tombol.isVisible()) {
+            return false;
+        }
+        if (menu.grup != null && !menu.grup.isVisible()) {
+            return false;
+        }
+        return true;
+    }
+
+    // sertakan nama bagian agar menu dapat dicari melalui konteks sidebar
+    private String kataKunciGrupMenu(MenuPencarian menu) {
+        if (menu.grup == btnSubDataMaster1) {
+            return "Data Master";
+        }
+        if (menu.grup == btnSubAbsensiQR1) {
+            return "Absensi QR";
+        }
+        if (menu.grup == btnSubRekapLaporanAbsensi1) {
+            return "Rekap Laporan Absensi";
+        }
+        if (menu.grup == btnSubRekapLaporanPPDB1) {
+            return "Rekap Laporan PPDB";
+        }
+        if (menu.grup == btnSubPengaturan1) {
+            return "Pengaturan";
+        }
+        return "";
+    }
+
+    private void posisikanPencarianMenu() {
+        java.awt.Rectangle posisi = javax.swing.SwingUtilities.convertRectangle(
+                pnlSearchBar.getParent(), pnlSearchBar.getBounds(), getLayeredPane());
+        int lebar = Math.min(posisi.width + 28, getLayeredPane().getWidth());
+        int x = Math.max(0, Math.min(posisi.x - 14, getLayeredPane().getWidth() - lebar));
+        int y = posisi.y + posisi.height;
+        int tinggi = Math.max(0, Math.min(hasilPencarianMenu.getPreferredSize().height,
+                getLayeredPane().getHeight() - y));
+        hasilPencarianMenu.setBounds(x, y, lebar, tinggi);
+        hasilPencarianMenu.revalidate();
+        hasilPencarianMenu.repaint();
+    }
+
+    private void tutupPencarianMenu() {
+        if (!pencarianTerbuka) {
+            return;
+        }
+        pencarianTerbuka = false;
+        if (klikDiLuarPencarian != null) {
+            java.awt.Toolkit.getDefaultToolkit().removeAWTEventListener(klikDiLuarPencarian);
+            klikDiLuarPencarian = null;
+        }
+        getLayeredPane().remove(hasilPencarianMenu);
+        getLayeredPane().repaint();
+    }
+
+    private void bukaHasilPencarian(String id) {
+        for (MenuPencarian menu : daftarPencarianMenu) {
+            if (!menu.id.equals(id) || !menuPencarianTerlihat(menu)) {
+                continue;
+            }
+            tutupPencarianMenu();
+            mengosongkanPencarian = true;
+            try {
+                tField.setText("");
+            } finally {
+                mengosongkanPencarian = false;
+            }
+            if (menu.submenu != null && !menu.submenu.isVisible()) {
+                javax.swing.JPanel[] submenu = {pnlChildMaster, pnlChildAbsensiQR, pnlChildRekapLaporanAbsensi,
+                    pnlChildRekapLaporanPPDB, pnlChildPengaturan};
+                javax.swing.JLabel[] panah = {chevronDataMaster, chevronAbsensiQR, chevronRekaplaporanAbs, jLabel88, chevronPengaturan};
+                for (int i = 0; i < submenu.length; i++) {
+                    if (submenu[i] == menu.submenu) {
+                        sidebarController.toggleSatuSubmenu(menu.submenu, panah[i], submenu, panah);
+                        break;
+                    }
+                }
+                aturTinggiIsiNavigasi();
+            }
+            sidebarController.setActiveMenu(menu.tombol);
+            tampilkanPanel(menu.id);
+            panelContent.requestFocusInWindow();
+            return;
+        }
+    }
+
+    private void styleHeaderSearchField() {
+        tField.putClientProperty("JTextField.placeholderText", "Cari menu…");
+        tField.putClientProperty("FlatLaf.style", "background:#FFFFFF00;"
+                + " foreground:#66706B; placeholderForeground:#66706B;"
+                + " caretColor:#66706B;");
+        tField.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+        tField.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusGained(java.awt.event.FocusEvent event) {
+                updateHeaderSearchBorder();
+            }
+
+            @Override
+            public void focusLost(java.awt.event.FocusEvent event) {
+                updateHeaderSearchBorder();
+            }
+        });
+        updateHeaderSearchBorder();
+    }
+
+    private void updateHeaderSearchBorder() {
+        java.awt.Color color = tField.hasFocus()
+                ? java.awt.Color.decode("#337253") : new java.awt.Color(51, 114, 83, 0);
+        pnlSearchBar.setBorder(new com.formdev.flatlaf.ui.FlatLineBorder(
+                new java.awt.Insets(0, 12, 0, 12), color, 1.5f, 999));
     }
     
    
@@ -234,6 +565,10 @@ public class MainFrame extends javax.swing.JFrame {
         UiStyles.setRoundedPanel(panelContent, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(pnlAvatar, 0, 0, 0, 0, 999, "#404040", 0f);
         UiStyles.setRoundedPanel(panelSidebar, 0, 0, 0, 0, 48, "#ECEDEB", 0f);
+        pnlNavigation.setOpaque(false);
+        scrollBarr.setOpaque(false);
+        scrollBarr.getViewport().setOpaque(false);
+        PanelGradient.terapkan(panelSidebar);
         UiStyles.setRoundedPanel(panelIsisfooter, 16, 16, 16, 16, 24, "#ECEDEB", 0f);
         UiStyles.setButton(btnLogout, "#FFFFFF", "#0D3B26", "#E5E5E5", "#CCCCCC", null, 0);
         UiStyles.setSvgIcon(btnLogout, "logout.svg");
@@ -752,6 +1087,10 @@ public class MainFrame extends javax.swing.JFrame {
         lblUserName = new javax.swing.JLabel();
         lblUserEmail = new javax.swing.JLabel();
         btnSidebar = new javax.swing.JButton();
+        jPanel1 = new javax.swing.JPanel();
+        pnlSearchBar = new javax.swing.JPanel();
+        lblSearch = new javax.swing.JLabel();
+        tField = new javax.swing.JTextField();
         panelContent = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -763,6 +1102,7 @@ public class MainFrame extends javax.swing.JFrame {
         mainPanel.setLayout(new java.awt.BorderLayout(16, 0));
 
         panelSidebar.setBackground(new java.awt.Color(20, 77, 50));
+        panelSidebar.setForeground(new java.awt.Color(20, 77, 50));
         panelSidebar.setMinimumSize(new java.awt.Dimension(240, 668));
         panelSidebar.setPreferredSize(new java.awt.Dimension(240, 688));
         panelSidebar.setLayout(new java.awt.BorderLayout());
@@ -1528,7 +1868,7 @@ public class MainFrame extends javax.swing.JFrame {
         panelMainHeader.setBackground(new java.awt.Color(246, 247, 245));
         panelMainHeader.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 16, 8, 16));
         panelMainHeader.setPreferredSize(new java.awt.Dimension(992, 56));
-        panelMainHeader.setLayout(new java.awt.BorderLayout());
+        panelMainHeader.setLayout(new java.awt.BorderLayout(8, 8));
 
         pnlHeaderRight.setOpaque(false);
         pnlHeaderRight.setPreferredSize(new java.awt.Dimension(488, 40));
@@ -1575,7 +1915,6 @@ public class MainFrame extends javax.swing.JFrame {
         lblUserName.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
         pnlProfileText.add(lblUserName);
 
-        lblUserEmail.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         lblUserEmail.setForeground(new java.awt.Color(102, 112, 107));
         lblUserEmail.setText("operator@darululum.sch.id");
         lblUserEmail.setVerticalAlignment(javax.swing.SwingConstants.TOP);
@@ -1591,6 +1930,47 @@ public class MainFrame extends javax.swing.JFrame {
         btnSidebar.setPreferredSize(new java.awt.Dimension(40, 7));
         btnSidebar.addActionListener(this::btnSidebarActionPerformed);
         panelMainHeader.add(btnSidebar, java.awt.BorderLayout.LINE_START);
+
+        jPanel1.setOpaque(false);
+        jPanel1.setLayout(new java.awt.BorderLayout());
+
+        pnlSearchBar.setBackground(new java.awt.Color(255, 255, 255));
+        pnlSearchBar.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 12));
+        pnlSearchBar.setPreferredSize(new java.awt.Dimension(320, 40));
+        pnlSearchBar.putClientProperty("FlatLaf.style", "arc:999");
+        pnlSearchBar.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                pnlSearchBarsearchMousePressed(evt);
+            }
+        });
+        pnlSearchBar.setLayout(new java.awt.BorderLayout());
+
+        lblSearch.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconCari.png"))); // NOI18N
+        lblSearch.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                lblSearchsearchMousePressed(evt);
+            }
+        });
+        pnlSearchBar.add(lblSearch, java.awt.BorderLayout.LINE_START);
+
+        tField.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tField.setForeground(new java.awt.Color(22, 32, 27));
+        tField.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 8, 0, 8));
+        tField.setCaretColor(new java.awt.Color(22, 32, 27));
+        tField.setMargin(new java.awt.Insets(0, 16, 0, 0));
+        tField.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                tFieldsearchFocusChanged(evt);
+            }
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                tFieldsearchFocusChanged1(evt);
+            }
+        });
+        pnlSearchBar.add(tField, java.awt.BorderLayout.CENTER);
+
+        jPanel1.add(pnlSearchBar, java.awt.BorderLayout.LINE_START);
+
+        panelMainHeader.add(jPanel1, java.awt.BorderLayout.CENTER);
 
         panelMain.add(panelMainHeader, java.awt.BorderLayout.PAGE_START);
 
@@ -1819,6 +2199,22 @@ public class MainFrame extends javax.swing.JFrame {
         geserSidebar();
     }//GEN-LAST:event_btnSidebarActionPerformed
 
+    private void lblSearchsearchMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblSearchsearchMousePressed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_lblSearchsearchMousePressed
+
+    private void tFieldsearchFocusChanged(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_tFieldsearchFocusChanged
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tFieldsearchFocusChanged
+
+    private void tFieldsearchFocusChanged1(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_tFieldsearchFocusChanged1
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tFieldsearchFocusChanged1
+
+    private void pnlSearchBarsearchMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pnlSearchBarsearchMousePressed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_pnlSearchBarsearchMousePressed
+
     /**
      * @param args the command line arguments
      */
@@ -1949,6 +2345,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel78;
     private javax.swing.JLabel jLabel79;
     private javax.swing.JLabel jLabel88;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JLabel lblAbsensi;
@@ -1957,6 +2354,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JLabel lblNamaSekolah;
     private javax.swing.JLabel lblPPDB1;
     private javax.swing.JLabel lblRole;
+    private javax.swing.JLabel lblSearch;
     private javax.swing.JLabel lblSistem1;
     private javax.swing.JLabel lblUserEmail;
     private javax.swing.JLabel lblUserName;
@@ -1979,7 +2377,9 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPanel pnlNavigation;
     private javax.swing.JPanel pnlProfile;
     private javax.swing.JPanel pnlProfileText;
+    private javax.swing.JPanel pnlSearchBar;
     private javax.swing.JScrollPane scrollBarr;
+    private javax.swing.JTextField tField;
     private javax.swing.JLabel txtAbsensiManual;
     private javax.swing.JLabel txtAbsensiQR;
     private javax.swing.JLabel txtDashboardAbsensi;

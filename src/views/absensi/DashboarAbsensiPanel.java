@@ -5,7 +5,6 @@
 package views.absensi;
 
 
-import java.awt.FlowLayout;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -13,10 +12,10 @@ import java.util.List;
 import models.modelAturanAbsensi;
 import models.modelDashboardAbsensi;
 import models.session;
+import views.component.PanelGradient;
 import views.component.RecentComponent;
 import views.component.cardKehadiranPerKelas;
 import views.util.UiStyles;
-import views.util.WrapLayout;
 
 /**
  *
@@ -70,8 +69,10 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
                 btnMulaiScan.setVisible(false);
                 
             }
-            
+          
         }
+        PanelGradient.terapkan(jPanel3);
+
     }
 
     private void loadRingkasan() {
@@ -521,7 +522,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jLabel1.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel3.add(jLabel1, java.awt.BorderLayout.PAGE_START);
 
-        lblRombelAtauKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         lblRombelAtauKelas.setForeground(new java.awt.Color(255, 255, 255));
         lblRombelAtauKelas.setText("6 rombel aktif");
         lblRombelAtauKelas.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
@@ -554,7 +554,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         lblhadir.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
         jPanel4.add(lblhadir, java.awt.BorderLayout.CENTER);
 
-        lblPersenHadir.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         lblPersenHadir.setForeground(new java.awt.Color(34, 118, 75));
         lblPersenHadir.setText("87.8% kehadiran");
         lblPersenHadir.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
@@ -581,7 +580,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         lblterlambat.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
         jPanel5.add(lblterlambat, java.awt.BorderLayout.CENTER);
 
-        lblJamTerlambat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         lblJamTerlambat.setForeground(new java.awt.Color(34, 118, 75));
         lblJamTerlambat.setText("Lewat 07:00");
         lblJamTerlambat.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
@@ -608,7 +606,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         lblSudahPulang.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
         jPanel6.add(lblSudahPulang, java.awt.BorderLayout.CENTER);
 
-        lblBelumPulang.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         lblBelumPulang.setForeground(new java.awt.Color(34, 118, 75));
         lblBelumPulang.setText("37 belum scan pulang");
         lblBelumPulang.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
@@ -635,7 +632,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         lblGakhadir.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
         jPanel7.add(lblGakhadir, java.awt.BorderLayout.CENTER);
 
-        lblRekapStatusAbsen.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         lblRekapStatusAbsen.setForeground(new java.awt.Color(34, 118, 75));
         lblRekapStatusAbsen.setText("5 sakit · 3 izin · 2 alpa");
         lblRekapStatusAbsen.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
@@ -675,7 +671,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel11.setOpaque(false);
         jPanel11.setLayout(new java.awt.BorderLayout(0, 8));
 
-        jLabel17.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel17.setForeground(new java.awt.Color(102, 112, 107));
         jLabel17.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel17.setText("Senin");
@@ -714,7 +709,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel12.setOpaque(false);
         jPanel12.setLayout(new java.awt.BorderLayout(0, 8));
 
-        jLabel18.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel18.setForeground(new java.awt.Color(102, 112, 107));
         jLabel18.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel18.setText("Selasa");
@@ -750,7 +744,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel17.setOpaque(false);
         jPanel17.setLayout(new java.awt.BorderLayout(0, 8));
 
-        jLabel19.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel19.setForeground(new java.awt.Color(102, 112, 107));
         jLabel19.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel19.setText("Rabu");
@@ -786,7 +779,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel18.setOpaque(false);
         jPanel18.setLayout(new java.awt.BorderLayout(0, 8));
 
-        jLabel20.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel20.setForeground(new java.awt.Color(102, 112, 107));
         jLabel20.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel20.setText("Kamis");
@@ -822,7 +814,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel19.setOpaque(false);
         jPanel19.setLayout(new java.awt.BorderLayout(0, 8));
 
-        jLabel21.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel21.setForeground(new java.awt.Color(102, 112, 107));
         jLabel21.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel21.setText("Jumat");
@@ -858,7 +849,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         jPanel20.setOpaque(false);
         jPanel20.setLayout(new java.awt.BorderLayout(0, 8));
 
-        jLabel22.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jLabel22.setForeground(new java.awt.Color(102, 112, 107));
         jLabel22.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel22.setText("Sabtu");

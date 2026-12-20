@@ -11,6 +11,7 @@ import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import models.SessionManager;
 import views.util.UiStyles;
+import views.component.PanelGradient;
 import models.modelPengguna;
 import views.dialog.info.ModalWarning;
 import views.dialog.info.ModalGagal;
@@ -36,6 +37,8 @@ public class LoginFrame extends javax.swing.JFrame {
         UiStyles.aturMarginInput(getContentPane());
         headerLeftLogin.setIcon(new FlatSVGIcon("iconsvg/siapV1Login.svg"));
         UiStyles.setRoundedPanel(PanelKiri, 40, 40, 40, 40, 48, "#ECEDEB", 0f);
+        PanelGradient.terapkan(PanelKiri);
+        pasangDekorasiPanelKiri();
         UiStyles.setRoundedPanel(containerTglRole, 4, 4, 4, 4, 100, "#ECEDEB", 0f);
         UiStyles.setRoundedPanel(PanelKanan, 0, 0, 0, 0, 48, "#ECEDEB", 0f);
 
@@ -75,6 +78,83 @@ public class LoginFrame extends javax.swing.JFrame {
                 + " foreground:#16201B; caretColor:#66706B; borderWidth:1;"
                 + " borderColor:#ECEDEB; focusedBorderColor:#337253;"
                 + " focusWidth:0; innerFocusWidth:1;");
+    }
+
+    // gambar elemen lingkaran khusus pada panel login
+    private void pasangDekorasiPanelKiri() {
+        javax.swing.border.Border border = PanelKiri.getBorder();
+        if (!(border instanceof DekorasiLoginBorder)) {
+            PanelKiri.setBorder(new DekorasiLoginBorder(border));
+        }
+    }
+
+    private static class DekorasiLoginBorder extends javax.swing.border.AbstractBorder {
+
+        private final javax.swing.border.Border borderDasar;
+
+        DekorasiLoginBorder(javax.swing.border.Border borderDasar) {
+            this.borderDasar = borderDasar;
+        }
+
+        @Override
+        public java.awt.Insets getBorderInsets(java.awt.Component komponen) {
+            if (borderDasar != null) {
+                return borderDasar.getBorderInsets(komponen);
+            }
+            return new java.awt.Insets(0, 0, 0, 0);
+        }
+
+        @Override
+        public java.awt.Insets getBorderInsets(java.awt.Component komponen, java.awt.Insets insets) {
+            java.awt.Insets ukuran = getBorderInsets(komponen);
+            insets.top = ukuran.top;
+            insets.left = ukuran.left;
+            insets.bottom = ukuran.bottom;
+            insets.right = ukuran.right;
+            return insets;
+        }
+
+        @Override
+        public boolean isBorderOpaque() {
+            return false;
+        }
+
+        @Override
+        public void paintBorder(java.awt.Component komponen, java.awt.Graphics grafik,
+                int x, int y, int lebar, int tinggi) {
+            if (borderDasar != null) {
+                borderDasar.paintBorder(komponen, grafik, x, y, lebar, tinggi);
+            }
+            if (lebar <= 0 || tinggi <= 0) {
+                return;
+            }
+
+            java.awt.Graphics2D g = (java.awt.Graphics2D) grafik.create();
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                    java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g.clip(new java.awt.geom.RoundRectangle2D.Double(
+                    x, y, lebar, tinggi, 96, 96));
+            g.setColor(new java.awt.Color(255, 255, 255, 13));
+
+            double diameterLuar = lebar * 0.6993;
+            double pusatLuarX = x + lebar * 0.8255;
+            double pusatLuarY = y + tinggi * 0.8604;
+            float garisLuar = (float) Math.max(1, lebar * 0.07196);
+            g.setStroke(new java.awt.BasicStroke(garisLuar));
+            g.draw(new java.awt.geom.Ellipse2D.Double(
+                    pusatLuarX - diameterLuar / 2, pusatLuarY - diameterLuar / 2,
+                    diameterLuar, diameterLuar));
+
+            double diameterDalam = lebar * 0.4079;
+            double pusatDalamX = x + lebar * 0.8687;
+            double pusatDalamY = y + tinggi * 0.8954;
+            float garisDalam = (float) Math.max(1, lebar * 0.0580);
+            g.setStroke(new java.awt.BasicStroke(garisDalam));
+            g.draw(new java.awt.geom.Ellipse2D.Double(
+                    pusatDalamX - diameterDalam / 2, pusatDalamY - diameterDalam / 2,
+                    diameterDalam, diameterDalam));
+            g.dispose();
+        }
     }
     
     private boolean validasiLogin() {

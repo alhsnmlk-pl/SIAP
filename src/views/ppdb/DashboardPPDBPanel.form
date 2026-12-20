@@ -222,9 +222,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="lblPerbandinganMingguLalu">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Plus Jakarta Sans" size="12" style="0"/>
-                            </Property>
                             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                               <Color blue="ff" green="ff" red="ff" type="rgb"/>
                             </Property>
@@ -327,9 +324,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel6">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Plus Jakarta Sans" size="12" style="0"/>
-                            </Property>
                             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                               <Color blue="4b" green="76" red="22" type="rgb"/>
                             </Property>
@@ -411,9 +405,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="lblSIsaKuota">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Plus Jakarta Sans" size="12" style="0"/>
-                            </Property>
                             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                               <Color blue="4b" green="76" red="22" type="rgb"/>
                             </Property>
@@ -495,9 +486,6 @@
                         </Component>
                         <Component class="javax.swing.JLabel" name="jLabel12">
                           <Properties>
-                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                              <Font name="Plus Jakarta Sans" size="12" style="0"/>
-                            </Property>
                             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                               <Color blue="4b" green="76" red="22" type="rgb"/>
                             </Property>
@@ -780,9 +768,6 @@
                                   <SubComponents>
                                     <Component class="javax.swing.JLabel" name="lblJumalhDiterima">
                                       <Properties>
-                                        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                                          <Font name="Plus Jakarta Sans" size="12" style="0"/>
-                                        </Property>
                                         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                           <Color blue="1b" green="20" red="16" type="rgb"/>
                                         </Property>
@@ -795,9 +780,6 @@
                                     </Component>
                                     <Component class="javax.swing.JLabel" name="lblSisaKuota">
                                       <Properties>
-                                        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                                          <Font name="Plus Jakarta Sans" size="12" style="0"/>
-                                        </Property>
                                         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                           <Color blue="6b" green="70" red="66" type="rgb"/>
                                         </Property>
@@ -1202,9 +1184,6 @@
                                       <SubComponents>
                                         <Component class="javax.swing.JLabel" name="lblHari1">
                                           <Properties>
-                                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                                              <Font name="Plus Jakarta Sans" size="12" style="0"/>
-                                            </Property>
                                             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                               <Color blue="6b" green="70" red="66" type="rgb"/>
                                             </Property>
@@ -1274,9 +1253,6 @@
                                       <SubComponents>
                                         <Component class="javax.swing.JLabel" name="lblHari2">
                                           <Properties>
-                                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                                              <Font name="Plus Jakarta Sans" size="12" style="0"/>
-                                            </Property>
                                             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                               <Color blue="6b" green="70" red="66" type="rgb"/>
                                             </Property>
@@ -1346,9 +1322,6 @@
                                       <SubComponents>
                                         <Component class="javax.swing.JLabel" name="lblHari3">
                                           <Properties>
-                                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                                              <Font name="Plus Jakarta Sans" size="12" style="0"/>
-                                            </Property>
                                             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                               <Color blue="6b" green="70" red="66" type="rgb"/>
                                             </Property>
@@ -1418,9 +1391,6 @@
                                       <SubComponents>
                                         <Component class="javax.swing.JLabel" name="lblHari4">
                                           <Properties>
-                                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                                              <Font name="Plus Jakarta Sans" size="12" style="0"/>
-                                            </Property>
                                             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                               <Color blue="6b" green="70" red="66" type="rgb"/>
                                             </Property>
@@ -1490,9 +1460,6 @@
                                       <SubComponents>
                                         <Component class="javax.swing.JLabel" name="lblHari5">
                                           <Properties>
-                                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                                              <Font name="Plus Jakarta Sans" size="12" style="0"/>
-                                            </Property>
                                             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                               <Color blue="6b" green="70" red="66" type="rgb"/>
                                             </Property>
@@ -1562,9 +1529,6 @@
                                       <SubComponents>
                                         <Component class="javax.swing.JLabel" name="lblHari6">
                                           <Properties>
-                                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                                              <Font name="Plus Jakarta Sans" size="12" style="0"/>
-                                            </Property>
                                             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                               <Color blue="6b" green="70" red="66" type="rgb"/>
                                             </Property>

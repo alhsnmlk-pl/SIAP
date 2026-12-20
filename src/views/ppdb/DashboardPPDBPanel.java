@@ -9,8 +9,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.SwingUtilities;
 import models.modelDashboardPPDB;
+import views.component.PanelGradient;
 import views.component.RecentComponent;
 import views.util.UiStyles;
 
@@ -55,9 +55,10 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         stylePanel();
         stylebBar();
 
-
         // load data dashboard
         loadDashboardData();
+        PanelGradient.terapkan(jPanel3);
+
     }
 
     private static class DataDashboard {
