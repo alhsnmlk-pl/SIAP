@@ -18,6 +18,11 @@ public class koneksi {
     private static final String USER = "root";
     private static final String PASSWORD = "";
 
+    // buka koneksi tanpa dialog untuk proses latar belakang
+    public static Connection getConnectionSenyap() throws SQLException {
+        return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
+
     public static Connection getConnection() {
         Connection conn = null;
 
