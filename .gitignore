@@ -1,3 +1,5 @@
 /dist/
 /build/
 /AGENTS.md
+/src/config/koneksi.java
+/src/models/session.java
