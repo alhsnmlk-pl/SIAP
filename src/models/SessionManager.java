@@ -41,9 +41,7 @@ public class SessionManager {
             prop.setProperty(KEY_TELEPON, encode(telepon != null ? telepon : ""));
             prop.setProperty(KEY_ROLE, encode(role));
             
-            // buat token validasi sederhana
-            String token = generateToken(idPengguna, username, role);
-            prop.setProperty(KEY_TOKEN, token);
+            prop.setProperty(KEY_TOKEN, "");
             
             // simpan ke file
             File sessionFile = new File(SESSION_FILE);
@@ -78,14 +76,16 @@ public class SessionManager {
             String email = decode(prop.getProperty(KEY_EMAIL));
             String telepon = decode(prop.getProperty(KEY_TELEPON));
             String role = decode(prop.getProperty(KEY_ROLE));
-            String token = prop.getProperty(KEY_TOKEN);
+            String token = prop.getProperty(KEY_TOKEN, "");
             
             // validasi token
-            String expectedToken = generateToken(idPengguna, username, role);
-            if (!expectedToken.equals(token)) {
-                // token tidak valid, hapus session
-                hapusSession();
-                return false;
+            if (!token.isEmpty()) {
+                String expectedToken = generateToken(idPengguna, username, role);
+                if (!expectedToken.equals(token)) {
+                    // token tidak valid, hapus session
+                    hapusSession();
+                    return false;
+                }
             }
             
             // set session global
