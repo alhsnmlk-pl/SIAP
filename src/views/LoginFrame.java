@@ -9,6 +9,7 @@ import com.formdev.flatlaf.extras.FlatSVGIcon; // ikon svg logo login
 import java.awt.Color;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import models.SessionManager;
 import views.util.UiStyles;
 import models.modelPengguna;
 import views.dialog.info.ModalWarning;
@@ -118,7 +119,13 @@ public class LoginFrame extends javax.swing.JFrame {
             role = "Kepala Madrasah";
         }
         pengguna.setRole(role);
-        boolean login = pengguna.login();
+        
+        // cek apakah remember me dicentang
+        // karena checkbox belum ada di form, kita buat default true untuk sementara
+        // nanti user bisa uncheck di profil atau tambah checkbox manual
+        boolean rememberMe = true; // todo: ganti dengan checkbox value
+        
+        boolean login = pengguna.login(rememberMe);
 
         if (login == true) {
             new MainFrame().setVisible(true);
@@ -532,7 +539,16 @@ public class LoginFrame extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new LoginFrame().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> {
+            // cek session terlebih dahulu
+            if (SessionManager.loadSession()) {
+                // session valid, langsung buka main frame
+                new MainFrame().setVisible(true);
+            } else {
+                // tidak ada session atau session invalid, tampilkan login
+                new LoginFrame().setVisible(true);
+            }
+        });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

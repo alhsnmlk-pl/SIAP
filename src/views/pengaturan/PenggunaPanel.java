@@ -27,10 +27,10 @@ public class PenggunaPanel extends javax.swing.JPanel {
         // siapin tampilan panel pengguna
         initComponents();
         UiStyles.setSvgIconPutih(btnTambahPengguna, "IconPlus.svg");
-        UiStyles.setSvgIconBerwarna(btnResetSandi, "IconKey.svg", new java.awt.Color(13, 59, 38));
+        UiStyles.setSvgIcon(btnResetSandi, "IconResetSandiNonaktif.svg", "IconResetSandiAktif.svg");
         UiStyles.setSvgIcon(btnResetSandi, "IconKey.svg");
-        UiStyles.setSvgIcon(btnHapusPengguna, "IconTrash.svg");
-        UiStyles.setSvgIcon(btnEditPengguna, "IconEditNonaktif.svg");
+        UiStyles.setSvgIcon(btnHapusPengguna, "IconHapusNonaktif.svg", "IconTrash.svg");
+        UiStyles.setSvgIcon(btnEditPengguna, "IconEditNonaktif.svg", "IconEditAktif.svg");
         UiStyles.setSvgIcon(jLabel3, "search.svg");
         loadTable();
         buttonAktif(false);

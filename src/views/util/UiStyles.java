@@ -128,7 +128,7 @@ public final class UiStyles {
         FlatSVGIcon icon = new FlatSVGIcon("iconsvg/" + iconPath);
         icon.setColorFilter(new FlatSVGIcon.ColorFilter(warna -> Color.WHITE));
         tombol.setIcon(icon);
-        tombol.setDisabledIcon(icon);
+        tombol.setDisabledIcon(new FlatSVGIcon("iconsvg/" + iconPath));
     }
 
     public static void setSvgIcon(JComponent component, String iconPath) {
@@ -145,10 +145,19 @@ public final class UiStyles {
         } else if (component instanceof AbstractButton button) {
             button.setIcon(icon);
             button.setDisabledIcon(icon);
+            button.setDisabledSelectedIcon(icon);
             if (selectedIconPath != null) {
                 FlatSVGIcon selectedIcon = new FlatSVGIcon("iconsvg/" + selectedIconPath);
+                if (!(button instanceof javax.swing.JToggleButton)) {
+                    button.setIcon(selectedIcon);
+                    button.setDisabledIcon(icon);
+                }
                 button.setSelectedIcon(selectedIcon);
-                button.setDisabledSelectedIcon(selectedIcon);
+                button.setRolloverIcon(selectedIcon);
+                button.setRolloverSelectedIcon(selectedIcon);
+                button.setPressedIcon(selectedIcon);
+                button.setDisabledSelectedIcon(icon);
+                button.setRolloverEnabled(true);
             }
         }
     }

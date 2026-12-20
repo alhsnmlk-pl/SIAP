@@ -27,8 +27,8 @@ public class SiswaPanel extends javax.swing.JPanel {
     public SiswaPanel() {
         initComponents();
         UiStyles.setSvgIconPutih(btnTambahSiswa, "IconPlus.svg");
-        UiStyles.setSvgIcon(btnHapusSiswa, "IconTrash.svg");
-        UiStyles.setSvgIcon(btnEditSiswa, "IconEditNonaktif.svg");
+        UiStyles.setSvgIcon(btnHapusSiswa, "IconHapusNonaktif.svg", "IconTrash.svg");
+        UiStyles.setSvgIcon(btnEditSiswa, "IconEditNonaktif.svg", "IconEditAktif.svg");
         UiStyles.setSvgIcon(jLabel3, "search.svg");
 
         UiStyles.setPrimaryButton(btnTambahSiswa);

@@ -28,8 +28,8 @@ public class GuruPanel extends javax.swing.JPanel {
     public GuruPanel() {
         initComponents();
         UiStyles.setSvgIconPutih(btnTambahGuru, "IconPlus.svg");
-        UiStyles.setSvgIcon(btnHapusGuru, "IconTrash.svg");
-        UiStyles.setSvgIcon(btnEditGuru, "IconEditNonaktif.svg");
+        UiStyles.setSvgIcon(btnHapusGuru, "IconHapusNonaktif.svg", "IconTrash.svg");
+        UiStyles.setSvgIcon(btnEditGuru, "IconEditNonaktif.svg", "IconEditAktif.svg");
         UiStyles.setSvgIcon(lblIconCari, "search.svg");
         StyleTabel.pasang(jPanel3, tblGuru, 160, 270, 63, 150, 100, 150);
 

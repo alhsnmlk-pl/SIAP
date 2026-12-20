@@ -28,10 +28,10 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         
         initComponents();
         UiStyles.setSvgIconPutih(btnTambahTahunPelajaran, "IconPlus.svg");
-        UiStyles.setSvgIcon(btnTambahSemester, "IconPlusHijau.svg");
-        UiStyles.setSvgIcon(btnHapus, "IconTrash.svg");
-        UiStyles.setSvgIcon(btnEdit, "IconEditNonaktif.svg");
-        UiStyles.setSvgIcon(btnAktifkan, "IconCheck.svg");
+        UiStyles.setSvgIcon(btnTambahSemester ,"iconPlusNonaktif","IconPlusHijau.svg");
+        UiStyles.setSvgIcon(btnHapus, "IconHapusNonaktif.svg", "IconTrash.svg");
+        UiStyles.setSvgIcon(btnEdit, "IconEditNonaktif.svg", "IconEditAktif.svg");
+        UiStyles.setSvgIcon(btnAktifkan, "IconCheckNonaktif.svg", "IconCheck.svg");
         UiStyles.setRoundedPanel(jPanel10, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setPrimaryButton(btnTambahTahunPelajaran);
 
@@ -266,7 +266,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         lblInfo.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         lblInfo.setForeground(new java.awt.Color(102, 112, 107));
         lblInfo.setText("Terpilih :2026/2027(Aktif)");
-        lblInfo.setPreferredSize(new java.awt.Dimension(300, 19));
+        lblInfo.setPreferredSize(new java.awt.Dimension(370, 19));
         jPanel5.add(lblInfo, java.awt.BorderLayout.LINE_START);
 
         jPanel11.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 0, 4, 0));

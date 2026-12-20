@@ -25,6 +25,9 @@ import models.modelPengguna;
 public class MainFrame extends javax.swing.JFrame {
 
     private SidebarController sidebarController;
+    private SidebarGeser sidebarGeser;
+    private Timer timerSidebar;
+    private boolean sidebarTerbuka = true;
     private java.awt.CardLayout cardLayout;
     private final java.util.Map<String, javax.swing.JPanel> panelTerdaftar
             = new java.util.HashMap<>();
@@ -42,8 +45,21 @@ public class MainFrame extends javax.swing.JFrame {
         views.util.AppFonts.install();
         initComponents();
         views.util.AppFonts.apply(this);
+        lblAvatar.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                lblAvatarMouseClicked(evt);
+            }
+        });
+        // ikuti lebar teks profil tanpa ruang tetap
+        pnlProfileText.setPreferredSize(null);
+        pnlProfile.setPreferredSize(null);
+        pnlProfile.setBorder(null);
+        pnlHeaderRight.setPreferredSize(null);
+        lblDateTime.setPreferredSize(null);
         UiStyles.setSvgIcon(btnSidebar, "PanelLeft.svg");
         UiStyles.setSecondaryButton3(btnSidebar);
+        pasangAnimasiSidebar();
         UiStyles.setSvgIcon(chevronDataMaster, "IconChevronRight.svg");
         UiStyles.setSvgIcon(dotsSiswa, "dotsNonaktif.svg");
         UiStyles.setSvgIcon(dotsKelas, "dotsNonaktif.svg");
@@ -100,6 +116,97 @@ public class MainFrame extends javax.swing.JFrame {
     }
     
    
+
+    // bungkus sidebar agar dapat bergeser tanpa mengubah ukuran menu
+    private void pasangAnimasiSidebar() {
+        int lebarMenu = panelSidebar.getPreferredSize().width;
+        mainPanel.remove(panelSidebar);
+        mainPanel.remove(panelMain);
+        mainPanel.setLayout(new java.awt.BorderLayout());
+        sidebarGeser = new SidebarGeser(panelSidebar, lebarMenu, 16);
+        mainPanel.add(sidebarGeser, java.awt.BorderLayout.LINE_START);
+        mainPanel.add(panelMain, java.awt.BorderLayout.CENTER);
+        btnSidebar.setToolTipText("Tutup sidebar");
+    }
+
+    private static class SidebarGeser extends javax.swing.JPanel {
+
+        private final javax.swing.JPanel menu;
+        private final int lebarMenu;
+        private final int lebarPenuh;
+        private int lebarTampil;
+
+        SidebarGeser(javax.swing.JPanel menu, int lebarMenu, int jarak) {
+            this.menu = menu;
+            this.lebarMenu = lebarMenu;
+            this.lebarPenuh = lebarMenu + jarak;
+            this.lebarTampil = lebarPenuh;
+            setOpaque(false);
+            setLayout(null);
+            add(menu);
+        }
+
+        int getLebarPenuh() {
+            return lebarPenuh;
+        }
+
+        int getLebarTampil() {
+            return lebarTampil;
+        }
+
+        void setLebarTampil(int lebar) {
+            lebarTampil = Math.max(0, Math.min(lebarPenuh, lebar));
+            doLayout();
+            revalidate();
+            if (getParent() != null) {
+                getParent().revalidate();
+                getParent().repaint();
+            }
+        }
+
+        @Override
+        public java.awt.Dimension getPreferredSize() {
+            return new java.awt.Dimension(lebarTampil, 0);
+        }
+
+        @Override
+        public void doLayout() {
+            menu.setBounds(lebarTampil - lebarPenuh, 0, lebarMenu, getHeight());
+        }
+    }
+
+    // geser sidebar dari posisi sekarang agar arah bisa dibalik saat animasi
+    private void geserSidebar() {
+        sidebarTerbuka = !sidebarTerbuka;
+        if (timerSidebar != null) {
+            timerSidebar.stop();
+        }
+        if (sidebarTerbuka) {
+            panelSidebar.setVisible(true);
+            btnSidebar.setToolTipText("Tutup sidebar");
+        } else {
+            btnSidebar.setToolTipText("Buka sidebar");
+        }
+        int awal = sidebarGeser.getLebarTampil();
+        int akhir = 0;
+        if (sidebarTerbuka) {
+            akhir = sidebarGeser.getLebarPenuh();
+        }
+        final int tujuan = akhir;
+        final long mulai = System.nanoTime();
+        timerSidebar = new Timer(16, e -> {
+            double waktu = Math.min(1.0, (System.nanoTime() - mulai) / 300_000_000.0);
+            double gerak = 1.0 - Math.pow(1.0 - waktu, 3);
+            sidebarGeser.setLebarTampil((int) Math.round(awal + (tujuan - awal) * gerak));
+            if (waktu >= 1.0) {
+                ((Timer) e.getSource()).stop();
+                if (!sidebarTerbuka) {
+                    panelSidebar.setVisible(false);
+                }
+            }
+        });
+        timerSidebar.start();
+    }
 
     private void startClock() {
         // perbarui tanggal dan jam di header tiap detik
@@ -375,22 +482,22 @@ public class MainFrame extends javax.swing.JFrame {
         pasangKlikMenu(btnChildScanQR1, txtScanQR, dotsScanQR, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildAbsensiManual, txtAbsensiManual, dotsManual, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildHasilScan1, txtHasilScan, dotsHasilScan, "dotsNonaktif.svg", "dotsAktif.svg");
-        pasangKlikMenu(btnSubRekapLaporanAbsensi1, txtRekapLaporanAbs, iconRekapLaporanAbs, "IconReport.svg", "rekapLaporanAktif.svg");
+        pasangKlikMenu(btnSubRekapLaporanAbsensi1, txtRekapLaporanAbs, iconRekapLaporanAbs, "rekapLaporanNonaktif.svg", "rekapLaporanAktif.svg");
         pasangKlikMenu(btnchildRekapAbsensi1, txtRekap, dotsRekap, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildLaporanAbsensi1, jLabel79, jLabel78, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnDashboardPPDB1, txtDashboardPPDB, iconDashboarfPPDB, "dashboardNonaktif.svg", "dashboardAktif.svg");
-        pasangKlikMenu(btnDataPendaftar1, txtDataPendaftar, iconDataPendaftar, "IconPpdb.svg", "dataPendaftarAktif.svg");
+        pasangKlikMenu(btnDataPendaftar1, txtDataPendaftar, iconDataPendaftar, "dataPendaftarNonaktif.svg", "dataPendaftarAktif.svg");
         pasangKlikMenu(btnPenempatan1, txtPenempatanKelas, iconPenempatanKelas, "penempatanKelasNonaktif.svg", "penempatanKelasAktif.svg");
         pasangKlikMenu(btnKenaikan, txtKenaikan, iconKenaikan, "KenaikanKelasNonaktif.svg", "KenaikanKelasAktif.svg");
-        pasangKlikMenu(btnSubRekapLaporanPPDB1, txtRekapLaporanPPDB, iconRekapLaporanPPDB, "IconReport.svg", "rekapLaporanAktif.svg");
+        pasangKlikMenu(btnSubRekapLaporanPPDB1, txtRekapLaporanPPDB, iconRekapLaporanPPDB, "rekapLaporanNonaktif.svg", "rekapLaporanAktif.svg");
         pasangKlikMenu(btnchildRekapPPDB1, txtRekapPPDB, dotsRekapPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildLaporanLaporan1, txtLaporanPPDB, dotsLaporanPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
-        pasangKlikMenu(btnSubPengaturan1, txtPengaturan, iconPengaturan, "IconKey.svg", "pengaturanAktif.svg");
+        pasangKlikMenu(btnSubPengaturan1, txtPengaturan, iconPengaturan, "pengaturanNonaktif.svg", "pengaturanAktif.svg");
         pasangKlikMenu(btnchildTahunAjaran, txtTahunAjaran, dotsTahunAjaran, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnchildJamAbsensi1, txtJamAbsensi, dotsJamAbsensi, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildPPDB1, txtPPDB, dotsPPDB, "dotsNonaktif.svg", "dotsAktif.svg");
         pasangKlikMenu(btnChildPengguna1, txtPengguna, dotsPengguna, "dotsNonaktif.svg", "dotsAktif.svg");
-        pasangKlikMenu(btnProfil1, txtProfil, iconProfil, "IconProfile.svg", "profilAktif.svg");
+        pasangKlikMenu(btnProfil1, txtProfil, iconProfil, "profilNonaktif.svg", "profilAktif.svg");
 
     }
 
@@ -1482,6 +1589,7 @@ public class MainFrame extends javax.swing.JFrame {
         panelMainHeader.add(pnlHeaderRight, java.awt.BorderLayout.LINE_END);
 
         btnSidebar.setPreferredSize(new java.awt.Dimension(40, 7));
+        btnSidebar.addActionListener(this::btnSidebarActionPerformed);
         panelMainHeader.add(btnSidebar, java.awt.BorderLayout.LINE_START);
 
         panelMain.add(panelMainHeader, java.awt.BorderLayout.PAGE_START);
@@ -1678,6 +1786,11 @@ public class MainFrame extends javax.swing.JFrame {
         tampilkanPanel("pengguna");
     }//GEN-LAST:event_btnChildPengguna1MouseClicked
 
+    private void lblAvatarMouseClicked(java.awt.event.MouseEvent evt) {
+        sidebarController.setActiveMenu(btnProfil1);
+        tampilkanPanel("profil");
+    }
+
     private void btnProfil1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnProfil1MouseClicked
         // TODO add your handling code here:
         sidebarController.setActiveMenu(btnProfil1);
@@ -1701,6 +1814,10 @@ public class MainFrame extends javax.swing.JFrame {
         sidebarController.setActiveMenu(btnChildAbsensiManual);
         tampilkanPanel("manual");
     }//GEN-LAST:event_btnChildAbsensiManualMouseClicked
+
+    private void btnSidebarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSidebarActionPerformed
+        geserSidebar();
+    }//GEN-LAST:event_btnSidebarActionPerformed
 
     /**
      * @param args the command line arguments

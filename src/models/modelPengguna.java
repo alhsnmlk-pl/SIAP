@@ -303,7 +303,13 @@ public class modelPengguna extends Orang {
     // TIDAK ADA INSERT MANUAL KE log_login!
     // Semua logging 100% otomatis oleh database trigger.
     // ==================================================================================
+    // login tanpa remember me
     public boolean login() {
+        return login(false);
+    }
+    
+    // login dengan opsi remember me
+    public boolean login(boolean rememberMe) {
         String sql = "SELECT * FROM pengguna WHERE username = ? AND password = md5(?) AND role = ? AND status = 'aktif'";
 
         try (Connection conn = koneksi.getConnection()) {
@@ -338,6 +344,18 @@ public class modelPengguna extends Orang {
                 } catch (SQLException e) {
                     System.err.println("Warning: Gagal update last_login: " + e.getMessage());
                 }
+                
+                // simpan session jika remember me dicentang
+                if (rememberMe) {
+                    SessionManager.simpanSession(
+                        session.idPengguna,
+                        session.username,
+                        session.namalengkap,
+                        session.email,
+                        session.noTelepon,
+                        session.role
+                    );
+                }
 
                 return true;
             } else {
@@ -349,17 +367,10 @@ public class modelPengguna extends Orang {
         return false;
     }
 
-    //hamdan
+    // hamdan
     public void logout() {
-        session.idPengguna = null;
-        session.username = null;
-        session.password = null;
-        session.namalengkap = null;
-        session.email = null;
-        session.noTelepon = null;
-        session.role = null;
-        session.status = null;
-        session.dibuatPada = null;
+        // hapus session file
+        SessionManager.hapusSession();
     }
 
     // Mengambil data profil pengguna

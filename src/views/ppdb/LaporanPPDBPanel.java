@@ -28,7 +28,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         // siapin tampilan panel laporan PPDB
         initComponents();
         UiStyles.setSvgIcon(btnCetakPDF, "IconPrint.svg");
-        StyleTabel.pasang(jPanel7,tblLaporanPPDB, 100, 220, 150, 160);
+        StyleTabel.pasang(jPanel10,tblLaporanPPDB, 100, 220, 150, 160);
         UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
 
@@ -192,8 +192,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jLabel6 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jPanel10 = new javax.swing.JPanel();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jPanel7 = new javax.swing.JPanel();
+        jScrollPane2 = new javax.swing.JScrollPane();
         tblLaporanPPDB = new javax.swing.JTable();
         jPanel11 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
@@ -394,13 +393,6 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         jPanel10.setOpaque(false);
         jPanel10.setLayout(new java.awt.CardLayout());
 
-        jScrollPane1.setBackground(new java.awt.Color(255, 255, 255));
-        jScrollPane1.setBorder(null);
-        jScrollPane1.setOpaque(false);
-
-        jPanel7.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel7.setLayout(new java.awt.CardLayout());
-
         tblLaporanPPDB.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
@@ -412,12 +404,9 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        tblLaporanPPDB.setShowGrid(true);
-        jPanel7.add(tblLaporanPPDB, "card3");
+        jScrollPane2.setViewportView(tblLaporanPPDB);
 
-        jScrollPane1.setViewportView(jPanel7);
-
-        jPanel10.add(jScrollPane1, "card2");
+        jPanel10.add(jScrollPane2, "card4");
 
         jPanel8.add(jPanel10, java.awt.BorderLayout.CENTER);
 
@@ -593,10 +582,9 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
-    private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblHeader1;
     private javax.swing.JPanel pnlHeader;
