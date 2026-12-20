@@ -615,10 +615,16 @@ public class MainFrame extends javax.swing.JFrame {
             views.util.AppFonts.apply(panel);
             UiStyles.aturMarginInput(panel);
             panelTerdaftar.put(nama, panel);
-            if ("dashboardAbsensi".equals(nama) || "dashboardPPDB".equals(nama)) {
+            if ("dashboardAbsensi".equals(nama) || "dashboardPPDB".equals(nama)
+                    || "dataPendaftar".equals(nama)) {
                 panelContent.add(panel, nama);
             } else {
-                JScrollPaneHalaman halaman = new JScrollPaneHalaman(panel);
+                JScrollPaneHalaman halaman;
+                if ("pengaturanAbsensi".equals(nama)) {
+                    halaman = new JScrollPaneHalaman(panel, true);
+                } else {
+                    halaman = new JScrollPaneHalaman(panel);
+                }
                 panelContent.add(halaman, nama);
             }
         }
@@ -627,17 +633,31 @@ public class MainFrame extends javax.swing.JFrame {
 
     private static class JScrollPaneHalaman extends javax.swing.JScrollPane {
         JScrollPaneHalaman(javax.swing.JPanel panel) {
-            super(new IsiHalaman(panel));
+            this(panel, false);
+        }
+
+        JScrollPaneHalaman(javax.swing.JPanel panel, boolean ikutiLebarViewport) {
+            super(new IsiHalaman(panel, ikutiLebarViewport));
             setBorder(javax.swing.BorderFactory.createEmptyBorder());
             setOpaque(false);
             getViewport().setOpaque(false);
             getVerticalScrollBar().setUnitIncrement(16);
+            if (ikutiLebarViewport) {
+                setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+            }
         }
     }
 
     private static class IsiHalaman extends javax.swing.JPanel implements javax.swing.Scrollable {
+        private final boolean ikutiLebarViewport;
+
         IsiHalaman(javax.swing.JPanel panel) {
+            this(panel, false);
+        }
+
+        IsiHalaman(javax.swing.JPanel panel, boolean ikutiLebarViewport) {
             super(new java.awt.BorderLayout());
+            this.ikutiLebarViewport = ikutiLebarViewport;
             setOpaque(false);
             add(panel, java.awt.BorderLayout.CENTER);
         }
@@ -659,6 +679,9 @@ public class MainFrame extends javax.swing.JFrame {
 
         @Override
         public boolean getScrollableTracksViewportWidth() {
+            if (ikutiLebarViewport) {
+                return true;
+            }
             if (getParent() instanceof javax.swing.JViewport) {
                 return ((javax.swing.JViewport) getParent()).getWidth() >= getMinimumSize().width;
             }
@@ -936,6 +959,15 @@ public class MainFrame extends javax.swing.JFrame {
 
         // Menampilkan inisial pada avatar
         lblAvatar.setText(buatInisial(nama));
+    }
+
+    public void perbaruiProfilHeader() {
+        tampilkanProfilLogin();
+        pnlProfileText.revalidate();
+        pnlProfile.revalidate();
+        pnlHeaderRight.revalidate();
+        panelMainHeader.revalidate();
+        panelMainHeader.repaint();
     }
 
 // Membuat inisial nama untuk avatar
@@ -1943,7 +1975,7 @@ public class MainFrame extends javax.swing.JFrame {
                 pnlSearchBarsearchMousePressed(evt);
             }
         });
-        pnlSearchBar.setLayout(new java.awt.BorderLayout());
+        pnlSearchBar.setLayout(new java.awt.BorderLayout(8, 8));
 
         lblSearch.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/IconCari.png"))); // NOI18N
         lblSearch.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -2228,21 +2260,12 @@ public class MainFrame extends javax.swing.JFrame {
                System.setProperty("sun.java2d.uiScale", "1.25");
 
         try {
-            UIManager.put("TextComponent.arc", 999);
-            UIManager.put("TextField.background", Color.WHITE);
-            UIManager.put("TextField.foreground", Color.decode("#16201B"));
-            UIManager.put("TextField.caretForeground", Color.decode("#66706B"));
-            UIManager.put("Component.borderColor", Color.decode("#ECEDEB"));
-            UIManager.put("Component.focusedBorderColor", Color.decode("#337253"));
-            UIManager.put("Component.focusWidth", 0);
-            UIManager.put("Component.innerFocusWidth", 1);
-        
+            UIManager.setLookAndFeel(new FlatLightLaf());
+            UiStyles.pasangDefaultInputStyle();
             UIManager.put("Component.focusColor", Color.decode("#337253"));
-            UIManager.put("Component.focusedBorderColor", Color.decode("#337253"));
             UIManager.put("Component.accentColor", Color.decode("#337253"));
             UIManager.put("ComboBox.selectionBackground", Color.decode("#D9EEE1"));
             UIManager.put("ComboBox.selectionForeground", Color.decode("#16201B"));
-            UIManager.setLookAndFeel(new FlatLightLaf());
 
             // Default style tabel dipakai bersama oleh seluruh frame.
             UIManager.put("Table.intercellSpacing", new java.awt.Dimension(1, 1));

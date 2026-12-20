@@ -477,11 +477,7 @@ public class modelPengguna extends Orang {
             }
 
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(
-                    null,
-                    "Gagal",
-                    "Gagal mengubah profil: " + e.getMessage()
-            );
+            System.err.println("Gagal mengubah profil: " + e.getMessage());
         }
 
         return false;

@@ -27,7 +27,7 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
     public RekapPPDBPanel() {
         // siapin tampilan panel rekap PPDB
         initComponents();
-        UiStyles.setSvgIconBerwarna(jLabel8, "IconStudents.svg", new java.awt.Color(13, 59, 38));
+        UiStyles.setSvgIcon(jLabel8, "IconKuota.svg");
         UiStyles.setSvgIcon(jLabel17, "IconMale.svg");
         UiStyles.setSvgIcon(jLabel20, "Iconfamale.svg");
         UiStyles.setSvgIcon(btnEksporExcel, "IconDownload.svg");
@@ -351,9 +351,12 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         if (!tujuan.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".xlsx")) {
             tujuan = new java.io.File(tujuan.getAbsolutePath() + ".xlsx");
         }
-        if (tujuan.exists() && javax.swing.JOptionPane.showConfirmDialog(this, "Ganti file yang sudah ada?",
-                "Konfirmasi", javax.swing.JOptionPane.YES_NO_OPTION) != javax.swing.JOptionPane.YES_OPTION) {
-            return;
+        if (tujuan.exists()) {
+            boolean lanjut = views.dialog.info.ModalKonfirmasii.showConfirmation(
+                    this, "Konfirmasi", "Ganti file yang sudah ada?", "");
+            if (!lanjut) {
+                return;
+            }
         }
         if (views.util.CetakExcel.exportToExcelSimple(tblRekapPPDB, tujuan.getAbsolutePath(), "Rekap PPDB")) {
             views.dialog.info.ModalInformasi.showMessage(this, "Berhasil", "Rekap PPDB berhasil diekspor");

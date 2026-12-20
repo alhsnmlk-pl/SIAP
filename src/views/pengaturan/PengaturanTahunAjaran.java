@@ -28,7 +28,7 @@ public class PengaturanTahunAjaran extends javax.swing.JPanel {
         
         initComponents();
         UiStyles.setSvgIconPutih(btnTambahTahunPelajaran, "IconPlus.svg");
-        UiStyles.setSvgIcon(btnTambahSemester ,"iconPlusNonaktif","IconPlusHijau.svg");
+        UiStyles.setSvgIcon(btnTambahSemester ,"iconPlusNonaktif.svg","IconPlusHijau.svg");
         UiStyles.setSvgIcon(btnHapus, "IconHapusNonaktif.svg", "IconTrash.svg");
         UiStyles.setSvgIcon(btnEdit, "IconEditNonaktif.svg", "IconEditAktif.svg");
         UiStyles.setSvgIcon(btnAktifkan, "IconCheckNonaktif.svg", "IconCheck.svg");

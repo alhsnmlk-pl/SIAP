@@ -252,7 +252,7 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         javax.swing.JProgressBar[] progressBars2 = {hadirBar, sakitBar, izinBar, alphaBar};
 
         for (javax.swing.JProgressBar bar : progressBars2) {
-            bar.putClientProperty("FlatLaf.style", "arc: 8");
+            bar.putClientProperty("FlatLaf.style", "arc: 16");
         }
     }
 

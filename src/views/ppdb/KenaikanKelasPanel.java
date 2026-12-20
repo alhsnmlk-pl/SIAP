@@ -58,17 +58,12 @@ public class KenaikanKelasPanel extends javax.swing.JPanel {
             pilihan[i] = semester.getNamaSemester() + " · " + semester.getTanggalMulai()
                     + " sampai " + semester.getTanggalSelesai();
         }
-        Object dipilih = javax.swing.JOptionPane.showInputDialog(this, "Pilih semester tujuan kenaikan kelas",
-                "Semester Tujuan", javax.swing.JOptionPane.QUESTION_MESSAGE, null, pilihan, pilihan[0]);
-        if (dipilih == null) {
+        int indeksDipilih = views.dialog.info.ModalKonfirmasii.showSelection(
+                this, "Semester Tujuan", "Pilih semester tujuan kenaikan kelas", pilihan);
+        if (indeksDipilih < 0) {
             return null;
         }
-        for (int i = 0; i < pilihan.length; i++) {
-            if (pilihan[i].equals(dipilih)) {
-                return daftar.get(i);
-            }
-        }
-        return null;
+        return daftar.get(indeksDipilih);
     }
 
     void loadKelas() {

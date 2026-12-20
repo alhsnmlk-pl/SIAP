@@ -333,11 +333,9 @@ public class HasilScanPanel extends javax.swing.JPanel {
             pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlHeaderLayout.createSequentialGroup()
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(pnlHeaderLayout.createSequentialGroup()
-                        .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 239, Short.MAX_VALUE))
-                    .addComponent(lblInfoHariIni, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
-                .addGap(342, 342, 342)
+                    .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblInfoHariIni, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 70, Short.MAX_VALUE)
                 .addComponent(jPanel13, javax.swing.GroupLayout.PREFERRED_SIZE, 273, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         pnlHeaderLayout.setVerticalGroup(
@@ -375,7 +373,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         jLabel1.setPreferredSize(new java.awt.Dimension(37, 24));
         jPanel3.add(jLabel1, java.awt.BorderLayout.PAGE_START);
 
-        jumlaRombelKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jumlaRombelKelas.setForeground(new java.awt.Color(255, 255, 255));
         jumlaRombelKelas.setText("6 rombel aktif");
         jumlaRombelKelas.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
@@ -408,7 +405,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         jumlahHadir.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
         jPanel4.add(jumlahHadir, java.awt.BorderLayout.CENTER);
 
-        persenKehadiran.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         persenKehadiran.setForeground(new java.awt.Color(34, 118, 75));
         persenKehadiran.setText("87.8% kehadiran");
         persenKehadiran.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
@@ -435,7 +431,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         jumlahTerlambat.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
         jPanel5.add(jumlahTerlambat, java.awt.BorderLayout.CENTER);
 
-        jamLewat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jamLewat.setForeground(new java.awt.Color(34, 118, 75));
         jamLewat.setText("Lewat 07:00");
         jamLewat.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
@@ -462,7 +457,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         jumlahSudahPulang.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
         jPanel6.add(jumlahSudahPulang, java.awt.BorderLayout.CENTER);
 
-        jumlahBelumScan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jumlahBelumScan.setForeground(new java.awt.Color(34, 118, 75));
         jumlahBelumScan.setText("37 belum scan pulang");
         jumlahBelumScan.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));

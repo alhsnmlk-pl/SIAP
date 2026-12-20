@@ -84,6 +84,37 @@ public class ModalKonfirmasii extends javax.swing.JDialog {
         return dialog.getReturnStatus() == RET_OK;
     }
 
+    public static int showSelection(
+            java.awt.Component owner, String title, String message, String[] choices) {
+        if (choices == null || choices.length == 0) {
+            return -1;
+        }
+        java.awt.Frame parent = getParentFrame(owner);
+        ModalKonfirmasii dialog = new ModalKonfirmasii(parent, true);
+        dialog.setMessage(title, message, "");
+        UiStyles.aturUkuranPesan(dialog, dialog.jPanel1, dialog.pesanKonfirmasi);
+        javax.swing.JComboBox<String> combo = new javax.swing.JComboBox<>(choices);
+        UiStyles.setComboBoxStyle(combo);
+        java.awt.Container viewport = dialog.pesanKonfirmasi.getParent();
+        java.awt.Component gulir = viewport.getParent();
+        dialog.jPanel1.remove(gulir);
+        javax.swing.JPanel content = new javax.swing.JPanel(new java.awt.BorderLayout(0, 12));
+        content.setOpaque(false);
+        content.add(gulir, java.awt.BorderLayout.CENTER);
+        content.add(combo, java.awt.BorderLayout.SOUTH);
+        dialog.jPanel1.add(content, java.awt.BorderLayout.CENTER);
+        dialog.btnSimpan.setText("Pilih");
+        dialog.setSize(dialog.getWidth(), Math.min(dialog.getHeight() + 52,
+                (int) (dialog.getGraphicsConfiguration().getBounds().height * 0.8)));
+        dialog.setLocationRelativeTo(parent);
+        dialog.setVisible(true);
+        if (dialog.getReturnStatus() == RET_OK) {
+            return combo.getSelectedIndex();
+        } else {
+            return -1;
+        }
+    }
+
     private static java.awt.Frame getParentFrame(java.awt.Component owner) {
         java.awt.Window window = owner instanceof java.awt.Window
                 ? (java.awt.Window) owner : javax.swing.SwingUtilities.getWindowAncestor(owner);

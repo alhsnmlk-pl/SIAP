@@ -63,18 +63,11 @@ public class LoginFrame extends javax.swing.JFrame {
     }
 
     private void setDefaultInputStyle() {
-        UIManager.put("TextComponent.arc", 999);
-        UIManager.put("TextField.background", Color.WHITE);
-        UIManager.put("TextField.foreground", Color.decode("#16201B"));
-        UIManager.put("TextField.caretForeground", Color.decode("#66706B"));
-        UIManager.put("Component.borderColor", Color.decode("#ECEDEB"));
-        UIManager.put("Component.focusedBorderColor", Color.decode("#337253"));
-        UIManager.put("Component.focusWidth", 0);
-        UIManager.put("Component.innerFocusWidth", 1);
+        UiStyles.pasangDefaultInputStyle();
     }
 
     private void styleLoginField(javax.swing.JTextField field) {
-        field.putClientProperty("FlatLaf.style", "arc:999; background:#F6F7F5;"
+        field.putClientProperty("FlatLaf.style", "arc:999; background:#FFFFFF;"
                 + " foreground:#16201B; caretColor:#66706B; borderWidth:1;"
                 + " borderColor:#ECEDEB; focusedBorderColor:#337253;"
                 + " focusWidth:0; innerFocusWidth:1;");
@@ -576,12 +569,12 @@ public class LoginFrame extends javax.swing.JFrame {
         System.setProperty("sun.java2d.uiScale", "1.25");
 
         try {
+            UIManager.setLookAndFeel(new FlatLightLaf());
+            UiStyles.pasangDefaultInputStyle();
             UIManager.put("Component.focusColor", Color.decode("#337253"));
-            UIManager.put("Component.focusedBorderColor", Color.decode("#337253"));
             UIManager.put("Component.accentColor", Color.decode("#337253"));
             UIManager.put("ComboBox.selectionBackground", Color.decode("#D9EEE1"));
             UIManager.put("ComboBox.selectionForeground", Color.decode("#16201B"));
-            UIManager.setLookAndFeel(new FlatLightLaf());
 
             // Default style tabel dipakai bersama oleh seluruh frame.
             UIManager.put("Table.intercellSpacing", new java.awt.Dimension(1, 1));

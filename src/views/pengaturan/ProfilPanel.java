@@ -11,7 +11,6 @@ import models.session;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-import javax.swing.JOptionPane;
 
 /**
  *
@@ -51,12 +50,8 @@ public class ProfilPanel extends javax.swing.JPanel {
         modelPengguna pengguna = model.ambilProfil(session.idPengguna);
 
         if (pengguna == null) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Data profil pengguna tidak ditemukan!",
-                    "Informasi",
-                    JOptionPane.WARNING_MESSAGE
-            );
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Informasi", "Data profil pengguna tidak ditemukan!");
             return;
         }
 
@@ -142,12 +137,8 @@ public class ProfilPanel extends javax.swing.JPanel {
 
         // Validasi nama dan username
         if (nama.isEmpty() || username.isEmpty()) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Nama lengkap dan username wajib diisi!",
-                    "Peringatan",
-                    JOptionPane.WARNING_MESSAGE
-            );
+            views.dialog.info.ModalWarning.showWarning(
+                    this, "Peringatan", "Nama lengkap dan username wajib diisi!");
             return;
         }
 
@@ -163,23 +154,15 @@ public class ProfilPanel extends javax.swing.JPanel {
                     || sandiBaru.isEmpty()
                     || konfirmasi.isEmpty()) {
 
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Lengkapi semua kolom kata sandi!",
-                        "Peringatan",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                views.dialog.info.ModalWarning.showWarning(
+                        this, "Peringatan", "Lengkapi semua kolom kata sandi!");
                 return;
             }
 
             if (!sandiBaru.equals(konfirmasi)) {
 
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Konfirmasi kata sandi baru tidak sesuai!",
-                        "Peringatan",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                views.dialog.info.ModalWarning.showWarning(
+                        this, "Peringatan", "Konfirmasi kata sandi baru tidak sesuai!");
 
                 txtKonfirmasi.requestFocus();
                 return;
@@ -187,12 +170,8 @@ public class ProfilPanel extends javax.swing.JPanel {
 
             if (sandiBaru.length() < 6) {
 
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Kata sandi baru minimal 6 karakter!",
-                        "Peringatan",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                views.dialog.info.ModalWarning.showWarning(
+                        this, "Peringatan", "Kata sandi baru minimal 6 karakter!");
                 return;
             }
         }
@@ -214,12 +193,10 @@ public class ProfilPanel extends javax.swing.JPanel {
 
         if (berhasil) {
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Profil berhasil diperbarui!",
-                    "Berhasil",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
+            java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(this);
+            if (window instanceof views.MainFrame) {
+                ((views.MainFrame) window).perbaruiProfilHeader();
+            }
 
             // Mengosongkan kolom password
             txtSandiLama.setText("");
@@ -228,17 +205,16 @@ public class ProfilPanel extends javax.swing.JPanel {
 
             // Memuat ulang data profil
             muatDataProfil();
+            views.dialog.info.ModalInformasi.showMessage(
+                    this, "Berhasil", "Profil berhasil diperbarui!");
 
         } else {
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    ubahPassword
-                            ? "Kata sandi lama salah atau perubahan gagal!"
-                            : "Profil gagal diperbarui!",
-                    "Gagal",
-                    JOptionPane.WARNING_MESSAGE
-            );
+            String pesanGagal = "Profil gagal diperbarui!";
+            if (ubahPassword) {
+                pesanGagal = "Kata sandi lama salah atau perubahan gagal!";
+            }
+            views.dialog.info.ModalGagal.showGagal(this, "Gagal", pesanGagal);
         }
     }
     /**

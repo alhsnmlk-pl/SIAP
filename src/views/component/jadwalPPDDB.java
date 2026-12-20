@@ -77,7 +77,7 @@ public class jadwalPPDDB extends javax.swing.JPanel {
         lblHapusTahap = new javax.swing.JLabel();
         tKegiatan = new javax.swing.JTextField();
 
-        tIdJadwal.setText("");
+        tIdJadwal.setText("jLabel1");
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         setMaximumSize(new java.awt.Dimension(2147483647, 45));
@@ -87,7 +87,7 @@ public class jadwalPPDDB extends javax.swing.JPanel {
         setLayout(new java.awt.BorderLayout(8, 8));
 
         jPanel28.setOpaque(false);
-        jPanel28.setPreferredSize(new java.awt.Dimension(248, 34));
+        jPanel28.setPreferredSize(new java.awt.Dimension(260, 34));
         jPanel28.setLayout(new java.awt.GridLayout(1, 0, 8, 8));
         jPanel28.add(tanggalMulai);
         jPanel28.add(tanggalSelesai);

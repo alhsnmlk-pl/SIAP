@@ -68,7 +68,7 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
             String nama = data[3];
 
             String asalSekolah = data[21];
-            String tanggaldaftar = data[2];
+            String tanggaldaftar = tanggalTanpaWaktu(data[2]);
             String status = data[0];
 
             if (statusDipilih.equals("Semua Status") || statusDipilih.equals(status)) {
@@ -79,6 +79,21 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
 
         tblPendaftar.setModel(tabel);
         lblJumlahPendaftar.setText("Daftar Pendaftar (" + tabel.getRowCount() + ")");
+    }
+
+    private String tanggalTanpaWaktu(String tanggal) {
+        if (tanggal == null) {
+            return "";
+        }
+        String hasil = tanggal.trim();
+        int pembatas = hasil.indexOf(' ');
+        if (pembatas < 0) {
+            pembatas = hasil.indexOf('T');
+        }
+        if (pembatas > 0) {
+            hasil = hasil.substring(0, pembatas);
+        }
+        return hasil;
     }
 
     // Perbarui data pada daftar lokal setelah status dan catatan tersimpan.
