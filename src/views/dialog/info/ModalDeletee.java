@@ -42,6 +42,7 @@ public class ModalDeletee extends javax.swing.JDialog {
         
         UiStyles.setSecondaryButton(btnBatal);
         UiStyles.setDangerButton(btnHapus);
+        getRootPane().setDefaultButton(btnHapus);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";

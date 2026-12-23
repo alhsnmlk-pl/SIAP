@@ -47,6 +47,7 @@ public class ModalFormTahunPelajaran extends javax.swing.JDialog {
         
         UiStyles.setPrimaryButton(btnSimpan);
         UiStyles.setSecondaryButton(btnBatal);
+        getRootPane().setDefaultButton(btnSimpan);
         aturInputTanggal();
 
         // Close the dialog when Esc is pressed
@@ -521,6 +522,7 @@ public class ModalFormTahunPelajaran extends javax.swing.JDialog {
 
     private void tNamaTahunPelajaranActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tNamaTahunPelajaranActionPerformed
         // TODO add your handling code here:
+        btnSimpan.doClick();
     }//GEN-LAST:event_tNamaTahunPelajaranActionPerformed
     
     private void doClose(int retStatus) {

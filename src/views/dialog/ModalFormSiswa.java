@@ -51,6 +51,7 @@ public class ModalFormSiswa extends javax.swing.JDialog {
 
         UiStyles.setSecondaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
+        getRootPane().setDefaultButton(btnSimpan);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";
@@ -456,6 +457,7 @@ public class ModalFormSiswa extends javax.swing.JDialog {
 
     private void tNisActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tNisActionPerformed
         // TODO add your handling code here:
+        btnSimpan.doClick();
     }//GEN-LAST:event_tNisActionPerformed
 
     private void doClose(int retStatus) {

@@ -229,7 +229,7 @@
                       <Properties>
                         <Property name="opaque" type="boolean" value="false"/>
                         <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
-                          <Dimension value="[104, 24]"/>
+                          <Dimension value="[114, 24]"/>
                         </Property>
                       </Properties>
                       <Constraints>

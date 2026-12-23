@@ -875,14 +875,31 @@ public class MainFrame extends javax.swing.JFrame {
 
     //Hamdan
     private void tampilkanRolePengguna() {
-         String role = models.session.role;
-
+        String role = models.session.role;
+        boolean kepalaMadrasah = false;
         if (role == null || role.trim().isEmpty()) {
             lblRole.setText("-");
+        } else if ("Kepala Madrasah".equalsIgnoreCase(role.trim())) {
+            lblRole.setText("<html>Kepala<br>Madrasah</html>");
+            kepalaMadrasah = true;
         } else {
-            lblRole.setText(role);
+            lblRole.setText(role.trim());
         }
-        
+
+        int tinggiFooter = 96;
+        if (kepalaMadrasah) {
+            tinggiFooter = 112;
+        }
+        int lebarFooter = panelFooterSidebar.getPreferredSize().width;
+        if (lebarFooter <= 0) {
+            lebarFooter = 240;
+        }
+        java.awt.Dimension ukuranFooter = new java.awt.Dimension(lebarFooter, tinggiFooter);
+        panelFooterSidebar.setPreferredSize(ukuranFooter);
+        panelFooterSidebar.setMinimumSize(ukuranFooter);
+        panelFooterSidebar.revalidate();
+        panelSidebar.revalidate();
+        panelFooterSidebar.repaint();
     }
 
 

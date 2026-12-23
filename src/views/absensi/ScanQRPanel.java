@@ -73,6 +73,12 @@ public class ScanQRPanel extends javax.swing.JPanel implements PanelRefreshable 
         UiStyles.setRoundedPanel(jPanel24, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel30, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(pnlInformasiStatus, 0, 0, 0, 0, 32, "#ECEDEB", 0f);
+        pnlInformasiStatus.setPreferredSize(null);
+        pnlInformasiStatus.setMinimumSize(new java.awt.Dimension(0, 32));
+        lblInformasiStatus.setPreferredSize(null);
+        lblInformasiStatus.setBorder(
+                javax.swing.BorderFactory.createEmptyBorder(6, 12, 6, 12));
+        lblInformasiStatus.setOpaque(false);
         UiStyles.setComboBoxStyle(cStatus);
         UiStyles.setSvgIcon(jLabel17, "IconQrScannerDuduk.svg");
 
@@ -348,7 +354,6 @@ public class ScanQRPanel extends javax.swing.JPanel implements PanelRefreshable 
                         } else {
                             dataSiswa = (modelScanQR) hasil[0];
                             tampilkanDataSiswa((modelScanQR.AturanAbsensi) hasil[1]);
-                            updateStatusLabel("Absensi " + scan[1] + " berhasil disimpan", new Color(20, 77, 50));
                             lblScannerInput.setText("Berhasil disimpan, siap scan berikutnya");
                         }
                         fokusScanner();
@@ -357,6 +362,7 @@ public class ScanQRPanel extends javax.swing.JPanel implements PanelRefreshable 
                     if (scanningActive && sesi == sesiScanner) {
                         resetPanel();
                         lblScannerInput.setText("Gagal memproses hasil scan");
+                        updateStatusLabel("Gagal memproses scan", new Color(160, 45, 35));
                     }
                 }
                 prosesAntrean();
@@ -484,14 +490,33 @@ public class ScanQRPanel extends javax.swing.JPanel implements PanelRefreshable 
     // update label status dan background panel sesuai warna yang ditentukan
     // warna background lebih terang dari warna text
     private void updateStatusLabel(String text, Color color) {
+        if (text == null || text.trim().isEmpty()) {
+            text = "Status belum tersedia";
+        }
         lblInformasiStatus.setText(text);
-        Color bgColor = new Color(
-            Math.min(255, color.getRed() + 100),
-            Math.min(255, color.getGreen() + 100),
-            Math.min(255, color.getBlue() + 100)
-        );
+        java.awt.FontMetrics ukuranTeks = lblInformasiStatus.getFontMetrics(lblInformasiStatus.getFont());
+        int lebarTeks = ukuranTeks.stringWidth(text);
+        int lebarPanel = lebarTeks + 24;
+        int tinggiPanel = Math.max(32, ukuranTeks.getHeight() + 12);
+        java.awt.Dimension ukuranPanel = new java.awt.Dimension(lebarPanel, tinggiPanel);
+        lblInformasiStatus.setPreferredSize(ukuranPanel);
+        pnlInformasiStatus.setPreferredSize(ukuranPanel);
+        Color bgColor = campurDenganPutih(color, 0.1);
+        Color borderColor = campurDenganPutih(color, 0.35);
         pnlInformasiStatus.setBackground(bgColor);
+        pnlInformasiStatus.setBorder(new com.formdev.flatlaf.ui.FlatLineBorder(
+                new java.awt.Insets(0, 0, 0, 0), borderColor, 1f, 100));
+        lblInformasiStatus.setBackground(bgColor);
         lblInformasiStatus.setForeground(color);
+        pnlInformasiStatus.revalidate();
+        pnlInformasiStatus.repaint();
+    }
+
+    private Color campurDenganPutih(Color warna, double intensitas) {
+        int merah = (int) Math.round(255 * (1 - intensitas) + warna.getRed() * intensitas);
+        int hijau = (int) Math.round(255 * (1 - intensitas) + warna.getGreen() * intensitas);
+        int biru = (int) Math.round(255 * (1 - intensitas) + warna.getBlue() * intensitas);
+        return new Color(merah, hijau, biru);
     }
 
     /**
@@ -737,6 +762,7 @@ public class ScanQRPanel extends javax.swing.JPanel implements PanelRefreshable 
 
         jPanel1.add(jPanel33, java.awt.BorderLayout.PAGE_END);
 
+        jPanel34.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 32, 0, 32));
         jPanel34.setOpaque(false);
         jPanel34.setLayout(new java.awt.BorderLayout(8, 8));
 
@@ -762,10 +788,7 @@ public class ScanQRPanel extends javax.swing.JPanel implements PanelRefreshable 
         jPanel12.setLayout(jPanel12Layout);
         jPanel12Layout.setHorizontalGroup(
             jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel12Layout.createSequentialGroup()
-                .addGap(0, 0, Short.MAX_VALUE)
-                .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(0, 0, Short.MAX_VALUE))
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 458, Short.MAX_VALUE)
         );
         jPanel12Layout.setVerticalGroup(
             jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)

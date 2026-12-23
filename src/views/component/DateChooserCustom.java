@@ -74,7 +74,20 @@ public class DateChooserCustom extends JPanel {
         dateEditor.setOpaque(false);
         dateEditor.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 4));
         dateEditor.setMargin(new Insets(0, 0, 0, 0));
-        dateEditor.addActionListener(event -> commitEditor());
+        dateEditor.addActionListener(event -> {
+            String teksTanggal = dateEditor.getText().trim();
+            Date tanggalValid = parseEditor();
+            boolean inputValid = teksTanggal.isEmpty();
+            if (tanggalValid != null && isAllowed(toLocalDate(tanggalValid))) {
+                inputValid = true;
+            }
+            commitEditor();
+            javax.swing.JRootPane rootPane = javax.swing.SwingUtilities.getRootPane(this);
+            if (inputValid && rootPane != null && rootPane.getDefaultButton() != null
+                    && rootPane.getDefaultButton().isEnabled()) {
+                rootPane.getDefaultButton().doClick();
+            }
+        });
         dateEditor.addFocusListener(new FocusAdapter() {
             @Override
             public void focusGained(FocusEvent event) {

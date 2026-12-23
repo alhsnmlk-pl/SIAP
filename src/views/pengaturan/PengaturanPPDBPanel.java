@@ -383,7 +383,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel implements PanelRefr
         jPanel10.add(jLabel1, java.awt.BorderLayout.LINE_START);
 
         jPanel11.setOpaque(false);
-        jPanel11.setPreferredSize(new java.awt.Dimension(104, 24));
+        jPanel11.setPreferredSize(new java.awt.Dimension(114, 24));
         jPanel11.setLayout(new java.awt.GridLayout(1, 2, 8, 8));
 
         jLabel17.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N

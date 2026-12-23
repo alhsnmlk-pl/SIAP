@@ -42,6 +42,7 @@ public class ModalInformasi extends javax.swing.JDialog {
         UiStyles.setSvgIcon(iconKonfirmasi, "iconCentang.svg");
         
         UiStyles.setPrimaryButton(btnLanjutkan);
+        getRootPane().setDefaultButton(btnLanjutkan);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";

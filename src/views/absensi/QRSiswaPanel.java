@@ -17,9 +17,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -85,8 +83,8 @@ public class QRSiswaPanel extends javax.swing.JPanel implements PanelRefreshable
         UiStyles.setComboBoxStyle(cSiswa); 
         UiStyles.setPrimaryButton(btnGnerateQR);
         UiStyles.setSecondaryButton(btnUnduhPNG); 
-        UiStyles.setRoundedPanel(kartuDepan,  0, 0, 0, 0, 16, "#ECEDEB", 2f); 
-        UiStyles.setRoundedPanel(kartuBelakang,  0, 0, 0, 0, 16, "#ECEDEB", 2f); 
+        //UiStyles.setRoundedPanel(kartuDepan,  0, 0, 0, 0, 16, "#ECEDEB", 2f); 
+        //UiStyles.setRoundedPanel(kartuBelakang,  0, 0, 0, 0, 16, "#ECEDEB", 2f); 
         buttonGroup1.add(tglPerKelas); 
         buttonGroup1.add(tglPerSiswa); 
         tglPerKelas.setSelected(true);
@@ -571,11 +569,11 @@ public class QRSiswaPanel extends javax.swing.JPanel implements PanelRefreshable
             konteksGabungan.dispose();
         }
         String namaSiswaFile = bersihkanNamaFile(siswa.getNamaLengkap()); // bersihkan nama siswa dari karakter ilegal
-        String waktuSimpan = new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date()); // timestamp untuk nama file unik
+        String nisSiswaFile = bersihkanNamaFile(siswa.getNis()); // bersihkan nis siswa dari karakter ilegal
         simpanGambarPng(
                 gambarKartuGabungan, // gambar kartu depan dan belakang
                 folderTujuan, // folder tujuan
-                namaSiswaFile + "_KTP_Gabungan_" + waktuSimpan + ".png" // nama file gabungan kartu
+                namaSiswaFile + "_" + nisSiswaFile + ".png" // nama file berdasarkan nama dan nis siswa
         );
         return true; // return true jika berhasil
     }
@@ -645,7 +643,10 @@ public class QRSiswaPanel extends javax.swing.JPanel implements PanelRefreshable
                 throw new IOException("Folder tujuan tidak dapat dibuat: " + folderTujuan.getPath()); // throw jika gagal buat folder
             }
             File fileTujuan = new File(folderTujuan, namaFileTujuan); // buat path file tujuan
-            Files.copy(fileSumberSementara.toPath(), fileTujuan.toPath()); // copy file temporary ke tujuan
+            Files.copy(
+                    fileSumberSementara.toPath(),
+                    fileTujuan.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING); // ganti file lama dengan ekspor terbaru
         } finally {
             if (fileSumberSementara.exists()) { // cek apakah file temporary masih ada
                 fileSumberSementara.delete(); // hapus file temporary

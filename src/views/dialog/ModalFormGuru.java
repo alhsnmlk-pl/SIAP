@@ -42,6 +42,7 @@ public class ModalFormGuru extends javax.swing.JDialog {
         UiStyles.setComboBoxStyle(cJenisKelamin);
         UiStyles.setSecondaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
+        getRootPane().setDefaultButton(btnSimpan);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";

@@ -11,6 +11,7 @@ import java.util.List;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 import models.modelAbsensi;
+import models.modelAturanAbsensi;
 import models.modelKelas;
 import views.util.StyleTabel;
 import views.util.UiStyles;
@@ -25,6 +26,7 @@ public class HasilScanPanel extends javax.swing.JPanel implements views.util.Pan
     private List<modelKelas> daftarKelas = new ArrayList<>();
     private List<modelAbsensi> daftarAbsensi = new ArrayList<>();
     private int totalSiswa;
+    private modelAturanAbsensi aturanAbsensiAktif;
     private SwingWorker<DataHasilScan, Void> pemuatData;
     private boolean pemuatanTertunda;
     private boolean memuatFilter;
@@ -32,6 +34,7 @@ public class HasilScanPanel extends javax.swing.JPanel implements views.util.Pan
     private static class DataHasilScan {
         List<modelKelas> kelas;
         List<modelAbsensi> absensi;
+        modelAturanAbsensi aturan;
         int jumlahSiswa;
     }
 
@@ -77,6 +80,7 @@ public class HasilScanPanel extends javax.swing.JPanel implements views.util.Pan
             protected DataHasilScan doInBackground() {
                 DataHasilScan data = new DataHasilScan();
                 data.kelas = new modelKelas().tampilSemua();
+                data.aturan = new modelAturanAbsensi().ambilAturanSemesterAktif();
                 String tanggalCari = new SimpleDateFormat("yyyy-MM-dd").format(tanggalDipilih);
                 modelAbsensi modelAbsensi = new modelAbsensi();
                 if (idKelasDipilih.isEmpty()) {
@@ -106,6 +110,7 @@ public class HasilScanPanel extends javax.swing.JPanel implements views.util.Pan
                     daftarKelas = data.kelas;
                     daftarAbsensi = data.absensi;
                     totalSiswa = data.jumlahSiswa;
+                    aturanAbsensiAktif = data.aturan;
                     perbaruiComboKelas();
                     tampilkanTabel();
                     loadStatistik();
@@ -223,6 +228,19 @@ public class HasilScanPanel extends javax.swing.JPanel implements views.util.Pan
         int hitungTerlambat = 0;
         int hitungSudahPulang = 0;
         int hitungSudahBerangkat = 0;
+        int jumlahRombelAktif = 0;
+
+        for (modelKelas kelas : daftarKelas) {
+            boolean sesuaiFilter = false;
+            if (kelasFilter.isEmpty()) {
+                sesuaiFilter = true;
+            } else if (kelasFilter.equals(kelas.getIdKelas())) {
+                sesuaiFilter = true;
+            }
+            if (sesuaiFilter && kelas.getJumlahSiswa() > 0) {
+                jumlahRombelAktif++;
+            }
+        }
 
         for (int i = 0; i < daftarAbsensi.size(); i++) {
             modelAbsensi absensi = daftarAbsensi.get(i);
@@ -265,11 +283,30 @@ public class HasilScanPanel extends javax.swing.JPanel implements views.util.Pan
 
         // Update UI
         jumlahSIswa.setText(String.valueOf(totalSiswa));
+        jumlaRombelKelas.setText(jumlahRombelAktif + " rombel aktif");
         jumlahHadir.setText(String.valueOf(totalKehadiran));
         persenKehadiran.setText(String.format("%.1f%% kehadiran", persenHadir));
         jumlahTerlambat.setText(String.valueOf(hitungTerlambat));
+        if (aturanAbsensiAktif != null
+                && aturanAbsensiAktif.getBatasMasuk() != null
+                && aturanAbsensiAktif.getBatasMasuk().trim().isEmpty() == false) {
+            jamLewat.setText("Lewat " + tampilkanJam(aturanAbsensiAktif.getBatasMasuk()));
+        } else {
+            jamLewat.setText("Jam masuk belum diatur");
+        }
         jumlahSudahPulang.setText(String.valueOf(hitungSudahPulang));
         jumlahBelumScan.setText(belumPulang + " belum scan pulang");
+    }
+
+    private String tampilkanJam(String waktu) {
+        if (waktu == null || waktu.trim().isEmpty()) {
+            return "--:--";
+        }
+        String[] bagian = waktu.trim().split(":");
+        if (bagian.length >= 2) {
+            return bagian[0] + ":" + bagian[1];
+        }
+        return waktu.trim();
     }
 
     private String tampilkanWaktu(String tanggalWaktu) {

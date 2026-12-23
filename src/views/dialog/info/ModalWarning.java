@@ -43,6 +43,7 @@ public class ModalWarning extends javax.swing.JDialog {
         
         UiStyles.setSecondaryButton(btntutup);
         UiStyles.setPrimaryButton(btnCobaLagi);
+        getRootPane().setDefaultButton(btntutup);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";

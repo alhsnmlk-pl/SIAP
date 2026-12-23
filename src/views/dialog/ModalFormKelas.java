@@ -51,6 +51,7 @@ public class ModalFormKelas extends javax.swing.JDialog {
         
         UiStyles.setSecondaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
+        getRootPane().setDefaultButton(btnSimpan);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";
