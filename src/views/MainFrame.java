@@ -50,6 +50,7 @@ public class MainFrame extends javax.swing.JFrame {
         views.util.AppFonts.install();
         views.util.PanelStartupTracker.mulaiPengumpulan();
         initComponents();
+        UiStyles.aturIkonFrame(this);
         views.util.AppFonts.apply(this);
         lblAvatar.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override

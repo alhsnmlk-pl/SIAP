@@ -27,6 +27,13 @@ public final class UiStyles {
 
     private static final int TINGGI_INPUT_FORM = 40;
 
+    public static void aturIkonFrame(javax.swing.JFrame frame) {
+        FlatSVGIcon ikon = new FlatSVGIcon("asset/LogoSIAP.svg", 40, 40);
+        if (ikon.hasFound()) {
+            frame.setIconImage(ikon.getImage());
+        }
+    }
+
     public static void pasangDefaultInputStyle() {
         Color warnaTeks = Color.decode("#16201B");
         Color warnaCaret = Color.decode("#66706B");

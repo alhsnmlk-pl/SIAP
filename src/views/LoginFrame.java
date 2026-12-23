@@ -34,6 +34,7 @@ public class LoginFrame extends javax.swing.JFrame {
         // siapin tampilan login dan atur style komponennya
         setDefaultInputStyle();
         initComponents();
+        UiStyles.aturIkonFrame(this);
         views.util.AppFonts.apply(this);
         UiStyles.setSvgIcon(headerLeftLogin, "LoginLogo.svg");
         UiStyles.aturMarginInput(getContentPane());
