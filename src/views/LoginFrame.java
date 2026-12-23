@@ -35,10 +35,10 @@ public class LoginFrame extends javax.swing.JFrame {
         setDefaultInputStyle();
         initComponents();
         views.util.AppFonts.apply(this);
-        UiStyles.setSvgIcon(headerLeftLogin, "siapV1Login.svg");
+        UiStyles.setSvgIcon(headerLeftLogin, "LoginLogo.svg");
         UiStyles.aturMarginInput(getContentPane());
         UiStyles.aturTinggiInputForm(getContentPane());
-        headerLeftLogin.setIcon(new FlatSVGIcon("iconsvg/siapV1Login.svg"));
+        //headerLeftLogin.setIcon(new FlatSVGIcon("iconsvg/siapV1Login.svg"));
         UiStyles.setRoundedPanel(PanelKiri, 40, 40, 40, 40, 48, "#ECEDEB", 0f);
         PanelGradient.terapkan(PanelKiri);
         pasangDekorasiPanelKiri();
@@ -293,6 +293,7 @@ public class LoginFrame extends javax.swing.JFrame {
         jLabel9 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("SIAP");
         setMaximumSize(new java.awt.Dimension(1068, 655));
         setMinimumSize(new java.awt.Dimension(1068, 655));
         setPreferredSize(new java.awt.Dimension(1068, 655));
@@ -313,7 +314,6 @@ public class LoginFrame extends javax.swing.JFrame {
         headerLeftLogin.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 18)); // NOI18N
         headerLeftLogin.setForeground(new java.awt.Color(255, 255, 255));
         headerLeftLogin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/siapV1Login.png"))); // NOI18N
-        headerLeftLogin.setText("MTs Darul Ulum Kepel");
         headerLeftLogin.setIconTextGap(16);
 
         jLabel2.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N

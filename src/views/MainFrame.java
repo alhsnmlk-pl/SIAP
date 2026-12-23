@@ -585,7 +585,7 @@ public class MainFrame extends javax.swing.JFrame {
 
 
     private void styleMain() {
-        UiStyles.setSvgIcon(lblNamaSekolah, "siapV2Sidebar.svg");
+        UiStyles.setSvgIcon(lblNamaSekolah, "SIAP.svg");
         UiStyles.setRoundedPanel(panelMainHeader, 8, 12, 8, 16, 48, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(panelContent, 16, 16, 16, 16, 48, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(pnlAvatar, 0, 0, 0, 0, 999, "#404040", 0f);
@@ -1102,6 +1102,7 @@ public class MainFrame extends javax.swing.JFrame {
         panelContent = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("SIAP");
         getContentPane().setLayout(new java.awt.CardLayout());
 
         mainPanel.setBackground(new java.awt.Color(255, 255, 255));
