@@ -8,7 +8,6 @@ import com.formdev.flatlaf.extras.FlatSVGIcon;
 import com.formdev.flatlaf.ui.FlatLineBorder; // border panel dengan sudut membulat
 import java.awt.Color; // warna komponen
 import java.awt.Insets; // jarak dalam komponen
-import java.awt.event.FocusEvent;
 import javax.swing.JButton; // tombol aksi
 import javax.swing.AbstractButton;
 import javax.swing.JComboBox; // daftar pilihan
@@ -25,6 +24,8 @@ import javax.swing.UIManager;
  * @author Al
  */
 public final class UiStyles {
+
+    private static final int TINGGI_INPUT_FORM = 40;
 
     public static void pasangDefaultInputStyle() {
         Color warnaTeks = Color.decode("#16201B");
@@ -73,8 +74,8 @@ public final class UiStyles {
 
     public static void aturMarginInput(java.awt.Container container) {
         for (java.awt.Component komponen : container.getComponents()) {
-            if (komponen instanceof com.toedter.calendar.JDateChooser) {
-                aturDateChooser((com.toedter.calendar.JDateChooser) komponen);
+            if (komponen instanceof views.component.DateChooserCustom) {
+                continue;
             } else if (komponen instanceof JComboBox<?>) {
                 setComboBoxStyle((JComboBox<?>) komponen);
             } else if (komponen instanceof javax.swing.JTextField && komponen.isFocusable()) {
@@ -99,311 +100,9 @@ public final class UiStyles {
         }
     }
 
-    private static void aturDateChooser(com.toedter.calendar.JDateChooser dateChooser) {
-        Color warnaTeks = Color.decode("#16201B");
-        Color warnaHijau = Color.decode("#337253");
-        Color warnaBorder = Color.decode("#ECEDEB");
-        Color warnaHover = Color.decode("#EEF7F1");
-        java.awt.Font fontBawaan = dateChooser.getFont();
-        if (fontBawaan == null) {
-            fontBawaan = UIManager.getFont("Label.font");
-        }
-        final java.awt.Font font = fontBawaan;
-        dateChooser.setBackground(Color.WHITE);
-        dateChooser.setOpaque(false);
-        pasangBorderDateChooser(dateChooser, false);
-
-        if (dateChooser.getDateEditor().getUiComponent() instanceof javax.swing.JTextField) {
-            javax.swing.JTextField editor = (javax.swing.JTextField) dateChooser.getDateEditor().getUiComponent();
-            aturEditorTanggal(editor, font, warnaTeks, warnaHijau);
-            if (!Boolean.TRUE.equals(dateChooser.getClientProperty("siap.dateChooserBorderListener"))) {
-                dateChooser.putClientProperty("siap.dateChooserBorderListener", Boolean.TRUE);
-                editor.addFocusListener(new java.awt.event.FocusAdapter() {
-                    @Override
-                    public void focusGained(java.awt.event.FocusEvent event) {
-                        pasangBorderDateChooser(dateChooser, true);
-                        aturEditorTanggal(editor, font, warnaTeks, warnaHijau);
-                    }
-
-                    @Override
-                    public void focusLost(java.awt.event.FocusEvent event) {
-                        pasangBorderDateChooser(dateChooser, false);
-                        javax.swing.SwingUtilities.invokeLater(() ->
-                                aturEditorTanggal(editor, font, warnaTeks, warnaHijau));
-                    }
-                });
-                dateChooser.addPropertyChangeListener("date", event ->
-                        aturEditorTanggal(editor, font, warnaTeks, warnaHijau));
-                editor.addCaretListener(event -> javax.swing.SwingUtilities.invokeLater(() ->
-                        editor.setForeground(warnaTeks)));
-            }
-        }
-
-        javax.swing.JButton tombolKalender = dateChooser.getCalendarButton();
-        tombolKalender.setText("");
-        tombolKalender.setIcon(new IkonKalender(warnaHijau));
-        tombolKalender.setFont(font);
-        tombolKalender.setForeground(warnaHijau);
-        tombolKalender.setBackground(Color.WHITE);
-        tombolKalender.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 2, 0, 4));
-        tombolKalender.setMargin(new Insets(0, 0, 0, 0));
-        tombolKalender.setPreferredSize(new java.awt.Dimension(22, 32));
-        tombolKalender.setMinimumSize(new java.awt.Dimension(22, 32));
-        tombolKalender.setMaximumSize(new java.awt.Dimension(22, 32));
-        tombolKalender.setFocusPainted(false);
-        tombolKalender.setFocusable(false);
-        tombolKalender.setContentAreaFilled(false);
-        tombolKalender.setOpaque(false);
-        tombolKalender.setRolloverEnabled(true);
-        tombolKalender.putClientProperty("JButton.buttonType", "roundRect");
-
-        aturKalenderPopup(dateChooser, warnaTeks, warnaHijau, warnaBorder, warnaHover, font);
-    }
-
-    private static void aturEditorTanggal(javax.swing.JTextField editor, java.awt.Font font,
-            Color warnaTeks, Color warnaCaret) {
-        editor.setFont(font);
-        editor.setForeground(warnaTeks);
-        editor.setCaretColor(warnaCaret);
-        editor.setBackground(Color.WHITE);
-        editor.setOpaque(false);
-        editor.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 16, 0, 0));
-        editor.setMargin(new Insets(0, 0, 0, 0));
-        editor.setToolTipText(null);
-    }
-
-    private static void pasangBorderDateChooser(com.toedter.calendar.JDateChooser dateChooser, boolean fokus) {
-        Color warna = Color.decode("#ECEDEB");
-        float ketebalan = 1f;
-        if (fokus) {
-            warna = Color.decode("#337253");
-            ketebalan = 2f;
-        }
-        javax.swing.border.Border garis = new FlatLineBorder(
-                new Insets(0, 0, 0, 0), warna, ketebalan, 999);
-        javax.swing.border.Border jarak = javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 8);
-        dateChooser.setBorder(javax.swing.BorderFactory.createCompoundBorder(garis, jarak));
-        dateChooser.repaint();
-    }
-
-    private static void aturKalenderPopup(com.toedter.calendar.JDateChooser dateChooser,
-            Color warnaTeks, Color warnaHijau, Color warnaBorder, Color warnaHover, java.awt.Font font) {
-        com.toedter.calendar.JCalendar kalender = dateChooser.getJCalendar();
-        kalender.setBackground(Color.WHITE);
-        kalender.setForeground(warnaTeks);
-        kalender.setFont(font);
-        kalender.setWeekOfYearVisible(false);
-        kalender.setDecorationBackgroundVisible(false);
-        kalender.setDecorationBordersVisible(false);
-        kalender.setWeekdayForeground(warnaTeks);
-        kalender.setSundayForeground(Color.decode("#66706B"));
-        kalender.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
-        kalender.setPreferredSize(new java.awt.Dimension(348, 262));
-        kalender.setOpaque(true);
-        if (kalender.getParent() instanceof javax.swing.JPopupMenu) {
-            javax.swing.JPopupMenu popup = (javax.swing.JPopupMenu) kalender.getParent();
-            popup.setBackground(Color.WHITE);
-            popup.setBorder(new FlatLineBorder(new Insets(0, 0, 0, 0), warnaBorder, 1f, 16));
-            popup.setOpaque(false);
-        }
-
-        com.toedter.calendar.JDayChooser pemilihHari = kalender.getDayChooser();
-        pemilihHari.setBackground(Color.WHITE);
-        pemilihHari.setDayBordersVisible(false);
-        pemilihHari.setDecorationBackgroundVisible(false);
-        pemilihHari.setDecorationBordersVisible(false);
-        pemilihHari.setWeekOfYearVisible(false);
-        aturTombolHari(pemilihHari, warnaTeks, warnaHijau, warnaHover, font);
-
-        java.awt.Component komponenBulan = kalender.getMonthChooser().getComboBox();
-        if (komponenBulan instanceof JComboBox<?>) {
-            JComboBox<?> comboBulan = (JComboBox<?>) komponenBulan;
-            comboBulan.putClientProperty("ComboBox.borderCornerRadius", 18);
-            comboBulan.putClientProperty("ComboBox.roundedBorderWidth", 1f);
-            comboBulan.putClientProperty("JComponent.minimumHeight", 36);
-            comboBulan.setBackground(Color.WHITE);
-            comboBulan.setForeground(warnaTeks);
-            comboBulan.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-            comboBulan.setFocusable(true);
-            comboBulan.setFont(font);
-            comboBulan.setPreferredSize(new java.awt.Dimension(110, 36));
-        }
-
-        kalender.getMonthChooser().setFont(font);
-        java.awt.Container panelBulanTahun = kalender.getMonthChooser().getParent();
-        if (panelBulanTahun instanceof JPanel) {
-            JPanel panelHeaderKalender = (JPanel) panelBulanTahun;
-            panelHeaderKalender.setLayout(new java.awt.GridLayout(1, 2, 8, 0));
-            panelHeaderKalender.setBackground(Color.WHITE);
-            panelHeaderKalender.setOpaque(true);
-        }
-        com.toedter.calendar.JYearChooser pemilihTahun = kalender.getYearChooser();
-        pemilihTahun.setFont(font);
-        pemilihTahun.setPreferredSize(new java.awt.Dimension(90, 36));
-        java.awt.Component spinnerTahun = pemilihTahun.getSpinner();
-        spinnerTahun.setPreferredSize(new java.awt.Dimension(90, 36));
-        aturKomponenKalender(kalender, font, warnaTeks);
-        aturTombolHari(pemilihHari, warnaTeks, warnaHijau, warnaHover, font);
-
-        if (!Boolean.TRUE.equals(kalender.getClientProperty("siap.calendarStyleListener"))) {
-            kalender.putClientProperty("siap.calendarStyleListener", Boolean.TRUE);
-            java.beans.PropertyChangeListener pendengar = event -> {
-                String namaProperti = event.getPropertyName();
-                if ("calendar".equals(namaProperti) || "day".equals(namaProperti)
-                        || "month".equals(namaProperti) || "year".equals(namaProperti)) {
-                    javax.swing.SwingUtilities.invokeLater(() -> {
-                        aturKomponenKalender(kalender, font, warnaTeks);
-                        aturTombolHari(pemilihHari, warnaTeks, warnaHijau, warnaHover, font);
-                        if (panelBulanTahun instanceof JPanel) {
-                            panelBulanTahun.revalidate();
-                            panelBulanTahun.repaint();
-                        }
-                        kalender.revalidate();
-                        kalender.repaint();
-                    });
-                }
-            };
-            kalender.addPropertyChangeListener(pendengar);
-            pemilihHari.addPropertyChangeListener(pendengar);
-        }
-    }
-
-    private static void aturTombolHari(com.toedter.calendar.JDayChooser pemilihHari,
-            Color warnaTeks, Color warnaHijau, Color warnaHover, java.awt.Font font) {
-        int hariTerpilih = pemilihHari.getDay();
-        for (java.awt.Component komponen : pemilihHari.getDayPanel().getComponents()) {
-            if (komponen instanceof JButton) {
-                JButton tombol = (JButton) komponen;
-                boolean terpilih = Integer.toString(hariTerpilih).equals(tombol.getText());
-                tombol.setFont(font.deriveFont(java.awt.Font.PLAIN, 12f));
-                tombol.setFocusPainted(false);
-                tombol.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-                tombol.setMargin(new Insets(0, 0, 0, 0));
-                tombol.setPreferredSize(new java.awt.Dimension(36, 30));
-                tombol.setOpaque(true);
-                tombol.setRolloverEnabled(true);
-                tombol.putClientProperty("JButton.buttonType", "roundRect");
-                tombol.putClientProperty("siap.calendarSelected", terpilih);
-                tombol.putClientProperty("siap.calendarDefaultForeground", tombol.getForeground());
-                tombol.setContentAreaFilled(true);
-                aturHoverHari(tombol, warnaHover, warnaTeks, warnaHijau);
-                if (terpilih) {
-                    tombol.setBackground(warnaHijau);
-                    tombol.setForeground(Color.WHITE);
-                } else {
-                    tombol.setBackground(Color.WHITE);
-                }
-            }
-        }
-    }
-
-    private static void aturHoverHari(JButton tombol, Color warnaHover, Color warnaTeks, Color warnaHijau) {
-        if (Boolean.TRUE.equals(tombol.getClientProperty("siap.calendarHoverListener"))) {
-            return;
-        }
-        tombol.putClientProperty("siap.calendarHoverListener", Boolean.TRUE);
-        tombol.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseEntered(java.awt.event.MouseEvent event) {
-                if (!Boolean.TRUE.equals(tombol.getClientProperty("siap.calendarSelected"))) {
-                    tombol.setBackground(warnaHover);
-                }
-            }
-
-            @Override
-            public void mouseExited(java.awt.event.MouseEvent event) {
-                if (Boolean.TRUE.equals(tombol.getClientProperty("siap.calendarSelected"))) {
-                    tombol.setBackground(warnaHijau);
-                    tombol.setForeground(Color.WHITE);
-                } else {
-                    tombol.setBackground(Color.WHITE);
-                    Object warnaAsli = tombol.getClientProperty("siap.calendarDefaultForeground");
-                    if (warnaAsli instanceof Color) {
-                        tombol.setForeground((Color) warnaAsli);
-                    } else {
-                        tombol.setForeground(warnaTeks);
-                    }
-                }
-            }
-        });
-    }
-
-    private static void aturKomponenKalender(java.awt.Container container,
-            java.awt.Font font, Color warnaTeks) {
-        for (java.awt.Component komponen : container.getComponents()) {
-            komponen.setFont(font);
-            if (komponen instanceof JPanel) {
-                JPanel panel = (JPanel) komponen;
-                panel.setBackground(Color.WHITE);
-                panel.setOpaque(true);
-            } else if (komponen instanceof JButton) {
-                JButton tombol = (JButton) komponen;
-                tombol.setBackground(Color.WHITE);
-                tombol.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 2, 0, 2));
-                tombol.setMargin(new Insets(0, 0, 0, 0));
-                tombol.setFocusPainted(false);
-                tombol.setContentAreaFilled(true);
-                tombol.setOpaque(true);
-                tombol.putClientProperty("JButton.buttonType", "roundRect");
-            } else if (komponen instanceof JLabel) {
-                komponen.setForeground(Color.decode("#66706B"));
-            } else if (komponen instanceof javax.swing.JSpinner) {
-                javax.swing.JSpinner spinner = (javax.swing.JSpinner) komponen;
-                spinner.setBackground(Color.WHITE);
-                spinner.setOpaque(false);
-                spinner.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-            } else if (komponen instanceof javax.swing.JTextField) {
-                javax.swing.JTextField input = (javax.swing.JTextField) komponen;
-                input.setForeground(warnaTeks);
-                input.setCaretColor(Color.decode("#337253"));
-                input.setBackground(Color.WHITE);
-                input.setBorder(javax.swing.BorderFactory.createEmptyBorder(2, 6, 2, 6));
-            }
-            if (komponen instanceof java.awt.Container) {
-                aturKomponenKalender((java.awt.Container) komponen, font, warnaTeks);
-            }
-        }
-    }
-
-    private static class IkonKalender implements javax.swing.Icon {
-        private final Color warna;
-
-        IkonKalender(Color warna) {
-            this.warna = warna;
-        }
-
-        @Override
-        public int getIconWidth() {
-            return 16;
-        }
-
-        @Override
-        public int getIconHeight() {
-            return 16;
-        }
-
-        @Override
-        public void paintIcon(java.awt.Component komponen, java.awt.Graphics grafik, int x, int y) {
-            java.awt.Graphics2D g = (java.awt.Graphics2D) grafik.create();
-            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
-                    java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setColor(warna);
-            g.setStroke(new java.awt.BasicStroke(1.5f, java.awt.BasicStroke.CAP_ROUND,
-                    java.awt.BasicStroke.JOIN_ROUND));
-            g.drawRoundRect(x + 2, y + 3, 12, 11, 3, 3);
-            g.drawLine(x + 2, y + 7, x + 14, y + 7);
-            g.drawLine(x + 5, y + 1, x + 5, y + 5);
-            g.drawLine(x + 11, y + 1, x + 11, y + 5);
-            g.fillRoundRect(x + 4, y + 9, 2, 2, 1, 1);
-            g.fillRoundRect(x + 8, y + 9, 2, 2, 1, 1);
-            g.fillRoundRect(x + 4, y + 11, 2, 2, 1, 1);
-            g.fillRoundRect(x + 8, y + 11, 2, 2, 1, 1);
-            g.dispose();
-        }
-    }
-
     public static void sesuaikanDialogInput(javax.swing.JDialog dialog) {
         aturMarginInput(dialog.getContentPane());
+        aturTinggiInputForm(dialog.getContentPane());
         bersihkanUkuranPanel(dialog.getContentPane());
         dialog.setMinimumSize(null);
         dialog.setPreferredSize(null);
@@ -415,9 +114,44 @@ public final class UiStyles {
         dialog.setLocationRelativeTo(dialog.getOwner());
     }
 
+    public static void aturTinggiInputForm(java.awt.Component komponen) {
+        if (komponen instanceof views.component.DateChooserCustom) {
+            views.component.DateChooserCustom input = (views.component.DateChooserCustom) komponen;
+            java.awt.Dimension preferred = input.getPreferredSize();
+            java.awt.Dimension minimum = input.getMinimumSize();
+            input.setPreferredSize(new java.awt.Dimension(preferred.width, TINGGI_INPUT_FORM));
+            input.setMinimumSize(new java.awt.Dimension(minimum.width, TINGGI_INPUT_FORM));
+            return;
+        } else if (komponen instanceof JComboBox<?>) {
+            JComboBox<?> input = (JComboBox<?>) komponen;
+            java.awt.Dimension preferred = input.getPreferredSize();
+            java.awt.Dimension minimum = input.getMinimumSize();
+            input.setPreferredSize(new java.awt.Dimension(preferred.width, TINGGI_INPUT_FORM));
+            input.setMinimumSize(new java.awt.Dimension(minimum.width, TINGGI_INPUT_FORM));
+            return;
+        } else if (komponen instanceof javax.swing.JTextField) {
+            javax.swing.JTextField input = (javax.swing.JTextField) komponen;
+            java.awt.Dimension preferred = input.getPreferredSize();
+            java.awt.Dimension minimum = input.getMinimumSize();
+            if (preferred.height > 8 || minimum.height > 8) {
+                input.setPreferredSize(new java.awt.Dimension(preferred.width, TINGGI_INPUT_FORM));
+                input.setMinimumSize(new java.awt.Dimension(minimum.width, TINGGI_INPUT_FORM));
+            }
+            return;
+        }
+        if (komponen instanceof java.awt.Container) {
+            java.awt.Component[] anak = ((java.awt.Container) komponen).getComponents();
+            for (int i = 0; i < anak.length; i++) {
+                aturTinggiInputForm(anak[i]);
+            }
+        }
+    }
+
     private static void bersihkanUkuranPanel(java.awt.Container container) {
         for (java.awt.Component komponen : container.getComponents()) {
-            if (komponen instanceof JPanel) {
+            if (komponen instanceof views.component.DateChooserCustom) {
+                continue;
+            } else if (komponen instanceof JPanel) {
                 JPanel panel = (JPanel) komponen;
                 panel.setPreferredSize(null);
                 panel.setMinimumSize(null);
@@ -611,8 +345,8 @@ public final class UiStyles {
                 + "; pressedBackground:" + pressedBackground + ";");
         button.setFocusPainted(false);
     }
-    
-    
+
+
 
     // gaya tombol utama untuk aksi simpan atau tambah dengan backround hijau
     public static void setPrimaryButton(JButton button) {
@@ -875,7 +609,7 @@ public final class UiStyles {
         }
         cbox.putClientProperty("ComboBox.borderCornerRadius", 100);
         cbox.putClientProperty("ComboBox.roundedBorderWidth", 1f);
-        cbox.putClientProperty("JComponent.minimumHeight", 40);
+        cbox.putClientProperty("JComponent.minimumHeight", TINGGI_INPUT_FORM);
         cbox.setFocusable(true);
         cbox.setOpaque(false);
         cbox.setBackground(Color.WHITE);

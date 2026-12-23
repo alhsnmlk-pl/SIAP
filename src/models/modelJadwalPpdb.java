@@ -103,7 +103,7 @@ public class modelJadwalPpdb {
             ps.setString(5, idPeriode);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah jadwal PPDB: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah jadwal PPDB: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -122,7 +122,7 @@ public class modelJadwalPpdb {
             ps.setString(4, idJadwal);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah jadwal PPDB: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah jadwal PPDB: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -137,7 +137,7 @@ public class modelJadwalPpdb {
             ps.setString(1, idJadwal);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menghapus jadwal PPDB: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menghapus jadwal PPDB: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -165,7 +165,7 @@ public class modelJadwalPpdb {
                 daftarJadwal.add(jadwal);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan jadwal PPDB : " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan jadwal PPDB : " + models.DatabaseErrorLogger.pesanAman(e));
         }
 
         return daftarJadwal;

@@ -12,16 +12,33 @@ import javax.swing.SwingWorker;
 import models.modelJadwalPpdb;
 import models.modelPeriodePPDB;
 import models.modelTahunPelajaran;
+import views.util.PanelRefreshable;
 import views.util.UiStyles;
 /**
  *
  * @author Al
  */
-public class PengaturanPPDBPanel extends javax.swing.JPanel {
+public class PengaturanPPDBPanel extends javax.swing.JPanel implements PanelRefreshable {
     private final List<modelTahunPelajaran> daftarTahunPelajaran = new ArrayList<>();
     private final List<modelPeriodePPDB> daftarPeriode = new ArrayList<>();
     private final List<modelJadwalPpdb> daftarJadwalPeriode = new ArrayList<>();
+    private final List<modelJadwalPpdb> semuaJadwal = new ArrayList<>();
     private boolean sedangMemuat;
+    private SwingWorker<DataPengaturanPPDB, Void> pemuatPengaturan;
+    private boolean pemuatanTertunda;
+
+    private static class DataPengaturanPPDB {
+        private List<modelTahunPelajaran> tahun;
+        private List<modelPeriodePPDB> periode;
+        private List<modelJadwalPpdb> jadwal;
+
+        private DataPengaturanPPDB(List<modelTahunPelajaran> tahun,
+                List<modelPeriodePPDB> periode, List<modelJadwalPpdb> jadwal) {
+            this.tahun = tahun;
+            this.periode = periode;
+            this.jadwal = jadwal;
+        }
+    }
     /**
      * Creates new form PengaturanPPDBPanel
      */
@@ -43,18 +60,55 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
         loadPengaturanPPDB();
     }
     
+    @Override
+    public void refreshData() {
+        loadPengaturanPPDB();
+    }
+
     public void loadPengaturanPPDB() {
+        if (pemuatPengaturan != null && !pemuatPengaturan.isDone()) {
+            pemuatanTertunda = true;
+            return;
+        }
+        pemuatanTertunda = false;
+        SwingWorker<DataPengaturanPPDB, Void> worker = new SwingWorker<DataPengaturanPPDB, Void>() {
+            @Override
+            protected DataPengaturanPPDB doInBackground() {
+                return new DataPengaturanPPDB(new modelTahunPelajaran().tampilSemua(),
+                        new modelPeriodePPDB().tampilsemua(), new modelJadwalPpdb().tampilsemua());
+            }
+
+            @Override
+            protected void done() {
+                if (this != pemuatPengaturan) {
+                    return;
+                }
+                try {
+                    DataPengaturanPPDB data = get();
+                    tampilkanPengaturan(data);
+                } catch (Exception ex) {
+                    views.dialog.info.ModalGagal.showGagal(PengaturanPPDBPanel.this,
+                            "Gagal", "Pengaturan PPDB gagal dimuat.");
+                }
+                if (pemuatanTertunda) {
+                    loadPengaturanPPDB();
+                }
+            }
+        };
+        pemuatPengaturan = worker;
+        views.util.PanelStartupTracker.lacak(worker);
+        worker.execute();
+    }
+
+    private void tampilkanPengaturan(DataPengaturanPPDB data) {
         sedangMemuat = true;
-        
-        // Load semua tahun pelajaran
         daftarTahunPelajaran.clear();
-        daftarTahunPelajaran.addAll(new modelTahunPelajaran().tampilSemua());
-        
-        // Load semua periode PPDB
+        daftarTahunPelajaran.addAll(data.tahun);
         daftarPeriode.clear();
-        daftarPeriode.addAll(new modelPeriodePPDB().tampilsemua());
-        
-        // Populate ComboBox dengan tahun pelajaran
+        daftarPeriode.addAll(data.periode);
+        semuaJadwal.clear();
+        semuaJadwal.addAll(data.jadwal);
+
         cTahunPelajaran.removeAllItems();
         int indexPeriodeBuka = -1;
         
@@ -130,9 +184,8 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel {
 
     private void muatJadwal(String idPeriode) {
         bersihkanJadwal();
-        List<modelJadwalPpdb> daftarJadwal = new modelJadwalPpdb().tampilsemua();
-        for (int i = 0; i < daftarJadwal.size(); i++) {
-            modelJadwalPpdb jadwal = daftarJadwal.get(i);
+        for (int i = 0; i < semuaJadwal.size(); i++) {
+            modelJadwalPpdb jadwal = semuaJadwal.get(i);
             if (idPeriode == null || !idPeriode.equals(jadwal.getIdPeriode())) {
                 continue;
             }

@@ -453,7 +453,7 @@ public class modelPendaftar extends Orang {
                 }
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah data pendaftar: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah data pendaftar: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -486,7 +486,7 @@ public class modelPendaftar extends Orang {
                 }
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah data pendaftar: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah data pendaftar: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -567,9 +567,10 @@ public class modelPendaftar extends Orang {
             }
         } catch (SQLException e) {
             if (senyap) {
+                models.DatabaseErrorLogger.catat("gagal mengambil status pendaftar untuk sinkronisasi", e);
                 throw new IllegalStateException("Gagal mengambil status pendaftar", e);
             }
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengambil status pendaftar: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengambil status pendaftar: " + models.DatabaseErrorLogger.pesanAman(e));
             return null;
         }
 
@@ -615,7 +616,7 @@ public class modelPendaftar extends Orang {
                 daftar.add(pendaftar);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan pendaftar diterima: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan pendaftar diterima: " + models.DatabaseErrorLogger.pesanAman(e));
         }
 
         return daftar;
@@ -639,7 +640,7 @@ public class modelPendaftar extends Orang {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
-                    "Gagal menghitung jumlah pendaftar diterima: " + e.getMessage());
+                    "Gagal menghitung jumlah pendaftar diterima: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         
         return 0;

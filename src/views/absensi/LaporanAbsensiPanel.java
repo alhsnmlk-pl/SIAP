@@ -9,24 +9,70 @@ import views.util.StyleTabel;
 import models.modelLaporanAbsensi;
 import models.modelKelas;
 import models.modelSiswa;
+import java.awt.Component;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.JTable;
+import javax.swing.SwingWorker;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import views.util.PanelRefreshable;
 
 /**
  *
  * @author Al
  */
-public class LaporanAbsensiPanel extends javax.swing.JPanel {
+public class LaporanAbsensiPanel extends javax.swing.JPanel implements PanelRefreshable {
 
     private List<modelKelas> daftarKelas = new ArrayList<>();
     private List<modelSiswa> daftarSiswa = new ArrayList<>();
     private List<modelLaporanAbsensi> daftarLaporan = new ArrayList<>();
     private boolean memuatFilter;
     private String namaTahunAktif;
+    private List<Object[]> daftarSemester = new ArrayList<>();
+    private SwingWorker<DataFilterLaporan, Void> pemuatFilter;
+    private SwingWorker<DataTabelLaporan, Void> pemuatLaporan;
+    private boolean pemuatanFilterTertunda;
+    private boolean pemuatanLaporanTertunda;
+    private boolean filterLaporanSiap;
+    private boolean pratinjauTertunda;
+    private long revisiFilterLaporan;
+
+    private static class DataFilterLaporan {
+        private String namaTahun;
+        private List<modelKelas> kelas;
+        private List<modelSiswa> siswa;
+        private List<Object[]> semester;
+
+        private DataFilterLaporan(String namaTahun, List<modelKelas> kelas,
+                List<modelSiswa> siswa, List<Object[]> semester) {
+            this.namaTahun = namaTahun;
+            this.kelas = kelas;
+            this.siswa = siswa;
+            this.semester = semester;
+        }
+    }
+
+    private static class DataTabelLaporan {
+        private DefaultTableModel tabel;
+        private List<modelLaporanAbsensi> laporan;
+        private String judul;
+        private String pesanValidasi;
+        private boolean semester;
+
+        private DataTabelLaporan(DefaultTableModel tabel, List<modelLaporanAbsensi> laporan,
+                String judul, String pesanValidasi, boolean semester) {
+            this.tabel = tabel;
+            this.laporan = laporan;
+            this.judul = judul;
+            this.pesanValidasi = pesanValidasi;
+            this.semester = semester;
+        }
+    }
 
     /**
      * Creates new form LaporanAbsensi
@@ -35,12 +81,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         // siapin tampilan panel laporan absensi
 
         initComponents();
-        UiStyles.setSvgIcon(btnCetakPDF, "IconPrint.svg");
-
-        StyleTabel.lebar(
-                tblLaporanAbsensi,
-                100, 220, 150, 160
-        );
+        UiStyles.setSvgIcon(btnCetakPDF, "IconPrintDisable.svg","IconPrint.svg");
 
         UiStyles.setRoundedPanel(
                 jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f
@@ -64,44 +105,84 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         cSesiAbsensi.addItem("Berangkat Saja");
         cSesiAbsensi.addItem("Pulang Saja");
 
-        // ambil tahun aktif
-        namaTahunAktif = new modelLaporanAbsensi().ambilNamaTahunAktif();
-        if (namaTahunAktif == null) {
-            namaTahunAktif = "2025/2026";
-        }
+        namaTahunAktif = "2025/2026";
 
         // set tanggal default hari ini
         tgglDariTanggal.setDate(new Date());
         tgglSampai.setDate(new Date());
-        tgglDariTanggal.addPropertyChangeListener("date", e -> btnCetakPDF.setEnabled(false));
-        tgglSampai.addPropertyChangeListener("date", e -> btnCetakPDF.setEnabled(false));
+        tgglDariTanggal.addPropertyChangeListener("date", e -> ubahFilterLaporan());
+        tgglSampai.addPropertyChangeListener("date", e -> ubahFilterLaporan());
 
-        // load combo
-        muatDaftarKelas();
-        muatDaftarSiswa();
         muatDaftarBulan();
 
         // set default jenis laporan
         cJenisLaporan1.setSelectedIndex(0);
         aturKomponen();
+        tblLaporanAbsensi.setModel(buatModelKosong(
+                cJenisLaporan1.getSelectedItem().toString(), cSesiAbsensi.getSelectedItem().toString()));
+        StyleTabel.pasang(jPanel10, tblLaporanAbsensi,
+                lebarKolomLaporan(cJenisLaporan1.getSelectedItem().toString()));
+        aturTampilanTabelLaporan();
+        pratinjauTertunda = true;
+        refreshData();
     }
 
-    private void muatDaftarKelas() {
-        memuatFilter = true;
-        try {
-            daftarKelas = new modelKelas().tampilSemua();
-        } finally {
-            memuatFilter = false;
+    @Override
+    public void refreshData() {
+        if (pemuatFilter != null && !pemuatFilter.isDone()) {
+            pemuatanFilterTertunda = true;
+            return;
         }
-    }
+        pemuatanFilterTertunda = false;
+        revisiFilterLaporan++;
+        pratinjauTertunda = true;
+        if (pemuatLaporan != null && !pemuatLaporan.isDone()) {
+            pemuatanLaporanTertunda = true;
+        }
+        filterLaporanSiap = false;
+        btnTampilPritinjau.setEnabled(false);
+        SwingWorker<DataFilterLaporan, Void> worker = new SwingWorker<DataFilterLaporan, Void>() {
+            @Override
+            protected DataFilterLaporan doInBackground() {
+                modelLaporanAbsensi model = new modelLaporanAbsensi();
+                return new DataFilterLaporan(model.ambilNamaTahunAktif(),
+                        new modelKelas().tampilSemua(), new modelSiswa().tampilsemua(),
+                        model.getDaftarSemester());
+            }
 
-    private void muatDaftarSiswa() {
-        memuatFilter = true;
-        try {
-            daftarSiswa = new modelSiswa().tampilsemua();
-        } finally {
-            memuatFilter = false;
-        }
+            @Override
+            protected void done() {
+                if (this != pemuatFilter) {
+                    return;
+                }
+                try {
+                    DataFilterLaporan data = get();
+                    if (data.namaTahun != null) {
+                        namaTahunAktif = data.namaTahun;
+                    }
+                    daftarKelas = data.kelas;
+                    daftarSiswa = data.siswa;
+                    daftarSemester = data.semester;
+                    aturKomponen();
+                    filterLaporanSiap = true;
+                } catch (Exception ex) {
+                    views.dialog.info.ModalGagal.showGagal(LaporanAbsensiPanel.this,
+                            "Gagal", "Filter laporan absensi gagal dimuat.");
+                }
+                if (pemuatanFilterTertunda) {
+                    refreshData();
+                } else if (filterLaporanSiap) {
+                    btnTampilPritinjau.setEnabled(true);
+                    if (pratinjauTertunda) {
+                        pratinjauTertunda = false;
+                        loadTable(false);
+                    }
+                }
+            }
+        };
+        pemuatFilter = worker;
+        views.util.PanelStartupTracker.lacak(worker);
+        worker.execute();
     }
 
     private void muatDaftarBulan() {
@@ -170,8 +251,6 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             memuatFilter = true;
             try {
                 cSiswaKelasBulanSemester.removeAllItems();
-                List<Object[]> daftarSemester = 
-                    new modelLaporanAbsensi().getDaftarSemester();
                 for (Object[] s : daftarSemester) {
                     String display = s[3] + " - " + s[2] + " (" + s[4] + " s/d " + s[5] + ")";
                     cSiswaKelasBulanSemester.addItem(display);
@@ -194,23 +273,300 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         return String.format("%.2f%%", ((Number) nilai).doubleValue());
     }
 
-    private void loadTable() {
-        String jenis = cJenisLaporan1.getSelectedItem().toString();
-        String sesi = cSesiAbsensi.getSelectedItem().toString();
-        modelLaporanAbsensi model = new modelLaporanAbsensi();
+    private void ubahFilterLaporan() {
+        revisiFilterLaporan++;
+        btnCetakPDF.setEnabled(false);
+        if (filterLaporanSiap) {
+            if (pemuatLaporan != null && !pemuatLaporan.isDone()) {
+                pemuatanLaporanTertunda = true;
+            } else {
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    if (filterLaporanSiap) {
+                        loadTable(false);
+                    }
+                });
+            }
+        }
+    }
 
-        if ("Rekap Harian".equals(jenis)) {
-            if (tgglDariTanggal.getDate() == null) {
-                views.dialog.info.ModalGagal.showGagal(this, "Validasi",
-                        "Pilih tanggal terlebih dahulu");
+    private void loadTable() {
+        loadTable(true);
+    }
+
+    private void loadTable(boolean tampilkanPeringatan) {
+        if (!filterLaporanSiap) {
+            pratinjauTertunda = true;
+            return;
+        }
+        Object pilihanJenis = cJenisLaporan1.getSelectedItem();
+        Object pilihanSesi = cSesiAbsensi.getSelectedItem();
+        if (pilihanJenis == null || pilihanSesi == null) {
+            return;
+        }
+        String jenis = pilihanJenis.toString();
+        String sesi = pilihanSesi.toString();
+        Date tanggalDari = tgglDariTanggal.getDate();
+        Date tanggalSampai = tgglSampai.getDate();
+        int indexPilihan = cSiswaKelasBulanSemester.getSelectedIndex();
+        String namaPilihan = "";
+        if (cSiswaKelasBulanSemester.getSelectedItem() != null) {
+            namaPilihan = cSiswaKelasBulanSemester.getSelectedItem().toString();
+        }
+        tblLaporanAbsensi.setModel(buatModelKosong(jenis, sesi));
+        StyleTabel.pasang(jPanel10, tblLaporanAbsensi, lebarKolomLaporan(jenis));
+        jLabel7.setText("Memuat pratinjau laporan...");
+        btnCetakPDF.setEnabled(false);
+        String idPilihan = "";
+        Object[] semesterTerpilih = null;
+        if ("Per Kelas".equals(jenis) && indexPilihan >= 0 && indexPilihan < daftarKelas.size()) {
+            idPilihan = daftarKelas.get(indexPilihan).getIdKelas();
+        } else if ("Per Siswa".equals(jenis) && indexPilihan >= 0 && indexPilihan < daftarSiswa.size()) {
+            idPilihan = daftarSiswa.get(indexPilihan).getIdSiswa();
+        } else if ("Per Semester".equals(jenis) && indexPilihan >= 0 && indexPilihan < daftarSemester.size()) {
+            semesterTerpilih = daftarSemester.get(indexPilihan);
+        }
+
+        if ("Rekap Harian".equals(jenis) && tanggalDari == null) {
+            if (tampilkanPeringatan) {
+                views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Pilih tanggal terlebih dahulu");
+            } else {
+                jLabel7.setText("Pilih tanggal terlebih dahulu");
+            }
+            return;
+        }
+        if ("Per Kelas".equals(jenis) || "Per Siswa".equals(jenis)) {
+            if (indexPilihan < 0 || tanggalDari == null || tanggalSampai == null) {
+                if (tampilkanPeringatan) {
+                    views.dialog.info.ModalWarning.showWarning(this, "Validasi",
+                            "Pilih data dan rentang tanggal terlebih dahulu");
+                } else {
+                    jLabel7.setText("Pilih data dan rentang tanggal terlebih dahulu");
+                }
                 return;
             }
+        }
+        if ("Per Semester".equals(jenis) && semesterTerpilih == null) {
+            if (tampilkanPeringatan) {
+                views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Pilih semester terlebih dahulu");
+            } else {
+                jLabel7.setText("Pilih semester terlebih dahulu");
+            }
+            return;
+        }
+        if (pemuatLaporan != null && !pemuatLaporan.isDone()) {
+            pemuatanLaporanTertunda = true;
+            return;
+        }
+        pemuatanLaporanTertunda = false;
+        Date dari = tanggalDari;
+        Date sampai = tanggalSampai;
+        String pilihan = namaPilihan;
+        String id = idPilihan;
+        Object[] semester = semesterTerpilih;
+        int bulan = indexPilihan + 1;
+        long revisi = revisiFilterLaporan;
+        SwingWorker<DataTabelLaporan, Void> worker = new SwingWorker<DataTabelLaporan, Void>() {
+            @Override
+            protected DataTabelLaporan doInBackground() {
+                modelLaporanAbsensi model = new modelLaporanAbsensi();
+                DefaultTableModel tabel = buatModelLaporan();
+                List<modelLaporanAbsensi> laporan = new ArrayList<>();
+                String judul = "";
+                boolean laporanSemester = false;
 
-            Date tanggal = tgglDariTanggal.getDate();
-            daftarLaporan = model.laporanRekapHarian(
-                    new java.sql.Date(tanggal.getTime()), sesi);
+                if ("Rekap Harian".equals(jenis)) {
+                    laporan = model.laporanRekapHarian(new java.sql.Date(dari.getTime()), sesi);
+                    tabel.addColumn("NIS");
+                    tabel.addColumn("Nama");
+                    tabel.addColumn("Kelas");
+                    tabel.addColumn("Status");
+                    if (sesi.equals("Berangkat & Pulang") || sesi.equals("Berangkat Saja")) {
+                        tabel.addColumn("Berangkat");
+                    }
+                    if (sesi.equals("Berangkat & Pulang") || sesi.equals("Pulang Saja")) {
+                        tabel.addColumn("Pulang");
+                    }
+                    for (modelLaporanAbsensi lap : laporan) {
+                        List<Object> baris = new ArrayList<>();
+                        baris.add(lap.getNis());
+                        baris.add(lap.getNamaLengkap());
+                        baris.add(lap.getNamaKelas());
+                        baris.add(lap.getKeterangan());
+                        if (sesi.equals("Berangkat & Pulang") || sesi.equals("Berangkat Saja")) {
+                            if (lap.getBerangkat() == null) {
+                                baris.add("-");
+                            } else {
+                                baris.add(lap.getBerangkat().toString());
+                            }
+                        }
+                        if (sesi.equals("Berangkat & Pulang") || sesi.equals("Pulang Saja")) {
+                            if (lap.getPulang() == null) {
+                                baris.add("-");
+                            } else {
+                                baris.add(lap.getPulang().toString());
+                            }
+                        }
+                        tabel.addRow(baris.toArray());
+                    }
+                    String tanggal = new SimpleDateFormat("dd MMMM yyyy").format(dari);
+                    judul = "Laporan Kehadiran Siswa (" + sesi + ") · " + tanggal;
+                } else if ("Rekap Bulanan".equals(jenis)) {
+                    Integer tahun = model.ambilTahunBulanAktif(bulan);
+                    if (tahun == null) {
+                        return new DataTabelLaporan(tabel, laporan, "",
+                                "Bulan tidak dapat ditentukan dari tanggal semester tahun aktif", false);
+                    }
+                    laporan = model.laporanRekapBulanan(bulan, tahun, sesi);
+                    tabel.addColumn("NIS");
+                    tabel.addColumn("Nama");
+                    tabel.addColumn("Kelas");
+                    tabel.addColumn("Hadir");
+                    tabel.addColumn("Terlambat");
+                    tabel.addColumn("Sakit");
+                    tabel.addColumn("Izin");
+                    tabel.addColumn("Alpa");
+                    for (modelLaporanAbsensi lap : laporan) {
+                        tabel.addRow(new Object[]{lap.getNis(), lap.getNamaLengkap(), lap.getNamaKelas(),
+                            lap.getHadir(), lap.getTerlambat(), lap.getSakit(), lap.getIzin(), lap.getAlpa()});
+                    }
+                    String[] namaBulan = {"Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                        "Juli", "Agustus", "September", "Oktober", "November", "Desember"};
+                    judul = "Laporan Rekap Bulanan (" + sesi + ") · " + namaBulan[bulan - 1] + " " + tahun;
+                } else if ("Per Kelas".equals(jenis)) {
+                    laporan = model.laporanPerKelas(id, new java.sql.Date(dari.getTime()),
+                            new java.sql.Date(sampai.getTime()), sesi);
+                    tabel.addColumn("NIS");
+                    tabel.addColumn("Nama");
+                    tabel.addColumn("Kelas");
+                    tabel.addColumn("Hadir");
+                    tabel.addColumn("Terlambat");
+                    tabel.addColumn("Sakit");
+                    tabel.addColumn("Izin");
+                    tabel.addColumn("Alpa");
+                    for (modelLaporanAbsensi lap : laporan) {
+                        tabel.addRow(new Object[]{lap.getNis(), lap.getNamaLengkap(), lap.getNamaKelas(),
+                            lap.getHadir(), lap.getTerlambat(), lap.getSakit(), lap.getIzin(), lap.getAlpa()});
+                    }
+                    String dariStr = new SimpleDateFormat("dd/MM/yyyy").format(dari);
+                    String sampaiStr = new SimpleDateFormat("dd/MM/yyyy").format(sampai);
+                    judul = "Laporan Per Kelas (" + sesi + ") · " + pilihan + " · " + dariStr + " - " + sampaiStr;
+                } else if ("Per Siswa".equals(jenis)) {
+                    laporan = model.laporanPerSiswa(id, new java.sql.Date(dari.getTime()),
+                            new java.sql.Date(sampai.getTime()), sesi);
+                    tabel.addColumn("Tanggal");
+                    if (sesi.equals("Berangkat & Pulang")) {
+                        tabel.addColumn("Berangkat");
+                        tabel.addColumn("Pulang");
+                    } else if (sesi.equals("Berangkat Saja")) {
+                        tabel.addColumn("Berangkat");
+                    } else {
+                        tabel.addColumn("Pulang");
+                    }
+                    tabel.addColumn("Keterangan");
+                    SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                    for (modelLaporanAbsensi lap : laporan) {
+                        Object[] baris;
+                        if (sesi.equals("Berangkat & Pulang")) {
+                            String berangkat = "-";
+                            String pulang = "-";
+                            if (lap.getBerangkat() != null) {
+                                berangkat = lap.getBerangkat().toString();
+                            }
+                            if (lap.getPulang() != null) {
+                                pulang = lap.getPulang().toString();
+                            }
+                            baris = new Object[]{sdf.format(lap.getTanggal()), berangkat, pulang, lap.getKeterangan()};
+                        } else if (sesi.equals("Berangkat Saja")) {
+                            String berangkat = "-";
+                            if (lap.getBerangkat() != null) {
+                                berangkat = lap.getBerangkat().toString();
+                            }
+                            baris = new Object[]{sdf.format(lap.getTanggal()), berangkat, lap.getKeterangan()};
+                        } else {
+                            String pulang = "-";
+                            if (lap.getPulang() != null) {
+                                pulang = lap.getPulang().toString();
+                            }
+                            baris = new Object[]{sdf.format(lap.getTanggal()), pulang, lap.getKeterangan()};
+                        }
+                        tabel.addRow(baris);
+                    }
+                    String dariStr = new SimpleDateFormat("dd/MM/yyyy").format(dari);
+                    String sampaiStr = new SimpleDateFormat("dd/MM/yyyy").format(sampai);
+                    judul = "Laporan Per Siswa (" + sesi + ") · " + pilihan + " · " + dariStr + " - " + sampaiStr;
+                } else if ("Per Semester".equals(jenis)) {
+                    String idSemester = (String) semester[0];
+                    String namaTahun = (String) semester[3];
+                    String namaSemester = (String) semester[2];
+                    List<Object[]> daftarAbsensiSemester = model.laporanPerSemester(idSemester);
+                    tabel.addColumn("NIS");
+                    tabel.addColumn("Nama");
+                    tabel.addColumn("Kelas");
+                    tabel.addColumn("Total Hari");
+                    tabel.addColumn("Hadir");
+                    tabel.addColumn("Terlambat");
+                    tabel.addColumn("Sakit");
+                    tabel.addColumn("Izin");
+                    tabel.addColumn("Alpa");
+                    tabel.addColumn("% Hadir");
+                    for (Object[] abs : daftarAbsensiSemester) {
+                        tabel.addRow(new Object[]{abs[0], abs[1], abs[3], abs[6], abs[7], abs[8],
+                            abs[9], abs[10], abs[11], formatPersentase(abs[12])});
+                    }
+                    judul = "Laporan Absensi Per Semester · " + namaTahun + " - " + namaSemester;
+                    laporanSemester = true;
+                }
+                return new DataTabelLaporan(tabel, laporan, judul, null, laporanSemester);
+            }
 
-            DefaultTableModel tabel = new DefaultTableModel();
+            @Override
+            protected void done() {
+                if (this != pemuatLaporan) {
+                    return;
+                }
+                btnTampilPritinjau.setEnabled(true);
+                if (pemuatanLaporanTertunda) {
+                    pemuatanLaporanTertunda = false;
+                    loadTable(false);
+                    return;
+                }
+                if (revisi != revisiFilterLaporan) {
+                    return;
+                }
+                try {
+                    DataTabelLaporan data = get();
+                    if (data.pesanValidasi != null) {
+                        btnCetakPDF.setEnabled(false);
+                        jLabel7.setText(data.pesanValidasi);
+                        if (tampilkanPeringatan) {
+                            views.dialog.info.ModalWarning.showWarning(LaporanAbsensiPanel.this,
+                                    "Validasi", data.pesanValidasi);
+                        }
+                        return;
+                    }
+                    daftarLaporan = data.laporan;
+                    tblLaporanAbsensi.setModel(data.tabel);
+                    StyleTabel.pasang(jPanel10, tblLaporanAbsensi, lebarKolomLaporan(jenis));
+                    aturTampilanTabelLaporan();
+                    tblLaporanAbsensi.clearSelection();
+                    jLabel7.setText(data.judul);
+                    btnCetakPDF.setEnabled(daftarLaporan.size() > 0 || data.semester);
+                } catch (Exception ex) {
+                    btnCetakPDF.setEnabled(false);
+                    views.dialog.info.ModalGagal.showGagal(LaporanAbsensiPanel.this,
+                            "Gagal", "Laporan absensi gagal dimuat.");
+                }
+            }
+        };
+        pemuatLaporan = worker;
+        btnTampilPritinjau.setEnabled(false);
+        views.util.PanelStartupTracker.lacak(worker);
+        worker.execute();
+    }
+
+    private DefaultTableModel buatModelKosong(String jenis, String sesi) {
+        DefaultTableModel tabel = buatModelLaporan();
+        if ("Rekap Harian".equals(jenis)) {
             tabel.addColumn("NIS");
             tabel.addColumn("Nama");
             tabel.addColumn("Kelas");
@@ -221,132 +577,8 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             if (sesi.equals("Berangkat & Pulang") || sesi.equals("Pulang Saja")) {
                 tabel.addColumn("Pulang");
             }
-            for (modelLaporanAbsensi lap : daftarLaporan) {
-                List<Object> baris = new ArrayList<>();
-                baris.add(lap.getNis());
-                baris.add(lap.getNamaLengkap());
-                baris.add(lap.getNamaKelas());
-                baris.add(lap.getKeterangan());
-                if (sesi.equals("Berangkat & Pulang") || sesi.equals("Berangkat Saja")) {
-                    if (lap.getBerangkat() == null) {
-                        baris.add("-");
-                    } else {
-                        baris.add(lap.getBerangkat().toString());
-                    }
-                }
-                if (sesi.equals("Berangkat & Pulang") || sesi.equals("Pulang Saja")) {
-                    if (lap.getPulang() == null) {
-                        baris.add("-");
-                    } else {
-                        baris.add(lap.getPulang().toString());
-                    }
-                }
-                tabel.addRow(baris.toArray());
-            }
-
-            tblLaporanAbsensi.setModel(tabel);
-            StyleTabel.pasang(jPanel10, tblLaporanAbsensi, 100, 220, 150, 160);
-
-            String tglStr = new SimpleDateFormat("dd MMMM yyyy").format(tanggal);
-            jLabel7.setText("Laporan Kehadiran Siswa (" + sesi + ") · " + tglStr);
-
-        } else if ("Rekap Bulanan".equals(jenis)) {
-            int bulan = cSiswaKelasBulanSemester.getSelectedIndex() + 1;
-            Integer tahun = model.ambilTahunBulanAktif(bulan);
-            if (tahun == null) {
-                btnCetakPDF.setEnabled(false);
-                views.dialog.info.ModalWarning.showWarning(this, "Validasi",
-                        "Bulan tidak dapat ditentukan dari tanggal semester tahun aktif");
-                return;
-            }
-
-            daftarLaporan = model.laporanRekapBulanan(bulan, tahun, sesi);
-
-            DefaultTableModel tabel = new DefaultTableModel();
-            tabel.addColumn("NIS");
-            tabel.addColumn("Nama");
-            tabel.addColumn("Kelas");
-            tabel.addColumn("Hadir");
-            tabel.addColumn("Terlambat");
-            tabel.addColumn("Sakit");
-            tabel.addColumn("Izin");
-            tabel.addColumn("Alpa");
-
-            for (modelLaporanAbsensi lap : daftarLaporan) {
-                Object[] baris = {lap.getNis(), lap.getNamaLengkap(), lap.getNamaKelas(),
-                    lap.getHadir(), lap.getTerlambat(), lap.getSakit(),
-                    lap.getIzin(), lap.getAlpa()};
-                tabel.addRow(baris);
-            }
-
-            tblLaporanAbsensi.setModel(tabel);
-            StyleTabel.pasang(jPanel10, tblLaporanAbsensi, 100, 220, 100, 80, 80, 80, 80, 80);
-
-            String[] namaBulan = {"Januari", "Februari", "Maret", "April", "Mei", "Juni",
-                "Juli", "Agustus", "September", "Oktober", "November", "Desember"};
-            jLabel7.setText("Laporan Rekap Bulanan (" + sesi + ") · "
-                    + namaBulan[bulan - 1] + " " + tahun);
-
-        } else if ("Per Kelas".equals(jenis)) {
-            if (cSiswaKelasBulanSemester.getSelectedIndex() < 0
-                    || tgglDariTanggal.getDate() == null || tgglSampai.getDate() == null) {
-                views.dialog.info.ModalGagal.showGagal(this, "Validasi",
-                        "Pilih kelas dan rentang tanggal terlebih dahulu");
-                return;
-            }
-
-            String idKelas = daftarKelas.get(cSiswaKelasBulanSemester.getSelectedIndex()).getIdKelas();
-            Date dari = tgglDariTanggal.getDate();
-            Date sampai = tgglSampai.getDate();
-
-            daftarLaporan = model.laporanPerKelas(idKelas,
-                    new java.sql.Date(dari.getTime()),
-                    new java.sql.Date(sampai.getTime()), sesi);
-
-            DefaultTableModel tabel = new DefaultTableModel();
-            tabel.addColumn("NIS");
-            tabel.addColumn("Nama");
-            tabel.addColumn("Kelas");
-            tabel.addColumn("Hadir");
-            tabel.addColumn("Terlambat");
-            tabel.addColumn("Sakit");
-            tabel.addColumn("Izin");
-            tabel.addColumn("Alpa");
-
-            for (modelLaporanAbsensi lap : daftarLaporan) {
-                Object[] baris = {lap.getNis(), lap.getNamaLengkap(), lap.getNamaKelas(),
-                    lap.getHadir(), lap.getTerlambat(), lap.getSakit(),
-                    lap.getIzin(), lap.getAlpa()};
-                tabel.addRow(baris);
-            }
-
-            tblLaporanAbsensi.setModel(tabel);
-            StyleTabel.pasang(jPanel10, tblLaporanAbsensi, 100, 220, 100, 80, 80, 80, 80, 80);
-
-            String dariStr = new SimpleDateFormat("dd/MM/yyyy").format(dari);
-            String sampaiStr = new SimpleDateFormat("dd/MM/yyyy").format(sampai);
-            jLabel7.setText("Laporan Per Kelas (" + sesi + ") · "
-                    + cSiswaKelasBulanSemester.getSelectedItem() + " · " + dariStr + " - " + sampaiStr);
-
         } else if ("Per Siswa".equals(jenis)) {
-            if (cSiswaKelasBulanSemester.getSelectedIndex() < 0
-                    || tgglDariTanggal.getDate() == null || tgglSampai.getDate() == null) {
-                views.dialog.info.ModalGagal.showGagal(this, "Validasi",
-                        "Pilih siswa dan rentang tanggal terlebih dahulu");
-                return;
-            }
-
-            String idSiswa = daftarSiswa.get(cSiswaKelasBulanSemester.getSelectedIndex()).getIdSiswa();
-            Date dari = tgglDariTanggal.getDate();
-            Date sampai = tgglSampai.getDate();
-
-            daftarLaporan = model.laporanPerSiswa(idSiswa,
-                    new java.sql.Date(dari.getTime()),
-                    new java.sql.Date(sampai.getTime()), sesi);
-
-            DefaultTableModel tabel = new DefaultTableModel();
             tabel.addColumn("Tanggal");
-
             if (sesi.equals("Berangkat & Pulang")) {
                 tabel.addColumn("Berangkat");
                 tabel.addColumn("Pulang");
@@ -356,53 +588,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
                 tabel.addColumn("Pulang");
             }
             tabel.addColumn("Keterangan");
-
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-            for (modelLaporanAbsensi lap : daftarLaporan) {
-                Object[] baris;
-                if (sesi.equals("Berangkat & Pulang")) {
-                    baris = new Object[]{sdf.format(lap.getTanggal()),
-                        lap.getBerangkat() != null ? lap.getBerangkat().toString() : "-",
-                        lap.getPulang() != null ? lap.getPulang().toString() : "-",
-                        lap.getKeterangan()};
-                } else if (sesi.equals("Berangkat Saja")) {
-                    baris = new Object[]{sdf.format(lap.getTanggal()),
-                        lap.getBerangkat() != null ? lap.getBerangkat().toString() : "-",
-                        lap.getKeterangan()};
-                } else {
-                    baris = new Object[]{sdf.format(lap.getTanggal()),
-                        lap.getPulang() != null ? lap.getPulang().toString() : "-",
-                        lap.getKeterangan()};
-                }
-                tabel.addRow(baris);
-            }
-
-            tblLaporanAbsensi.setModel(tabel);
-            StyleTabel.pasang(jPanel10, tblLaporanAbsensi, 120, 120, 120, 150);
-
-            String dariStr = new SimpleDateFormat("dd/MM/yyyy").format(dari);
-            String sampaiStr = new SimpleDateFormat("dd/MM/yyyy").format(sampai);
-            jLabel7.setText("Laporan Per Siswa (" + sesi + ") · "
-                    + cSiswaKelasBulanSemester.getSelectedItem() + " · " + dariStr + " - " + sampaiStr);
-                    
         } else if ("Per Semester".equals(jenis)) {
-            if (cSiswaKelasBulanSemester.getSelectedIndex() < 0) {
-                views.dialog.info.ModalGagal.showGagal(this, "Validasi",
-                        "Pilih semester terlebih dahulu");
-                return;
-            }
-
-            List<Object[]> daftarSemester = model.getDaftarSemester();
-            Object[] semesterTerpilih = 
-                daftarSemester.get(cSiswaKelasBulanSemester.getSelectedIndex());
-            
-            String idSemester = (String) semesterTerpilih[0];
-            String namaTahun = (String) semesterTerpilih[3];
-            String namaSemester = (String) semesterTerpilih[2];
-            
-            List<Object[]> daftarAbsensiSemester = model.laporanPerSemester(idSemester);
-
-            DefaultTableModel tabel = new DefaultTableModel();
             tabel.addColumn("NIS");
             tabel.addColumn("Nama");
             tabel.addColumn("Kelas");
@@ -413,34 +599,51 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             tabel.addColumn("Izin");
             tabel.addColumn("Alpa");
             tabel.addColumn("% Hadir");
-
-            for (Object[] abs : daftarAbsensiSemester) {
-                Object[] baris = {
-                    abs[0],
-                    abs[1],
-                    abs[3],
-                    abs[6],
-                    abs[7],
-                    abs[8],
-                    abs[9],
-                    abs[10],
-                    abs[11],
-                    formatPersentase(abs[12])
-                };
-                tabel.addRow(baris);
-            }
-
-            tblLaporanAbsensi.setModel(tabel);
-            StyleTabel.pasang(jPanel10, tblLaporanAbsensi, 100, 200, 80, 80, 70, 70, 70, 70, 70, 80);
-
-            jLabel7.setText("Laporan Absensi Per Semester · " + namaTahun 
-                + " - " + namaSemester);
+        } else {
+            tabel.addColumn("NIS");
+            tabel.addColumn("Nama");
+            tabel.addColumn("Kelas");
+            tabel.addColumn("Hadir");
+            tabel.addColumn("Terlambat");
+            tabel.addColumn("Sakit");
+            tabel.addColumn("Izin");
+            tabel.addColumn("Alpa");
         }
-
-        btnCetakPDF.setEnabled(daftarLaporan.size() > 0 || "Per Semester".equals(jenis));
-        tblLaporanAbsensi.clearSelection();
+        return tabel;
     }
 
+    private DefaultTableModel buatModelLaporan() {
+        return new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int baris, int kolom) {
+                return false;
+            }
+        };
+    }
+
+    private void aturTampilanTabelLaporan() {
+        tblLaporanAbsensi.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable tabel, Object nilai,
+                    boolean terpilih, boolean fokus, int baris, int kolom) {
+                Component komponen = super.getTableCellRendererComponent(
+                        tabel, nilai, terpilih, fokus, baris, kolom);
+                setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
+                return komponen;
+            }
+        });
+    }
+
+    private int[] lebarKolomLaporan(String jenis) {
+        if ("Rekap Harian".equals(jenis)) {
+            return new int[]{100, 220, 150, 160, 100, 100};
+        } else if ("Per Siswa".equals(jenis)) {
+            return new int[]{120, 120, 120, 150};
+        } else if ("Per Semester".equals(jenis)) {
+            return new int[]{100, 200, 100, 90, 80, 90, 80, 80, 80, 90};
+        }
+        return new int[]{100, 220, 100, 80, 80, 80, 80, 80};
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -472,10 +675,10 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         jPanel7 = new javax.swing.JPanel();
         jPanel16 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        tgglDariTanggal = new com.toedter.calendar.JDateChooser();
+        tgglDariTanggal = new views.component.DateChooserCustom();
         jPanel21 = new javax.swing.JPanel();
         jLabel12 = new javax.swing.JLabel();
-        tgglSampai = new com.toedter.calendar.JDateChooser();
+        tgglSampai = new views.component.DateChooserCustom();
         jPanel17 = new javax.swing.JPanel();
         btnTampilPritinjau = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
@@ -714,7 +917,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         jPanel8.add(jPanel9, java.awt.BorderLayout.PAGE_START);
 
         jPanel10.setOpaque(false);
-        jPanel10.setLayout(new java.awt.CardLayout());
+        jPanel10.setLayout(new java.awt.BorderLayout());
 
         tblLaporanAbsensi.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -729,7 +932,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         ));
         jScrollPane1.setViewportView(tblLaporanAbsensi);
 
-        jPanel10.add(jScrollPane1, "card2");
+        jPanel10.add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
         jPanel8.add(jPanel10, java.awt.BorderLayout.CENTER);
 
@@ -776,13 +979,13 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
 
     private void cSiswaKelasBulanSemesterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cSiswaKelasBulanSemesterActionPerformed
         if (!memuatFilter) {
-            btnCetakPDF.setEnabled(false);
+            ubahFilterLaporan();
         }
     }//GEN-LAST:event_cSiswaKelasBulanSemesterActionPerformed
 
     private void cSesiAbsensiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cSesiAbsensiActionPerformed
         if (!memuatFilter) {
-            btnCetakPDF.setEnabled(false);
+            ubahFilterLaporan();
         }
     }//GEN-LAST:event_cSesiAbsensiActionPerformed
 
@@ -797,16 +1000,14 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
         // info header
         java.util.Map<String, String> infoLaporan = new java.util.LinkedHashMap<>();
         if ("Per Semester".equals(jenis)) {
-            List<Object[]> semester = new modelLaporanAbsensi().getDaftarSemester();
             int index = cSiswaKelasBulanSemester.getSelectedIndex();
-            if (index >= 0 && index < semester.size()) {
-                infoLaporan.put("Tahun Pelajaran", String.valueOf(semester.get(index)[3]));
+            if (index >= 0 && index < daftarSemester.size()) {
+                infoLaporan.put("Tahun Pelajaran", String.valueOf(daftarSemester.get(index)[3]));
             }
         } else if ("Rekap Bulanan".equals(jenis)) {
-            Integer tahun = new modelLaporanAbsensi().ambilTahunBulanAktif(
-                    cSiswaKelasBulanSemester.getSelectedIndex() + 1);
-            if (tahun != null) {
-                infoLaporan.put("Tahun Kalender", tahun.toString());
+            String[] judul = jLabel7.getText().trim().split(" ");
+            if (judul.length > 0) {
+                infoLaporan.put("Tahun Kalender", judul[judul.length - 1]);
             }
         }
         infoLaporan.put("Jenis Laporan", jenis);
@@ -867,22 +1068,61 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
             java.util.Map<String, String> footerInfo = new java.util.LinkedHashMap<>();
             footerInfo.put("Total Data", tblLaporanAbsensi.getRowCount() + " baris");
 
-            boolean sukses = views.util.CetakPDF.exportToPDF(
-                    tblLaporanAbsensi, filePath, "Laporan Absensi Siswa",
-                    infoLaporan, footerInfo);
-
-            if (sukses) {
-                views.dialog.info.ModalInformasi.showMessage(this, "Berhasil",
-                        "Laporan PDF berhasil disimpan ke:\n" + filePath);
+            javax.swing.table.DefaultTableModel snapshotModel
+                    = (javax.swing.table.DefaultTableModel) tblLaporanAbsensi.getModel();
+            javax.swing.table.DefaultTableModel salinanModel
+                    = new javax.swing.table.DefaultTableModel(snapshotModel.getColumnCount(), 0);
+            salinanModel.setColumnIdentifiers(ambilNamaKolom(snapshotModel));
+            for (int baris = 0; baris < snapshotModel.getRowCount(); baris++) {
+                Object[] nilai = new Object[snapshotModel.getColumnCount()];
+                for (int kolom = 0; kolom < snapshotModel.getColumnCount(); kolom++) {
+                    nilai[kolom] = snapshotModel.getValueAt(baris, kolom);
+                }
+                salinanModel.addRow(nilai);
             }
+            javax.swing.JTable tabelEkspor = new javax.swing.JTable(salinanModel);
+            java.util.Map<String, String> infoEkspor = new java.util.LinkedHashMap<>(infoLaporan);
+            java.util.Map<String, String> footerEkspor = new java.util.LinkedHashMap<>(footerInfo);
+            String tujuanEkspor = filePath;
+            btnCetakPDF.setEnabled(false);
+            new SwingWorker<Boolean, Void>() {
+                @Override
+                protected Boolean doInBackground() {
+                    return views.util.CetakPDF.exportToPDF(tabelEkspor, tujuanEkspor,
+                            "Laporan Absensi Siswa", infoEkspor, footerEkspor);
+                }
+
+                @Override
+                protected void done() {
+                    btnCetakPDF.setEnabled(true);
+                    try {
+                        if (get()) {
+                            views.dialog.info.ModalInformasi.showMessage(LaporanAbsensiPanel.this,
+                                    "Berhasil", "Laporan PDF berhasil disimpan ke:\n" + tujuanEkspor);
+                        }
+                    } catch (Exception ex) {
+                        views.dialog.info.ModalGagal.showGagal(LaporanAbsensiPanel.this,
+                                "Gagal", "Laporan PDF gagal disimpan.");
+                    }
+                }
+            }.execute();
         }
     }//GEN-LAST:event_btnCetakPDFActionPerformed
 
     private void cJenisLaporan1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cJenisLaporan1ActionPerformed
         if (!memuatFilter) {
+            ubahFilterLaporan();
             aturKomponen();
         }
     }//GEN-LAST:event_cJenisLaporan1ActionPerformed
+
+    private Object[] ambilNamaKolom(javax.swing.table.DefaultTableModel model) {
+        Object[] namaKolom = new Object[model.getColumnCount()];
+        for (int kolom = 0; kolom < model.getColumnCount(); kolom++) {
+            namaKolom[kolom] = model.getColumnName(kolom);
+        }
+        return namaKolom;
+    }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -927,7 +1167,7 @@ public class LaporanAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblSiswaKelasBulan;
     private javax.swing.JPanel pnlHeader;
     private javax.swing.JTable tblLaporanAbsensi;
-    private com.toedter.calendar.JDateChooser tgglDariTanggal;
-    private com.toedter.calendar.JDateChooser tgglSampai;
+    private views.component.DateChooserCustom tgglDariTanggal;
+    private views.component.DateChooserCustom tgglSampai;
     // End of variables declaration//GEN-END:variables
 }

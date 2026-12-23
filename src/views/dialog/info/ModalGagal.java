@@ -67,6 +67,10 @@ public class ModalGagal extends javax.swing.JDialog {
     }
 
     public static void showGagal(java.awt.Component owner, String title, String message) {
+        if (!javax.swing.SwingUtilities.isEventDispatchThread()) {
+            javax.swing.SwingUtilities.invokeLater(() -> showGagal(owner, title, message));
+            return;
+        }
         java.awt.Frame parent = getParentFrame(owner);
         ModalGagal dialog = new ModalGagal(parent, true);
         dialog.setMessage(title, message, "");

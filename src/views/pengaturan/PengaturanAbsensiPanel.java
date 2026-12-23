@@ -9,16 +9,31 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.SwingWorker;
 import models.modelAturanAbsensi;
 import models.modelSemester;
+import views.util.PanelRefreshable;
 import views.util.UiStyles;
 
 /**
  *
  * @author Al
  */
-public class PengaturanAbsensiPanel extends javax.swing.JPanel {
+public class PengaturanAbsensiPanel extends javax.swing.JPanel implements PanelRefreshable {
     private List<modelAturanAbsensi> daftarAturanAbsensi = new ArrayList<>();
+    private SwingWorker<modelAturanAbsensi, Void> pemuatAturan;
+    private boolean pemuatanTertunda;
+    private SwingWorker<HasilSimpanAbsensi, Void> penyimpanAturan;
+
+    private static class HasilSimpanAbsensi {
+        private String status;
+        private boolean aturanBaru;
+
+        private HasilSimpanAbsensi(String status, boolean aturanBaru) {
+            this.status = status;
+            this.aturanBaru = aturanBaru;
+        }
+    }
 
     /**
      * Creates new form PengaturanAbsensiPanel
@@ -43,13 +58,7 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         for (javax.swing.JToggleButton tombol : tombolHari()) {
             tombol.addActionListener(evt -> perbaruiRingkasan());
         }
-        loadPengaturanAbsensi();
-        addHierarchyListener(e -> {
-            if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) {
-                loadPengaturanAbsensi();
-            }
-        });
-
+        refreshData();
     }
 
     private javax.swing.JToggleButton[] tombolHari() {
@@ -77,9 +86,46 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
         }
     }
 
+    @Override
+    public void refreshData() {
+        loadPengaturanAbsensi();
+    }
+
     void loadPengaturanAbsensi() {
+        if (pemuatAturan != null && !pemuatAturan.isDone()) {
+            pemuatanTertunda = true;
+            return;
+        }
+        pemuatanTertunda = false;
+        SwingWorker<modelAturanAbsensi, Void> worker = new SwingWorker<modelAturanAbsensi, Void>() {
+            @Override
+            protected modelAturanAbsensi doInBackground() {
+                return new modelAturanAbsensi().ambilAturanSemesterAktif();
+            }
+
+            @Override
+            protected void done() {
+                if (this != pemuatAturan) {
+                    return;
+                }
+                try {
+                    tampilkanPengaturan(get());
+                } catch (Exception ex) {
+                    views.dialog.info.ModalGagal.showGagal(PengaturanAbsensiPanel.this,
+                            "Gagal", "Pengaturan absensi gagal dimuat.");
+                }
+                if (pemuatanTertunda) {
+                    loadPengaturanAbsensi();
+                }
+            }
+        };
+        pemuatAturan = worker;
+        views.util.PanelStartupTracker.lacak(worker);
+        worker.execute();
+    }
+
+    private void tampilkanPengaturan(modelAturanAbsensi aturanAktif) {
         daftarAturanAbsensi = new ArrayList<>();
-        modelAturanAbsensi aturanAktif = new modelAturanAbsensi().ambilAturanSemesterAktif();
         if (aturanAktif != null) {
             daftarAturanAbsensi.add(aturanAktif);
         }
@@ -673,61 +719,93 @@ public class PengaturanAbsensiPanel extends javax.swing.JPanel {
             return;
         }
 
-        modelSemester semesterSekarang = new modelSemester().ambilSemesterAktif();
-        if (semesterSekarang == null) {
-            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Tidak ada semester aktif");
+        if (penyimpanAturan != null && !penyimpanAturan.isDone()) {
             return;
         }
-        modelAturanAbsensi aturanSekarang = new modelAturanAbsensi().ambilAturanSemesterAktif();
-        if ((daftarAturanAbsensi.isEmpty() && aturanSekarang != null)
-                || (!daftarAturanAbsensi.isEmpty()
-                && !semesterSekarang.getIdSemester().equals(daftarAturanAbsensi.get(0).getIdSemester()))) {
-            loadPengaturanAbsensi();
-            views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Semester berubah. Periksa pengaturan kembali");
-            return;
+        String hariAktifDisimpan = String.join(",", hariAktif);
+        String idSemesterTampilan = null;
+        if (!daftarAturanAbsensi.isEmpty()) {
+            idSemesterTampilan = daftarAturanAbsensi.get(0).getIdSemester();
         }
-        // Jika aturan masih kosong, tambahkan aturan baru
-        if (daftarAturanAbsensi.isEmpty()) {
-            // Ambil semester aktif
-            modelSemester semesterAktif = new modelSemester().ambilSemesterAktif();
-            if (semesterAktif == null) {
-                views.dialog.info.ModalWarning.showWarning(this, "Peringatan",
-                        "Tidak ada semester aktif. Silakan aktifkan semester terlebih dahulu.");
-                return;
+        String idSemesterTerlihat = idSemesterTampilan;
+        btnSimpan.setEnabled(false);
+        SwingWorker<HasilSimpanAbsensi, Void> worker = new SwingWorker<HasilSimpanAbsensi, Void>() {
+            @Override
+            protected HasilSimpanAbsensi doInBackground() {
+                modelSemester semesterAktif = new modelSemester().ambilSemesterAktif();
+                if (semesterAktif == null) {
+                    return new HasilSimpanAbsensi("tanpa_semester", false);
+                }
+                modelAturanAbsensi aturanAktif = new modelAturanAbsensi().ambilAturanSemesterAktif();
+                if ((idSemesterTerlihat == null && aturanAktif != null)
+                        || (idSemesterTerlihat != null
+                        && (aturanAktif == null
+                        || !idSemesterTerlihat.equals(semesterAktif.getIdSemester())))) {
+                    return new HasilSimpanAbsensi("semester_berubah", false);
+                }
+                modelAturanAbsensi aturanSimpan;
+                boolean aturanBaru = false;
+                if (idSemesterTerlihat == null) {
+                    aturanSimpan = new modelAturanAbsensi();
+                    aturanSimpan.setIdAturan();
+                    aturanSimpan.setIdSemester(semesterAktif.getIdSemester());
+                    aturanBaru = true;
+                } else {
+                    aturanSimpan = aturanAktif;
+                }
+                aturanSimpan.setHariAktif(hariAktifDisimpan);
+                aturanSimpan.setMulaiBerangkat(mulaiBerangkat);
+                aturanSimpan.setBatasMasuk(batasMasuk);
+                aturanSimpan.setTutupBerangkat(tutupBerangkat);
+                aturanSimpan.setJamPulang(jamPulang);
+                aturanSimpan.setTutupPulang(tutupPulang);
+                boolean berhasil;
+                if (aturanBaru) {
+                    berhasil = aturanSimpan.tambah();
+                } else {
+                    berhasil = aturanSimpan.ubah();
+                }
+                if (berhasil) {
+                    return new HasilSimpanAbsensi("berhasil", aturanBaru);
+                }
+                return new HasilSimpanAbsensi("gagal", false);
             }
-            
-            modelAturanAbsensi aturanBaru = new modelAturanAbsensi();
-            aturanBaru.setIdAturan();
-            aturanBaru.setIdSemester(semesterAktif.getIdSemester());
-            aturanBaru.setHariAktif(String.join(",", hariAktif));
-            aturanBaru.setMulaiBerangkat(mulaiBerangkat);
-            aturanBaru.setBatasMasuk(batasMasuk);
-            aturanBaru.setTutupBerangkat(tutupBerangkat);
-            aturanBaru.setJamPulang(jamPulang);
-            aturanBaru.setTutupPulang(tutupPulang);
-            
-            if (aturanBaru.tambah()) {
-                loadPengaturanAbsensi();
-                perbaruiRingkasan();
-                views.dialog.info.ModalInformasi.showMessage(this, "Sukses",
-                        "Pengaturan absensi berhasil ditambahkan.");
+
+            @Override
+            protected void done() {
+                if (this != penyimpanAturan) {
+                    return;
+                }
+                btnSimpan.setEnabled(true);
+                try {
+                    HasilSimpanAbsensi hasil = get();
+                    if ("tanpa_semester".equals(hasil.status)) {
+                        views.dialog.info.ModalWarning.showWarning(PengaturanAbsensiPanel.this,
+                                "Validasi", "Tidak ada semester aktif");
+                    } else if ("semester_berubah".equals(hasil.status)) {
+                        loadPengaturanAbsensi();
+                        views.dialog.info.ModalWarning.showWarning(PengaturanAbsensiPanel.this,
+                                "Validasi", "Semester berubah. Periksa pengaturan kembali");
+                    } else if ("berhasil".equals(hasil.status)) {
+                        loadPengaturanAbsensi();
+                        String pesan = "Pengaturan absensi berhasil disimpan.";
+                        if (hasil.aturanBaru) {
+                            pesan = "Pengaturan absensi berhasil ditambahkan.";
+                        }
+                        views.dialog.info.ModalInformasi.showMessage(PengaturanAbsensiPanel.this,
+                                "Sukses", pesan);
+                    } else {
+                        views.dialog.info.ModalGagal.showGagal(PengaturanAbsensiPanel.this,
+                                "Gagal", "Pengaturan absensi gagal disimpan.");
+                    }
+                } catch (Exception ex) {
+                    views.dialog.info.ModalGagal.showGagal(PengaturanAbsensiPanel.this,
+                            "Gagal", "Pengaturan absensi gagal disimpan.");
+                }
             }
-        } else {
-            // Jika aturan sudah ada, update aturan yang ada
-            modelAturanAbsensi aturanAbsensi = daftarAturanAbsensi.get(0);
-            aturanAbsensi.setHariAktif(String.join(",", hariAktif));
-            aturanAbsensi.setMulaiBerangkat(mulaiBerangkat);
-            aturanAbsensi.setBatasMasuk(batasMasuk);
-            aturanAbsensi.setTutupBerangkat(tutupBerangkat);
-            aturanAbsensi.setJamPulang(jamPulang);
-            aturanAbsensi.setTutupPulang(tutupPulang);
-            
-            if (aturanAbsensi.ubah()) {
-                perbaruiRingkasan();
-                views.dialog.info.ModalInformasi.showMessage(this, "Sukses",
-                        "Pengaturan absensi berhasil disimpan.");
-            }
-        }
+        };
+        penyimpanAturan = worker;
+        worker.execute();
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void tMulaiScanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tMulaiScanActionPerformed

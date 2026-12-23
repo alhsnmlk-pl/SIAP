@@ -72,8 +72,8 @@ public class jadwalPPDDB extends javax.swing.JPanel {
 
         tIdJadwal = new javax.swing.JLabel();
         jPanel28 = new javax.swing.JPanel();
-        tanggalMulai = new com.toedter.calendar.JDateChooser();
-        tanggalSelesai = new com.toedter.calendar.JDateChooser();
+        tanggalMulai = new views.component.DateChooserCustom();
+        tanggalSelesai = new views.component.DateChooserCustom();
         lblHapusTahap = new javax.swing.JLabel();
         tKegiatan = new javax.swing.JTextField();
 
@@ -87,9 +87,13 @@ public class jadwalPPDDB extends javax.swing.JPanel {
         setLayout(new java.awt.BorderLayout(8, 8));
 
         jPanel28.setOpaque(false);
-        jPanel28.setPreferredSize(new java.awt.Dimension(260, 34));
+        jPanel28.setPreferredSize(new java.awt.Dimension(340, 34));
         jPanel28.setLayout(new java.awt.GridLayout(1, 0, 8, 8));
+
+        tanggalMulai.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jPanel28.add(tanggalMulai);
+
+        tanggalSelesai.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 12)); // NOI18N
         jPanel28.add(tanggalSelesai);
 
         add(jPanel28, java.awt.BorderLayout.LINE_START);
@@ -124,7 +128,7 @@ public class jadwalPPDDB extends javax.swing.JPanel {
     private javax.swing.JLabel lblHapusTahap;
     private javax.swing.JLabel tIdJadwal;
     private javax.swing.JTextField tKegiatan;
-    private com.toedter.calendar.JDateChooser tanggalMulai;
-    private com.toedter.calendar.JDateChooser tanggalSelesai;
+    private views.component.DateChooserCustom tanggalMulai;
+    private views.component.DateChooserCustom tanggalSelesai;
     // End of variables declaration//GEN-END:variables
 }

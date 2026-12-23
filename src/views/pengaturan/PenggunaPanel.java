@@ -5,6 +5,8 @@
 package views.pengaturan;
 
 import java.util.List;
+import javax.swing.SwingWorker;
+import javax.swing.Timer;
 import javax.swing.table.DefaultTableModel;
 import models.modelPengguna;
 import java.util.ArrayList;
@@ -16,9 +18,13 @@ import views.util.UiStyles;
  *
  * @author Al
  */
-public class PenggunaPanel extends javax.swing.JPanel {
+public class PenggunaPanel extends javax.swing.JPanel implements views.util.PanelRefreshable {
 
     private List<modelPengguna> daftarPengguna = new ArrayList<>();
+    private final Timer timerPencarian = new Timer(250, event -> loadTable());
+    private SwingWorker<List<modelPengguna>, Void> pemuatPengguna;
+    private long nomorPermintaanPengguna;
+    private boolean pemuatanPenggunaTertunda;
 
     /**
      * Creates new form PenggunaPanel
@@ -31,6 +37,7 @@ public class PenggunaPanel extends javax.swing.JPanel {
         UiStyles.setSvgIcon(btnHapusPengguna, "IconHapusNonaktif.svg", "IconTrash.svg");
         UiStyles.setSvgIcon(btnEditPengguna, "IconEditNonaktif.svg", "IconEditAktif.svg");
         UiStyles.setSvgIcon(jLabel3, "search.svg");
+        timerPencarian.setRepeats(false);
         loadTable();
         buttonAktif(false);
         UiStyles.setRoundedPanel(jPanel10, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
@@ -60,45 +67,78 @@ public class PenggunaPanel extends javax.swing.JPanel {
         btnResetSandi.setEnabled(enabled);
     }
 
+    @Override
+    public void refreshData() {
+        loadTable();
+    }
+
     void loadTable() {
-        modelPengguna pengguna = new modelPengguna();
+        if (pemuatPengguna != null && !pemuatPengguna.isDone()) {
+            pemuatanPenggunaTertunda = true;
+            return;
+        }
+        pemuatanPenggunaTertunda = false;
         String kataKunci = tCariPengguna.getText().trim();
-        if (kataKunci.isEmpty()) {
-            daftarPengguna = pengguna.tampilsemua();
-        } else {
-            daftarPengguna = pengguna.cariPengguna(kataKunci);
-        }
+        long nomorPermintaan = ++nomorPermintaanPengguna;
+        pemuatPengguna = new SwingWorker<List<modelPengguna>, Void>() {
+            @Override
+            protected List<modelPengguna> doInBackground() {
+                modelPengguna model = new modelPengguna();
+                if (kataKunci.isEmpty()) {
+                    return model.tampilsemua();
+                } else {
+                    return model.cariPengguna(kataKunci);
+                }
+            }
 
-        DefaultTableModel tabel = new DefaultTableModel();
-        tabel.addColumn("Id Pengguna");
-        tabel.addColumn("Nama Lengkap");
-        tabel.addColumn("Username");
-        tabel.addColumn("Role");
-        tabel.addColumn("Status");
-
-        for (int i = 0; i < daftarPengguna.size(); i++) {
-            String idPengguna = daftarPengguna.get(i).getIdPengguna();
-            String nama = daftarPengguna.get(i).getNamaLengkap();
-            String username = daftarPengguna.get(i).getUsername();
-            String role = daftarPengguna.get(i).getRole();
-            String status = daftarPengguna.get(i).getStatus();
-
-            Object[] baris = {idPengguna, nama, username, role, status};
-            tabel.addRow(baris);
-        }
-
-        tblPengguna.setModel(tabel);
-        tblPengguna.removeColumn(tblPengguna.getColumnModel().getColumn(0));
-        StyleTabel.pasang(jPanel3, tblPengguna, 230, 170, 150, 120);
-        lblInfoJumlahPengguna.setText("Daftar Pengguna (" + daftarPengguna.size() + ")");
-        tblPengguna.clearSelection();
-        tIdPengguna.setText("");
-        tNamaLengkap.setText("");
-        tUsername.setText("");
-        tRole.setText("");
-        tStatus.setText("");
-        lblInfo.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
-        buttonAktif(false);
+            @Override
+            protected void done() {
+                if (isCancelled() || nomorPermintaan != nomorPermintaanPengguna) {
+                    return;
+                }
+                if (pemuatanPenggunaTertunda) {
+                    pemuatanPenggunaTertunda = false;
+                    loadTable();
+                    return;
+                }
+                try {
+                    daftarPengguna = get();
+                    DefaultTableModel tabel = new DefaultTableModel();
+                    tabel.addColumn("Id Pengguna");
+                    tabel.addColumn("Nama Lengkap");
+                    tabel.addColumn("Username");
+                    tabel.addColumn("Role");
+                    tabel.addColumn("Status");
+                    for (modelPengguna pengguna : daftarPengguna) {
+                        Object[] baris = {pengguna.getIdPengguna(), pengguna.getNamaLengkap(),
+                            pengguna.getUsername(), pengguna.getRole(), pengguna.getStatus()};
+                        tabel.addRow(baris);
+                    }
+                    tblPengguna.setModel(tabel);
+                    tblPengguna.removeColumn(tblPengguna.getColumnModel().getColumn(0));
+                    StyleTabel.pasang(jPanel3, tblPengguna, 230, 170, 150, 120);
+                    lblInfoJumlahPengguna.setText("Daftar Pengguna (" + daftarPengguna.size() + ")");
+                    tblPengguna.clearSelection();
+                    tIdPengguna.setText("");
+                    tNamaLengkap.setText("");
+                    tUsername.setText("");
+                    tRole.setText("");
+                    tStatus.setText("");
+                    lblInfo.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
+                    buttonAktif(false);
+                } catch (java.util.concurrent.CancellationException e) {
+                    return;
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (java.util.concurrent.ExecutionException e) {
+                    models.DatabaseErrorLogger.catat("gagal memuat daftar pengguna", e.getCause());
+                    views.dialog.info.ModalGagal.showGagal(PenggunaPanel.this, "Gagal",
+                            "Daftar pengguna belum dapat dimuat. Silakan coba lagi.");
+                }
+            }
+        };
+        views.util.PanelStartupTracker.lacak(pemuatPengguna);
+        pemuatPengguna.execute();
     }
 
     /**
@@ -406,10 +446,10 @@ public class PenggunaPanel extends javax.swing.JPanel {
     private void btnTambahPenggunaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahPenggunaActionPerformed
         // TODO add your handling code here:
         java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
-        views.dialog.ModalAddPengguna dialog = new views.dialog.ModalAddPengguna(parentFrame, true);
+        views.dialog.ModalFormPengguna dialog = new views.dialog.ModalFormPengguna(parentFrame, true);
         dialog.setVisible(true);
 
-        if (dialog.getReturnStatus() != views.dialog.ModalAddPengguna.RET_OK) {
+        if (dialog.getReturnStatus() != views.dialog.ModalFormPengguna.RET_OK) {
             return;
         }
 
@@ -461,7 +501,8 @@ public class PenggunaPanel extends javax.swing.JPanel {
 
         modelPengguna lama = daftarPengguna.get(tblPengguna.convertRowIndexToModel(tblPengguna.getSelectedRow())); //mengambil daftarPengguna sesuai baris yg dipilih
 
-        views.dialog.ModalEditPengguna dialog = new views.dialog.ModalEditPengguna(parentFrame, true);
+        views.dialog.ModalFormPengguna dialog = new views.dialog.ModalFormPengguna(parentFrame, true);
+        dialog.setModeEdit(true);
 
         dialog.setNamaLengkap(tNamaLengkap.getText());
         dialog.setUsername(tUsername.getText());
@@ -469,12 +510,13 @@ public class PenggunaPanel extends javax.swing.JPanel {
         dialog.setStatus(tStatus.getText());
         dialog.setVisible(true);
 
-        if (dialog.getReturnStatus() == views.dialog.ModalEditPengguna.RET_OK) {
+        if (dialog.getReturnStatus() == views.dialog.ModalFormPengguna.RET_OK) {
 
             String nama = dialog.getNamaLengkap();
             String username = dialog.getUsername();
             String role = dialog.getRole();
             String status = dialog.getStatus();
+            String passwordBaru = dialog.getPassword();
 
             if (nama.isEmpty() || username.isEmpty()) {
                 views.dialog.info.ModalWarning.showWarning(this, "Validasi", "Nama lengkap dan username wajib diisi");
@@ -484,7 +526,7 @@ public class PenggunaPanel extends javax.swing.JPanel {
             modelPengguna ubah = new modelPengguna(
                     tIdPengguna.getText(),
                     username,
-                    lama.getPassword(),
+                    passwordBaru,
                     nama,
                     lama.getEmail(),
                     lama.getNoTelepon(),
@@ -576,8 +618,7 @@ public class PenggunaPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnResetSandiActionPerformed
 
     private void tCariPenggunaKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariPenggunaKeyReleased
-        // TODO add your handling code here:
-        loadTable();
+        timerPencarian.restart();
     }//GEN-LAST:event_tCariPenggunaKeyReleased
 
 

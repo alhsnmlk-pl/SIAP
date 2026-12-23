@@ -95,6 +95,7 @@ public class ModalKonfirmasii extends javax.swing.JDialog {
         UiStyles.aturUkuranPesan(dialog, dialog.jPanel1, dialog.pesanKonfirmasi);
         javax.swing.JComboBox<String> combo = new javax.swing.JComboBox<>(choices);
         UiStyles.setComboBoxStyle(combo);
+        UiStyles.aturTinggiInputForm(combo);
         java.awt.Container viewport = dialog.pesanKonfirmasi.getParent();
         java.awt.Component gulir = viewport.getParent();
         dialog.jPanel1.remove(gulir);

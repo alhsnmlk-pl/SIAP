@@ -11,12 +11,17 @@ import models.session;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import javax.swing.SwingWorker;
+import views.util.PanelRefreshable;
 
 /**
  *
  * @author Al
  */
-public class ProfilPanel extends javax.swing.JPanel {
+public class ProfilPanel extends javax.swing.JPanel implements PanelRefreshable {
+
+    private SwingWorker<modelPengguna, Void> pemuatProfil;
+    private boolean pemuatanProfilTertunda;
 
     /**
      * Creates new form ProfilPanel
@@ -39,16 +44,48 @@ public class ProfilPanel extends javax.swing.JPanel {
         txtSandiBaru.setText("");
         txtKonfirmasi.setText("");
 
+        refreshData();
+    }
+
+    @Override
+    public void refreshData() {
         muatDataProfil();
     }
     
     private void muatDataProfil() {
+        if (pemuatProfil != null && !pemuatProfil.isDone()) {
+            pemuatanProfilTertunda = true;
+            return;
+        }
+        pemuatanProfilTertunda = false;
+        SwingWorker<modelPengguna, Void> worker = new SwingWorker<modelPengguna, Void>() {
+            @Override
+            protected modelPengguna doInBackground() {
+                return new modelPengguna().ambilProfil(session.idPengguna);
+            }
 
-        modelPengguna model = new modelPengguna();
+            @Override
+            protected void done() {
+                if (this != pemuatProfil) {
+                    return;
+                }
+                try {
+                    tampilkanDataProfil(get());
+                } catch (Exception ex) {
+                    views.dialog.info.ModalGagal.showGagal(ProfilPanel.this,
+                            "Gagal", "Data profil gagal dimuat.");
+                }
+                if (pemuatanProfilTertunda) {
+                    muatDataProfil();
+                }
+            }
+        };
+        pemuatProfil = worker;
+        views.util.PanelStartupTracker.lacak(worker);
+        worker.execute();
+    }
 
-        // Mengambil data berdasarkan ID pengguna yang login
-        modelPengguna pengguna = model.ambilProfil(session.idPengguna);
-
+    private void tampilkanDataProfil(modelPengguna pengguna) {
         if (pengguna == null) {
             views.dialog.info.ModalWarning.showWarning(
                     this, "Informasi", "Data profil pengguna tidak ditemukan!");

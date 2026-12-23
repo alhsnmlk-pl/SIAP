@@ -82,6 +82,7 @@ public class SinkronGoogleForms {
                 }
             }
         };
+        PanelStartupTracker.lacak(proses);
         proses.execute();
     }
 
@@ -99,7 +100,7 @@ public class SinkronGoogleForms {
             selesai.accept(terakhir);
             return;
         }
-        new SwingWorker<Hasil, Void>() {
+        SwingWorker<Hasil, Void> pemuatTersimpan = new SwingWorker<Hasil, Void>() {
             @Override
             protected Hasil doInBackground() {
                 Hasil hasil = new Hasil();
@@ -119,6 +120,8 @@ public class SinkronGoogleForms {
                     selesai.accept(new Hasil());
                 }
             }
-        }.execute();
+        };
+        PanelStartupTracker.lacak(pemuatTersimpan);
+        pemuatTersimpan.execute();
     }
 }

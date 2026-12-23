@@ -8,6 +8,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 import models.modelAbsensi;
 import models.modelKelas;
@@ -18,11 +19,21 @@ import views.util.UiStyles;
  *
  * @author Al
  */
-public class HasilScanPanel extends javax.swing.JPanel {
+public class HasilScanPanel extends javax.swing.JPanel implements views.util.PanelRefreshable {
 
     private String kelasFilter = "";
     private List<modelKelas> daftarKelas = new ArrayList<>();
     private List<modelAbsensi> daftarAbsensi = new ArrayList<>();
+    private int totalSiswa;
+    private SwingWorker<DataHasilScan, Void> pemuatData;
+    private boolean pemuatanTertunda;
+    private boolean memuatFilter;
+
+    private static class DataHasilScan {
+        List<modelKelas> kelas;
+        List<modelAbsensi> absensi;
+        int jumlahSiswa;
+    }
 
     public HasilScanPanel() {
         initComponents();
@@ -44,38 +55,113 @@ public class HasilScanPanel extends javax.swing.JPanel {
         tTanggal.setDate(new Date());
         tTanggal.addPropertyChangeListener("date", this::tTanggalPropertyChange);
         btnHapusAbsensi.setEnabled(false);
-        loadKelas();
-        loadTable();
-        loadStatistik();
+        refreshData();
     }
 
-    private void loadKelas() {
-        cKelas.removeAllItems();
-        cKelas.addItem("Semua Kelas");
-        daftarKelas = new modelKelas().tampilSemua();
-        for (int i = 0; i < daftarKelas.size(); i++) {
-            cKelas.addItem(daftarKelas.get(i).getNamaKelas());
+    @Override
+    public void refreshData() {
+        if (pemuatData != null && !pemuatData.isDone()) {
+            pemuatanTertunda = true;
+            return;
         }
-        cKelas.setSelectedIndex(0);
+        pemuatanTertunda = false;
+        Date tanggal = tTanggal.getDate();
+        if (tanggal == null) {
+            tTanggal.setDate(new Date());
+            return;
+        }
+        Date tanggalDipilih = new Date(tanggal.getTime());
+        String idKelasDipilih = kelasFilter;
+        pemuatData = new SwingWorker<DataHasilScan, Void>() {
+            @Override
+            protected DataHasilScan doInBackground() {
+                DataHasilScan data = new DataHasilScan();
+                data.kelas = new modelKelas().tampilSemua();
+                String tanggalCari = new SimpleDateFormat("yyyy-MM-dd").format(tanggalDipilih);
+                modelAbsensi modelAbsensi = new modelAbsensi();
+                if (idKelasDipilih.isEmpty()) {
+                    data.absensi = modelAbsensi.tampilBerdasarkanTanggal(tanggalCari);
+                    data.jumlahSiswa = new models.modelSiswa().tampilsemua().size();
+                } else {
+                    data.absensi = modelAbsensi.tampilBerdasarkanTanggalDanKelas(
+                            tanggalCari, idKelasDipilih);
+                    data.jumlahSiswa = new models.modelSiswa()
+                            .tampilBerdasarkanKelas(idKelasDipilih).size();
+                }
+                return data;
+            }
+
+            @Override
+            protected void done() {
+                if (isCancelled() || this != pemuatData) {
+                    return;
+                }
+                if (pemuatanTertunda) {
+                    pemuatanTertunda = false;
+                    refreshData();
+                    return;
+                }
+                try {
+                    DataHasilScan data = get();
+                    daftarKelas = data.kelas;
+                    daftarAbsensi = data.absensi;
+                    totalSiswa = data.jumlahSiswa;
+                    perbaruiComboKelas();
+                    tampilkanTabel();
+                    loadStatistik();
+                } catch (java.util.concurrent.CancellationException e) {
+                    return;
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (java.util.concurrent.ExecutionException e) {
+                    models.DatabaseErrorLogger.catat("gagal memuat hasil scan", e.getCause());
+                    views.dialog.info.ModalGagal.showGagal(HasilScanPanel.this, "Gagal",
+                            "Data hasil scan belum dapat dimuat. Silakan coba lagi.");
+                }
+            }
+        };
+        views.util.PanelStartupTracker.lacak(pemuatData);
+        pemuatData.execute();
     }
 
-    private void loadTable() {
-        SimpleDateFormat formatTanggal = new SimpleDateFormat("yyyy-MM-dd");
+    private void perbaruiComboKelas() {
+        String namaKelasDipilih = "Semua Kelas";
+        if (!kelasFilter.isEmpty()) {
+            for (modelKelas kelas : daftarKelas) {
+                if (kelas.getIdKelas().equals(kelasFilter)) {
+                    namaKelasDipilih = kelas.getNamaKelas();
+                    break;
+                }
+            }
+        }
+        memuatFilter = true;
+        try {
+            cKelas.removeAllItems();
+            cKelas.addItem("Semua Kelas");
+            for (modelKelas kelas : daftarKelas) {
+                cKelas.addItem(kelas.getNamaKelas());
+            }
+            cKelas.setSelectedItem(namaKelasDipilih);
+            if (cKelas.getSelectedIndex() < 0) {
+                cKelas.setSelectedIndex(0);
+            }
+            if ("Semua Kelas".equals(cKelas.getSelectedItem())) {
+                kelasFilter = "";
+            }
+        } finally {
+            memuatFilter = false;
+        }
+    }
+
+    private void tampilkanTabel() {
         Date tanggalDipilih = tTanggal.getDate();
         if (tanggalDipilih == null) {
             tanggalDipilih = new Date();
             tTanggal.setDate(tanggalDipilih);
         }
-        String tanggalHariIni = formatTanggal.format(tanggalDipilih);
         lblInfoHariIni.setText("Kehadiran berangkat dan pulang "
                 + new SimpleDateFormat("dd MMMM yyyy", new java.util.Locale("id", "ID"))
                         .format(tanggalDipilih));
-        modelAbsensi dataModel = new modelAbsensi();
-        if (kelasFilter.isEmpty()) {
-            daftarAbsensi = dataModel.tampilBerdasarkanTanggal(tanggalHariIni);
-        } else {
-            daftarAbsensi = dataModel.tampilBerdasarkanTanggalDanKelas(tanggalHariIni, kelasFilter);
-        }
         DefaultTableModel model = new DefaultTableModel() {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -133,17 +219,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
     }
 
     private void loadStatistik() {
-        int totalSiswa = 0;
-        models.modelSiswa dataSiswa = new models.modelSiswa();
-
-        if (kelasFilter.isEmpty()) {
-            // Semua Kelas: jumlahkan siswa tiap kelas
-            for (int i = 0; i < daftarKelas.size(); i++) {
-                totalSiswa += dataSiswa.tampilBerdasarkanKelas(daftarKelas.get(i).getIdKelas()).size();
-            }
-        } else {
-            totalSiswa = dataSiswa.tampilBerdasarkanKelas(kelasFilter).size();
-        }
         int hitungHadir = 0;
         int hitungTerlambat = 0;
         int hitungSudahPulang = 0;
@@ -243,7 +318,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
         lblInfoHariIni = new javax.swing.JLabel();
         jPanel13 = new javax.swing.JPanel();
         cKelas = new javax.swing.JComboBox<>();
-        tTanggal = new com.toedter.calendar.JDateChooser();
+        tTanggal = new views.component.DateChooserCustom();
         jPanel1 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
@@ -315,6 +390,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
         lblInfoHariIni.setMinimumSize(new java.awt.Dimension(627, 28));
         lblInfoHariIni.setPreferredSize(new java.awt.Dimension(627, 28));
 
+        jPanel13.setOpaque(false);
         jPanel13.setPreferredSize(new java.awt.Dimension(417, 44));
         jPanel13.setLayout(new java.awt.BorderLayout(8, 8));
 
@@ -323,8 +399,6 @@ public class HasilScanPanel extends javax.swing.JPanel {
         cKelas.setPreferredSize(new java.awt.Dimension(150, 22));
         cKelas.addActionListener(this::cKelasActionPerformed);
         jPanel13.add(cKelas, java.awt.BorderLayout.CENTER);
-
-        tTanggal.setPreferredSize(new java.awt.Dimension(125, 22));
         jPanel13.add(tTanggal, java.awt.BorderLayout.LINE_START);
 
         javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
@@ -335,8 +409,8 @@ public class HasilScanPanel extends javax.swing.JPanel {
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lblHeader, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblInfoHariIni, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 70, Short.MAX_VALUE)
-                .addComponent(jPanel13, javax.swing.GroupLayout.PREFERRED_SIZE, 273, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, Short.MAX_VALUE)
+                .addComponent(jPanel13, javax.swing.GroupLayout.DEFAULT_SIZE, 325, Short.MAX_VALUE))
         );
         pnlHeaderLayout.setVerticalGroup(
             pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -569,6 +643,9 @@ public class HasilScanPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void cKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasActionPerformed
+        if (memuatFilter) {
+            return;
+        }
         Object pilihanKelas = cKelas.getSelectedItem();
         if (pilihanKelas == null) {
             kelasFilter = "";
@@ -583,13 +660,13 @@ public class HasilScanPanel extends javax.swing.JPanel {
                 }
             }
         }
-        loadTable();
-        loadStatistik();
+        refreshData();
     }//GEN-LAST:event_cKelasActionPerformed
 
     private void tTanggalPropertyChange(java.beans.PropertyChangeEvent evt) {
-        loadTable();
-        loadStatistik();
+        if ("date".equals(evt.getPropertyName())) {
+            refreshData();
+        }
     }
 
     private void tblHasilScanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblHasilScanMouseClicked
@@ -657,8 +734,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
 
         views.dialog.info.ModalInformasi.showMessage(this, "Sukses",
                 "Data absensi berhasil dihapus.");
-        loadTable();
-        loadStatistik();
+        refreshData();
     }//GEN-LAST:event_btnHapusAbsensiActionPerformed
 
 
@@ -703,7 +779,7 @@ public class HasilScanPanel extends javax.swing.JPanel {
     private javax.swing.JLabel tNis;
     private javax.swing.JLabel tPulang;
     private javax.swing.JLabel tStatus;
-    private com.toedter.calendar.JDateChooser tTanggal;
+    private views.component.DateChooserCustom tTanggal;
     private javax.swing.JTable tblHasilScan;
     private javax.swing.ButtonGroup tglBerangkatPulang;
     private javax.swing.JLabel tketerangan;

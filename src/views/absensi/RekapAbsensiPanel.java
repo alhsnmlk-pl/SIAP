@@ -8,9 +8,11 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 import models.modelKelas;
 import models.modelRekapAbsensi;
+import views.util.PanelRefreshable;
 import views.util.StyleTabel;
 import views.util.UiStyles;
 
@@ -18,11 +20,24 @@ import views.util.UiStyles;
  *
  * @author Al
  */
-public class RekapAbsensiPanel extends javax.swing.JPanel {
+public class RekapAbsensiPanel extends javax.swing.JPanel implements PanelRefreshable {
 
     private List<modelKelas> daftarKelas = new ArrayList<>();
     private List<modelRekapAbsensi> daftarRekapAbsensi = new ArrayList<>();
     private boolean memuatFilter;
+    private SwingWorker<DataRekap, Void> pemuatRekap;
+    private boolean pemuatanTertunda;
+    private boolean kelasPerluDiperbarui;
+
+    private static class DataRekap {
+        private List<modelKelas> kelas;
+        private List<modelRekapAbsensi> rekap;
+
+        private DataRekap(List<modelKelas> kelas, List<modelRekapAbsensi> rekap) {
+            this.kelas = kelas;
+            this.rekap = rekap;
+        }
+    }
 
     /**
      * Creates new form RekapPPDBPanel
@@ -47,23 +62,12 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
 
         tTanggal.setDate(new Date());
         tTanggal.addPropertyChangeListener("date", this::tTanggalPropertyChange);
-        muatDaftarKelas();
-        loadTable();
-        loadRingkasan();
+        refreshData();
     }
 
-    private void muatDaftarKelas() {
-        memuatFilter = true;
-        try {
-            cKelas.removeAllItems();
-            cKelas.addItem("Semua");
-            daftarKelas = new modelKelas().tampilSemua();
-            for (modelKelas kelas : daftarKelas) {
-                cKelas.addItem(kelas.getNamaKelas());
-            }
-        } finally {
-            memuatFilter = false;
-        }
+    @Override
+    public void refreshData() {
+        mulaiPemuatan(true);
     }
 
     private String ambilIdKelasTerpilih() {
@@ -79,9 +83,99 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         if (tanggalTerpilih == null) {
             return;
         }
+        mulaiPemuatan(false);
+    }
+
+    private void mulaiPemuatan(boolean perbaruiKelas) {
+        if (pemuatRekap != null && !pemuatRekap.isDone()) {
+            pemuatanTertunda = true;
+            kelasPerluDiperbarui = kelasPerluDiperbarui || perbaruiKelas;
+            return;
+        }
+        pemuatanTertunda = false;
+        kelasPerluDiperbarui = false;
+        Date tanggalTerpilih = tTanggal.getDate();
+        if (tanggalTerpilih == null) {
+            return;
+        }
+        btnEkspor.setEnabled(false);
         String tanggal = new SimpleDateFormat("yyyy-MM-dd").format(tanggalTerpilih);
-        daftarRekapAbsensi = new modelRekapAbsensi().tampilBerdasarkanTanggal(
-                tanggal, ambilIdKelasTerpilih());
+        String namaKelasDipilih = "Semua";
+        if (cKelas.getSelectedItem() != null) {
+            namaKelasDipilih = cKelas.getSelectedItem().toString();
+        }
+        String namaFilter = namaKelasDipilih;
+        boolean ambilKelas = perbaruiKelas || daftarKelas.isEmpty();
+        List<modelKelas> kelasSaatIni = new ArrayList<>(daftarKelas);
+        SwingWorker<DataRekap, Void> worker = new SwingWorker<DataRekap, Void>() {
+            @Override
+            protected DataRekap doInBackground() {
+                List<modelKelas> kelasTersedia = kelasSaatIni;
+                if (ambilKelas) {
+                    kelasTersedia = new modelKelas().tampilSemua();
+                }
+                String idKelas = "";
+                if (!namaFilter.equals("Semua")) {
+                    for (modelKelas kelas : kelasTersedia) {
+                        if (kelas.getNamaKelas().equals(namaFilter)) {
+                            idKelas = kelas.getIdKelas();
+                            break;
+                        }
+                    }
+                }
+                List<modelRekapAbsensi> rekap = new modelRekapAbsensi()
+                        .tampilBerdasarkanTanggal(tanggal, idKelas);
+                return new DataRekap(kelasTersedia, rekap);
+            }
+
+            @Override
+            protected void done() {
+                if (this != pemuatRekap) {
+                    return;
+                }
+                btnEkspor.setEnabled(true);
+                try {
+                    DataRekap data = get();
+                    daftarKelas = data.kelas;
+                    daftarRekapAbsensi = data.rekap;
+                    if (ambilKelas) {
+                        perbaruiComboKelas(namaFilter);
+                    }
+                    tampilkanTable();
+                    loadRingkasan();
+                } catch (Exception ex) {
+                    views.dialog.info.ModalGagal.showGagal(RekapAbsensiPanel.this,
+                            "Gagal", "Data rekap absensi gagal dimuat.");
+                }
+                if (pemuatanTertunda) {
+                    boolean perbarui = kelasPerluDiperbarui;
+                    mulaiPemuatan(perbarui);
+                }
+            }
+        };
+        pemuatRekap = worker;
+        views.util.PanelStartupTracker.lacak(worker);
+        worker.execute();
+    }
+
+    private void perbaruiComboKelas(String namaKelasDipilih) {
+        memuatFilter = true;
+        try {
+            cKelas.removeAllItems();
+            cKelas.addItem("Semua");
+            for (modelKelas kelas : daftarKelas) {
+                cKelas.addItem(kelas.getNamaKelas());
+            }
+            cKelas.setSelectedItem(namaKelasDipilih);
+            if (cKelas.getSelectedIndex() < 0) {
+                cKelas.setSelectedIndex(0);
+            }
+        } finally {
+            memuatFilter = false;
+        }
+    }
+
+    private void tampilkanTable() {
 
         DefaultTableModel tabel = new DefaultTableModel();
         tabel.addColumn("Kelas");
@@ -139,12 +233,11 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         jPanel12 = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
         jPanel14 = new javax.swing.JPanel();
-        jMonthChooser1 = new com.toedter.calendar.JMonthChooser();
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
         jPanel18 = new javax.swing.JPanel();
-        tTanggal = new com.toedter.calendar.JDateChooser();
+        tTanggal = new views.component.DateChooserCustom();
         cKelas = new javax.swing.JComboBox<>();
         btnEkspor = new javax.swing.JButton();
         jPanel9 = new javax.swing.JPanel();
@@ -231,6 +324,7 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
         lblHeader1.setMinimumSize(new java.awt.Dimension(627, 28));
         lblHeader1.setPreferredSize(new java.awt.Dimension(627, 28));
 
+        jPanel18.setOpaque(false);
         jPanel18.setLayout(new java.awt.GridLayout(1, 0, 8, 8));
         jPanel18.add(tTanggal);
 
@@ -426,7 +520,6 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
     private void cKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasActionPerformed
         if (!memuatFilter) {
             loadTable();
-            loadRingkasan();
         }
     }//GEN-LAST:event_cKelasActionPerformed
 
@@ -477,21 +570,57 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
                 footerInfo.put("Absen Pulang", lblPulang.getText());
                 footerInfo.put("Tidak Absen Pulang", lblTidakAbsenPulang.getText());
 
-                boolean sukses = views.util.CetakExcel.exportToExcel(
-                        tblRekapAbsensi, filePath, "Laporan Rekap Absensi",
-                        infoLaporan, footerInfo);
+                javax.swing.JTable tabelEkspor = salinTabel(tblRekapAbsensi);
+                java.util.Map<String, String> infoEkspor = new java.util.LinkedHashMap<>(infoLaporan);
+                java.util.Map<String, String> footerEkspor = new java.util.LinkedHashMap<>(footerInfo);
+                String tujuanEkspor = filePath;
+                btnEkspor.setEnabled(false);
+                new SwingWorker<Boolean, Void>() {
+                    @Override
+                    protected Boolean doInBackground() {
+                        return views.util.CetakExcel.exportToExcel(
+                                tabelEkspor, tujuanEkspor, "Laporan Rekap Absensi",
+                                infoEkspor, footerEkspor);
+                    }
 
-                if (sukses) {
-                    views.dialog.info.ModalInformasi.showMessage(this, "Berhasil",
-                            "Rekap absensi berhasil disimpan ke:\n" + filePath);
-                }
+                    @Override
+                    protected void done() {
+                        btnEkspor.setEnabled(true);
+                        try {
+                            if (get()) {
+                                views.dialog.info.ModalInformasi.showMessage(RekapAbsensiPanel.this,
+                                        "Berhasil", "Rekap absensi berhasil disimpan ke:\n" + tujuanEkspor);
+                            }
+                        } catch (Exception ex) {
+                            views.dialog.info.ModalGagal.showGagal(RekapAbsensiPanel.this,
+                                    "Gagal", "Rekap absensi gagal diekspor.");
+                        }
+                    }
+                }.execute();
             }
         }
     }//GEN-LAST:event_btnEksporActionPerformed
 
     private void tTanggalPropertyChange(java.beans.PropertyChangeEvent evt) {
         loadTable();
-        loadRingkasan();
+    }
+
+    private javax.swing.JTable salinTabel(javax.swing.JTable sumber) {
+        DefaultTableModel modelSumber = (DefaultTableModel) sumber.getModel();
+        DefaultTableModel modelSalinan = new DefaultTableModel();
+        Object[] namaKolom = new Object[modelSumber.getColumnCount()];
+        for (int kolom = 0; kolom < modelSumber.getColumnCount(); kolom++) {
+            namaKolom[kolom] = modelSumber.getColumnName(kolom);
+        }
+        modelSalinan.setColumnIdentifiers(namaKolom);
+        for (int baris = 0; baris < modelSumber.getRowCount(); baris++) {
+            Object[] nilai = new Object[modelSumber.getColumnCount()];
+            for (int kolom = 0; kolom < modelSumber.getColumnCount(); kolom++) {
+                nilai[kolom] = modelSumber.getValueAt(baris, kolom);
+            }
+            modelSalinan.addRow(nilai);
+        }
+        return new javax.swing.JTable(modelSalinan);
     }
 
 
@@ -504,7 +633,6 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel22;
     private javax.swing.JLabel jLabel8;
-    private com.toedter.calendar.JMonthChooser jMonthChooser1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;
     private javax.swing.JPanel jPanel12;
@@ -530,7 +658,7 @@ public class RekapAbsensiPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblTerlmabat;
     private javax.swing.JLabel lblTidakAbsenPulang;
     private javax.swing.JPanel pnlHeader;
-    private com.toedter.calendar.JDateChooser tTanggal;
+    private views.component.DateChooserCustom tTanggal;
     private javax.swing.JTable tblRekapAbsensi;
     // End of variables declaration//GEN-END:variables
 }

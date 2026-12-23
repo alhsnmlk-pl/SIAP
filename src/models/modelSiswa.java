@@ -12,12 +12,16 @@ import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  *
  * @author Al
  */
 public class modelSiswa extends Orang {
+
+    private static final Logger LOGGER = Logger.getLogger(modelSiswa.class.getName());
 
     private String idSiswa, nis, namaLengkap, namaWali, alamat, statusSiswa, idPendaftar, kelas, namaKelas;
 
@@ -39,6 +43,16 @@ public class modelSiswa extends Orang {
         this.idPendaftar = idPendaftar;
         this.kelas = kelas;
         this.namaKelas = namaKelas;
+    }
+
+    private static void catatKesalahanDatabase(String operasi, SQLException e) {
+        LOGGER.log(Level.SEVERE, operasi, e);
+    }
+
+    private static void tampilkanGagalMemuat(String operasi, SQLException e) {
+        catatKesalahanDatabase(operasi, e);
+        javax.swing.SwingUtilities.invokeLater(() ->
+                views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Data siswa gagal dimuat. Silakan coba lagi."));
     }
 
     public String getIdSiswa() {
@@ -127,7 +141,9 @@ public class modelSiswa extends Orang {
 
     // CRUD 
     private String ambilIdSemesterAktif(Connection conn) throws SQLException {
-        String sql = "SELECT id_semester FROM semester WHERE status = 'Aktif' FOR UPDATE";
+        String sql = "SELECT sem.id_semester FROM semester sem "
+                + "JOIN tahun_pelajaran tp ON tp.id_tahun = sem.id_tahun "
+                + "WHERE sem.status = 'Aktif' AND tp.status = 'Aktif' FOR UPDATE";
         try (PreparedStatement ps = conn.prepareStatement(sql);
                 ResultSet rs = ps.executeQuery()) {
             if (!rs.next()) {
@@ -173,7 +189,7 @@ public class modelSiswa extends Orang {
                 + "VALUES (?, ?, ?, ?)";
         try (Connection conn = koneksi.getConnection()) {
             if (conn == null) {
-                return false;
+                throw new SQLException("database connection unavailable");
             }
             conn.setAutoCommit(false);
             boolean selesai = false;
@@ -214,7 +230,7 @@ public class modelSiswa extends Orang {
                 }
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah siswa: " + e.getMessage());
+            catatKesalahanDatabase("gagal menambah siswa", e);
             return false;
         }
     }
@@ -229,7 +245,7 @@ public class modelSiswa extends Orang {
         String sqlUbahRiwayat = "UPDATE riwayat_kelas SET id_kelas = ? WHERE id_riwayat = ?";
         try (Connection conn = koneksi.getConnection()) {
             if (conn == null) {
-                return false;
+                throw new SQLException("database connection unavailable");
             }
             conn.setAutoCommit(false);
             boolean selesai = false;
@@ -289,25 +305,31 @@ public class modelSiswa extends Orang {
                 }
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah siswa: " + e.getMessage());
+            catatKesalahanDatabase("gagal mengubah siswa", e);
             return false;
         }
     }
 
     // Hapus Siswa
-    public boolean hapus() {
-        String sql = "DELETE FROM siswa WHERE id_siswa = ?";
+    public boolean nonaktifkan() {
+        String sql = "UPDATE siswa SET status_siswa = 'Tidak Aktif' "
+                + "WHERE id_siswa = ? AND status_siswa = 'Aktif'";
 
         try (Connection conn = koneksi.getConnection()) {
             if (conn == null) {
-                throw new SQLException("Koneksi database gagal");
+                throw new SQLException("database connection unavailable");
             }
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, idSiswa);
-
-            return ps.executeUpdate() > 0;
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, idSiswa);
+                if (ps.executeUpdate() > 0) {
+                    return true;
+                }
+            }
+            views.dialog.info.ModalWarning.showWarning(null, "Validasi",
+                    "Siswa tidak ditemukan atau sudah tidak aktif.");
+            return false;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menghapus siswa: " + e.getMessage());
+            catatKesalahanDatabase("gagal menonaktifkan siswa", e);
             return false;
         }
     }
@@ -350,7 +372,7 @@ public class modelSiswa extends Orang {
                 daftar.add(siswa);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan siswa: " + e.getMessage());
+            tampilkanGagalMemuat("gagal menampilkan siswa", e);
         }
         return daftar;
     }
@@ -387,7 +409,7 @@ public class modelSiswa extends Orang {
                 daftar.add(siswa);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan siswa: " + e.getMessage());
+            tampilkanGagalMemuat("gagal menampilkan siswa berdasarkan kelas", e);
         }
         return daftar;
     }
@@ -425,7 +447,7 @@ public class modelSiswa extends Orang {
                 daftar.add(siswa);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan siswa berdasarkan kelas: " + e.getMessage());
+            tampilkanGagalMemuat("gagal menampilkan siswa berdasarkan kelas", e);
         }
         return daftar;
     }
@@ -478,7 +500,7 @@ public class modelSiswa extends Orang {
                 daftar.add(siswa);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mencari siswa: " + e.getMessage());
+            tampilkanGagalMemuat("gagal mencari siswa", e);
         }
         return daftar;
     }
@@ -519,7 +541,7 @@ public class modelSiswa extends Orang {
                 daftar.add(siswa);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mencari siswa: " + e.getMessage());
+            tampilkanGagalMemuat("gagal mencari siswa dengan kelas", e);
         }
         return daftar;
     }
@@ -539,7 +561,7 @@ public class modelSiswa extends Orang {
                 + "AND a.tanggal_selesai < DATE(UTC_TIMESTAMP() + INTERVAL 7 HOUR) ORDER BY t.tanggal_mulai";
         try (Connection conn = koneksi.getConnection()) {
             if (conn == null) {
-                return daftar;
+                throw new SQLException("database connection unavailable");
             }
             try (PreparedStatement ps = conn.prepareStatement(sql);
                     ResultSet rs = ps.executeQuery()) {
@@ -550,7 +572,7 @@ public class modelSiswa extends Orang {
                 }
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengambil semester tujuan: " + e.getMessage());
+            tampilkanGagalMemuat("gagal mengambil semester tujuan", e);
         }
         return daftar;
     }
@@ -580,7 +602,7 @@ public class modelSiswa extends Orang {
         }
         try (Connection conn = koneksi.getConnection()) {
             if (conn == null) {
-                return false;
+                throw new SQLException("database connection unavailable");
             }
             conn.setAutoCommit(false);
             boolean selesai = false;
@@ -644,7 +666,7 @@ public class modelSiswa extends Orang {
                 }
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menaikkan kelas siswa: " + e.getMessage());
+            catatKesalahanDatabase("gagal menaikkan kelas siswa", e);
             return false;
         }
     }
@@ -670,7 +692,7 @@ public class modelSiswa extends Orang {
         String sqlNonaktifkan = "UPDATE siswa SET status_siswa = 'Tidak Aktif' WHERE id_siswa = ? AND status_siswa = 'Aktif'";
         try (Connection conn = koneksi.getConnection()) {
             if (conn == null) {
-                return false;
+                throw new SQLException("database connection unavailable");
             }
             conn.setAutoCommit(false);
             boolean selesai = false;
@@ -702,7 +724,7 @@ public class modelSiswa extends Orang {
                 }
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal memproses kelulusan siswa: " + e.getMessage());
+            catatKesalahanDatabase("gagal memproses kelulusan siswa", e);
             return false;
         }
     }

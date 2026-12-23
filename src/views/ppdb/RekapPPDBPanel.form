@@ -51,8 +51,6 @@
         </DimensionLayout>
       </Layout>
     </Container>
-    <Component class="com.toedter.calendar.JMonthChooser" name="jMonthChooser1">
-    </Component>
   </NonVisualComponents>
   <AuxValues>
     <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/>

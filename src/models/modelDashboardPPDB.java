@@ -247,7 +247,7 @@ public class modelDashboardPPDB {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan ringkasan dashboard ppdb: " + e.getMessage());
+                    "Gagal menampilkan ringkasan dashboard ppdb: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return new modelDashboardPPDB();
     }
@@ -280,7 +280,7 @@ public class modelDashboardPPDB {
         }
     } catch (SQLException e) {
         views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                "Gagal menampilkan pendaftar mingguan: " + e.getMessage());
+                "Gagal menampilkan pendaftar mingguan: " + models.DatabaseErrorLogger.pesanAman(e));
     }
     return daftar;
 }
@@ -308,7 +308,7 @@ public class modelDashboardPPDB {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan asal sekolah: " + e.getMessage());
+                    "Gagal menampilkan asal sekolah: " + models.DatabaseErrorLogger.pesanAman(e));
 
         }
         return daftar;
@@ -341,7 +341,7 @@ public class modelDashboardPPDB {
         }
     } catch (SQLException e) {
         views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                "Gagal menampilkan distribusi status: " + e.getMessage());
+                "Gagal menampilkan distribusi status: " + models.DatabaseErrorLogger.pesanAman(e));
     }
     return daftar;
 }
@@ -371,7 +371,7 @@ public class modelDashboardPPDB {
                 }
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan log PPDB: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan log PPDB: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftar;
     }
@@ -401,7 +401,7 @@ public class modelDashboardPPDB {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan jadwal ppdb : " + e.getMessage());
+                    "Gagal menampilkan jadwal ppdb : " + models.DatabaseErrorLogger.pesanAman(e));
 
         }
         return daftar;

@@ -7,16 +7,21 @@ package views.master;
 import java.awt.FlowLayout;
 import java.util.List;
 import java.util.UUID;
+import javax.swing.SwingWorker;
 import models.modelKelas;
 import views.component.cardKelas;
 import views.util.UiStyles;
 import views.util.WrapLayout;
+import views.util.PanelRefreshable;
 
 /**
  *
  * @author Al
  */
-public class KelasPanel extends javax.swing.JPanel {
+public class KelasPanel extends javax.swing.JPanel implements PanelRefreshable {
+
+    private SwingWorker<List<modelKelas>, Void> pemuatKelas;
+    private boolean pemuatanTertunda;
 
     /**
      * Creates new form FormDataKelas
@@ -26,13 +31,49 @@ public class KelasPanel extends javax.swing.JPanel {
         UiStyles.setSvgIconPutih(btnTambahKelas, "IconPlus.svg");
         pnlContainer.setLayout(new WrapLayout(FlowLayout.LEFT, 8, 8));
         UiStyles.setPrimaryButton(btnTambahKelas);
-        loadKelas();
+        refreshData();
+    }
+
+    @Override
+    public void refreshData() {
+        if (pemuatKelas != null && !pemuatKelas.isDone()) {
+            pemuatanTertunda = true;
+            return;
+        }
+        pemuatanTertunda = false;
+        SwingWorker<List<modelKelas>, Void> worker = new SwingWorker<List<modelKelas>, Void>() {
+            @Override
+            protected List<modelKelas> doInBackground() {
+                return new modelKelas().tampilSemua();
+            }
+
+            @Override
+            protected void done() {
+                if (this != pemuatKelas) {
+                    return;
+                }
+                try {
+                    tampilkanKelas(get());
+                } catch (Exception ex) {
+                    views.dialog.info.ModalGagal.showGagal(KelasPanel.this, "Gagal", "Data kelas gagal dimuat.");
+                }
+                if (pemuatanTertunda) {
+                    refreshData();
+                }
+            }
+        };
+        pemuatKelas = worker;
+        views.util.PanelStartupTracker.lacak(worker);
+        worker.execute();
     }
 
     private void loadKelas() {
+        refreshData();
+    }
+
+    private void tampilkanKelas(List<modelKelas> daftar) {
         pnlContainer.removeAll();
         tIdKelas.setText("");
-        List<modelKelas> daftar = new modelKelas().tampilSemua();
 
         for (modelKelas kelas : daftar) {
             cardKelas card = new cardKelas();
@@ -173,10 +214,11 @@ public class KelasPanel extends javax.swing.JPanel {
     private void btnTambahKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahKelasActionPerformed
         java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities
                 .getWindowAncestor(this);
-        views.dialog.ModalAddKelass dialog = new views.dialog.ModalAddKelass(parentFrame, true);
+        views.dialog.ModalFormKelas dialog = new views.dialog.ModalFormKelas(parentFrame, true);
+        dialog.setJudul("Tambah Data Kelas");
         dialog.setVisible(true);
 
-        if (dialog.getReturnStatus() != views.dialog.ModalAddKelass.RET_OK) {
+        if (dialog.getReturnStatus() != views.dialog.ModalFormKelas.RET_OK) {
             return;
         }
 
@@ -209,14 +251,15 @@ public class KelasPanel extends javax.swing.JPanel {
     private void bukaEditKelas(modelKelas kelas) {
         java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities
                 .getWindowAncestor(this);
-        views.dialog.ModalEditKelass dialog = new views.dialog.ModalEditKelass(parentFrame, true);
+        views.dialog.ModalFormKelas dialog = new views.dialog.ModalFormKelas(parentFrame, true);
+        dialog.setJudul("Edit Data Kelas");
         dialog.setNamaKelas(kelas.getNamaKelas());
         dialog.setTingkat(kelas.getTingkat());
         dialog.setRuang(kelas.getRuang());
         dialog.setIdWaliGuru(kelas.getIdWaliGuru());
         dialog.setVisible(true);
 
-        if (dialog.getReturnStatus() != views.dialog.ModalEditKelass.RET_OK) {
+        if (dialog.getReturnStatus() != views.dialog.ModalFormKelas.RET_OK) {
             return;
         }
 

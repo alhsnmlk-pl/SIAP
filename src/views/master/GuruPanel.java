@@ -7,20 +7,26 @@ package views.master;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import javax.swing.SwingWorker;
+import javax.swing.Timer;
 import javax.swing.table.DefaultTableModel;
 import models.modelGuru;
 import views.util.StyleTabel;
 import views.util.UiStyles;
-import views.dialog.ModelAddGuru;
+import views.dialog.ModalFormGuru;
 
 /**
  *
  * @author Al
  */
-public class GuruPanel extends javax.swing.JPanel {
+public class GuruPanel extends javax.swing.JPanel implements views.util.PanelRefreshable {
 
     // Menampung data guru dari database
     private List<modelGuru> daftarGuru = new ArrayList<>();
+    private final Timer timerPencarian = new Timer(250, event -> loadTable());
+    private SwingWorker<List<modelGuru>, Void> pemuatGuru;
+    private long nomorPermintaanGuru;
+    private boolean pemuatanGuruTertunda;
 
     /**
      * Creates new form FormDataGuru
@@ -41,7 +47,7 @@ public class GuruPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel8, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel5, 8, 16, 8, 16, 32, "#ECEDEB", 1f);
 
-        // Menampilkan data guru  
+        timerPencarian.setRepeats(false);
         loadTable();
         // Menonaktifkan tombol Edit dan Hapus
         reset();
@@ -53,49 +59,79 @@ public class GuruPanel extends javax.swing.JPanel {
         btnHapusGuru.setEnabled(status);
     }
 
+    @Override
+    public void refreshData() {
+        loadTable();
+    }
+
     private void loadTable() {
-        modelGuru dataGuruModel = new modelGuru();
-        String kataKunci = tCariGuru.getText().trim();
-        if (kataKunci.isEmpty()) {
-            daftarGuru = dataGuruModel.tampilSemua();
-        } else {
-            daftarGuru = dataGuruModel.cariGuru(kataKunci);
+        if (pemuatGuru != null && !pemuatGuru.isDone()) {
+            pemuatanGuruTertunda = true;
+            return;
         }
-
-        DefaultTableModel tabel = new DefaultTableModel();
-        tabel.addColumn("Id Guru");
-        tabel.addColumn("NIP");
-        tabel.addColumn("Nama Guru");
-        tabel.addColumn("L/P");
-        tabel.addColumn("Mata Pelajaran");
-        tabel.addColumn("No. Telepon");
-
-
-          
-            for (int i = 0; i < daftarGuru.size(); i++) {
-            String idGuru = daftarGuru.get(i).getIdGuru();
-            String nip = daftarGuru.get(i).getNip();
-            String namaGuru = daftarGuru.get(i).getNamaGuru();
-            String jk = daftarGuru.get(i).getJenisKelamin();
-            String mapel = daftarGuru.get(i).getMataPelajaran();
-            String noTelp = daftarGuru.get(i).getNoTelepon();
-            
-            if(mapel.isEmpty()){
-                mapel = "-";
+        pemuatanGuruTertunda = false;
+        String kataKunci = tCariGuru.getText().trim();
+        long nomorPermintaan = ++nomorPermintaanGuru;
+        pemuatGuru = new SwingWorker<List<modelGuru>, Void>() {
+            @Override
+            protected List<modelGuru> doInBackground() {
+                modelGuru model = new modelGuru();
+                if (kataKunci.isEmpty()) {
+                    return model.tampilSemua();
+                } else {
+                    return model.cariGuru(kataKunci);
+                }
             }
 
-            Object[] baris = {idGuru, nip, namaGuru, jk, mapel, noTelp};
-            tabel.addRow(baris);
-        }
-
-        tblGuru.setModel(tabel);
-        tblGuru.removeColumn(tblGuru.getColumnModel().getColumn(0));
-        StyleTabel.lebar(tblGuru, 90, 220, 70, 190, 140);
-        lblJumlahGuru.setText("Daftar Guru (" + daftarGuru.size() + ")");
-        tblGuru.clearSelection();
-        tIdGuru.setText("");
-        lblInfoGuru.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
-        buttonAktif(false);
+            @Override
+            protected void done() {
+                if (isCancelled() || nomorPermintaan != nomorPermintaanGuru) {
+                    return;
+                }
+                if (pemuatanGuruTertunda) {
+                    pemuatanGuruTertunda = false;
+                    loadTable();
+                    return;
+                }
+                try {
+                    daftarGuru = get();
+                    DefaultTableModel tabel = new DefaultTableModel();
+                    tabel.addColumn("Id Guru");
+                    tabel.addColumn("NIP");
+                    tabel.addColumn("Nama Guru");
+                    tabel.addColumn("L/P");
+                    tabel.addColumn("Mata Pelajaran");
+                    tabel.addColumn("No. Telepon");
+                    for (modelGuru guru : daftarGuru) {
+                        String mapel = guru.getMataPelajaran();
+                        if (mapel == null || mapel.isEmpty()) {
+                            mapel = "-";
+                        }
+                        Object[] baris = {guru.getIdGuru(), guru.getNip(), guru.getNamaGuru(),
+                            guru.getJenisKelamin(), mapel, guru.getNoTelepon()};
+                        tabel.addRow(baris);
+                    }
+                    tblGuru.setModel(tabel);
+                    tblGuru.removeColumn(tblGuru.getColumnModel().getColumn(0));
+                    StyleTabel.lebar(tblGuru, 90, 220, 70, 190, 140);
+                    lblJumlahGuru.setText("Daftar Guru (" + daftarGuru.size() + ")");
+                    tblGuru.clearSelection();
+                    tIdGuru.setText("");
+                    lblInfoGuru.setText("Pilih baris pada tabel untuk mengaktifkan aksi.");
+                    buttonAktif(false);
+                } catch (java.util.concurrent.CancellationException e) {
+                    return;
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (java.util.concurrent.ExecutionException e) {
+                    models.DatabaseErrorLogger.catat("gagal memuat daftar guru", e.getCause());
+                    views.dialog.info.ModalGagal.showGagal(GuruPanel.this, "Gagal",
+                            "Daftar guru belum dapat dimuat. Silakan coba lagi.");
+                }
+            }
+        };
+        views.util.PanelStartupTracker.lacak(pemuatGuru);
+        pemuatGuru.execute();
     }
 
     private void reset() {
@@ -417,15 +453,16 @@ public class GuruPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_tblGuruMouseClicked
 
     private void tCariGuruKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariGuruKeyReleased
-        loadTable();
+        timerPencarian.restart();
     }//GEN-LAST:event_tCariGuruKeyReleased
 
     private void btnTambahGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahGuruActionPerformed
         java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
-        ModelAddGuru dialog = new ModelAddGuru(parentFrame, true);
+        ModalFormGuru dialog = new ModalFormGuru(parentFrame, true);
+        dialog.setJudul("Tambah Data Guru");
         dialog.setVisible(true);
 
-        if (dialog.getReturnStatus() != ModelAddGuru.RET_OK) {
+        if (dialog.getReturnStatus() != ModalFormGuru.RET_OK) {
             return;
         }
 
@@ -476,7 +513,8 @@ public class GuruPanel extends javax.swing.JPanel {
 
         java.awt.Frame parentFrame = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
         
-        views.dialog.ModelEditDataGuru dialog = new views.dialog.ModelEditDataGuru(parentFrame, true);
+        ModalFormGuru dialog = new ModalFormGuru(parentFrame, true);
+        dialog.setJudul("Edit Data Guru");
         
         dialog.setNIP(tNip.getText());
         dialog.setNamaGuru(tNamaGuru.getText());
@@ -489,7 +527,7 @@ public class GuruPanel extends javax.swing.JPanel {
         dialog.setTelepon(tNoTelp.getText());
         dialog.setVisible(true);
 
-        if (dialog.getReturnStatus() != views.dialog.ModelEditDataGuru.RET_OK) {
+        if (dialog.getReturnStatus() != ModalFormGuru.RET_OK) {
             return;
         }
 

@@ -72,7 +72,7 @@ public class modelQrSiswa {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(
-                    null, "Gagal", "Gagal mencari QR siswa: " + e.getMessage());
+                    null, "Gagal", "Gagal mencari QR siswa: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return false;
     }
@@ -109,7 +109,7 @@ public class modelQrSiswa {
             }
 
             views.dialog.info.ModalGagal.showGagal(
-                    null, "Gagal", "Gagal menambahkan QR siswa: " + e.getMessage());
+                    null, "Gagal", "Gagal menambahkan QR siswa: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }

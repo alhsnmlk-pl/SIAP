@@ -11,42 +11,46 @@ import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
+import javax.swing.SwingWorker;
 import java.util.ArrayList;
 import java.util.List;
 import models.modelGuru;
 import views.util.UiStyles;
+
 /**
  *
  * @author Al
  */
-public class ModalEditKelass extends javax.swing.JDialog {
+public class ModalFormKelas extends javax.swing.JDialog {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ModalEditKelass.class.getName());
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ModalFormKelas.class.getName());
     private final List<modelGuru> daftarWaliKelas = new ArrayList<>();
+    private String idWaliTertunda;
 
     /**
      * A return status code - returned if Cancel button has been pressed
      */
     public static final int RET_CANCEL = 0;
     /**
-     * A return status code - returned if OK button has been
+     * A return status code - returned if OK button has been pressed
      */
     public static final int RET_OK = 1;
 
     /**
      * Creates new form ModalKonfirmasii
      */
-    public ModalEditKelass(java.awt.Frame parent, boolean modal) {
+    public ModalFormKelas(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         views.util.AppFonts.install();
         initComponents();
         views.util.AppFonts.apply(this);
         loadWaliKelas();
         
-        UiStyles.setComboBoxStyle(cTingkat);
+        UiStyles.setComboBoxStyle(cTingkatan);
         UiStyles.setComboBoxStyle(cNamaWaliKelas);
-        UiStyles.setPrimaryButton(btnSimpan);
+        
         UiStyles.setSecondaryButton(btnBatal);
+        UiStyles.setPrimaryButton(btnSimpan);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";
@@ -63,46 +67,75 @@ public class ModalEditKelass extends javax.swing.JDialog {
         this.setSize(512, 334);
 
         this.setResizable(false);
+        resetForm();
         UiStyles.sesuaikanDialogInput(this);
+    }
+    
+    private void resetForm() {
+        tcNamaKelas.setText("");
+        tRuang.setText("");
+        cTingkatan.setSelectedIndex(0);
+        cNamaWaliKelas.setSelectedIndex(0);
     }
 
     private void loadWaliKelas() {
-        cNamaWaliKelas.removeAllItems();
-        cNamaWaliKelas.addItem("-");
-        daftarWaliKelas.clear();
+        cNamaWaliKelas.setEnabled(false);
+        btnSimpan.setEnabled(false);
+        new SwingWorker<List<modelGuru>, Void>() {
+            @Override
+            protected List<modelGuru> doInBackground() {
+                return new modelGuru().tampilSemua();
+            }
 
-        List<modelGuru> daftarGuru = new modelGuru().tampilSemua();
-        for (modelGuru guru : daftarGuru) {
-            daftarWaliKelas.add(guru);
-            cNamaWaliKelas.addItem(guru.getNamaGuru());
-        }
+            @Override
+            protected void done() {
+                try {
+                    daftarWaliKelas.clear();
+                    daftarWaliKelas.addAll(get());
+                    cNamaWaliKelas.removeAllItems();
+                    cNamaWaliKelas.addItem("-");
+                    for (modelGuru guru : daftarWaliKelas) {
+                        cNamaWaliKelas.addItem(guru.getNamaGuru());
+                    }
+                    cNamaWaliKelas.setEnabled(true);
+                    btnSimpan.setEnabled(true);
+                    if (idWaliTertunda != null) {
+                        setIdWaliGuru(idWaliTertunda);
+                    }
+                } catch (Exception ex) {
+                    views.dialog.info.ModalGagal.showGagal(ModalFormKelas.this,
+                            "Gagal", "Daftar guru gagal dimuat.");
+                }
+            }
+        }.execute();
     }
 
-    /**
-     * @return the return status of this dialog - one of RET_OK or RET_CANCEL
-     */
-    public int getReturnStatus() {
-        return returnStatus;
+    public String getNamaKelas() {
+        return tcNamaKelas.getText().trim();
     }
 
     public void setNamaKelas(String value) {
         if (value == null) {
-            tNamaKelas.setText("");
+            tcNamaKelas.setText("");
         } else {
-            tNamaKelas.setText(value);
+            tcNamaKelas.setText(value);
         }
     }
 
-    public String getNamaKelas() {
-        return tNamaKelas.getText().trim();
-    }
-
-    public void setTingkat(String value) {
-        cTingkat.setSelectedItem(value);
+    public void setJudul(String judul) {
+        jLabel1.setText(judul);
     }
 
     public String getTingkat() {
-        return cTingkat.getSelectedItem().toString();
+        return cTingkatan.getSelectedItem().toString();
+    }
+
+    public void setTingkat(String value) {
+        cTingkatan.setSelectedItem(value);
+    }
+
+    public String getRuang() {
+        return tRuang.getText().trim();
     }
 
     public void setRuang(String value) {
@@ -113,11 +146,8 @@ public class ModalEditKelass extends javax.swing.JDialog {
         }
     }
 
-    public String getRuang() {
-        return tRuang.getText().trim();
-    }
-
     public void setIdWaliGuru(String value) {
+        idWaliTertunda = value;
         cNamaWaliKelas.setSelectedIndex(0);
         if (value == null) {
             return;
@@ -139,6 +169,13 @@ public class ModalEditKelass extends javax.swing.JDialog {
     }
 
     /**
+     * @return the return status of this dialog - one of RET_OK or RET_CANCEL
+     */
+    public int getReturnStatus() {
+        return returnStatus;
+    }
+
+    /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
      * regenerated by the Form Editor.
@@ -150,10 +187,10 @@ public class ModalEditKelass extends javax.swing.JDialog {
         jPanel3 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         jPanel7 = new javax.swing.JPanel();
-        tNamaKelas = new javax.swing.JTextField();
+        tcNamaKelas = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
-        cTingkat = new javax.swing.JComboBox<>();
+        cTingkatan = new javax.swing.JComboBox<>();
         jLabel3 = new javax.swing.JLabel();
         jPanel9 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
@@ -189,10 +226,9 @@ public class ModalEditKelass extends javax.swing.JDialog {
         jPanel7.setOpaque(false);
         jPanel7.setLayout(new java.awt.BorderLayout());
 
-        tNamaKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tNamaKelas.setText("Kelas 7A");
-        tNamaKelas.addActionListener(this::tNamaKelasActionPerformed);
-        jPanel7.add(tNamaKelas, java.awt.BorderLayout.CENTER);
+        tcNamaKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        tcNamaKelas.setText("cth. Kelas 7C");
+        jPanel7.add(tcNamaKelas, java.awt.BorderLayout.CENTER);
 
         jLabel5.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel5.setForeground(new java.awt.Color(102, 112, 107));
@@ -206,13 +242,13 @@ public class ModalEditKelass extends javax.swing.JDialog {
         jPanel8.setOpaque(false);
         jPanel8.setLayout(new java.awt.BorderLayout());
 
-        cTingkat.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cTingkat.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "VII", "VIII", "IX" }));
-        jPanel8.add(cTingkat, java.awt.BorderLayout.CENTER);
+        cTingkatan.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
+        cTingkatan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "VII", "VIII", "IX" }));
+        jPanel8.add(cTingkatan, java.awt.BorderLayout.CENTER);
 
         jLabel3.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel3.setText("Tingkat");
+        jLabel3.setText("Tingkatan ");
         jLabel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel3.setPreferredSize(new java.awt.Dimension(64, 32));
         jPanel8.add(jLabel3, java.awt.BorderLayout.PAGE_START);
@@ -231,7 +267,7 @@ public class ModalEditKelass extends javax.swing.JDialog {
         jPanel9.add(jLabel2, java.awt.BorderLayout.PAGE_START);
 
         tRuang.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        tRuang.setText("R.101");
+        tRuang.setText("cth. Kelas 7C");
         jPanel9.add(tRuang, java.awt.BorderLayout.CENTER);
 
         jPanel5.add(jPanel9);
@@ -241,13 +277,13 @@ public class ModalEditKelass extends javax.swing.JDialog {
 
         jLabel4.setFont(new java.awt.Font("Plus Jakarta Sans Medium", 0, 14)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(102, 112, 107));
-        jLabel4.setText("Wali Kelas ");
+        jLabel4.setText("Wali Kelas");
         jLabel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
         jLabel4.setPreferredSize(new java.awt.Dimension(75, 32));
         jPanel10.add(jLabel4, java.awt.BorderLayout.PAGE_START);
 
         cNamaWaliKelas.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
-        cNamaWaliKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Nama guru" }));
+        cNamaWaliKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "NAma guru" }));
         jPanel10.add(cNamaWaliKelas, java.awt.BorderLayout.CENTER);
 
         jPanel5.add(jPanel10);
@@ -290,12 +326,12 @@ public class ModalEditKelass extends javax.swing.JDialog {
 
         jLabel1.setFont(new java.awt.Font("Plus Jakarta Sans", 1, 20)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(13, 59, 38));
-        jLabel1.setText("Edit Kelas 7A");
+        jLabel1.setText("Tambah Data Kelas");
         jPanel6.add(jLabel1, java.awt.BorderLayout.LINE_START);
 
         getContentPane().add(jPanel6, java.awt.BorderLayout.PAGE_START);
 
-        setSize(new java.awt.Dimension(512, 324));
+        setSize(new java.awt.Dimension(530, 334));
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
@@ -315,10 +351,6 @@ public class ModalEditKelass extends javax.swing.JDialog {
         // TODO add your handling code here:
         doClose(RET_OK);
     }//GEN-LAST:event_btnSimpanActionPerformed
-
-    private void tNamaKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tNamaKelasActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_tNamaKelasActionPerformed
     
     private void doClose(int retStatus) {
         returnStatus = retStatus;
@@ -351,7 +383,7 @@ public class ModalEditKelass extends javax.swing.JDialog {
         java.awt.EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
-                ModalEditKelass dialog = new ModalEditKelass(new javax.swing.JFrame(), true);
+                ModalFormKelas dialog = new ModalFormKelas(new javax.swing.JFrame(), true);
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
                     public void windowClosing(java.awt.event.WindowEvent e) {
@@ -367,7 +399,7 @@ public class ModalEditKelass extends javax.swing.JDialog {
     private javax.swing.JButton btnBatal;
     private javax.swing.JButton btnSimpan;
     private javax.swing.JComboBox<String> cNamaWaliKelas;
-    private javax.swing.JComboBox<String> cTingkat;
+    private javax.swing.JComboBox<String> cTingkatan;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -382,8 +414,8 @@ public class ModalEditKelass extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
-    private javax.swing.JTextField tNamaKelas;
     private javax.swing.JTextField tRuang;
+    private javax.swing.JTextField tcNamaKelas;
     // End of variables declaration//GEN-END:variables
 
     private int returnStatus = RET_CANCEL;

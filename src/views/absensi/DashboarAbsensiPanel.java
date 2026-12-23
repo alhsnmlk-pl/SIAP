@@ -21,12 +21,24 @@ import views.util.UiStyles;
  *
  * @author Al
  */
-public class DashboarAbsensiPanel extends javax.swing.JPanel {
+public class DashboarAbsensiPanel extends javax.swing.JPanel implements views.util.PanelRefreshable {
 
     private List<modelDashboardAbsensi> daftarKehadiranPerKelas = new ArrayList<>();
     private List<modelDashboardAbsensi> daftarKehadiranMingguan = new ArrayList<>();
     private List<modelDashboardAbsensi> daftarLogAbsensi = new ArrayList<>();
     private modelDashboardAbsensi ringkasanDashboard = new modelDashboardAbsensi();
+    private modelAturanAbsensi aturanDashboard;
+    private javax.swing.SwingWorker<DataDashboard, Void> pemuatDashboard;
+    private long nomorPermintaanDashboard;
+    private boolean pemuatanTertunda;
+
+    private static class DataDashboard {
+        modelDashboardAbsensi ringkasan;
+        modelAturanAbsensi aturan;
+        List<modelDashboardAbsensi> mingguan;
+        List<modelDashboardAbsensi> log;
+        List<modelDashboardAbsensi> perKelas;
+    }
 
     /**
      * Creates new form DashboarAbsensiPanel
@@ -59,11 +71,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
         containerCArdKehadiranPerKelas.setLayout(new views.util.DashboardLayout.GridKartu(8));
         jPanel34.remove(containerCArdKehadiranPerKelas);
         jPanel34.add(containerCArdKehadiranPerKelas, java.awt.BorderLayout.CENTER);
-        loadRingkasan();
-        loadAnalitikMingguan();
-        loadStatusKehadiran();
-        loadLogAbsensi();
-        loadKehadiranPerKelas();
         if (session.isLogin()) {
             if ("Kepala Madrasah".equals(session.role)) {
                 btnMulaiScan.setVisible(false);
@@ -72,11 +79,67 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
           
         }
         PanelGradient.terapkan(jPanel3);
+        refreshData();
 
     }
 
+    @Override
+    public void refreshData() {
+        if (pemuatDashboard != null && !pemuatDashboard.isDone()) {
+            pemuatanTertunda = true;
+            return;
+        }
+        pemuatanTertunda = false;
+        long nomorPermintaan = ++nomorPermintaanDashboard;
+        pemuatDashboard = new javax.swing.SwingWorker<DataDashboard, Void>() {
+            @Override
+            protected DataDashboard doInBackground() {
+                DataDashboard data = new DataDashboard();
+                modelDashboardAbsensi model = new modelDashboardAbsensi();
+                data.ringkasan = model.tampilRingkasanHariIni();
+                data.aturan = new modelAturanAbsensi().ambilAturanSemesterAktif();
+                data.mingguan = model.tampilKehadiranMingguan();
+                data.log = model.tampilLogAbsensiTerbaru();
+                data.perKelas = model.tampilKehadiranPerKelas();
+                return data;
+            }
+
+            @Override
+            protected void done() {
+                if (isCancelled() || nomorPermintaan != nomorPermintaanDashboard) {
+                    return;
+                }
+                try {
+                    DataDashboard data = get();
+                    ringkasanDashboard = data.ringkasan;
+                    aturanDashboard = data.aturan;
+                    daftarKehadiranMingguan = data.mingguan;
+                    daftarLogAbsensi = data.log;
+                    daftarKehadiranPerKelas = data.perKelas;
+                    loadRingkasan();
+                    loadAnalitikMingguan();
+                    loadStatusKehadiran();
+                    loadLogAbsensi();
+                    loadKehadiranPerKelas();
+                } catch (java.util.concurrent.CancellationException e) {
+                    return;
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (java.util.concurrent.ExecutionException e) {
+                    System.err.println("Gagal memuat dashboard absensi: " + e.getCause());
+                }
+                pemuatDashboard = null;
+                if (pemuatanTertunda) {
+                    pemuatanTertunda = false;
+                    refreshData();
+                }
+            }
+        };
+        views.util.PanelStartupTracker.lacak(pemuatDashboard);
+        pemuatDashboard.execute();
+    }
+
     private void loadRingkasan() {
-        ringkasanDashboard = new modelDashboardAbsensi().tampilRingkasanHariIni();
         modelDashboardAbsensi ringkasan = ringkasanDashboard;
         int jumlahHadir = ringkasan.getJumlahHadir();
         int jumlahTerlambat = ringkasan.getJumlahTerlambat();
@@ -100,14 +163,13 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
                 + ringkasan.getJumlahIzin() + " izin · "
                 + ringkasan.getJumlahAlpa() + " alpa");
 
-        modelAturanAbsensi aturan = new modelAturanAbsensi().ambilAturanSemesterAktif();
         String keteranganWaktu = "";
-        if (aturan != null) {
-            lblJamTerlambat.setText("Lewat " + tampilkanJam(aturan.getBatasMasuk()));
-            keteranganWaktu = " · Berangkat " + tampilkanJam(aturan.getMulaiBerangkat())
-                    + "–" + tampilkanJam(aturan.getTutupBerangkat())
-                    + " · Pulang " + tampilkanJam(aturan.getJamPulang())
-                    + "–" + tampilkanJam(aturan.getTutupPulang());
+        if (aturanDashboard != null) {
+            lblJamTerlambat.setText("Lewat " + tampilkanJam(aturanDashboard.getBatasMasuk()));
+            keteranganWaktu = " · Berangkat " + tampilkanJam(aturanDashboard.getMulaiBerangkat())
+                    + "–" + tampilkanJam(aturanDashboard.getTutupBerangkat())
+                    + " · Pulang " + tampilkanJam(aturanDashboard.getJamPulang())
+                    + "–" + tampilkanJam(aturanDashboard.getTutupPulang());
         }
         String tanggalHariIni = new SimpleDateFormat("EEEE, dd MMMM yyyy",
                 new java.util.Locale("id", "ID")).format(new Date());
@@ -115,7 +177,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     }
 
     private void loadAnalitikMingguan() {
-        daftarKehadiranMingguan = new modelDashboardAbsensi().tampilKehadiranMingguan();
         javax.swing.JProgressBar[] progressBars = {
             barSenin, barSelasa, barRabu, barKamis, barJumat, barSabtu
         };
@@ -170,7 +231,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     }
 
     private void loadLogAbsensi() {
-        daftarLogAbsensi = new modelDashboardAbsensi().tampilLogAbsensiTerbaru();
         List<RecentComponent.Item> daftarScan = new ArrayList<>();
         for (int i = 0; i < daftarLogAbsensi.size(); i++) {
             modelDashboardAbsensi log = daftarLogAbsensi.get(i);
@@ -191,7 +251,6 @@ public class DashboarAbsensiPanel extends javax.swing.JPanel {
     }
 
     private void loadKehadiranPerKelas() {
-        daftarKehadiranPerKelas = new modelDashboardAbsensi().tampilKehadiranPerKelas();
         containerCArdKehadiranPerKelas.removeAll();
         for (int i = 0; i < daftarKehadiranPerKelas.size(); i++) {
             modelDashboardAbsensi data = daftarKehadiranPerKelas.get(i);

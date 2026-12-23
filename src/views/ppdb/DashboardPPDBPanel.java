@@ -18,7 +18,7 @@ import views.util.UiStyles;
  *
  * @author Al
  */
-public class DashboardPPDBPanel extends javax.swing.JPanel {
+public class DashboardPPDBPanel extends javax.swing.JPanel implements views.util.PanelRefreshable {
 
     private modelDashboardPPDB model;
     //private DecimalFormat df = new DecimalFormat("#,###");
@@ -68,11 +68,14 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
 
     private DataDashboard dataDashboard = new DataDashboard();
     private javax.swing.SwingWorker<DataDashboard, Void> pemuatDashboard;
+    private boolean pemuatanTertunda;
 
     private void loadDashboardData() {
-        if (pemuatDashboard != null) {
-            pemuatDashboard.cancel(true);
+        if (pemuatDashboard != null && !pemuatDashboard.isDone()) {
+            pemuatanTertunda = true;
+            return;
         }
+        pemuatanTertunda = false;
         pemuatDashboard = new javax.swing.SwingWorker<DataDashboard, Void>() {
             @Override
             protected DataDashboard doInBackground() {
@@ -107,8 +110,14 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
                 } catch (java.util.concurrent.ExecutionException e) {
                     System.err.println("Gagal memuat dashboard ppdb: " + e.getCause());
                 }
+                pemuatDashboard = null;
+                if (pemuatanTertunda) {
+                    pemuatanTertunda = false;
+                    loadDashboardData();
+                }
             }
         };
+        views.util.PanelStartupTracker.lacak(pemuatDashboard);
         pemuatDashboard.execute();
     }
 
@@ -341,6 +350,7 @@ public class DashboardPPDBPanel extends javax.swing.JPanel {
         }
     }
 
+    @Override
     public void refreshData() {
         loadDashboardData();
     }

@@ -113,6 +113,7 @@ public class modelScanQR {
                 }
             }
         } catch (SQLException e) {
+            models.DatabaseErrorLogger.catat("gagal mencari siswa dengan token qr", e);
             throw new IllegalStateException("Gagal mencari siswa", e);
         }
         return null;
@@ -142,6 +143,7 @@ public class modelScanQR {
                 }
             }
         } catch (SQLException e) {
+            models.DatabaseErrorLogger.catat("gagal mengambil aturan absensi aktif", e);
             return null;
         }
         return null;
@@ -295,7 +297,7 @@ public class modelScanQR {
                 }
             }
         } catch (SQLException e) {
-            return "Gagal menyimpan absensi: " + e.getMessage();
+            return "Gagal menyimpan absensi: " + models.DatabaseErrorLogger.pesanAman(e);
         }
     }
 }

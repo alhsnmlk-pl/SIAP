@@ -17,9 +17,9 @@ import views.util.UiStyles;
  *
  * @author Al
  */
-public class ModelAddGuru extends javax.swing.JDialog {
+public class ModalFormGuru extends javax.swing.JDialog {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ModelAddGuru.class.getName());
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ModalFormGuru.class.getName());
 
     /**
      * A return status code - returned if Cancel button has been pressed
@@ -33,7 +33,7 @@ public class ModelAddGuru extends javax.swing.JDialog {
     /**
      * Creates new form ModalKonfirmasii
      */
-    public ModelAddGuru(java.awt.Frame parent, boolean modal) {
+    public ModalFormGuru(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         views.util.AppFonts.install();
         initComponents();
@@ -70,6 +70,50 @@ public class ModelAddGuru extends javax.swing.JDialog {
         tMataPelajaran.setText("");
         tTelepon.setText("");
         cJenisKelamin.setSelectedIndex(0);
+    }
+
+    public void setJudul(String judul) {
+        jLabel1.setText(judul);
+    }
+
+    public void setNIP(String value) {
+        if (value == null) {
+            tNIP.setText("");
+        } else {
+            tNIP.setText(value);
+        }
+    }
+
+    public void setNamaGuru(String value) {
+        if (value == null) {
+            tNamaGuru.setText("");
+        } else {
+            tNamaGuru.setText(value);
+        }
+    }
+
+    public void setJenisKelamin(String value) {
+        if ("Perempuan".equalsIgnoreCase(value) || "P".equalsIgnoreCase(value)) {
+            cJenisKelamin.setSelectedItem("Perempuan");
+        } else {
+            cJenisKelamin.setSelectedItem("Laki-Laki");
+        }
+    }
+
+    public void setMataPelajaran(String value) {
+        if (value == null) {
+            tMataPelajaran.setText("");
+        } else {
+            tMataPelajaran.setText(value);
+        }
+    }
+
+    public void setTelepon(String value) {
+        if (value == null) {
+            tTelepon.setText("");
+        } else {
+            tTelepon.setText(value);
+        }
     }
 
 
@@ -367,7 +411,7 @@ public class ModelAddGuru extends javax.swing.JDialog {
         java.awt.EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
-                ModelAddGuru dialog = new ModelAddGuru(new javax.swing.JFrame(), true);
+                ModalFormGuru dialog = new ModalFormGuru(new javax.swing.JFrame(), true);
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
                     public void windowClosing(java.awt.event.WindowEvent e) {

@@ -121,7 +121,7 @@ public class modelAturanAbsensi {
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menambah pengaturan absensi: " + e.getMessage());
+                    "Gagal menambah pengaturan absensi: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -147,7 +147,7 @@ public class modelAturanAbsensi {
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal mengubah pengaturan absensi: " + e.getMessage());
+                    "Gagal mengubah pengaturan absensi: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -176,7 +176,7 @@ public class modelAturanAbsensi {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan pengaturan absensi: " + e.getMessage());
+                    "Gagal menampilkan pengaturan absensi: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftarAturan;
     }
@@ -207,7 +207,7 @@ public class modelAturanAbsensi {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal mengambil aturan absensi: " + e.getMessage());
+                    "Gagal mengambil aturan absensi: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return aturan;
     }

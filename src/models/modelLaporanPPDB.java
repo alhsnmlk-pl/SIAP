@@ -114,7 +114,7 @@ public class modelLaporanPPDB {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
-                "Gagal mengambil laporan pendaftar: " + e.getMessage());
+                "Gagal mengambil laporan pendaftar: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftar;
     }
@@ -143,7 +143,7 @@ public class modelLaporanPPDB {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
-                "Gagal mengambil rekap status: " + e.getMessage());
+                "Gagal mengambil rekap status: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftar;
     }
@@ -164,7 +164,7 @@ public class modelLaporanPPDB {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
-                "Gagal mengambil tahun ajaran: " + e.getMessage());
+                "Gagal mengambil tahun ajaran: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return namaTahun;
     }
@@ -198,7 +198,7 @@ public class modelLaporanPPDB {
             
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
-                "Gagal mengambil tahun pelajaran: " + e.getMessage());
+                "Gagal mengambil tahun pelajaran: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftar;
     }

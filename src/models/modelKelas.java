@@ -110,7 +110,7 @@ public class modelKelas {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah kelas: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah kelas: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -134,7 +134,7 @@ public class modelKelas {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah kelas: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah kelas: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -181,7 +181,7 @@ public class modelKelas {
                 daftar.add(k);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan kelas: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan kelas: " + models.DatabaseErrorLogger.pesanAman(e));
         }
 
         return daftar;

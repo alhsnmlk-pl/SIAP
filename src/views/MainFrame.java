@@ -28,15 +28,19 @@ public class MainFrame extends javax.swing.JFrame {
     private SidebarController sidebarController;
     private SidebarGeser sidebarGeser;
     private Timer timerSidebar;
+    private Timer timerJam;
     private boolean sidebarTerbuka = true;
     private java.awt.CardLayout cardLayout;
     private final java.util.Map<String, javax.swing.JPanel> panelTerdaftar
             = new java.util.HashMap<>();
+    private final java.util.Set<String> panelSiapAwal
+            = new java.util.HashSet<>();
     private views.ppdb.DataPendaftarPanel panelDataPendaftar;
     private views.ppdb.DetailVerifikasiPanel panelDetailVerifikasi;
     private views.master.SiswaPanel panelSiswa;
     private views.master.KelasPanel panelKelas;
     private views.absensi.ScanQRPanel panelScanQR;
+    private boolean pemuatanSemuaPanelBerjalan;
     
 
     /**
@@ -44,6 +48,7 @@ public class MainFrame extends javax.swing.JFrame {
      */
     public MainFrame() {
         views.util.AppFonts.install();
+        views.util.PanelStartupTracker.mulaiPengumpulan();
         initComponents();
         views.util.AppFonts.apply(this);
         lblAvatar.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -542,17 +547,35 @@ public class MainFrame extends javax.swing.JFrame {
     private void startClock() {
         // perbarui tanggal dan jam di header tiap detik
         SimpleDateFormat fmt = new SimpleDateFormat("EEEE, d MMM yyyy · HH.mm 'WIB'", new Locale("id", "ID"));
-        Timer t = new Timer(1000, e -> lblDateTime.setText(fmt.format(new Date())));
-        t.setInitialDelay(0);
-        t.start();
+        if (timerJam != null) {
+            timerJam.stop();
+        }
+        timerJam = new Timer(1000, e -> lblDateTime.setText(fmt.format(new Date())));
+        timerJam.setInitialDelay(0);
+        timerJam.start();
+    }
+
+    @Override
+    public void dispose() {
+        if (timerJam != null) {
+            timerJam.stop();
+        }
+        if (timerSidebar != null) {
+            timerSidebar.stop();
+        }
+        super.dispose();
     }
     
     private void styleScrollBar() { // atur tampilan scroll bar
         JScrollBar scrollBar = scrollBarr.getVerticalScrollBar(); // ambil scroll bar vertikal
-        scrollBar.setBackground(new Color(20, 77, 50)); // atur warna latar scroll bar
+        scrollBarr.setOpaque(false);
+        scrollBarr.getViewport().setOpaque(false);
+        scrollBar.setOpaque(false);
+        scrollBar.setBackground(new Color(0, 0, 0, 0));
         scrollBar.putClientProperty("FlatLaf.style", // atur style pakai flatlaf
                 "width: 8; showButtons: false;"
-                + "track: #144D32; hoverTrackColor: #144D32;"
+                + "track: rgba(0,0,0,0); hoverTrackColor: rgba(0,0,0,0);"
+                + "pressedTrackColor: rgba(0,0,0,0);"
                 + "thumb: #7A9D89; hoverThumbColor: #A8C0B2; pressedThumbColor: #C9D8D0;"
                 + "trackInsets: 0,2,0,2; thumbInsets: 1,2,1,2;"
                 + "trackArc: 999; thumbArc: 999");
@@ -614,87 +637,66 @@ public class MainFrame extends javax.swing.JFrame {
             panel = pabrikPanel.get(nama).get();
             views.util.AppFonts.apply(panel);
             UiStyles.aturMarginInput(panel);
+            UiStyles.aturTinggiInputForm(panel);
             panelTerdaftar.put(nama, panel);
-            if ("dashboardAbsensi".equals(nama) || "dashboardPPDB".equals(nama)
-                    || "dataPendaftar".equals(nama)) {
-                panelContent.add(panel, nama);
-            } else {
-                JScrollPaneHalaman halaman;
-                if ("pengaturanAbsensi".equals(nama)) {
-                    halaman = new JScrollPaneHalaman(panel, true);
-                } else {
-                    halaman = new JScrollPaneHalaman(panel);
-                }
-                panelContent.add(halaman, nama);
-            }
+            panelContent.add(panel, nama);
         }
         return panel;
     }
 
-    private static class JScrollPaneHalaman extends javax.swing.JScrollPane {
-        JScrollPaneHalaman(javax.swing.JPanel panel) {
-            this(panel, false);
+    public void siapkanSemuaPanel(Runnable selesai) {
+        if (!javax.swing.SwingUtilities.isEventDispatchThread()) {
+            javax.swing.SwingUtilities.invokeLater(() -> siapkanSemuaPanel(selesai));
+            return;
         }
-
-        JScrollPaneHalaman(javax.swing.JPanel panel, boolean ikutiLebarViewport) {
-            super(new IsiHalaman(panel, ikutiLebarViewport));
-            setBorder(javax.swing.BorderFactory.createEmptyBorder());
-            setOpaque(false);
-            getViewport().setOpaque(false);
-            getVerticalScrollBar().setUnitIncrement(16);
-            if (ikutiLebarViewport) {
-                setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        if (pemuatanSemuaPanelBerjalan) {
+            return;
+        }
+        pemuatanSemuaPanelBerjalan = true;
+        java.util.List<String> daftarPanel = new java.util.ArrayList<>(pabrikPanel.keySet());
+        java.util.Collections.sort(daftarPanel);
+        final int[] indeksPanel = {0};
+        final boolean[] ppdbDisegarkan = {false};
+        javax.swing.Timer pemuat = new javax.swing.Timer(25, null);
+        pemuat.addActionListener(event -> {
+            if (indeksPanel[0] < daftarPanel.size()) {
+                String namaPanel = daftarPanel.get(indeksPanel[0]);
+                indeksPanel[0]++;
+                javax.swing.JPanel panel = ambilPanel(namaPanel);
+                if (panel instanceof views.ppdb.DataPendaftarPanel) {
+                    ((views.ppdb.DataPendaftarPanel) panel).siapkanDataAwal();
+                }
+                return;
             }
-        }
-    }
-
-    private static class IsiHalaman extends javax.swing.JPanel implements javax.swing.Scrollable {
-        private final boolean ikutiLebarViewport;
-
-        IsiHalaman(javax.swing.JPanel panel) {
-            this(panel, false);
-        }
-
-        IsiHalaman(javax.swing.JPanel panel, boolean ikutiLebarViewport) {
-            super(new java.awt.BorderLayout());
-            this.ikutiLebarViewport = ikutiLebarViewport;
-            setOpaque(false);
-            add(panel, java.awt.BorderLayout.CENTER);
-        }
-
-        @Override
-        public java.awt.Dimension getPreferredScrollableViewportSize() {
-            return getPreferredSize();
-        }
-
-        @Override
-        public int getScrollableUnitIncrement(java.awt.Rectangle area, int arah, int posisi) {
-            return 16;
-        }
-
-        @Override
-        public int getScrollableBlockIncrement(java.awt.Rectangle area, int arah, int posisi) {
-            return Math.max(16, arah == javax.swing.SwingConstants.VERTICAL ? area.height - 16 : area.width - 16);
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportWidth() {
-            if (ikutiLebarViewport) {
-                return true;
+            if (!views.util.PanelStartupTracker.semuaSelesai()) {
+                return;
             }
-            if (getParent() instanceof javax.swing.JViewport) {
-                return ((javax.swing.JViewport) getParent()).getWidth() >= getMinimumSize().width;
+            if (!ppdbDisegarkan[0]) {
+                ppdbDisegarkan[0] = true;
+                String[] panelPPDB = {
+                    "dashboardPPDB", "dataPendaftar", "penempatanKelas",
+                    "kenaikanKelas", "rekapPPDB", "laporanPPDB"
+                };
+                for (String namaPanel : panelPPDB) {
+                    javax.swing.JPanel panel = panelTerdaftar.get(namaPanel);
+                    if (panel instanceof views.util.PanelRefreshable) {
+                        ((views.util.PanelRefreshable) panel).refreshData();
+                    }
+                }
+                return;
             }
-            return false;
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportHeight() {
-            if (getParent() instanceof javax.swing.JViewport) {
-                return ((javax.swing.JViewport) getParent()).getHeight() >= getMinimumSize().height;
+            if (!views.util.PanelStartupTracker.semuaSelesai()) {
+                return;
             }
-            return false;
-        }
+            pemuat.stop();
+            views.util.PanelStartupTracker.akhiriPengumpulan();
+            panelSiapAwal.addAll(daftarPanel);
+            if (selesai != null) {
+                selesai.run();
+            }
+        });
+        pemuat.setCoalesce(true);
+        pemuat.start();
     }
 
     public void perbaruiDashboardPPDB() {
@@ -705,67 +707,21 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
     private void tampilkanPanel(String nama) {
+        tampilkanPanel(nama, true);
+    }
+
+    private void tampilkanPanel(String nama, boolean segarkanData) {
+        boolean panelBaru = !panelTerdaftar.containsKey(nama);
+        boolean sudahDisiapkanAwal = panelSiapAwal.remove(nama);
         javax.swing.JPanel panel = ambilPanel(nama);
         if (panel == null) {
             return;
         }
 
         cardLayout.show(panelContent, nama);
-        java.util.Map<String, Object> pilihanCombo = new java.util.HashMap<>();
-        for (java.lang.reflect.Field field : panel.getClass().getDeclaredFields()) {
-            if (javax.swing.JComboBox.class.isAssignableFrom(field.getType())) {
-                try {
-                    field.setAccessible(true);
-                    javax.swing.JComboBox combo = (javax.swing.JComboBox) field.get(panel);
-                    if (combo != null && combo.getSelectedItem() != null) {
-                        pilihanCombo.put(field.getName(), combo.getSelectedItem());
-                    }
-                } catch (IllegalAccessException e) {
-                    // Lewati komponen yang tidak dapat diakses.
-                }
-            }
-        }
-        
-
-        String[] metodePemuatan = {
-            "loadKelas", "loadFilterKelas", "muatDaftarKelas", "refreshData",
-            "loadTable", "loadRingkasan",
-            "loadStatistik", "loadAnalitikMingguan", "loadStatusKehadiran",
-            "loadLogAbsensi", "loadKehadiranPerKelas", "loadDataSiswa",
-            "tampilkanDataPendaftar", "muatDataProfil", "loadPengaturanPPDB"
-        };
-        for (String namaMetode : metodePemuatan) {
-            try {
-                java.lang.reflect.Method metode = panel.getClass().getDeclaredMethod(namaMetode);
-                metode.setAccessible(true);
-                metode.invoke(panel);
-            } catch (NoSuchMethodException e) {
-                // Panel tidak memiliki metode pemuatan dengan nama ini.
-            } catch (ReflectiveOperationException e) {
-                System.err.println("Gagal memuat ulang panel " + nama + ": " + e.getMessage());
-            }
-        }
-
-        for (java.util.Map.Entry<String, Object> pilihan : pilihanCombo.entrySet()) {
-            try {
-                java.lang.reflect.Field field = panel.getClass().getDeclaredField(pilihan.getKey());
-                field.setAccessible(true);
-                javax.swing.JComboBox combo = (javax.swing.JComboBox) field.get(panel);
-                combo.setSelectedItem(pilihan.getValue());
-            } catch (ReflectiveOperationException e) {
-                // Lewati filter yang sudah tidak tersedia.
-            }
-        }
-
-        if (pilihanCombo.size() > 0) {
-            try {
-                java.lang.reflect.Method metode = panel.getClass().getDeclaredMethod("loadTable");
-                metode.setAccessible(true);
-                metode.invoke(panel);
-            } catch (NoSuchMethodException e) {
-                // Panel tidak memiliki tabel untuk dimuat ulang.
-            } catch (ReflectiveOperationException e) {
-                System.err.println("Gagal memuat ulang tabel panel " + nama + ": " + e.getMessage());
+        if (panel instanceof views.util.PanelRefreshable) {
+            if (segarkanData && !panelBaru && !sudahDisiapkanAwal) {
+                ((views.util.PanelRefreshable) panel).refreshData();
             }
         }
     }
@@ -774,7 +730,7 @@ public class MainFrame extends javax.swing.JFrame {
         panelSiswa = (views.master.SiswaPanel) ambilPanel("siswa");
         panelSiswa.tampilkanSiswaKelas(idKelas, namaKelas);
         sidebarController.setActiveMenu(btnChildSiswa1);
-        tampilkanPanel("siswa");
+        tampilkanPanel("siswa", false);
     }
     
 
@@ -2026,7 +1982,13 @@ public class MainFrame extends javax.swing.JFrame {
         pengguna.logout();
         
         LoginFrame login = new LoginFrame();
-        login.setExtendedState(this.getExtendedState());
+        int state = getExtendedState();
+        if ((state & java.awt.Frame.MAXIMIZED_BOTH) == java.awt.Frame.MAXIMIZED_BOTH) {
+            login.setExtendedState(java.awt.Frame.MAXIMIZED_BOTH);
+        } else {
+            login.setExtendedState(java.awt.Frame.NORMAL);
+            login.setBounds(getBounds());
+        }
         login.setVisible(true);
         dispose(); 
     }//GEN-LAST:event_btnLogoutActionPerformed
@@ -2303,7 +2265,8 @@ public class MainFrame extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new MainFrame().setVisible(true));
+        java.awt.EventQueue.invokeLater(() ->
+                views.util.StartupPemuatan.buka(null, mainFrame -> mainFrame.setVisible(true)));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

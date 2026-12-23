@@ -109,7 +109,7 @@ public class modelGuru extends Orang {
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah guru: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah guru: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -138,7 +138,7 @@ public class modelGuru extends Orang {
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah guru: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah guru: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -159,7 +159,7 @@ public class modelGuru extends Orang {
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menghapus guru: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menghapus guru: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -191,7 +191,7 @@ public class modelGuru extends Orang {
             }
 
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan data guru: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan data guru: " + models.DatabaseErrorLogger.pesanAman(e));
         }
 
         return daftar;
@@ -228,7 +228,7 @@ public class modelGuru extends Orang {
                 daftar.add(guru);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mencari guru: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mencari guru: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftar;
     }

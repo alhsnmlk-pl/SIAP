@@ -8,8 +8,10 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 import models.modelRekapPPDB;
+import views.util.PanelRefreshable;
 import views.util.StyleTabel;
 import views.util.UiStyles;
 
@@ -17,9 +19,21 @@ import views.util.UiStyles;
  *
  * @author Al
  */
-public class RekapPPDBPanel extends javax.swing.JPanel {
+public class RekapPPDBPanel extends javax.swing.JPanel implements PanelRefreshable {
 
     private List<modelRekapPPDB> daftarRekapPPDB = new ArrayList<>();
+    private SwingWorker<DataRekapPPDB, Void> pemuatRekap;
+    private boolean pemuatanTertunda;
+
+    private static class DataRekapPPDB {
+        private List<modelRekapPPDB> daftar;
+        private modelRekapPPDB ringkasan;
+
+        private DataRekapPPDB(List<modelRekapPPDB> daftar, modelRekapPPDB ringkasan) {
+            this.daftar = daftar;
+            this.ringkasan = ringkasan;
+        }
+    }
 
     /**
      * Creates new form RekapPPDBPanel
@@ -38,8 +52,48 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         UiStyles.setRoundedPanel(jPanel17, 16, 16, 16, 16, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel4, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setSecondaryButton(btnEksporExcel);
-        loadTable();
-        loadRingkasan();
+        refreshData();
+    }
+
+    @Override
+    public void refreshData() {
+        if (pemuatRekap != null && !pemuatRekap.isDone()) {
+            pemuatanTertunda = true;
+            return;
+        }
+        pemuatanTertunda = false;
+        btnEksporExcel.setEnabled(false);
+        SwingWorker<DataRekapPPDB, Void> worker = new SwingWorker<DataRekapPPDB, Void>() {
+            @Override
+            protected DataRekapPPDB doInBackground() {
+                List<modelRekapPPDB> daftar = new modelRekapPPDB().tampilRekapPeriodeAktif();
+                modelRekapPPDB ringkasan = new modelRekapPPDB().tampilRingkasanPeriodeAktif();
+                return new DataRekapPPDB(daftar, ringkasan);
+            }
+
+            @Override
+            protected void done() {
+                if (this != pemuatRekap) {
+                    return;
+                }
+                btnEksporExcel.setEnabled(true);
+                try {
+                    DataRekapPPDB data = get();
+                    daftarRekapPPDB = data.daftar;
+                    tampilkanTable();
+                    tampilkanRingkasan(data.ringkasan);
+                } catch (Exception ex) {
+                    views.dialog.info.ModalGagal.showGagal(RekapPPDBPanel.this,
+                            "Gagal", "Data rekap PPDB gagal dimuat.");
+                }
+                if (pemuatanTertunda) {
+                    refreshData();
+                }
+            }
+        };
+        pemuatRekap = worker;
+        views.util.PanelStartupTracker.lacak(worker);
+        worker.execute();
     }
 
     /**
@@ -55,7 +109,6 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         jPanel12 = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
         jPanel14 = new javax.swing.JPanel();
-        jMonthChooser1 = new com.toedter.calendar.JMonthChooser();
         pnlHeader = new javax.swing.JPanel();
         lblHeader = new javax.swing.JLabel();
         lblHeader1 = new javax.swing.JLabel();
@@ -358,14 +411,33 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
                 return;
             }
         }
-        if (views.util.CetakExcel.exportToExcelSimple(tblRekapPPDB, tujuan.getAbsolutePath(), "Rekap PPDB")) {
-            views.dialog.info.ModalInformasi.showMessage(this, "Berhasil", "Rekap PPDB berhasil diekspor");
-        }
+        javax.swing.JTable tabelEkspor = salinTabel(tblRekapPPDB);
+        String lokasiEkspor = tujuan.getAbsolutePath();
+        btnEksporExcel.setEnabled(false);
+        new SwingWorker<Boolean, Void>() {
+            @Override
+            protected Boolean doInBackground() {
+                return views.util.CetakExcel.exportToExcelSimple(
+                        tabelEkspor, lokasiEkspor, "Rekap PPDB");
+            }
+
+            @Override
+            protected void done() {
+                btnEksporExcel.setEnabled(true);
+                try {
+                    if (get()) {
+                        views.dialog.info.ModalInformasi.showMessage(RekapPPDBPanel.this,
+                                "Berhasil", "Rekap PPDB berhasil diekspor");
+                    }
+                } catch (Exception ex) {
+                    views.dialog.info.ModalGagal.showGagal(RekapPPDBPanel.this,
+                            "Gagal", "Rekap PPDB gagal diekspor.");
+                }
+            }
+        }.execute();
     }//GEN-LAST:event_btnEksporExcelActionPerformed
 
-    private void loadTable() {
-        daftarRekapPPDB = new modelRekapPPDB().tampilRekapPeriodeAktif();
-
+    private void tampilkanTable() {
         DefaultTableModel tabel = new DefaultTableModel();
         tabel.addColumn("Asal Sekolah");
         tabel.addColumn("Pendaftar");
@@ -392,8 +464,7 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         tblRekapPPDB.clearSelection();
     }
 
-    private void loadRingkasan() {
-        modelRekapPPDB ringkasan = new modelRekapPPDB().tampilRingkasanPeriodeAktif();
+    private void tampilkanRingkasan(modelRekapPPDB ringkasan) {
         if (ringkasan == null) {
             lblHeader1.setText("Tidak ada periode PPDB aktif");
             lblKuota.setText("0");
@@ -420,6 +491,24 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
         jLabel22.setText("Pendaftar pada periode aktif");
     }
 
+    private javax.swing.JTable salinTabel(javax.swing.JTable sumber) {
+        DefaultTableModel modelSumber = (DefaultTableModel) sumber.getModel();
+        DefaultTableModel modelSalinan = new DefaultTableModel();
+        Object[] namaKolom = new Object[modelSumber.getColumnCount()];
+        for (int kolom = 0; kolom < modelSumber.getColumnCount(); kolom++) {
+            namaKolom[kolom] = modelSumber.getColumnName(kolom);
+        }
+        modelSalinan.setColumnIdentifiers(namaKolom);
+        for (int baris = 0; baris < modelSumber.getRowCount(); baris++) {
+            Object[] nilai = new Object[modelSumber.getColumnCount()];
+            for (int kolom = 0; kolom < modelSumber.getColumnCount(); kolom++) {
+                nilai[kolom] = modelSumber.getValueAt(baris, kolom);
+            }
+            modelSalinan.addRow(nilai);
+        }
+        return new javax.swing.JTable(modelSalinan);
+    }
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnEksporExcel;
@@ -431,7 +520,6 @@ public class RekapPPDBPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel22;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
-    private com.toedter.calendar.JMonthChooser jMonthChooser1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel11;

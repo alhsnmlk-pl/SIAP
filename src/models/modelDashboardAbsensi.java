@@ -221,7 +221,7 @@ public class modelDashboardAbsensi {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan ringkasan dashboard absensi: " + e.getMessage());
+                    "Gagal menampilkan ringkasan dashboard absensi: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return new modelDashboardAbsensi();
     }
@@ -256,7 +256,7 @@ public class modelDashboardAbsensi {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan kehadiran per kelas: " + e.getMessage());
+                    "Gagal menampilkan kehadiran per kelas: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftar;
     }
@@ -285,7 +285,7 @@ public class modelDashboardAbsensi {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan analitik mingguan: " + e.getMessage());
+                    "Gagal menampilkan analitik mingguan: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftar;
     }

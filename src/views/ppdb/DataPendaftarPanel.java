@@ -15,7 +15,7 @@ import views.util.UiStyles;
  *
  * @author Al
  */
-public class DataPendaftarPanel extends javax.swing.JPanel {
+public class DataPendaftarPanel extends javax.swing.JPanel implements views.util.PanelRefreshable {
 
     private List<String[]> dataPendaftarGoogleForms = new ArrayList<>();
     private boolean sudahMuat = false;
@@ -40,13 +40,23 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
         addHierarchyListener(e -> {
             boolean berubahTampil = (e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0;
             if (berubahTampil && isShowing() && !sudahMuat) {
-                sudahMuat = true;
-                SinkronGoogleForms.ikutiAtauMuat(this::terapkanHasilSinkron);
+                siapkanDataAwal();
             }
         });
     }
 
+    public void siapkanDataAwal() {
+        if (sudahMuat) {
+            return;
+        }
+        sudahMuat = true;
+        SinkronGoogleForms.ikutiAtauMuat(this::terapkanHasilSinkron);
+    }
+
     void tampilkanDataPendaftar() {
+        if (cStatus.getSelectedItem() == null) {
+            return;
+        }
         String statusDipilih = cStatus.getSelectedItem().toString();
 
         DefaultTableModel tabel = new DefaultTableModel() {
@@ -79,6 +89,11 @@ public class DataPendaftarPanel extends javax.swing.JPanel {
 
         tblPendaftar.setModel(tabel);
         lblJumlahPendaftar.setText("Daftar Pendaftar (" + tabel.getRowCount() + ")");
+    }
+
+    @Override
+    public void refreshData() {
+        tampilkanDataPendaftar();
     }
 
     private String tanggalTanpaWaktu(String tanggal) {

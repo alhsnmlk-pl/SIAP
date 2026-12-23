@@ -55,7 +55,7 @@ public class ModalResetSandi extends javax.swing.JDialog {
             }
         });
 
-        UiStyles.sesuaikanDialogInput(this);
+        //UiStyles.sesuaikanDialogInput(this);
     }
 
     /**

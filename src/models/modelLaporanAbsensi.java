@@ -166,7 +166,7 @@ public class modelLaporanAbsensi {
                 }
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengambil laporan harian: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengambil laporan harian: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftar;
     }
@@ -234,7 +234,7 @@ public class modelLaporanAbsensi {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
-                "Gagal mengambil laporan bulanan: " + e.getMessage());
+                "Gagal mengambil laporan bulanan: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftar;
     }
@@ -304,7 +304,7 @@ public class modelLaporanAbsensi {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
-                "Gagal mengambil laporan per kelas: " + e.getMessage());
+                "Gagal mengambil laporan per kelas: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftar;
     }
@@ -361,7 +361,7 @@ public class modelLaporanAbsensi {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
-                "Gagal mengambil laporan per siswa: " + e.getMessage());
+                "Gagal mengambil laporan per siswa: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftar;
     }
@@ -392,7 +392,7 @@ public class modelLaporanAbsensi {
                 }
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", models.DatabaseErrorLogger.pesanAman(e));
         }
         return null;
     }
@@ -411,7 +411,7 @@ public class modelLaporanAbsensi {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
-                "Gagal mengambil tahun ajaran: " + e.getMessage());
+                "Gagal mengambil tahun ajaran: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return namaTahun;
     }
@@ -444,7 +444,7 @@ public class modelLaporanAbsensi {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal mengambil daftar semester: " + e.getMessage());
+                    "Gagal mengambil daftar semester: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftar;
     }
@@ -521,7 +521,7 @@ public class modelLaporanAbsensi {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal mengambil laporan per semester: " + e.getMessage());
+                    "Gagal mengambil laporan per semester: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftar;
     }

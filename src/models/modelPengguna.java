@@ -146,7 +146,7 @@ public class modelPengguna extends Orang {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah pengguna: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah pengguna: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -191,7 +191,7 @@ public class modelPengguna extends Orang {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah pengguna: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah pengguna: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -210,7 +210,7 @@ public class modelPengguna extends Orang {
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menghapus pengguna: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menghapus pengguna: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -244,7 +244,7 @@ public class modelPengguna extends Orang {
                 daftar.add(pengguna);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan pengguna: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan pengguna: " + models.DatabaseErrorLogger.pesanAman(e));
         }
 
         return daftar;
@@ -284,7 +284,7 @@ public class modelPengguna extends Orang {
                 daftar.add(pengguna);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mencari pengguna: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mencari pengguna: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftar;
     }
@@ -342,7 +342,7 @@ public class modelPengguna extends Orang {
                     psUpdate.executeUpdate();
                     // Setelah UPDATE ini, trigger otomatis INSERT ke log_login
                 } catch (SQLException e) {
-                    System.err.println("Warning: Gagal update last_login: " + e.getMessage());
+                    System.err.println("Warning: Gagal update last_login: " + models.DatabaseErrorLogger.pesanAman(e));
                 }
                 
                 // simpan session jika remember me dicentang
@@ -362,7 +362,7 @@ public class modelPengguna extends Orang {
                 return false;
             }
         } catch (SQLException e) {
-            System.out.println("Username dan Password Salahhh: " + e.getMessage());
+            System.out.println("Username dan Password Salahhh: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return false;
     }
@@ -410,7 +410,7 @@ public class modelPengguna extends Orang {
             views.dialog.info.ModalGagal.showGagal(
                     null,
                     "Gagal",
-                    "Gagal mengambil profil: " + e.getMessage()
+                    "Gagal mengambil profil: " + models.DatabaseErrorLogger.pesanAman(e)
             );
         }
 
@@ -477,7 +477,7 @@ public class modelPengguna extends Orang {
             }
 
         } catch (SQLException e) {
-            System.err.println("Gagal mengubah profil: " + e.getMessage());
+            System.err.println("Gagal mengubah profil: " + models.DatabaseErrorLogger.pesanAman(e));
         }
 
         return false;

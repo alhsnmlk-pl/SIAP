@@ -8,27 +8,45 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import javax.swing.SwingWorker;
 import javax.swing.Timer;
 import models.modelAbsensi;
 import models.modelKelas;
 import models.modelSiswa;
 import models.session;
 import views.component.CardSiswaManual;
+import views.util.PanelRefreshable;
 import views.util.UiStyles;
 
 /**
  *
  * @author Al
  */
-public class ManualAbsensiPanel extends javax.swing.JPanel {
+public class ManualAbsensiPanel extends javax.swing.JPanel implements PanelRefreshable {
 
     private List<modelSiswa> daftarSiswa = new ArrayList<>();
+    private List<modelKelas> daftarKelas = new ArrayList<>();
     private CardSiswaManual cardTerpilih = null;
     private String modeAbsensi = "Berangkat";
     private Timer timerWaktu = null;
     private Timer timerAlamat;
     private long mulaiAnimasiAlamat;
     private int jarakAnimasiAlamat;
+    private SwingWorker<DataSiswaManual, Void> pemuatData;
+    private boolean pemuatanTertunda;
+    private boolean kelasPerluDiperbarui;
+    private boolean memuatFilter;
+    private final Timer timerPencarian = new Timer(250, event -> loadDataSiswa());
+
+    private static class DataSiswaManual {
+        private List<modelKelas> kelas;
+        private List<modelSiswa> siswa;
+
+        private DataSiswaManual(List<modelKelas> kelas, List<modelSiswa> siswa) {
+            this.kelas = kelas;
+            this.siswa = siswa;
+        }
+    }
 
     public ManualAbsensiPanel() {
         initComponents();
@@ -71,9 +89,14 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
             }
         });
 
-        loadKelas();
-        loadDataSiswa();
+        timerPencarian.setRepeats(false);
+        refreshData();
         reset();
+    }
+
+    @Override
+    public void refreshData() {
+        mulaiPemuatan(true);
     }
 
     // bungkus daftar siswa agar sudut dan scrollbar tetap rapi
@@ -208,13 +231,7 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
     }
 
     private void loadKelas() {
-        cKelas.removeAllItems();
-        cKelas.addItem("Semua Kelas");
-        List<modelKelas> daftarKelas = new modelKelas().tampilSemua();
-        for (int i = 0; i < daftarKelas.size(); i++) {
-            cKelas.addItem(daftarKelas.get(i).getNamaKelas());
-        }
-        cKelas.setSelectedIndex(0);
+        refreshData();
     }
 
     private void loadDataSiswa() {
@@ -222,37 +239,104 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
         if (pilihanKelas == null) {
             return;
         }
-        String namaKelas = pilihanKelas.toString();
+        mulaiPemuatan(false);
+    }
+
+    private void mulaiPemuatan(boolean perbaruiKelas) {
+        if (pemuatData != null && !pemuatData.isDone()) {
+            pemuatanTertunda = true;
+            kelasPerluDiperbarui = kelasPerluDiperbarui || perbaruiKelas;
+            return;
+        }
+        pemuatanTertunda = false;
+        kelasPerluDiperbarui = false;
+        Object pilihan = cKelas.getSelectedItem();
+        String namaKelas = "Semua Kelas";
+        if (pilihan != null) {
+            namaKelas = pilihan.toString();
+        }
         String kataKunci = tCariAbsensiManual.getText().trim();
-        modelKelas kelasFilter = null;
-        
-        if (namaKelas.equals("Semua Kelas") == false) {
-            List<modelKelas> daftarKelas = new modelKelas().tampilSemua();
-            for (int i = 0; i < daftarKelas.size(); i++) {
-                if (daftarKelas.get(i).getNamaKelas().equals(namaKelas)) {
-                    kelasFilter = daftarKelas.get(i);
-                    break;
+        boolean ambilKelas = perbaruiKelas || daftarKelas.isEmpty();
+        String namaKelasDipilih = namaKelas;
+        String pencarian = kataKunci;
+        SwingWorker<DataSiswaManual, Void> worker = new SwingWorker<DataSiswaManual, Void>() {
+            @Override
+            protected DataSiswaManual doInBackground() {
+                List<modelKelas> kelasTersedia = daftarKelas;
+                if (ambilKelas) {
+                    kelasTersedia = new modelKelas().tampilSemua();
+                }
+                modelKelas kelasFilter = null;
+                if (namaKelasDipilih.equals("Semua Kelas") == false) {
+                    for (modelKelas kelas : kelasTersedia) {
+                        if (kelas.getNamaKelas().equals(namaKelasDipilih)) {
+                            kelasFilter = kelas;
+                            break;
+                        }
+                    }
+                }
+                modelSiswa model = new modelSiswa();
+                List<modelSiswa> siswa;
+                if (kelasFilter == null) {
+                    if (pencarian.isEmpty()) {
+                        siswa = model.tampilSemuaSiswaYangMemilikiKelas();
+                    } else {
+                        siswa = model.cariSiswaYangMemilikiKelas(pencarian);
+                    }
+                } else if (pencarian.isEmpty()) {
+                    siswa = model.tampilBerdasarkanKelas(kelasFilter.getIdKelas());
+                } else {
+                    siswa = model.cariSiswa(pencarian, kelasFilter.getIdKelas());
+                }
+                return new DataSiswaManual(kelasTersedia, siswa);
+            }
+
+            @Override
+            protected void done() {
+                if (this != pemuatData) {
+                    return;
+                }
+                try {
+                    DataSiswaManual data = get();
+                    daftarKelas = data.kelas;
+                    if (ambilKelas) {
+                        perbaruiComboKelas(namaKelasDipilih);
+                    }
+                    tampilkanSiswa(data.siswa);
+                } catch (Exception ex) {
+                    views.dialog.info.ModalGagal.showGagal(ManualAbsensiPanel.this,
+                            "Gagal", "Data siswa gagal dimuat.");
+                }
+                if (pemuatanTertunda) {
+                    boolean perbarui = kelasPerluDiperbarui;
+                    mulaiPemuatan(perbarui);
                 }
             }
-        }
-        
-        modelSiswa model = new modelSiswa();
-        if (kelasFilter == null) {
-            // Semua Kelas: hanya tampilkan siswa yang memiliki kelas di semester aktif
-            if (kataKunci.isEmpty()) {
-                daftarSiswa = model.tampilSemuaSiswaYangMemilikiKelas();
-            } else {
-                daftarSiswa = model.cariSiswaYangMemilikiKelas(kataKunci);
+        };
+        pemuatData = worker;
+        views.util.PanelStartupTracker.lacak(worker);
+        worker.execute();
+    }
+
+    private void perbaruiComboKelas(String namaKelasDipilih) {
+        memuatFilter = true;
+        try {
+            cKelas.removeAllItems();
+            cKelas.addItem("Semua Kelas");
+            for (modelKelas kelas : daftarKelas) {
+                cKelas.addItem(kelas.getNamaKelas());
             }
-        } else {
-            // Kelas spesifik
-            if (kataKunci.isEmpty()) {
-                daftarSiswa = model.tampilBerdasarkanKelas(kelasFilter.getIdKelas());
-            } else {
-                daftarSiswa = model.cariSiswa(kataKunci, kelasFilter.getIdKelas());
+            cKelas.setSelectedItem(namaKelasDipilih);
+            if (cKelas.getSelectedIndex() < 0) {
+                cKelas.setSelectedIndex(0);
             }
+        } finally {
+            memuatFilter = false;
         }
-        
+    }
+
+    private void tampilkanSiswa(List<modelSiswa> siswaTerpilih) {
+        daftarSiswa = siswaTerpilih;
         if (cardTerpilih != null) {
             cardTerpilih.setTerpilih(false);
             cardTerpilih = null;
@@ -435,6 +519,7 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
     }
 
     private void reset() {
+        timerPencarian.stop();
         if (cardTerpilih != null) {
             cardTerpilih.setTerpilih(false);
             cardTerpilih = null;
@@ -921,11 +1006,13 @@ public class ManualAbsensiPanel extends javax.swing.JPanel {
 
 
     private void cKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelasActionPerformed
-        loadDataSiswa();
+        if (!memuatFilter) {
+            loadDataSiswa();
+        }
     }//GEN-LAST:event_cKelasActionPerformed
 
     private void tCariAbsensiManualKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariAbsensiManualKeyReleased
-        loadDataSiswa();
+        timerPencarian.restart();
     }//GEN-LAST:event_tCariAbsensiManualKeyReleased
 
     private void bSimpanAbsensiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bSimpanAbsensiActionPerformed

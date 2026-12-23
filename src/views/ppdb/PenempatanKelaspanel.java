@@ -6,6 +6,8 @@ package views.ppdb;
 
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.SwingWorker;
+import javax.swing.Timer;
 import javax.swing.DefaultListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 import models.modelKelas;
@@ -13,14 +15,22 @@ import models.modelPendaftar;
 import models.modelSiswa;
 import views.util.StyleTabel;
 import views.util.UiStyles;
+import views.util.PanelRefreshable;
 
 /**
  *
  * @author Al
  */
-public class PenempatanKelaspanel extends javax.swing.JPanel {
+public class PenempatanKelaspanel extends javax.swing.JPanel implements PanelRefreshable {
 
     private List<modelPendaftar> daftarPendaftar = new ArrayList<>();
+    private List<modelKelas> daftarKelas = new ArrayList<>();
+    private SwingWorker<List<modelKelas>, Void> pemuatKelas;
+    private SwingWorker<List<modelPendaftar>, Void> pemuatPendaftar;
+    private boolean kelasTertunda;
+    private boolean pendaftarTertunda;
+    private boolean memuatFilter;
+    private final Timer timerPencarian = new Timer(250, event -> loadTable());
 
     /**
      * Creates new form PenempatanKelaspanel
@@ -43,64 +53,123 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
         // izinkan pilih banyak baris sekaligus
         tblSiswaBaru.setSelectionMode(DefaultListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         
-        loadKelas();
-        loadTable();
+        timerPencarian.setRepeats(false);
+        refreshData();
         buttonAktif();
     }
 
-    void loadKelas() {
-        // ambil semua data kelas dari database
-        modelKelas model = new modelKelas();
-        List<modelKelas> daftarKelas = model.tampilSemua();
+    @Override
+    public void refreshData() {
+        loadKelas();
+        loadTable();
+    }
 
-        // reset dan isi combo box kelas tujuan
-        cKelastujuan.removeAllItems();
-        cKelastujuan.addItem("-");
-        
-        for (int i = 0; i < daftarKelas.size(); i++) {
-            String tingkat = daftarKelas.get(i).getTingkat();
-            // hanya tampilkan kelas vii
-            if ("VII".equals(tingkat)) {
-                cKelastujuan.addItem(daftarKelas.get(i).getNamaKelas());
-            }
+    void loadKelas() {
+        if (pemuatKelas != null && !pemuatKelas.isDone()) {
+            kelasTertunda = true;
+            return;
         }
-        
-        cKelastujuan.setSelectedIndex(0);
+        kelasTertunda = false;
+        SwingWorker<List<modelKelas>, Void> worker = new SwingWorker<List<modelKelas>, Void>() {
+            @Override
+            protected List<modelKelas> doInBackground() {
+                return new modelKelas().tampilSemua();
+            }
+
+            @Override
+            protected void done() {
+                if (this != pemuatKelas) {
+                    return;
+                }
+                try {
+                    List<modelKelas> kelasTersedia = get();
+                    daftarKelas = kelasTersedia;
+                    Object pilihan = cKelastujuan.getSelectedItem();
+                    memuatFilter = true;
+                    try {
+                        cKelastujuan.removeAllItems();
+                        cKelastujuan.addItem("-");
+                        for (modelKelas kelas : kelasTersedia) {
+                            if ("VII".equals(kelas.getTingkat())) {
+                                cKelastujuan.addItem(kelas.getNamaKelas());
+                            }
+                        }
+                        cKelastujuan.setSelectedItem(pilihan);
+                        if (cKelastujuan.getSelectedIndex() < 0) {
+                            cKelastujuan.setSelectedIndex(0);
+                        }
+                    } finally {
+                        memuatFilter = false;
+                    }
+                } catch (Exception ex) {
+                    views.dialog.info.ModalGagal.showGagal(PenempatanKelaspanel.this,
+                            "Gagal", "Data kelas gagal dimuat.");
+                }
+                if (kelasTertunda) {
+                    loadKelas();
+                }
+            }
+        };
+        pemuatKelas = worker;
+        views.util.PanelStartupTracker.lacak(worker);
+        worker.execute();
     }
     
     void loadTable() {
-        modelPendaftar model = new modelPendaftar();
-        String kataKunci = tCariSiswaBaru.getText().trim();
-        
-        // ambil pendaftar diterima yang belum ditempatkan
-        List<modelPendaftar> semuaPendaftar = model.tampilDiterimaBelumDitempatkan();
-        
-        // filter berdasarkan pencarian jika ada
-        if (kataKunci.isEmpty()) {
-            daftarPendaftar = semuaPendaftar;
-        } else {
-            daftarPendaftar = new ArrayList<>();
-            String kataKunciLower = kataKunci.toLowerCase();
-            
-            for (int i = 0; i < semuaPendaftar.size(); i++) {
-                String nama = "";
-                if (semuaPendaftar.get(i).getNamaLengkap() != null) {
-                    nama = semuaPendaftar.get(i).getNamaLengkap().toLowerCase();
+        if (pemuatPendaftar != null && !pemuatPendaftar.isDone()) {
+            pendaftarTertunda = true;
+            return;
+        }
+        pendaftarTertunda = false;
+        String kataKunci = tCariSiswaBaru.getText().trim().toLowerCase();
+        String pencarian = kataKunci;
+        SwingWorker<List<modelPendaftar>, Void> worker = new SwingWorker<List<modelPendaftar>, Void>() {
+            @Override
+            protected List<modelPendaftar> doInBackground() {
+                List<modelPendaftar> semuaPendaftar = new modelPendaftar().tampilDiterimaBelumDitempatkan();
+                if (pencarian.isEmpty()) {
+                    return semuaPendaftar;
                 }
-                
-               
-                
-                String nisn = "";
-                if (semuaPendaftar.get(i).getNisn() != null) {
-                    nisn = semuaPendaftar.get(i).getNisn().toLowerCase();
+                List<modelPendaftar> hasil = new ArrayList<>();
+                for (modelPendaftar pendaftar : semuaPendaftar) {
+                    String nama = "";
+                    if (pendaftar.getNamaLengkap() != null) {
+                        nama = pendaftar.getNamaLengkap().toLowerCase();
+                    }
+                    String nisn = "";
+                    if (pendaftar.getNisn() != null) {
+                        nisn = pendaftar.getNisn().toLowerCase();
+                    }
+                    if (nama.contains(pencarian) || nisn.contains(pencarian)) {
+                        hasil.add(pendaftar);
+                    }
                 }
-                
-                // tambahkan ke hasil jika nama nomor atau nisn cocok
-                if (nama.contains(kataKunciLower) || nisn.contains(kataKunciLower)) {
-                    daftarPendaftar.add(semuaPendaftar.get(i));
+                return hasil;
+            }
+
+            @Override
+            protected void done() {
+                if (this != pemuatPendaftar) {
+                    return;
+                }
+                try {
+                    tampilkanPendaftar(get());
+                } catch (Exception ex) {
+                    views.dialog.info.ModalGagal.showGagal(PenempatanKelaspanel.this,
+                            "Gagal", "Data pendaftar gagal dimuat.");
+                }
+                if (pendaftarTertunda) {
+                    loadTable();
                 }
             }
-        }
+        };
+        pemuatPendaftar = worker;
+        views.util.PanelStartupTracker.lacak(worker);
+        worker.execute();
+    }
+
+    private void tampilkanPendaftar(List<modelPendaftar> hasil) {
+        daftarPendaftar = hasil;
 
         // buat model tabel baru
         DefaultTableModel tabel = new DefaultTableModel();
@@ -145,12 +214,9 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
 
         // cari objek kelas berdasarkan nama kelas terpilih
         String namaKelas = cKelastujuan.getSelectedItem().toString();
-        modelKelas model = new modelKelas();
-        List<modelKelas> daftarKelas = model.tampilSemua();
-        
-        for (int i = 0; i < daftarKelas.size(); i++) {
-            if (daftarKelas.get(i).getNamaKelas().equals(namaKelas)) {
-                return daftarKelas.get(i);
+        for (modelKelas kelas : daftarKelas) {
+            if (kelas.getNamaKelas().equals(namaKelas)) {
+                return kelas;
             }
         }
         return null;
@@ -559,12 +625,14 @@ public class PenempatanKelaspanel extends javax.swing.JPanel {
 
     private void tCariSiswaBaruKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariSiswaBaruKeyReleased
         // muat ulang tabel dengan hasil filter pencarian
-        loadTable();
+        timerPencarian.restart();
     }//GEN-LAST:event_tCariSiswaBaruKeyReleased
 
     private void cKelastujuanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cKelastujuanActionPerformed
         // update status tombol saat kelas tujuan berubah
-        buttonAktif();
+        if (!memuatFilter) {
+            buttonAktif();
+        }
     }//GEN-LAST:event_cKelastujuanActionPerformed
 
     private void tblSiswaBaruMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblSiswaBaruMouseClicked

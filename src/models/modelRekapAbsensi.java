@@ -130,7 +130,7 @@ public class modelRekapAbsensi {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan rekap absensi: " + e.getMessage());
+                    "Gagal menampilkan rekap absensi: " + models.DatabaseErrorLogger.pesanAman(e));
         }
 
         return daftar;

@@ -89,6 +89,7 @@ public class ModalInformasi extends javax.swing.JDialog {
         javax.swing.JPasswordField passwordField = new javax.swing.JPasswordField();
         passwordField.setMargin(new java.awt.Insets(0, 16, 0, 16));
         passwordField.setPreferredSize(new java.awt.Dimension(380, 40));
+        UiStyles.aturTinggiInputForm(passwordField);
 
         javax.swing.JPanel content = new javax.swing.JPanel(new java.awt.BorderLayout(0, 12));
         content.setOpaque(false);

@@ -10,16 +10,39 @@ import models.modelLaporanPPDB;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
+import views.util.PanelRefreshable;
 /**
  *
  * @author Al
  */
-public class LaporanPPDBPanel extends javax.swing.JPanel {
+public class LaporanPPDBPanel extends javax.swing.JPanel implements PanelRefreshable {
 
     private List<modelLaporanPPDB> daftarLaporan = new ArrayList<>();
+    private List<Object[]> daftarPeriode = new ArrayList<>();
     private boolean memuatFilter;
     private String idPeriodeTerpilih;
+    private SwingWorker<List<Object[]>, Void> pemuatPeriode;
+    private SwingWorker<DataLaporanPPDB, Void> pemuatLaporan;
+    private boolean pemuatanPeriodeTertunda;
+    private boolean pemuatanLaporanTertunda;
+    private long revisiFilterLaporan;
+
+    private static class DataLaporanPPDB {
+        private List<modelLaporanPPDB> daftar;
+        private DefaultTableModel tabel;
+        private String judul;
+        private String info;
+
+        private DataLaporanPPDB(List<modelLaporanPPDB> daftar, DefaultTableModel tabel,
+                String judul, String info) {
+            this.daftar = daftar;
+            this.tabel = tabel;
+            this.judul = judul;
+            this.info = info;
+        }
+    }
 
     /**
      * Creates new form LaporanPPDB
@@ -27,7 +50,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
     public LaporanPPDBPanel() {
         // siapin tampilan panel laporan PPDB
         initComponents();
-        UiStyles.setSvgIcon(btnCetakPDF, "IconPrint.svg");
+        UiStyles.setSvgIcon(btnCetakPDF,"IconPrintDisable.svg", "IconPrint.svg");
         StyleTabel.pasang(jPanel10,tblLaporanPPDB, 100, 220, 150, 160);
         UiStyles.setRoundedPanel(jPanel2, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
         UiStyles.setRoundedPanel(jPanel3, 0, 0, 0, 0, 32, "#ECEDEB", 1f);
@@ -57,27 +80,83 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         );
 
         // load periode PPDB
-        muatDaftarPeriode();
-
         // set default jenis laporan
         cDaftarSiswa.setSelectedIndex(0);
         aturKomponen();
+        refreshData();
+    }
+
+    @Override
+    public void refreshData() {
+        muatDaftarPeriode();
     }
 
     private void muatDaftarPeriode() {
-        memuatFilter = true;
-        try {
-            cTahunAjaran.removeAllItems();
-            List<Object[]> periode = new modelLaporanPPDB().ambilSemuaPeriode();
-            for (Object[] p : periode) {
-                cTahunAjaran.addItem(p[1].toString()); // tampilkan nama tahun + periode
-            }
-            if (!periode.isEmpty()) {
-                idPeriodeTerpilih = periode.get(0)[0].toString(); // simpan id periode pertama
-            }
-        } finally {
-            memuatFilter = false;
+        if (pemuatPeriode != null && !pemuatPeriode.isDone()) {
+            pemuatanPeriodeTertunda = true;
+            return;
         }
+        pemuatanPeriodeTertunda = false;
+        SwingWorker<List<Object[]>, Void> worker = new SwingWorker<List<Object[]>, Void>() {
+            @Override
+            protected List<Object[]> doInBackground() {
+                return new modelLaporanPPDB().ambilSemuaPeriode();
+            }
+
+            @Override
+            protected void done() {
+                if (this != pemuatPeriode) {
+                    return;
+                }
+                try {
+                    daftarPeriode = get();
+                    memuatFilter = true;
+                    try {
+                        cTahunAjaran.removeAllItems();
+                        int indeksAktif = -1;
+                        for (int i = 0; i < daftarPeriode.size(); i++) {
+                            Object[] periode = daftarPeriode.get(i);
+                            cTahunAjaran.addItem(periode[1].toString());
+                            if (periode[0] != null
+                                    && periode[0].toString().equals(idPeriodeTerpilih)) {
+                                indeksAktif = i;
+                            }
+                        }
+                        if (!daftarPeriode.isEmpty()) {
+                            if (indeksAktif < 0) {
+                                indeksAktif = 0;
+                            }
+                            cTahunAjaran.setSelectedIndex(indeksAktif);
+                            Object idPeriode = daftarPeriode.get(indeksAktif)[0];
+                            if (idPeriode == null) {
+                                idPeriodeTerpilih = null;
+                            } else {
+                                idPeriodeTerpilih = idPeriode.toString();
+                            }
+                        } else {
+                            idPeriodeTerpilih = null;
+                        }
+                    } finally {
+                        memuatFilter = false;
+                    }
+                } catch (Exception ex) {
+                    views.dialog.info.ModalGagal.showGagal(LaporanPPDBPanel.this,
+                            "Gagal", "Daftar periode PPDB gagal dimuat.");
+                }
+                if (idPeriodeTerpilih != null) {
+                    tampilkanLaporan();
+                } else {
+                    btnTampilanPritinjau.setEnabled(false);
+                    btnCetakPDF.setEnabled(false);
+                }
+                if (pemuatanPeriodeTertunda) {
+                    muatDaftarPeriode();
+                }
+            }
+        };
+        pemuatPeriode = worker;
+        views.util.PanelStartupTracker.lacak(worker);
+        worker.execute();
     }
 
     private void aturKomponen() {
@@ -95,61 +174,98 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
     private void tampilkanLaporan() {
         String jenisLaporan = (String) cDaftarSiswa.getSelectedItem();
         String status = (String) cStatus.getSelectedItem();
-        
         if (idPeriodeTerpilih == null) {
             views.dialog.info.ModalGagal.showGagal(this, "Gagal", "Pilih periode PPDB terlebih dahulu");
             return;
         }
-
-        DefaultTableModel model = (DefaultTableModel) tblLaporanPPDB.getModel();
-        model.setRowCount(0);
-        daftarLaporan.clear();
-
-        if ("Rekap Status".equals(jenisLaporan)) {
-            // tampilkan rekap status
-            model.setColumnIdentifiers(new Object[]{"Status", "Jumlah"});
-            daftarLaporan = new modelLaporanPPDB().laporanRekapStatus(idPeriodeTerpilih);
-            
-            for (modelLaporanPPDB lap : daftarLaporan) {
-                model.addRow(new Object[]{
-                    lap.getStatus(),
-                    lap.getJumlah()
-                });
-            }
-            
-            jLabel10.setText("Menampilkan rekap status PPDB");
-            
-        } else {
-            // tampilkan daftar pendaftar
-            model.setColumnIdentifiers(new Object[]{
-                "No", "NISN", "Nama Lengkap", "JK", "Sekolah Asal", "Status", "Tanggal Daftar"
-            });
-            
-            String filterStatus = "Daftar Siswa Diterima".equals(jenisLaporan) ? "Diterima" : status;
-            daftarLaporan = new modelLaporanPPDB().laporanDaftarPendaftar(idPeriodeTerpilih, filterStatus);
-            
-            SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy HH:mm");
-            int no = 1;
-            for (modelLaporanPPDB lap : daftarLaporan) {
-                model.addRow(new Object[]{
-                    no++,
-                    lap.getNisn() != null ? lap.getNisn() : "-",
-                    lap.getNamaLengkap(),
-                    lap.getJenisKelamin(),
-                    lap.getNamaSekolah() != null ? lap.getNamaSekolah() : "-",
-                    lap.getStatus(),
-                    sdf.format(lap.getTanggalDaftar())
-                });
-            }
-            
-            jLabel10.setText("Menampilkan " + daftarLaporan.size() + " pendaftar");
+        if (pemuatLaporan != null && !pemuatLaporan.isDone()) {
+            pemuatanLaporanTertunda = true;
+            return;
         }
+        pemuatanLaporanTertunda = false;
+        String periode = idPeriodeTerpilih;
+        String filterStatus = status;
+        long revisi = revisiFilterLaporan;
+        SwingWorker<DataLaporanPPDB, Void> worker = new SwingWorker<DataLaporanPPDB, Void>() {
+            @Override
+            protected DataLaporanPPDB doInBackground() {
+                modelLaporanPPDB model = new modelLaporanPPDB();
+                List<modelLaporanPPDB> hasil = new ArrayList<>();
+                DefaultTableModel tabel = new DefaultTableModel();
+                String info;
+                if ("Rekap Status".equals(jenisLaporan)) {
+                    tabel.setColumnIdentifiers(new Object[]{"Status", "Jumlah"});
+                    hasil = model.laporanRekapStatus(periode);
+                    for (modelLaporanPPDB lap : hasil) {
+                        tabel.addRow(new Object[]{lap.getStatus(), lap.getJumlah()});
+                    }
+                    info = "Menampilkan rekap status PPDB";
+                } else {
+                    tabel.setColumnIdentifiers(new Object[]{"No", "NISN", "Nama Lengkap", "JK",
+                        "Sekolah Asal", "Status", "Tanggal Daftar"});
+                    String statusTerpilih = filterStatus;
+                    if ("Daftar Siswa Diterima".equals(jenisLaporan)) {
+                        statusTerpilih = "Diterima";
+                    }
+                    hasil = model.laporanDaftarPendaftar(periode, statusTerpilih);
+                    SimpleDateFormat format = new SimpleDateFormat("dd-MM-yyyy HH:mm");
+                    int nomor = 1;
+                    for (modelLaporanPPDB lap : hasil) {
+                        String nisn = lap.getNisn();
+                        if (nisn == null) {
+                            nisn = "-";
+                        }
+                        String sekolah = lap.getNamaSekolah();
+                        if (sekolah == null) {
+                            sekolah = "-";
+                        }
+                        tabel.addRow(new Object[]{nomor, nisn, lap.getNamaLengkap(),
+                            lap.getJenisKelamin(), sekolah, lap.getStatus(), format.format(lap.getTanggalDaftar())});
+                        nomor++;
+                    }
+                    info = "Menampilkan " + hasil.size() + " pendaftar";
+                }
+                String namaTahun = model.ambilNamaTahunByTahun(periode);
+                if (namaTahun == null) {
+                    namaTahun = "-";
+                }
+                return new DataLaporanPPDB(hasil, tabel,
+                        "Laporan " + jenisLaporan + " PPDB · TP " + namaTahun, info);
+            }
 
-        // update judul laporan
-        String namaTahun = new modelLaporanPPDB().ambilNamaTahunByTahun(idPeriodeTerpilih);
-        jLabel7.setText("Laporan " + jenisLaporan + " PPDB · TP " + (namaTahun != null ? namaTahun : "-"));
-        
-        btnCetakPDF.setEnabled(!daftarLaporan.isEmpty());
+            @Override
+            protected void done() {
+                if (this != pemuatLaporan) {
+                    return;
+                }
+                btnTampilanPritinjau.setEnabled(true);
+                if (pemuatanLaporanTertunda) {
+                    pemuatanLaporanTertunda = false;
+                    tampilkanLaporan();
+                    return;
+                }
+                if (revisi != revisiFilterLaporan) {
+                    return;
+                }
+                try {
+                    DataLaporanPPDB data = get();
+                    daftarLaporan = data.daftar;
+                    tblLaporanPPDB.setModel(data.tabel);
+                    StyleTabel.pasang(jPanel10, tblLaporanPPDB, 100, 220, 150, 160);
+                    jLabel10.setText(data.info);
+                    jLabel7.setText(data.judul);
+                    btnCetakPDF.setEnabled(!daftarLaporan.isEmpty());
+                } catch (Exception ex) {
+                    btnCetakPDF.setEnabled(false);
+                    views.dialog.info.ModalGagal.showGagal(LaporanPPDBPanel.this,
+                            "Gagal", "Laporan PPDB gagal dimuat.");
+                }
+            }
+        };
+        pemuatLaporan = worker;
+        btnTampilanPritinjau.setEnabled(false);
+        views.util.PanelStartupTracker.lacak(worker);
+        worker.execute();
     }
     
     /**
@@ -461,6 +577,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
     private void cStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cStatusActionPerformed
         if (!memuatFilter) {
             aturKomponen();
+            revisiFilterLaporan++;
             btnCetakPDF.setEnabled(false);
         }
     }//GEN-LAST:event_cStatusActionPerformed
@@ -468,6 +585,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
     private void cDaftarSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cDaftarSiswaActionPerformed
         if (!memuatFilter) {
             aturKomponen();
+            revisiFilterLaporan++;
             btnCetakPDF.setEnabled(false);
         }
     }//GEN-LAST:event_cDaftarSiswaActionPerformed
@@ -487,8 +605,11 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
         
         // info header
         java.util.Map<String, String> infoLaporan = new java.util.LinkedHashMap<>();
-        String namaTahun = new modelLaporanPPDB().ambilNamaTahunByTahun(idPeriodeTerpilih);
-        infoLaporan.put("Tahun Pelajaran", namaTahun != null ? namaTahun : "-");
+        String namaTahun = "-";
+        if (cTahunAjaran.getSelectedItem() != null) {
+            namaTahun = cTahunAjaran.getSelectedItem().toString();
+        }
+        infoLaporan.put("Tahun Pelajaran", namaTahun);
         infoLaporan.put("Jenis Laporan", jenisLaporan);
         
         if (!"Rekap Status".equals(jenisLaporan) && cStatus.isEnabled()) {
@@ -501,8 +622,7 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
             detailFile += "_" + status;
         }
         
-        String namaFile = "Laporan_PPDB_" + detailFile + "_" + 
-                         (namaTahun != null ? namaTahun.replace("/", "-") : "");
+        String namaFile = "Laporan_PPDB_" + detailFile + "_" + namaTahun.replace("/", "-");
         namaFile = namaFile.replaceAll("[\\\\/:*?\"<>|]", "-").replace(" ", "_") + ".pdf";
         
         javax.swing.JFileChooser fileChooser = new javax.swing.JFileChooser();
@@ -528,27 +648,64 @@ public class LaporanPPDBPanel extends javax.swing.JPanel {
                 footerInfo.put("Total Data", tblLaporanPPDB.getRowCount() + " pendaftar");
             }
             
-            boolean sukses = views.util.CetakPDF.exportToPDF(
-                    tblLaporanPPDB, filePath, "Laporan PPDB",
-                    infoLaporan, footerInfo);
-            
-            if (sukses) {
-                views.dialog.info.ModalInformasi.showMessage(this, "Berhasil",
-                        "Laporan PDF berhasil disimpan ke:\n" + filePath);
+            javax.swing.table.DefaultTableModel modelTabel
+                    = (javax.swing.table.DefaultTableModel) tblLaporanPPDB.getModel();
+            javax.swing.table.DefaultTableModel salinanModel
+                    = new javax.swing.table.DefaultTableModel(ambilNamaKolom(modelTabel), 0);
+            for (int baris = 0; baris < modelTabel.getRowCount(); baris++) {
+                Object[] nilai = new Object[modelTabel.getColumnCount()];
+                for (int kolom = 0; kolom < modelTabel.getColumnCount(); kolom++) {
+                    nilai[kolom] = modelTabel.getValueAt(baris, kolom);
+                }
+                salinanModel.addRow(nilai);
             }
+            javax.swing.JTable tabelEkspor = new javax.swing.JTable(salinanModel);
+            java.util.Map<String, String> infoEkspor = new java.util.LinkedHashMap<>(infoLaporan);
+            java.util.Map<String, String> footerEkspor = new java.util.LinkedHashMap<>(footerInfo);
+            String tujuanEkspor = filePath;
+            btnCetakPDF.setEnabled(false);
+            new SwingWorker<Boolean, Void>() {
+                @Override
+                protected Boolean doInBackground() {
+                    return views.util.CetakPDF.exportToPDF(tabelEkspor, tujuanEkspor,
+                            "Laporan PPDB", infoEkspor, footerEkspor);
+                }
+
+                @Override
+                protected void done() {
+                    btnCetakPDF.setEnabled(!daftarLaporan.isEmpty());
+                    try {
+                        if (get()) {
+                            views.dialog.info.ModalInformasi.showMessage(LaporanPPDBPanel.this,
+                                    "Berhasil", "Laporan PDF berhasil disimpan ke:\n" + tujuanEkspor);
+                        }
+                    } catch (Exception ex) {
+                        views.dialog.info.ModalGagal.showGagal(LaporanPPDBPanel.this,
+                                "Gagal", "Laporan PDF gagal disimpan.");
+                    }
+                }
+            }.execute();
         }
     }//GEN-LAST:event_btnCetakPDFActionPerformed
 
     private void cTahunAjaranActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cTahunAjaranActionPerformed
         if (!memuatFilter && cTahunAjaran.getSelectedIndex() >= 0) {
+            revisiFilterLaporan++;
             btnCetakPDF.setEnabled(false);
-            // update id periode terpilih
-            List<Object[]> periode = new modelLaporanPPDB().ambilSemuaPeriode();
-            if (!periode.isEmpty() && cTahunAjaran.getSelectedIndex() < periode.size()) {
-                idPeriodeTerpilih = periode.get(cTahunAjaran.getSelectedIndex())[0].toString();
+            int index = cTahunAjaran.getSelectedIndex();
+            if (index < daftarPeriode.size()) {
+                idPeriodeTerpilih = daftarPeriode.get(index)[0].toString();
             }
         }
     }//GEN-LAST:event_cTahunAjaranActionPerformed
+
+    private Object[] ambilNamaKolom(DefaultTableModel model) {
+        Object[] namaKolom = new Object[model.getColumnCount()];
+        for (int kolom = 0; kolom < model.getColumnCount(); kolom++) {
+            namaKolom[kolom] = model.getColumnName(kolom);
+        }
+        return namaKolom;
+    }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -112,7 +112,7 @@ public class modelPeriodePPDB {
                 daftarPeriode.add(periode);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan periode PPDB: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan periode PPDB: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftarPeriode;
     }
@@ -145,10 +145,11 @@ public class modelPeriodePPDB {
             }
         } catch (SQLException e) {
             if (senyap) {
+                models.DatabaseErrorLogger.catat("gagal mencari periode ppdb aktif", e);
                 throw new IllegalStateException("Gagal mencari periode PPDB aktif", e);
             }
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal mencari periode PPDB aktif: " + e.getMessage());
+                    "Gagal mencari periode PPDB aktif: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return daftarPeriode;
     }
@@ -298,7 +299,7 @@ public class modelPeriodePPDB {
                 }
             }
         } catch (SQLException | java.time.format.DateTimeParseException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menyimpan pengaturan PPDB: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menyimpan pengaturan PPDB: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -320,7 +321,7 @@ public class modelPeriodePPDB {
             
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah periode PPDB: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menambah periode PPDB: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -342,7 +343,7 @@ public class modelPeriodePPDB {
             
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah pengaturan PPDB: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengubah pengaturan PPDB: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -374,7 +375,7 @@ public class modelPeriodePPDB {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal mengambil data periode PPDB: " + e.getMessage());
+                    "Gagal mengambil data periode PPDB: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         
         return periode;

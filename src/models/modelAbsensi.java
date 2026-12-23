@@ -175,7 +175,7 @@ public class modelAbsensi {
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
-                    "Gagal menyimpan absensi berangkat: " + e.getMessage());
+                    "Gagal menyimpan absensi berangkat: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -217,7 +217,7 @@ public class modelAbsensi {
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
-                    "Gagal menyimpan absensi manual: " + e.getMessage());
+                    "Gagal menyimpan absensi manual: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -250,7 +250,7 @@ public class modelAbsensi {
             
             return null; // Validasi lolos
         } catch (Exception e) {
-            return "Gagal validasi tanggal: " + e.getMessage();
+            return "Format tanggal absensi tidak valid.";
         }
     }
     
@@ -278,7 +278,7 @@ public class modelAbsensi {
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
-                    "Gagal menyimpan absensi pulang: " + e.getMessage());
+                    "Gagal menyimpan absensi pulang: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -304,7 +304,7 @@ public class modelAbsensi {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal", 
-                    "Gagal mengecek absensi: " + e.getMessage());
+                    "Gagal mengecek absensi: " + models.DatabaseErrorLogger.pesanAman(e));
         }
         return false;
     }
@@ -326,7 +326,7 @@ public class modelAbsensi {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menghapus data absensi: " + e.getMessage());
+                    "Gagal menghapus data absensi: " + models.DatabaseErrorLogger.pesanAman(e));
             return false;
         }
     }
@@ -377,7 +377,7 @@ public class modelAbsensi {
                 daftar.add(absensi);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan absensi: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan absensi: " + models.DatabaseErrorLogger.pesanAman(e));
         }
 
         return daftar;
@@ -431,7 +431,7 @@ public class modelAbsensi {
                 daftar.add(absensi);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan absensi: " + e.getMessage());
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan absensi: " + models.DatabaseErrorLogger.pesanAman(e));
         }
 
         return daftar;

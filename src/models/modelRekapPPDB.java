@@ -178,7 +178,7 @@ public class modelRekapPPDB {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan rekap PPDB: " + e.getMessage());
+                    "Gagal menampilkan rekap PPDB: " + models.DatabaseErrorLogger.pesanAman(e));
         }
 
         return daftarRekap;
@@ -224,7 +224,7 @@ public class modelRekapPPDB {
             }
         } catch (SQLException e) {
             views.dialog.info.ModalGagal.showGagal(null, "Gagal",
-                    "Gagal menampilkan ringkasan PPDB: " + e.getMessage());
+                    "Gagal menampilkan ringkasan PPDB: " + models.DatabaseErrorLogger.pesanAman(e));
         }
 
         return null;

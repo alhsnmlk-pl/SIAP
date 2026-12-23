@@ -14,12 +14,17 @@ import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import javax.swing.Timer;
+import javax.swing.SwingWorker;
+import views.util.PanelRefreshable;
 
 /**
  *
  * @author Al
  */
-public class ScanQRPanel extends javax.swing.JPanel {
+public class ScanQRPanel extends javax.swing.JPanel implements PanelRefreshable {
+
+    private static final java.util.logging.Logger LOGGER
+            = java.util.logging.Logger.getLogger(ScanQRPanel.class.getName());
 
     // variabel untuk status scanning aktif atau tidak
     private boolean scanningActive = false;
@@ -27,9 +32,12 @@ public class ScanQRPanel extends javax.swing.JPanel {
     // timer untuk timeout otomatis jika input scanner berhenti
     private Timer scanTimeout;
     private Timer clockTimer;
+    private java.awt.KeyEventDispatcher keyboardDispatcher;
     private final java.util.ArrayDeque<String[]> antreanScan = new java.util.ArrayDeque<>();
     private boolean sedangMemproses;
     private int sesiScanner;
+    private SwingWorker<modelScanQR.AturanAbsensi, Void> pemuatAturan;
+    private boolean aturanTertunda;
     
     // model data siswa hasil scan qr
     private modelScanQR dataSiswa;
@@ -136,9 +144,9 @@ public class ScanQRPanel extends javax.swing.JPanel {
         hideTextFieldScanner.addFocusListener(new java.awt.event.FocusAdapter() {
             @Override
             public void focusLost(java.awt.event.FocusEvent e) {
-                if (e.getOppositeComponent() != null
-                        && javax.swing.SwingUtilities.isDescendingFrom(e.getOppositeComponent(), ScanQRPanel.this)
-                        && !(e.getOppositeComponent() instanceof javax.swing.AbstractButton)) {
+                java.awt.Component target = e.getOppositeComponent();
+                if (scanningActive && isShowing()
+                        && target instanceof javax.swing.AbstractButton) {
                     javax.swing.SwingUtilities.invokeLater(() -> fokusScanner());
                 }
             }
@@ -164,7 +172,65 @@ public class ScanQRPanel extends javax.swing.JPanel {
         hideTextFieldScanner.setFocusable(true);
         lblScannerInput.setText("Menunggu hasil scan...");
         jLabel7.setText("Scanner aktif - siap menerima input");
+        pasangKeyboardDispatcher();
         javax.swing.SwingUtilities.invokeLater(() -> fokusScanner());
+    }
+
+    private void pasangKeyboardDispatcher() {
+        if (keyboardDispatcher != null) {
+            return;
+        }
+        keyboardDispatcher = event -> {
+            if (!scanningActive || !isShowing()) {
+                return false;
+            }
+            int id = event.getID();
+            if (id != java.awt.event.KeyEvent.KEY_PRESSED
+                    && id != java.awt.event.KeyEvent.KEY_TYPED) {
+                return false;
+            }
+            java.awt.Component fokus = java.awt.KeyboardFocusManager
+                    .getCurrentKeyboardFocusManager().getFocusOwner();
+            if (fokus == hideTextFieldScanner) {
+                if (id == java.awt.event.KeyEvent.KEY_PRESSED
+                        && event.getKeyCode() == java.awt.event.KeyEvent.VK_TAB) {
+                    processScan();
+                    return true;
+                }
+                return false;
+            }
+            if (fokus instanceof javax.swing.text.JTextComponent
+                    || fokus instanceof javax.swing.JComboBox<?>) {
+                return false;
+            }
+            if (id == java.awt.event.KeyEvent.KEY_PRESSED
+                    && (event.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER
+                    || event.getKeyCode() == java.awt.event.KeyEvent.VK_TAB)) {
+                processScan();
+                return true;
+            }
+            if (id == java.awt.event.KeyEvent.KEY_TYPED) {
+                char karakter = event.getKeyChar();
+                if (karakter == '\n' || karakter == '\r' || karakter == '\t') {
+                    return true;
+                }
+                if (Character.isISOControl(karakter)
+                        || event.isAltDown() || event.isControlDown() || event.isMetaDown()) {
+                    return false;
+                }
+                try {
+                    javax.swing.text.Document dokumen = hideTextFieldScanner.getDocument();
+                    dokumen.insertString(dokumen.getLength(), String.valueOf(karakter), null);
+                    return true;
+                } catch (javax.swing.text.BadLocationException ex) {
+                    LOGGER.log(java.util.logging.Level.SEVERE, "gagal menerima input scanner qr", ex);
+                    return true;
+                }
+            }
+            return false;
+        };
+        java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager()
+                .addKeyEventDispatcher(keyboardDispatcher);
     }
 
     private void fokusScanner() {
@@ -180,21 +246,53 @@ public class ScanQRPanel extends javax.swing.JPanel {
         tWaktu.setText(sdf.format(new Date()) + " WIB");
     }
 
-    // update informasi sesi absensi berdasarkan aturan dari database
-    // tampilkan range jam berangkat atau pulang sesuai mode yang dipilih
+    @Override
+    public void refreshData() {
+        updateInfoSesi();
+    }
+
     private void updateInfoSesi() {
-        modelScanQR.AturanAbsensi aturan = new modelScanQR().getAturanAbsensiAktif();
-        if (aturan != null) {
-            if (tglBerangkat.isSelected()) {
-                lblInformasiSesi.setText("Sesi Berangkat (" + 
-                    aturan.mulaiBerangkat + "–" + aturan.tutupBerangkat + ")");
-            } else {
-                lblInformasiSesi.setText("Sesi Pulang (" + 
-                    aturan.jamPulang + "–" + aturan.tutupPulang + ")");
-            }
-        } else {
-            lblInformasiSesi.setText("Sesi " + modeAbsensi);
+        if (pemuatAturan != null && !pemuatAturan.isDone()) {
+            aturanTertunda = true;
+            return;
         }
+        aturanTertunda = false;
+        SwingWorker<modelScanQR.AturanAbsensi, Void> worker
+                = new SwingWorker<modelScanQR.AturanAbsensi, Void>() {
+            @Override
+            protected modelScanQR.AturanAbsensi doInBackground() {
+                return new modelScanQR().getAturanAbsensiAktif();
+            }
+
+            @Override
+            protected void done() {
+                if (this != pemuatAturan) {
+                    return;
+                }
+                try {
+                    modelScanQR.AturanAbsensi aturan = get();
+                    if (aturan != null) {
+                        if (tglBerangkat.isSelected()) {
+                            lblInformasiSesi.setText("Sesi Berangkat ("
+                                    + aturan.mulaiBerangkat + "–" + aturan.tutupBerangkat + ")");
+                        } else {
+                            lblInformasiSesi.setText("Sesi Pulang ("
+                                    + aturan.jamPulang + "–" + aturan.tutupPulang + ")");
+                        }
+                    } else {
+                        lblInformasiSesi.setText("Sesi " + modeAbsensi);
+                    }
+                } catch (Exception ex) {
+                    lblInformasiSesi.setText("Sesi " + modeAbsensi);
+                }
+                if (aturanTertunda) {
+                    updateInfoSesi();
+                }
+            }
+        };
+        pemuatAturan = worker;
+        views.util.PanelStartupTracker.lacak(worker);
+        worker.execute();
     }
 
     // proses scan qr setelah input selesai atau timeout
@@ -949,6 +1047,11 @@ public class ScanQRPanel extends javax.swing.JPanel {
         scanningActive = false;
         sesiScanner++;
         antreanScan.clear();
+        if (keyboardDispatcher != null) {
+            java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager()
+                    .removeKeyEventDispatcher(keyboardDispatcher);
+            keyboardDispatcher = null;
+        }
         if (clockTimer != null) {
             clockTimer.stop();
         }

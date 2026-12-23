@@ -7,6 +7,7 @@ package views;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.extras.FlatSVGIcon; // ikon svg logo login
 import java.awt.Color;
+import javax.swing.SwingWorker;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import models.SessionManager;
@@ -23,6 +24,7 @@ import views.dialog.info.ModalGagal;
 public class LoginFrame extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginFrame.class.getName());
+    private SwingWorker<Boolean, Void> pemuatLogin;
 
     /**
      * Creates new form FrameLogin
@@ -35,6 +37,7 @@ public class LoginFrame extends javax.swing.JFrame {
         views.util.AppFonts.apply(this);
         UiStyles.setSvgIcon(headerLeftLogin, "siapV1Login.svg");
         UiStyles.aturMarginInput(getContentPane());
+        UiStyles.aturTinggiInputForm(getContentPane());
         headerLeftLogin.setIcon(new FlatSVGIcon("iconsvg/siapV1Login.svg"));
         UiStyles.setRoundedPanel(PanelKiri, 40, 40, 40, 40, 48, "#ECEDEB", 0f);
         PanelGradient.terapkan(PanelKiri);
@@ -60,6 +63,10 @@ public class LoginFrame extends javax.swing.JFrame {
         txtPassword.addActionListener(e -> {
             prosesLogin();
         });
+    }
+
+    public void pulihkanTombolLogin() {
+        btnLogin.setEnabled(true);
     }
 
     private void setDefaultInputStyle() {
@@ -180,11 +187,14 @@ public class LoginFrame extends javax.swing.JFrame {
         if (!validasiLogin()) {
             return;
         }
+        if (pemuatLogin != null && !pemuatLogin.isDone()) {
+            return;
+        }
         modelPengguna pengguna = new modelPengguna();
-        
-
-        pengguna.setUsername(txtUsername.getText());
-        pengguna.setPassword(new String(txtPassword.getPassword()));
+        String username = txtUsername.getText().trim();
+        String password = new String(txtPassword.getPassword());
+        pengguna.setUsername(username);
+        pengguna.setPassword(password);
         String role;
         if (tglOp.isSelected()){
             role = "Operator";
@@ -197,17 +207,48 @@ public class LoginFrame extends javax.swing.JFrame {
         // karena checkbox belum ada di form, kita buat default true untuk sementara
         // nanti user bisa uncheck di profil atau tambah checkbox manual
         boolean rememberMe = true; // todo: ganti dengan checkbox value
-        
-        boolean login = pengguna.login(rememberMe);
+        btnLogin.setEnabled(false);
+        SwingWorker<Boolean, Void> worker = new SwingWorker<Boolean, Void>() {
+            @Override
+            protected Boolean doInBackground() {
+                return pengguna.login(rememberMe);
+            }
 
-        if (login == true) {
-            new MainFrame().setVisible(true);
-            dispose();
-        } else {
-            ModalGagal.showGagal(this, "Login Gagal", "Username atau password salah. Periksa kembali data Anda, lalu coba lagi.");
-            txtPassword.setText("");
-            txtUsername.requestFocus();
-        }
+            @Override
+            protected void done() {
+                if (this != pemuatLogin) {
+                    return;
+                }
+                btnLogin.setEnabled(true);
+                try {
+                    if (get()) {
+                        btnLogin.setEnabled(false);
+                        views.util.StartupPemuatan.buka(LoginFrame.this, mainFrame -> {
+                            int state = getExtendedState();
+                            if ((state & java.awt.Frame.MAXIMIZED_BOTH)
+                                    == java.awt.Frame.MAXIMIZED_BOTH) {
+                                mainFrame.setExtendedState(java.awt.Frame.MAXIMIZED_BOTH);
+                            } else {
+                                mainFrame.setExtendedState(java.awt.Frame.NORMAL);
+                                mainFrame.setBounds(getBounds());
+                            }
+                            mainFrame.setVisible(true);
+                            dispose();
+                        });
+                    } else {
+                        ModalGagal.showGagal(LoginFrame.this, "Login Gagal",
+                                "Username atau password salah. Periksa kembali data Anda, lalu coba lagi.");
+                        txtPassword.setText("");
+                        txtUsername.requestFocus();
+                    }
+                } catch (Exception ex) {
+                    ModalGagal.showGagal(LoginFrame.this, "Login Gagal",
+                            "Login gagal diproses. Periksa koneksi database lalu coba lagi.");
+                }
+            }
+        };
+        pemuatLogin = worker;
+        worker.execute();
     }
 
     /**
@@ -253,7 +294,6 @@ public class LoginFrame extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setMaximumSize(new java.awt.Dimension(1068, 655));
         setMinimumSize(new java.awt.Dimension(1068, 655));
-        setUndecorated(true);
         setPreferredSize(new java.awt.Dimension(1068, 655));
         getContentPane().setLayout(new java.awt.CardLayout());
 
@@ -404,7 +444,7 @@ public class LoginFrame extends javax.swing.JFrame {
         txtUsername.setBackground(new java.awt.Color(246, 247, 245));
         txtUsername.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         txtUsername.setMargin(new java.awt.Insets(2, 16, 2, 16));
-        txtUsername.setPreferredSize(new java.awt.Dimension(90, 48));
+        txtUsername.setPreferredSize(new java.awt.Dimension(90, 40));
         txtUsername.setSelectionColor(new java.awt.Color(51, 114, 83));
 
         javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
@@ -433,7 +473,7 @@ public class LoginFrame extends javax.swing.JFrame {
 
         txtPassword.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         txtPassword.setMargin(new java.awt.Insets(2, 16, 2, 16));
-        txtPassword.setPreferredSize(new java.awt.Dimension(90, 48));
+        txtPassword.setPreferredSize(new java.awt.Dimension(90, 40));
         txtPassword.setSelectionColor(new java.awt.Color(51, 114, 83));
 
         javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
@@ -615,8 +655,7 @@ public class LoginFrame extends javax.swing.JFrame {
         java.awt.EventQueue.invokeLater(() -> {
             // cek session terlebih dahulu
             if (SessionManager.loadSession()) {
-                // session valid, langsung buka main frame
-                new MainFrame().setVisible(true);
+                views.util.StartupPemuatan.buka(null, mainFrame -> mainFrame.setVisible(true));
             } else {
                 // tidak ada session atau session invalid, tampilkan login
                 new LoginFrame().setVisible(true);

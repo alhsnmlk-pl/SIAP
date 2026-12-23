@@ -12,12 +12,16 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  *
  * @author Al
  */
 public class modelSemester {
+
+    private static final Logger LOGGER = Logger.getLogger(modelSemester.class.getName());
 
     private String idSemester, idTahun, namaSemester, tanggalMulai, tanggalSelesai, status;
 
@@ -94,24 +98,35 @@ public class modelSemester {
     }
 
     private boolean simpanSemester(boolean baru) {
+        java.time.LocalDate mulai;
+        java.time.LocalDate selesai;
         try {
-            if (tanggalMulai == null || tanggalSelesai == null
-                    || java.time.LocalDate.parse(tanggalMulai).isAfter(java.time.LocalDate.parse(tanggalSelesai))) {
-                throw new SQLException("Rentang tanggal semester tidak valid");
-            }
+            mulai = java.time.LocalDate.parse(tanggalMulai);
+            selesai = java.time.LocalDate.parse(tanggalSelesai);
         } catch (java.time.format.DateTimeParseException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Format tanggal semester tidak valid");
+            views.dialog.info.ModalWarning.showWarning(null, "Validasi", "Tanggal semester belum valid.");
             return false;
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", e.getMessage());
+        } catch (NullPointerException e) {
+            views.dialog.info.ModalWarning.showWarning(null, "Validasi", "Tanggal mulai dan selesai wajib diisi.");
+            return false;
+        }
+        if (mulai.isAfter(selesai)) {
+            views.dialog.info.ModalWarning.showWarning(null, "Validasi",
+                    "Tanggal selesai tidak boleh sebelum tanggal mulai.");
+            return false;
+        }
+        if (idTahun == null || idTahun.isEmpty()
+                || (!"Ganjil".equals(namaSemester) && !"Genap".equals(namaSemester))
+                || (!"Aktif".equals(status) && !"Tidak Aktif".equals(status))) {
+            views.dialog.info.ModalWarning.showWarning(null, "Validasi", "Data semester belum lengkap atau tidak valid.");
             return false;
         }
         try (Connection conn = koneksi.getConnection()) {
             if (conn == null) {
-                return false;
+                throw new SQLException("database connection unavailable");
             }
             conn.setAutoCommit(false);
-            boolean selesai = false;
+            boolean transaksiSelesai = false;
             try {
                 try (PreparedStatement ps = conn.prepareStatement(
                         "SELECT id_tahun FROM tahun_pelajaran ORDER BY id_tahun FOR UPDATE");
@@ -121,7 +136,7 @@ public class modelSemester {
                     }
                 }
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT status, nama_tahun FROM tahun_pelajaran WHERE id_tahun = ?")) {
+                        "SELECT status FROM tahun_pelajaran WHERE id_tahun = ?")) {
                     ps.setString(1, idTahun);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) {
@@ -129,22 +144,6 @@ public class modelSemester {
                         }
                         if ("Aktif".equals(status) && !"Aktif".equals(rs.getString("status"))) {
                             throw new SQLException("Aktifkan tahun pelajaran sebelum mengaktifkan semester");
-                        }
-                        String namaTahun = rs.getString("nama_tahun");
-                        if (namaTahun == null || !namaTahun.matches("[0-9]{4}/[0-9]{4}")) {
-                            throw new SQLException("Format tahun pelajaran tidak valid");
-                        }
-                        int tahunSemester;
-                        if ("Ganjil".equals(namaSemester)) {
-                            tahunSemester = Integer.parseInt(namaTahun.substring(0, 4));
-                        } else if ("Genap".equals(namaSemester)) {
-                            tahunSemester = Integer.parseInt(namaTahun.substring(5));
-                        } else {
-                            throw new SQLException("Nama semester tidak valid");
-                        }
-                        if (java.time.LocalDate.parse(tanggalMulai).getYear() != tahunSemester
-                                || java.time.LocalDate.parse(tanggalSelesai).getYear() != tahunSemester) {
-                            throw new SQLException("Tanggal semester harus sesuai tahun pelajaran");
                         }
                     }
                 }
@@ -157,9 +156,6 @@ public class modelSemester {
                         try (ResultSet rs = ps.executeQuery()) {
                             if (!rs.next()) {
                                 throw new SQLException("Semester tidak ditemukan pada tahun pelajaran ini");
-                            }
-                            if ("Aktif".equals(rs.getString("status")) && !"Aktif".equals(status)) {
-                                throw new SQLException("Aktifkan semester pengganti untuk mengakhiri semester aktif");
                             }
                             if (!namaSemester.equals(rs.getString("nama_semester"))) {
                                 try (PreparedStatement cek = conn.prepareStatement(
@@ -177,66 +173,47 @@ public class modelSemester {
                     }
                 }
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT id_semester FROM semester WHERE id_tahun = ? AND id_semester <> ? "
+                        "SELECT id_semester FROM semester WHERE id_tahun = ? "
+                        + "AND (? IS NULL OR id_semester <> ?) "
                         + "AND (nama_semester = ? OR (tanggal_mulai <= ? AND tanggal_selesai >= ?)) FOR UPDATE")) {
                     ps.setString(1, idTahun);
                     ps.setString(2, idSemester);
-                    ps.setString(3, namaSemester);
-                    ps.setString(4, tanggalSelesai);
-                    ps.setString(5, tanggalMulai);
+                    ps.setString(3, idSemester);
+                    ps.setString(4, namaSemester);
+                    ps.setString(5, tanggalSelesai);
+                    ps.setString(6, tanggalMulai);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (rs.next()) {
                             throw new SQLException("Nama semester sudah ada atau tanggal bertumpang tindih");
                         }
                     }
                 }
-                try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT nama_semester, tanggal_mulai, tanggal_selesai FROM semester "
-                        + "WHERE id_tahun = ? AND id_semester <> ? FOR UPDATE")) {
-                    ps.setString(1, idTahun);
-                    ps.setString(2, idSemester);
-                    try (ResultSet rs = ps.executeQuery()) {
-                        while (rs.next()) {
-                            if ("Ganjil".equals(namaSemester)
-                                    && !java.time.LocalDate.parse(tanggalSelesai).isBefore(rs.getDate("tanggal_mulai").toLocalDate())) {
-                                throw new SQLException("Semester ganjil harus selesai sebelum semester genap");
-                            }
-                            if ("Genap".equals(namaSemester)
-                                    && !java.time.LocalDate.parse(tanggalMulai).isAfter(rs.getDate("tanggal_selesai").toLocalDate())) {
-                                throw new SQLException("Semester genap harus dimulai setelah semester ganjil");
-                            }
-                        }
-                    }
-                }
                 if ("Aktif".equals(status)) {
+                    // CREATE DEFINER=`root`@`localhost` TRIGGER `check_single_active_semester_before_update` BEFORE UPDATE ON `semester` FOR EACH ROW BEGIN
+                    //     IF NEW.status = 'Aktif' AND OLD.status != 'Aktif' THEN
+                    //         IF (SELECT COUNT(*) FROM semester WHERE status = 'Aktif' AND id_semester != NEW.id_semester) > 0 THEN
+                    //             SIGNAL SQLSTATE '45000'
+                    //             SET MESSAGE_TEXT = 'Hanya boleh ada 1 semester aktif. Nonaktifkan semester lain terlebih dahulu.';
+                    //         END IF;
+                    //     END IF;
+                    // END
                     try (PreparedStatement ps = conn.prepareStatement(
-                            "SELECT id_semester, id_tahun, nama_semester, tanggal_selesai FROM semester "
-                            + "WHERE status = 'Aktif' AND id_semester <> ? FOR UPDATE")) {
+                            "UPDATE semester SET status = 'Tidak Aktif' "
+                            + "WHERE (? IS NULL OR id_semester <> ?) AND status = 'Aktif'")) {
                         ps.setString(1, idSemester);
-                        try (ResultSet rs = ps.executeQuery()) {
-                            if (rs.next()) {
-                                if (!idTahun.equals(rs.getString("id_tahun"))
-                                        || !"Ganjil".equals(rs.getString("nama_semester"))
-                                        || !"Genap".equals(namaSemester)) {
-                                    throw new SQLException("Pergantian tahun dilakukan melalui pengaturan tahun pelajaran");
-                                }
-                                if (!java.time.LocalDate.now(java.time.ZoneId.of("Asia/Jakarta"))
-                                        .isAfter(rs.getDate("tanggal_selesai").toLocalDate())) {
-                                    throw new SQLException("Aktifkan semester genap setelah semester ganjil berakhir");
-                                }
-                                if (rs.next()) {
-                                    throw new SQLException("Terdapat lebih dari satu semester aktif");
-                                }
-                            }
-                        }
-                    }
-                    try (PreparedStatement ps = conn.prepareStatement(
-                            "UPDATE semester SET status = 'Tidak Aktif' WHERE id_semester <> ? AND status = 'Aktif'")) {
-                        ps.setString(1, idSemester);
+                        ps.setString(2, idSemester);
                         ps.executeUpdate();
                     }
                 }
                 if (baru) {
+                    // CREATE DEFINER=`root`@`localhost` TRIGGER `check_single_active_semester_before_insert` BEFORE INSERT ON `semester` FOR EACH ROW BEGIN
+                    //     IF NEW.status = 'Aktif' THEN
+                    //         IF (SELECT COUNT(*) FROM semester WHERE status = 'Aktif') > 0 THEN
+                    //             SIGNAL SQLSTATE '45000'
+                    //             SET MESSAGE_TEXT = 'Hanya boleh ada 1 semester aktif. Nonaktifkan semester lain terlebih dahulu.';
+                    //         END IF;
+                    //     END IF;
+                    // END
                     try (PreparedStatement ps = conn.prepareStatement(
                             "INSERT INTO semester (id_semester, id_tahun, nama_semester, tanggal_mulai, tanggal_selesai, status) "
                             + "VALUES (?, ?, ?, ?, ?, ?)")) {
@@ -251,6 +228,14 @@ public class modelSemester {
                         }
                     }
                 } else {
+                    // CREATE DEFINER=`root`@`localhost` TRIGGER `check_single_active_semester_before_update` BEFORE UPDATE ON `semester` FOR EACH ROW BEGIN
+                    //     IF NEW.status = 'Aktif' AND OLD.status != 'Aktif' THEN
+                    //         IF (SELECT COUNT(*) FROM semester WHERE status = 'Aktif' AND id_semester != NEW.id_semester) > 0 THEN
+                    //             SIGNAL SQLSTATE '45000'
+                    //             SET MESSAGE_TEXT = 'Hanya boleh ada 1 semester aktif. Nonaktifkan semester lain terlebih dahulu.';
+                    //         END IF;
+                    //     END IF;
+                    // END
                     try (PreparedStatement ps = conn.prepareStatement(
                             "UPDATE semester SET nama_semester = ?, tanggal_mulai = ?, tanggal_selesai = ?, status = ? "
                             + "WHERE id_semester = ?")) {
@@ -278,6 +263,83 @@ public class modelSemester {
                     }
                 }
                 conn.commit();
+                transaksiSelesai = true;
+                return true;
+            } finally {
+                if (!transaksiSelesai) {
+                    conn.rollback();
+                }
+            }
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "gagal menyimpan semester", e);
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal",
+                    pesanGagalSimpanSemester(e));
+            return false;
+        }
+    }
+
+    private String pesanGagalSimpanSemester(SQLException error) {
+        String detail = error.getMessage();
+        if (detail == null) {
+            return "Semester tidak dapat disimpan. Periksa tanggal, urutan, dan status tahun pelajaran.";
+        } else if (detail.contains("Aktifkan tahun pelajaran sebelum mengaktifkan semester")) {
+            return "Aktifkan tahun pelajaran ini sebelum mengaktifkan semesternya.";
+        } else if (detail.contains("Nama semester sudah ada atau tanggal bertumpang tindih")) {
+            return "Semester dengan nama tersebut sudah ada atau tanggalnya bertumpang tindih.";
+        } else if (detail.contains("Tahun pelajaran tidak ditemukan")) {
+            return "Tahun pelajaran yang dipilih sudah tidak tersedia. Muat ulang daftar tahun pelajaran.";
+        } else {
+            return "Semester tidak dapat disimpan. Periksa tanggal, urutan, dan status tahun pelajaran.";
+        }
+    }
+
+    // Hapus
+    public boolean hapus() {
+        try (Connection conn = koneksi.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("database connection unavailable");
+            }
+            conn.setAutoCommit(false);
+            boolean selesai = false;
+            try {
+                boolean semesterAda = false;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT id_semester FROM semester WHERE id_semester = ? FOR UPDATE")) {
+                    ps.setString(1, idSemester);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            semesterAda = true;
+                        }
+                    }
+                }
+                if (!semesterAda) {
+                    views.dialog.info.ModalWarning.showWarning(null, "Validasi", "Semester tidak ditemukan.");
+                    return false;
+                }
+                int jumlahTerkait;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT (SELECT COUNT(*) FROM riwayat_kelas WHERE id_semester = ?) "
+                        + "+ (SELECT COUNT(*) FROM aturan_absensi WHERE id_semester = ?)")) {
+                    ps.setString(1, idSemester);
+                    ps.setString(2, idSemester);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        rs.next();
+                        jumlahTerkait = rs.getInt(1);
+                    }
+                }
+                if (jumlahTerkait > 0) {
+                    views.dialog.info.ModalWarning.showWarning(null, "Validasi",
+                            "Semester sudah memiliki riwayat siswa atau pengaturan absensi, sehingga tidak dapat dihapus.");
+                    return false;
+                }
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "DELETE FROM semester WHERE id_semester = ?")) {
+                    ps.setString(1, idSemester);
+                    if (ps.executeUpdate() != 1) {
+                        throw new SQLException("semester deletion did not affect one row");
+                    }
+                }
+                conn.commit();
                 selesai = true;
                 return true;
             } finally {
@@ -286,25 +348,8 @@ public class modelSemester {
                 }
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menyimpan semester: " + e.getMessage());
-            return false;
-        }
-    }
-
-    // Hapus
-    public boolean hapus() {
-        String sql = "DELETE FROM semester WHERE id_semester = ?";
-
-        try (Connection conn = koneksi.getConnection()) {
-            if (conn == null) {
-                throw new SQLException("Koneksi database gagal");
-            }
-            PreparedStatement ps = conn.prepareStatement(sql);
-
-            ps.setString(1, idSemester);
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menghapus semester: " + e.getMessage());
+            LOGGER.log(Level.SEVERE, "gagal menghapus semester", e);
+            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Semester gagal dihapus. Coba lagi.");
             return false;
         }
     }
@@ -333,7 +378,9 @@ public class modelSemester {
                 daftar.add(semester);
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal menampilkan semester: " + e.getMessage());
+            LOGGER.log(Level.SEVERE, "gagal memuat daftar semester", e);
+            javax.swing.SwingUtilities.invokeLater(() ->
+                    views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Data semester gagal dimuat."));
         }
 
         return daftar;
@@ -362,7 +409,9 @@ public class modelSemester {
                         rs.getString("status"));
             }
         } catch (SQLException e) {
-            views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Gagal mengambil semester aktif: " + e.getMessage());
+            LOGGER.log(Level.SEVERE, "gagal mengambil semester aktif", e);
+            javax.swing.SwingUtilities.invokeLater(() ->
+                    views.dialog.info.ModalGagal.showGagal(null, "Gagal", "Semester aktif gagal dimuat."));
         }
 
         return semester;
