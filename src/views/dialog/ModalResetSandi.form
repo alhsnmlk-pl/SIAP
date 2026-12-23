@@ -79,7 +79,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="javax.swing.JPasswordField" name="tSandiBaru">
+        <Component class="views.component.PasswordFieldCustom" name="tSandiBaru">
           <Properties>
             <Property name="margin" type="java.awt.Insets" editor="org.netbeans.beaninfo.editors.InsetsEditor">
               <Insets value="[2, 16, 2, 16]"/>

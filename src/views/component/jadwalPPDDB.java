@@ -24,6 +24,7 @@ public class jadwalPPDDB extends javax.swing.JPanel {
         initComponents();
         UiStyles.setSvgIcon(lblHapusTahap, "IconTrash.svg");
         views.util.UiStyles.aturMarginInput(this);
+        UiStyles.aturCursorInteraktif(this);
     }
     
      public Date getTanggalMulai() {

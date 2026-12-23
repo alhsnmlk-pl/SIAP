@@ -38,6 +38,7 @@ public class CardSiswaManual extends javax.swing.JPanel {
         UiStyles.setSvgIcon(lblCeklis, "IconCheck.svg");
         aturInteraksiCard();
         aturStyle();
+        UiStyles.aturCursorInteraktif(this);
     }
     
     // atur agar card bisa diklik dan hover

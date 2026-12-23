@@ -63,6 +63,7 @@ public class DateChooserCustom extends JPanel {
         setOpaque(false);
         setBackground(Color.WHITE);
         setFont(new Font("Plus Jakarta Sans", Font.PLAIN, 14));
+        setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
         setPreferredSize(new Dimension(160, 40));
         setMinimumSize(new Dimension(126, 40));
         setBorder(BorderFactory.createEmptyBorder(1, 1, 1, 1));
@@ -109,6 +110,7 @@ public class DateChooserCustom extends JPanel {
         calendarButton.setMaximumSize(new Dimension(40, 40));
         calendarButton.setFocusable(false);
         calendarButton.setFocusPainted(false);
+        calendarButton.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
         calendarButton.setBorder(BorderFactory.createEmptyBorder(0, 2, 0, 8));
         calendarButton.setContentAreaFilled(false);
         calendarButton.setOpaque(false);
@@ -293,6 +295,7 @@ public class DateChooserCustom extends JPanel {
         button.setContentAreaFilled(false);
         button.setFocusPainted(false);
         button.setFocusable(false);
+        button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
         return button;
     }
 
@@ -327,6 +330,7 @@ public class DateChooserCustom extends JPanel {
                 button.setBorder(BorderFactory.createEmptyBorder());
                 button.setContentAreaFilled(true);
                 button.setFocusPainted(false);
+                button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
                 button.putClientProperty("JButton.buttonType", "roundRect");
                 boolean selected = selectedDate != null && toLocalDate(selectedDate).equals(date);
                 boolean today = LocalDate.now().equals(date);

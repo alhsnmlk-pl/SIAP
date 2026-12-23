@@ -123,6 +123,7 @@ public class MainFrame extends javax.swing.JFrame {
             }
             
         }
+        UiStyles.aturCursorInteraktif(this);
     }
     
     private final views.component.searchMenuPanel hasilPencarianMenu = new views.component.searchMenuPanel();
@@ -305,6 +306,7 @@ public class MainFrame extends javax.swing.JFrame {
         }
         hasilPencarianMenu.setMenuItems(menuTersedia);
         hasilPencarianMenu.setKataKunci(tField.getText());
+        UiStyles.aturCursorInteraktif(hasilPencarianMenu);
         views.util.AppFonts.apply(hasilPencarianMenu);
         if (!pencarianTerbuka) {
             pencarianTerbuka = true;
@@ -638,6 +640,7 @@ public class MainFrame extends javax.swing.JFrame {
             views.util.AppFonts.apply(panel);
             UiStyles.aturMarginInput(panel);
             UiStyles.aturTinggiInputForm(panel);
+            UiStyles.aturCursorInteraktif(panel);
             panelTerdaftar.put(nama, panel);
             panelContent.add(panel, nama);
         }

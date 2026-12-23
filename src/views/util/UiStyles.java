@@ -100,8 +100,41 @@ public final class UiStyles {
         }
     }
 
+    public static void aturCursorInteraktif(java.awt.Component komponen) {
+        if (komponen == null) {
+            return;
+        }
+        boolean bisaDiklik = komponen instanceof AbstractButton
+                || komponen instanceof JComboBox<?>
+                || komponen instanceof javax.swing.JTable
+                || komponen instanceof javax.swing.JList<?>
+                || komponen instanceof javax.swing.JTree
+                || komponen instanceof javax.swing.JTabbedPane
+                || komponen instanceof javax.swing.JSpinner
+                || komponen instanceof views.component.DateChooserCustom;
+        if (komponen instanceof JLabel || komponen instanceof JPanel) {
+            for (java.awt.event.MouseListener listener : komponen.getMouseListeners()) {
+                String namaListener = listener.getClass().getName();
+                if (!namaListener.startsWith("javax.swing.")
+                        && !namaListener.startsWith("java.awt.")) {
+                    bisaDiklik = true;
+                    break;
+                }
+            }
+        }
+        if (bisaDiklik) {
+            komponen.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        }
+        if (komponen instanceof java.awt.Container) {
+            for (java.awt.Component anak : ((java.awt.Container) komponen).getComponents()) {
+                aturCursorInteraktif(anak);
+            }
+        }
+    }
+
     public static void sesuaikanDialogInput(javax.swing.JDialog dialog) {
         aturMarginInput(dialog.getContentPane());
+        aturCursorInteraktif(dialog.getContentPane());
         aturTinggiInputForm(dialog.getContentPane());
         bersihkanUkuranPanel(dialog.getContentPane());
         dialog.setMinimumSize(null);
@@ -344,6 +377,7 @@ public final class UiStyles {
                 + "; hoverBackground:" + hoverBackground 
                 + "; pressedBackground:" + pressedBackground + ";");
         button.setFocusPainted(false);
+        button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
     }
 
 
@@ -381,6 +415,7 @@ public final class UiStyles {
             String pressedForeground,
             String selectedBackground, 
             String selectedForeground) {
+        button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
         button.putClientProperty("FlatLaf.style", "arc:100; borderWidth:0; focusWidth:0; innerFocusWidth:0;"
                 + "background:" + background 
                 + "; foreground:" + foreground
@@ -603,6 +638,7 @@ public final class UiStyles {
     }
 
     public static void setComboBoxStyle(JComboBox<?> cbox) {
+        cbox.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
         aturPilihanCombo(cbox);
         if (!(cbox.getUI() instanceof ComboBoxUi)) {
             cbox.setUI(new ComboBoxUi());
@@ -632,6 +668,7 @@ public final class UiStyles {
                 }
             });
         }
+        aturCursorInteraktif(cbox);
     }
 
     private static void pasangBorderComboBox(JComboBox<?> cbox, boolean fokus) {

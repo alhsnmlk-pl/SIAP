@@ -316,13 +316,13 @@ public class ProfilPanel extends javax.swing.JPanel implements PanelRefreshable 
         jPanel19 = new javax.swing.JPanel();
         jPanel20 = new javax.swing.JPanel();
         jLabel20 = new javax.swing.JLabel();
-        txtSandiLama = new javax.swing.JPasswordField();
+        txtSandiLama = new views.component.PasswordFieldCustom();
         jPanel33 = new javax.swing.JPanel();
         jLabel23 = new javax.swing.JLabel();
-        txtSandiBaru = new javax.swing.JPasswordField();
+        txtSandiBaru = new views.component.PasswordFieldCustom();
         jPanel34 = new javax.swing.JPanel();
         jLabel24 = new javax.swing.JLabel();
-        txtKonfirmasi = new javax.swing.JPasswordField();
+        txtKonfirmasi = new views.component.PasswordFieldCustom();
         jPanel16 = new javax.swing.JPanel();
         jPanel31 = new javax.swing.JPanel();
         jPanel32 = new javax.swing.JPanel();
@@ -781,10 +781,10 @@ public class ProfilPanel extends javax.swing.JPanel implements PanelRefreshable 
     private javax.swing.JPanel jPanel9;
     private javax.swing.JLabel lblTerakhirMasuk;
     private javax.swing.JTextField txtEmail;
-    private javax.swing.JPasswordField txtKonfirmasi;
+    private views.component.PasswordFieldCustom txtKonfirmasi;
     private javax.swing.JTextField txtNamaLengkap;
-    private javax.swing.JPasswordField txtSandiBaru;
-    private javax.swing.JPasswordField txtSandiLama;
+    private views.component.PasswordFieldCustom txtSandiBaru;
+    private views.component.PasswordFieldCustom txtSandiLama;
     private javax.swing.JTextField txtTelepon;
     private javax.swing.JTextField txtUsername;
     // End of variables declaration//GEN-END:variables

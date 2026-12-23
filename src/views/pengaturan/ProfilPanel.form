@@ -928,7 +928,7 @@
                                         </Constraint>
                                       </Constraints>
                                     </Component>
-                                    <Component class="javax.swing.JPasswordField" name="txtSandiLama">
+                                    <Component class="views.component.PasswordFieldCustom" name="txtSandiLama">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -977,7 +977,7 @@
                                         </Constraint>
                                       </Constraints>
                                     </Component>
-                                    <Component class="javax.swing.JPasswordField" name="txtSandiBaru">
+                                    <Component class="views.component.PasswordFieldCustom" name="txtSandiBaru">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans" size="14" style="0"/>
@@ -1026,7 +1026,7 @@
                                         </Constraint>
                                       </Constraints>
                                     </Component>
-                                    <Component class="javax.swing.JPasswordField" name="txtKonfirmasi">
+                                    <Component class="views.component.PasswordFieldCustom" name="txtKonfirmasi">
                                       <Properties>
                                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                           <Font name="Plus Jakarta Sans" size="14" style="0"/>

@@ -62,6 +62,7 @@ public class searchMenuItem extends javax.swing.JPanel {
         addMouseListener(interaksi);
         lblIcon.addMouseListener(interaksi);
         lblNamaMenu.addMouseListener(interaksi);
+        UiStyles.aturCursorInteraktif(this);
         getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke("ENTER"), "pilih");
         getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke("SPACE"), "pilih");
         getActionMap().put("pilih", new AbstractAction() {

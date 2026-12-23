@@ -63,6 +63,7 @@ public class LoginFrame extends javax.swing.JFrame {
         txtPassword.addActionListener(e -> {
             prosesLogin();
         });
+        UiStyles.aturCursorInteraktif(this);
     }
 
     public void pulihkanTombolLogin() {
@@ -287,7 +288,7 @@ public class LoginFrame extends javax.swing.JFrame {
         txtUsername = new javax.swing.JTextField();
         jPanel8 = new javax.swing.JPanel();
         jLabel11 = new javax.swing.JLabel();
-        txtPassword = new javax.swing.JPasswordField();
+        txtPassword = new views.component.PasswordFieldCustom();
         btnLogin = new javax.swing.JButton();
         jLabel9 = new javax.swing.JLabel();
 
@@ -471,7 +472,6 @@ public class LoginFrame extends javax.swing.JFrame {
         jLabel11.setText("Password");
         jLabel11.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 8, 0));
 
-        txtPassword.setFont(new java.awt.Font("Plus Jakarta Sans", 0, 14)); // NOI18N
         txtPassword.setMargin(new java.awt.Insets(2, 16, 2, 16));
         txtPassword.setPreferredSize(new java.awt.Dimension(90, 40));
         txtPassword.setSelectionColor(new java.awt.Color(51, 114, 83));
@@ -487,7 +487,7 @@ public class LoginFrame extends javax.swing.JFrame {
             jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel8Layout.createSequentialGroup()
                 .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE)
+                .addGap(0, 5, Short.MAX_VALUE)
                 .addComponent(txtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(3, 3, 3))
         );
@@ -692,7 +692,7 @@ public class LoginFrame extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel8;
     private javax.swing.JToggleButton tglKeps;
     private javax.swing.JToggleButton tglOp;
-    private javax.swing.JPasswordField txtPassword;
+    private views.component.PasswordFieldCustom txtPassword;
     private javax.swing.JTextField txtUsername;
     // End of variables declaration//GEN-END:variables
 }
