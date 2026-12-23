@@ -369,8 +369,7 @@ public final class UiStyles {
                 + "; borderColor:" + borderColor
                 + "; hoverBorderColor:" + borderColor
                 + "; pressedBorderColor:" + borderColor + ";";
-
-        button.putClientProperty("FlatLaf.style", "arc:100;" + borderStyle 
+        button.putClientProperty("FlatLaf.style", "arc:100;" + borderStyle
                 + "focusWidth:0; innerFocusWidth:0;"
                 + "background:" + background 
                 + "; foreground:" + foreground
@@ -378,6 +377,36 @@ public final class UiStyles {
                 + "; pressedBackground:" + pressedBackground + ";");
         button.setFocusPainted(false);
         button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+    }
+
+    public static void aturEnterTombol(javax.swing.JDialog dialog, JButton tombol) {
+        String namaAksi = "enter-klik-tombol";
+        javax.swing.InputMap inputMap = dialog.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        inputMap.put(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ENTER, 0), namaAksi);
+        dialog.getRootPane().getActionMap().put(namaAksi, new javax.swing.AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent event) {
+                if (tombol.isEnabled()) {
+                    tombol.doClick();
+                }
+            }
+        });
+        aturEnterTextField(dialog.getContentPane(), tombol);
+    }
+
+    private static void aturEnterTextField(java.awt.Container container, JButton tombol) {
+        for (java.awt.Component komponen : container.getComponents()) {
+            if (komponen instanceof JTextField) {
+                ((JTextField) komponen).addActionListener(event -> {
+                    if (tombol.isEnabled()) {
+                        tombol.doClick();
+                    }
+                });
+            }
+            if (komponen instanceof java.awt.Container) {
+                aturEnterTextField((java.awt.Container) komponen, tombol);
+            }
+        }
     }
 
 

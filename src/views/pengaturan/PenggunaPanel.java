@@ -539,6 +539,18 @@ public class PenggunaPanel extends javax.swing.JPanel implements views.util.Pane
                 return;
             }
 
+            if (models.session.idPengguna != null
+                    && models.session.idPengguna.equals(tIdPengguna.getText())) {
+                models.session.username = username;
+                models.session.namalengkap = nama;
+                models.session.role = role;
+                models.session.status = status;
+                java.awt.Window window = javax.swing.SwingUtilities.getWindowAncestor(this);
+                if (window instanceof views.MainFrame) {
+                    ((views.MainFrame) window).perbaruiProfilHeader();
+                }
+            }
+
             views.dialog.info.ModalInformasi.showMessage(this, "Sukses", "Pengguna berhasil diubah\nUsername: " + username);
             reset();
             loadTable();

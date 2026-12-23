@@ -42,7 +42,7 @@ public class ModalResetSandi extends javax.swing.JDialog {
         
         UiStyles.setSecondaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
-        getRootPane().setDefaultButton(btnSimpan);
+        UiStyles.aturEnterTombol(this, btnSimpan);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";

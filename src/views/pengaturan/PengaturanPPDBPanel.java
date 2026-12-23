@@ -46,7 +46,7 @@ public class PengaturanPPDBPanel extends javax.swing.JPanel implements PanelRefr
         // siapin tampilan panel pengaturan PPDB
         initComponents();
         UiStyles.setSvgIcon(btnTambahTahap, "IconPlusHijau.svg");
-        UiStyles.setSvgIconBerwarna(btnUjiKoneksi, "IconVerifyNonaktif.svg", new java.awt.Color(13, 59, 38));
+        UiStyles.setSvgIconBerwarna(btnUjiKoneksi, "IconDownload.svg", new java.awt.Color(13, 59, 38));
         UiStyles.setSvgIconPutih(btnSimpanPengaturan, "IconCheck.svg");
         
         UiStyles.setComboBoxStyle(cTahunPelajaran);

@@ -43,7 +43,7 @@ public class ModalGagal extends javax.swing.JDialog {
         
         UiStyles.setSecondaryButton(btntutup);
         UiStyles.setPrimaryButton(btnCobaLagi);
-        getRootPane().setDefaultButton(btntutup);
+        UiStyles.aturEnterTombol(this, btntutup);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";

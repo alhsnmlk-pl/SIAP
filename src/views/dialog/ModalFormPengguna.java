@@ -47,7 +47,7 @@ public class ModalFormPengguna extends javax.swing.JDialog {
         
         UiStyles.setSecondaryButton(btnBatal);
         UiStyles.setPrimaryButton(btnSimpan);
-        getRootPane().setDefaultButton(btnSimpan);
+        UiStyles.aturEnterTombol(this, btnSimpan);
 
         // Close the dialog when Esc is pressed
         String cancelName = "cancel";
@@ -151,11 +151,40 @@ public class ModalFormPengguna extends javax.swing.JDialog {
             jLabel1.setText("Edit Pengguna");
             jLabel6.setText("Kata sandi baru (opsional)");
             jLabel7.setText("Kosongkan kata sandi jika tidak ingin mengubahnya");
+            jLabel7.setVisible(false);
+            jPanel1.setPreferredSize(new java.awt.Dimension(100, 24));
+            if (jPanel9.getParent() == jPanel5) {
+                jPanel5.remove(jPanel9);
+            }
+            jPanel5.setLayout(new java.awt.GridLayout(2, 1, 4, 4));
+            jPanel5.setMinimumSize(new java.awt.Dimension(310, 164));
+            jPanel5.setPreferredSize(new java.awt.Dimension(310, 164));
+            jPanel3.setMinimumSize(new java.awt.Dimension(448, 228));
+            jPanel3.setPreferredSize(new java.awt.Dimension(448, 228));
+            setSize(getWidth(), 370);
+            setLocationRelativeTo(getOwner());
         } else {
             jLabel1.setText("Tambah Pengguna");
             jLabel6.setText("Kata sandi awal");
             jLabel7.setText("Nama, username, dan kata sandi wajib diisi");
+            jLabel7.setVisible(true);
+            jPanel1.setPreferredSize(new java.awt.Dimension(100, 55));
+            if (jPanel9.getParent() != jPanel5) {
+                jPanel5.add(jPanel9);
+            }
+            jPanel5.setLayout(new java.awt.GridLayout(3, 2, 4, 4));
+            jPanel5.setMinimumSize(new java.awt.Dimension(310, 248));
+            jPanel5.setPreferredSize(new java.awt.Dimension(310, 248));
+            jPanel3.setMinimumSize(new java.awt.Dimension(448, 360));
+            jPanel3.setPreferredSize(new java.awt.Dimension(448, 360));
+            setSize(getWidth(), 502);
+            setLocationRelativeTo(getOwner());
         }
+        jPanel1.revalidate();
+        jPanel5.revalidate();
+        jPanel3.revalidate();
+        revalidate();
+        repaint();
     }
 
     /**

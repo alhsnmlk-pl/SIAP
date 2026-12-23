@@ -47,7 +47,7 @@ public class ModalFormTahunPelajaran extends javax.swing.JDialog {
         
         UiStyles.setPrimaryButton(btnSimpan);
         UiStyles.setSecondaryButton(btnBatal);
-        getRootPane().setDefaultButton(btnSimpan);
+        UiStyles.aturEnterTombol(this, btnSimpan);
         aturInputTanggal();
 
         // Close the dialog when Esc is pressed
